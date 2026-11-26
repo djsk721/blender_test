@@ -1,4 +1,7 @@
 import hashlib
+import json
+from dataclasses import replace
+from unittest.mock import Mock
 
 import pytest
 from PIL import Image, ImageDraw
@@ -6,7 +9,10 @@ from PIL import Image, ImageDraw
 from blender_orchestration.base_mesh_ops import validate_stylization_controls
 from blender_orchestration.blender_toolkit import sample_meter_profile
 from blender_orchestration.v3.blender_checks import check_head_height, check_world_boxes
-from blender_orchestration.v3.pipeline import Blocked, production_height
+from blender_orchestration.reference_manifest import build_manifest_with_primary
+from blender_orchestration.v3.pipeline import Blocked, Production, production_height
+from blender_orchestration.v3.provenance import DEFAULT_REVIEWER_MODEL_ID, REQUIRED_PRODUCER_MODEL_ID, ModelRoles
+from blender_orchestration.v3.status import StageStatus
 from blender_orchestration.v3.reviewer import build_review_prompt, parse_review, verify_render_evidence
 from blender_orchestration.v3.script_validator import validate_blender_script
 from blender_orchestration.v3.work_orders import silhouette_step_order
@@ -42,6 +48,41 @@ def test_silhouette_prompt_does_not_penalize_out_of_scope_categories():
     for score, expected in [(74, False), (75, True)]:
         text = '{"stage_score_100": %s, "passed": true, "observations_by_view": {"front": ["seen"]}}' % score
         assert parse_review(text, phase='silhouette', render_views=['front'])['passed'] is expected
+
+
+def test_seed_fork_preserves_failure_and_rejects_tamper(tmp_path):
+    ref = tmp_path / 'ref.png'
+    Image.new('RGB', (16, 16)).save(ref)
+    options = dict(root=tmp_path, goal='goal', mode='animated', budget=3, timeout=30, samples=8, invoke=Mock(),
+                   roles=ModelRoles(REQUIRED_PRODUCER_MODEL_ID, DEFAULT_REVIEWER_MODEL_ID),
+                   manifest=build_manifest_with_primary(tmp_path, ref.name))
+    source = Production(run=tmp_path / 'source', port=19892, **options)
+    source.plan_path.parent.mkdir()
+    source.plan_path.write_text('{"target_proportions": {"height_m": 1.7}}')
+    source.ledger.start('plan')
+    source.ledger.record_execution('plan', str(source.plan_path))
+    source.ledger.finish('plan', StageStatus.PASS)
+    source.ledger.start('silhouette')
+    source.ledger.finish('silhouette', StageStatus.FAIL)
+    blend = source.manager.new_path('silhouette', 'failed')
+    blend.write_bytes(b'BLENDER' + b'x' * 4096)
+    entry = source.manager.register(blend, stage='silhouette', label='failed', extra=source.geometry)
+    source.manager.attach_review(entry.checkpoint_id, score=62, critical_defects=0, review_path=None)
+    source.manager.consider_promotion('silhouette', entry.checkpoint_id)
+    source.persist()
+    (source.run / 'iteration_report.json').write_text(json.dumps({'status': 'BLOCKED', 'export_approved': False}))
+    target = Production(run=tmp_path / 'target', port=19893, **options)
+    target.import_silhouette_seed(source.run)
+    local = target.manager.verify(target.seed_checkpoint)
+    assert local.sha256 == entry.sha256 and local.path != entry.path
+    assert target.approved is None and not target.manager.best_reviewed and local.score is None
+    assert target.ledger.status('silhouette') == StageStatus.NOT_STARTED
+    mismatched = Production(run=tmp_path / 'other', port=19894, **(options | {'roles': replace(options['roles'], reviewer='other/no')}))
+    with pytest.raises(ValueError, match='identity mismatch'):
+        mismatched.import_silhouette_seed(source.run)
+    source.plan_path.write_text('{}')
+    with pytest.raises(ValueError, match='plan hash mismatch'):
+        target.import_silhouette_seed(source.run)
 
 
 def test_toolkit_arguments_and_scope_checked():

@@ -63,6 +63,7 @@ class Production:
         self.plan_path = run / 'handoffs' / 'plan.json'
         self.approved = None
         self.pending = None
+        self.seed_checkpoint = None
         self.phase = None
         self.sessions = set()
         self.attempts = {}
@@ -92,6 +93,7 @@ class Production:
                 raise ValueError('Reference snapshot differs from source manifest')
             self.attempts = state['attempts']
             self.sessions = set(state.get('producer_sessions', []))
+            self.seed_checkpoint = state.get('silhouette_seed_checkpoint')
         else:
             (run / 'goal.txt').write_text(goal, encoding='utf-8')
             if len({e.path.name for e in manifest.entries}) != len(manifest.entries):
@@ -108,9 +110,45 @@ class Production:
         self.reviewer = IndependentReviewer(roles.reviewer, invoke, timeout_sec=timeout)
         self.persist()
 
+    def import_silhouette_seed(self, source):
+        """Copy a failed diagnostic into a new run; copy no visual approval."""
+        state = json.loads((source / 'production_state.json').read_text())
+        report = json.loads((source / 'iteration_report.json').read_text())
+        if (report['status'] != 'BLOCKED' or report['export_approved'] or state.get('pending_review')
+                or StageLedger.from_dict(state['ledger']).status('silhouette') != StageStatus.FAIL):
+            raise ValueError('Seed must be a completed run blocked at silhouette')
+        if any(state['identity'].get(k) != v for k, v in self.identity.items() if k != 'blender_port'):
+            raise ValueError('Seed production identity mismatch')
+        manager = CheckpointManager(source)
+        entry = manager.best_reviewed_entry('silhouette')
+        if (not entry or entry.extra != self.geometry or state['best_reviewed'].get('silhouette') != entry.checkpoint_id
+                or state['checkpoint_hashes'].get(entry.checkpoint_id) != entry.sha256):
+            raise ValueError('Seed checkpoint identity mismatch')
+        plan = source / 'handoffs' / 'plan.json'
+        if state['plan_sha256'] != sha256_file(plan):
+            raise ValueError('Seed plan hash mismatch')
+        path = self.manager.new_path('silhouette', 'seed')
+        copyfile(entry.path, path)
+        if sha256_file(path) != entry.sha256:
+            raise ValueError('Seed copy hash mismatch')
+        self.seed_checkpoint = self.manager.register(path, stage='silhouette', label='seed', kind='diagnostic',
+                                                     extra=self.geometry).checkpoint_id
+        self.plan_path.parent.mkdir(exist_ok=True)
+        copyfile(plan, self.plan_path)
+        self.sessions.update(state.get('producer_sessions', []))
+        evidence = self.run / 'silhouette_seed.json'
+        write_json_atomic(evidence, {'source_run': str(source), 'checkpoint': entry.to_dict(),
+                                     'plan_sha256': state['plan_sha256'], 'local_checkpoint': self.seed_checkpoint})
+        self.ledger.start('plan')
+        self.ledger.record_execution('plan', str(evidence))
+        self.ledger.finish('plan', StageStatus.PASS)
+        self.persist()
+
     def persist(self):
         pointers = self.manager.best_reviewed
         ids = set(pointers.values()) | ({self.approved} if self.approved else set())
+        if self.seed_checkpoint:
+            ids.add(self.seed_checkpoint)
         resume_id = self.pending['checkpoint'] if self.pending else self.approved
         if resume_id:
             ids.add(resume_id)
@@ -118,6 +156,7 @@ class Production:
             'schema': 'production_state.v3', 'identity': self.identity, 'ledger': self.ledger.to_dict(),
             'resume_checkpoint_id': resume_id, 'approved_checkpoint_id': self.approved,
             'pending_review': self.pending, 'best_reviewed': pointers,
+            'silhouette_seed_checkpoint': self.seed_checkpoint,
             'checkpoint_hashes': {cid: self.manager.verify(cid).sha256 for cid in ids},
             'plan_sha256': sha256_file(self.plan_path) if self.plan_path.is_file() else None,
             'attempts': self.attempts, 'producer_sessions': sorted(self.sessions),
@@ -244,10 +283,14 @@ class Production:
         return code
 
     def candidate(self, ex, stage, plan, edit=True):
-        gate = CorrectionController(stage, max_attempts=self.budget)
+        seeded = stage == 'silhouette' and bool(self.seed_checkpoint)
+        gate = CorrectionController(stage, max_attempts=self.budget, max_defects_per_order=4 if seeded else 3)
         best, last_code, decision = None, None, None
         checkpoint_id = self.approved
         used = self.attempts.get(stage, 0)
+        if seeded and not self.pending and used == 0:
+            checkpoint_id = self.seed_checkpoint
+            ex.load_checkpoint(checkpoint_id)
         if self.pending:
             pending = self.pending
             if pending['stage'] != stage:
@@ -291,12 +334,15 @@ class Production:
             else:
                 prompt = build_phase_work_order(phase=stage, goal=self.goal, plan=plan, inventory=inventory,
                     reference_lines=self.lines, automated_findings=findings)
-            if decision or (edit and stage != 'modeling_gate'):
+            if decision or (edit and stage != 'modeling_gate' and not (seeded and index == 0)):
                 prompt += self.base_context
                 images = [Path(best['sheet'])] if best and best.get('sheet') else []
                 try:
                     if stage == 'silhouette' and not decision and not checkpoint_id:
                         new_code = self.build_silhouette(ex, plan, d)
+                    elif seeded and decision:
+                        # Split apparel and hair/head repairs to prevent one large script from damaging both.
+                        new_code = self.repair_seeded_silhouette(ex, plan, d, checkpoint_id, decision, best, images)
                     else:
                         new_code = self.edit(ex, stage, prompt, self.files + images, d, checkpoint_id)
                 except Blocked as exc:
@@ -335,6 +381,34 @@ class Production:
         self.ledger.finish(stage, StageStatus.FAIL, reason='Review gate did not pass within the correction budget',
                            score=best['score'] if best else None)
         raise Blocked(f'{stage}: mandatory review gate did not pass')
+
+    def repair_seeded_silhouette(self, ex, plan, directory, checkpoint, decision, best, images):
+        batches = {'clothing': [], 'hair': []}
+        for defect in best['defects']:
+            if defect['severity'] not in {'MAJOR', 'CRITICAL'}:
+                continue
+            key = ('hair' if defect['region'] in {'hair', 'head', 'ears'} or
+                   (defect['region'] == 'silhouette' and 'hair' in defect['observed'].lower()) else 'clothing')
+            batches[key].append(defect)
+        code = None
+        for step, defects in batches.items():
+            if not defects:
+                continue
+            sub = directory / step
+            sub.mkdir()
+            measurement = ex.measure()
+            anatomy = measurement.get('anatomy', {})
+            inventory = 'Measured world anchors: ' + json.dumps(anatomy)[:2400] + '\n' + _format_compact_scene_inventory(measurement['audit'])
+            prompt = silhouette_step_order(step, self.goal, plan, inventory, self.lines, base_mesh=bool(self.base_source), repair=True)
+            prompt += f'\nCorrection strategy: {decision.strategy.value}; apply it only to the listed defective parts.'
+            prompt += '\nIndependently verified defects to correct without regressing other parts:\n' + json.dumps(defects[:4])[:5200]
+            prompt += self.base_context
+            code = self.edit(ex, 'silhouette', prompt, self.files + images, sub, checkpoint, step=step)
+            checkpoint = ex.save_checkpoint(stage='silhouette', label=step + '_repair', kind='diagnostic').checkpoint_id
+            write_json_atomic(sub / 'measurement.json', ex.measure() | {'checkpoint': checkpoint})
+        if code is None:
+            raise Blocked('No actionable major silhouette defect for targeted repair')
+        return code
 
     def review_candidate(self, stage, plan, renders, directory, best, candidate):
         try:

@@ -39,7 +39,10 @@ def main():
     parser.add_argument('--max-stage-corrections', type=int, choices=range(7), default=3)
     parser.add_argument('--stage-timeout', type=int, default=240)
     parser.add_argument('--samples', type=int, choices=range(1, 33), default=8, metavar='1..32')
-    parser.add_argument('--resume-checkpoint', type=Path)
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument('--resume-checkpoint', type=Path)
+    source.add_argument('--silhouette-seed-run', type=Path,
+                        help='Start a fresh review round from the best failed silhouette of a completed matching run')
     args = parser.parse_args()
     if not re.fullmatch(r'[A-Za-z0-9_-]+', args.asset_name) or not 1024 <= args.blender_port <= 65535:
         parser.error('Invalid asset name or Blender port')
@@ -62,7 +65,9 @@ def main():
                                 mode=args.animation_mode, invoke=invoke_isolated, budget=args.max_stage_corrections,
                                 timeout=args.stage_timeout, samples=args.samples, resume=args.resume_checkpoint,
                                 asset=args.asset_name, port=args.blender_port, geometry_strategy=args.geometry_strategy,
-                                base_mesh_manifest=args.base_mesh_manifest, base_mesh_name=args.base_mesh_name)
+                                 base_mesh_manifest=args.base_mesh_manifest, base_mesh_name=args.base_mesh_name)
+        if args.silhouette_seed_run:
+            production.import_silhouette_seed(args.silhouette_seed_run.resolve())
         verify_registered_models(set(roles.to_dict().values()))
         resetter = BlenderSessionResetter(project_root=ROOT, runtime_dir=runtime, blender_port=args.blender_port)
         ex = BlenderExecutor(project_root=ROOT, scene_name='SCENE_' + args.asset_name, run_dir=run,

@@ -84,7 +84,7 @@ API_RETURNS = {
 }
 
 
-def silhouette_step_order(step, goal, plan, inventory, reference_lines, *, base_mesh):
+def silhouette_step_order(step, goal, plan, inventory, reference_lines, *, base_mesh, repair=False):
     from .. import base_mesh_ops, blender_toolkit
 
     signatures = []
@@ -100,6 +100,8 @@ def silhouette_step_order(step, goal, plan, inventory, reference_lines, *, base_
             'hair': ['hair_masses'], 'clothing': ['costume_layers', 'accessories']}[step]
     return '\n'.join([
         f'You are the sole asset producer. Silhouette substep: {step}. {SILHOUETTE_STEPS[step]}',
+        ('The last attached image is the current reviewed turnaround. Edit only the meshes implicated below. '
+         'Retain the approved-looking anatomy, pose, and other resolved volumes; replace the broken outlines instead of covering them with extra shells.' if repair else ''),
         'GOAL:\n' + goal.strip()[:1600], 'YOUR REFERENCE-DERIVED PLAN:\n' + _plan_excerpt(plan, keys, 2200),
         'REFERENCE ATTACHMENTS:\n' + '\n'.join(reference_lines), 'MEASURED SCENE:\n' + inventory[:3000],
         EXECUTION_CONTRACT, 'Stage APIs (exact signatures):\n' + '\n'.join(signatures),
