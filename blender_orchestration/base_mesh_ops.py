@@ -585,15 +585,33 @@ def inspect_anatomical_regions(obj: Any, *, assign_vertex_groups: bool = True) -
     ear_pts_l = [v for v in head_pts if v.x >= 0.43 * head_x_span and neck_z + 0.35 * head_h <= v.z <= neck_z + 0.68 * head_h]
     ear_pts_r = [v for v in head_pts if v.x <= -0.43 * head_x_span and neck_z + 0.35 * head_h <= v.z <= neck_z + 0.68 * head_h]
 
-    # Hand/finger landmarks (use tracked vertices directly when SK_ArmPose_* is active so inward bends read accurately)
+    # Hand/finger landmarks by spatial X-span along shoulder->tip so dense fingers do not skew elbow toward wrist
+    sh_l_pts = [v for v in verts if 0.08 * h <= v.x <= 0.14 * h and abs(v.z - splits["shoulder_z"]) <= 0.04 * h]
+    sh_r_pts = [v for v in verts if -0.14 * h <= v.x <= -0.08 * h and abs(v.z - splits["shoulder_z"]) <= 0.04 * h]
     arm_l_pts = sorted([v for v in outer_arm_pts if v.x > 0], key=lambda p: p.x)
     arm_r_pts = sorted([v for v in outer_arm_pts if v.x < 0], key=lambda p: -p.x)
-    hand_l_pts = arm_l_pts[-max(1, len(arm_l_pts) // 5):] if arm_l_pts else []
-    hand_r_pts = arm_r_pts[-max(1, len(arm_r_pts) // 5):] if arm_r_pts else []
-    elbow_l_pts = arm_l_pts[int(len(arm_l_pts) * 0.35) : int(len(arm_l_pts) * 0.52)] if len(arm_l_pts) > 8 else []
-    elbow_r_pts = arm_r_pts[int(len(arm_r_pts) * 0.35) : int(len(arm_r_pts) * 0.52)] if len(arm_r_pts) > 8 else []
-    wrist_l_pts = arm_l_pts[int(len(arm_l_pts) * 0.72) : int(len(arm_l_pts) * 0.85)] if len(arm_l_pts) > 8 else hand_l_pts
-    wrist_r_pts = arm_r_pts[int(len(arm_r_pts) * 0.72) : int(len(arm_r_pts) * 0.85)] if len(arm_r_pts) > 8 else hand_r_pts
+
+    def _slice_arm_span(pts: list[Any], sh_pts: list[Any]) -> tuple[list[Any], list[Any], list[Any]]:
+        if not pts:
+            return [], [], []
+        if len(pts) <= 8:
+            return [], pts, pts
+        sh_x = (sum(abs(p.x) for p in sh_pts) / len(sh_pts)) if sh_pts else shoulder_half_w
+        tip_x = abs(pts[-1].x)
+        span = max(tip_x - sh_x, 0.15)
+        el_pts = [p for p in pts if 0.36 <= (abs(p.x) - sh_x) / span <= 0.46]
+        wr_pts = [p for p in pts if 0.74 <= (abs(p.x) - sh_x) / span <= 0.82]
+        hn_pts = [p for p in pts if (abs(p.x) - sh_x) / span >= 0.80]
+        if not el_pts:
+            el_pts = pts[int(len(pts) * 0.35) : int(len(pts) * 0.52)]
+        if not wr_pts:
+            wr_pts = pts[int(len(pts) * 0.72) : int(len(pts) * 0.85)]
+        if not hn_pts:
+            hn_pts = pts[-max(1, len(pts) // 5):]
+        return el_pts, wr_pts, hn_pts
+
+    elbow_l_pts, wrist_l_pts, hand_l_pts = _slice_arm_span(arm_l_pts, sh_l_pts)
+    elbow_r_pts, wrist_r_pts, hand_r_pts = _slice_arm_span(arm_r_pts, sh_r_pts)
 
     if mesh.shape_keys and any(
         (kb := mesh.shape_keys.key_blocks.get(k)) is not None and abs(kb.value) > 1e-3
@@ -614,8 +632,6 @@ def inspect_anatomical_regions(obj: Any, *, assign_vertex_groups: bool = True) -
         if arm_idx["wrist_R"]:
             wrist_r_pts = [verts[i] for i in arm_idx["wrist_R"] if i < n_verts]
 
-    sh_l_pts = [v for v in verts if 0.08 * h <= v.x <= 0.14 * h and abs(v.z - splits["shoulder_z"]) <= 0.04 * h]
-    sh_r_pts = [v for v in verts if -0.14 * h <= v.x <= -0.08 * h and abs(v.z - splits["shoulder_z"]) <= 0.04 * h]
     feet_l_pts = [v for v in verts if v.x > 0.01 and v.z <= splits["ankle_z"]]
     feet_r_pts = [v for v in verts if v.x < -0.01 and v.z <= splits["ankle_z"]]
 
@@ -961,6 +977,7 @@ def reproportion_character_assembly(
     target_objects: list[Any] | None = None,
     *,
     target_height_m: float | None = None,
+    target_heads_tall: float | None = None,
     head_scale: float = 0.0,
     neck_length: float = 0.0,
     leg_length: float = 0.0,
@@ -970,7 +987,7 @@ def reproportion_character_assembly(
     torso_length: float = 0.0,
     limb_slenderness: float = 0.0,
 ) -> dict[str, Any]:
-    """Reproportion body_obj and companion meshes coherently (head-to-body ratio, leg length, total height)."""
+    """Incrementally reproportion body_obj and companion meshes coherently without snapping back on repeat calls."""
     _require_blender()
     if body_obj is None or body_obj.type != "MESH" or body_obj.data is None:
         raise ValueError("Expected MESH body_obj")
@@ -978,6 +995,19 @@ def reproportion_character_assembly(
         target_height_m = float(target_height_m)
         if not math.isfinite(target_height_m) or not 0.3 <= target_height_m <= 4.0:
             raise ValueError("target_height_m must be finite and in [0.3, 4.0] metres")
+    if target_heads_tall is not None:
+        target_heads_tall = float(target_heads_tall)
+        if not math.isfinite(target_heads_tall) or not 4.5 <= target_heads_tall <= 8.5:
+            raise ValueError("target_heads_tall must be finite and in [4.5, 8.5]")
+
+    before_info = inspect_anatomical_regions(body_obj, assign_vertex_groups=False)
+    cur_lm = before_info["landmarks"]
+    cur_h = max(1e-4, float(cur_lm["height_m"]))
+    cur_head_h = max(0.05, float(cur_lm["head_top_z"]) - float(cur_lm["neck"][2]))
+    if target_heads_tall is not None and abs(float(head_scale)) < 1e-6 and abs(float(leg_length)) < 1e-6:
+        ratio = cur_h / cur_head_h
+        head_scale = max(-0.35, min(0.25, ((ratio / target_heads_tall) - 1.0) / 0.45 * 0.65))
+        leg_length = max(-0.20, min(0.25, ((target_heads_tall / ratio) - 1.0) * 0.45))
 
     controls = {
         "head_scale": head_scale,
@@ -989,6 +1019,8 @@ def reproportion_character_assembly(
         "torso_length": torso_length,
         "limb_slenderness": limb_slenderness,
     }
+    validated = _normalize_stylization_controls(controls)
+    ctx = _stylization_context(cur_lm)
 
     if target_objects is None:
         col = body_obj.users_collection[0] if body_obj.users_collection else bpy.data.collections.get("COL_Export")
@@ -1000,65 +1032,67 @@ def reproportion_character_assembly(
         companions = [o for o in target_objects if o is not None and o != body_obj and o.type == "MESH" and o.data is not None]
 
     base_eyes = {f"{body_obj.name}_Eye_L", f"{body_obj.name}_Eye_R"}
-    res = apply_semantic_stylization(body_obj, controls, strict=False)
-    validated = res["validated_controls"]
-    ctx = res["_stylization_ctx"]
+    scale_set: list[Any] = [body_obj] + companions
+    seen_names: set[str] = {o.name for o in scale_set}
+    for ename in base_eyes:
+        eobj = bpy.data.objects.get(ename)
+        if eobj and eobj.type == "MESH" and eobj.data and ename not in seen_names:
+            scale_set.append(eobj)
+            seen_names.add(ename)
 
-    # Apply identical Basis-referenced stylization displacement to fitted companion meshes.
+    has_delta = any(abs(v) > 1e-6 for v in validated.values())
     companions_updated: list[str] = []
-    for cobj in companions:
-        if cobj.name in base_eyes:
-            continue
-        cmesh = cobj.data
-        if not cmesh.vertices:
-            continue
-        if not cmesh.shape_keys:
-            cobj.shape_key_add(name="Basis", from_mix=False)
-        csk = cmesh.shape_keys.key_blocks.get("SK_Stylization") or cobj.shape_key_add(name="SK_Stylization", from_mix=False)
-        csk.value = 1.0
-        cbasis = cmesh.shape_keys.key_blocks["Basis"]
-        cmat = cobj.matrix_world
-        cinv = cmat.inverted()
-        for i, bco in enumerate(cbasis.data):
-            wp = cmat @ bco.co
-            delta = _stylization_delta(wp, validated, ctx, include_facial_rbf=False)
-            csk.data[i].co = cinv @ (wp + delta) if delta.length > 1e-6 else bco.co.copy()
-        cmesh.update()
-        companions_updated.append(cobj.name)
+    if has_delta:
+        for mobj in scale_set:
+            mmesh = mobj.data
+            if not mmesh.vertices:
+                continue
+            mmat = mobj.matrix_world
+            minv = mmat.inverted()
+            if mmesh.shape_keys:
+                for kb in mmesh.shape_keys.key_blocks:
+                    for item in kb.data:
+                        wp = mmat @ item.co
+                        delta = _stylization_delta(wp, validated, ctx, include_facial_rbf=False)
+                        if delta.length > 1e-6:
+                            item.co = minv @ (wp + delta)
+            else:
+                for v in mmesh.vertices:
+                    wp = mmat @ v.co
+                    delta = _stylization_delta(wp, validated, ctx, include_facial_rbf=False)
+                    if delta.length > 1e-6:
+                        v.co = minv @ (wp + delta)
+            mmesh.update()
+            if mobj != body_obj and mobj.name not in base_eyes:
+                companions_updated.append(mobj.name)
+    else:
+        companions_updated = [c.name for c in companions if c.name not in base_eyes and len(c.data.vertices) > 0]
 
     scale_factor = 1.0
-    if target_height_m is not None:
-        scale_set = [body_obj] + companions
-        seen_names: set[str] = {o.name for o in scale_set}
-        for ename in base_eyes:
-            eobj = bpy.data.objects.get(ename)
-            if eobj and eobj.type == "MESH" and eobj.data and ename not in seen_names:
-                scale_set.append(eobj)
-                seen_names.add(ename)
-        all_zs: list[float] = []
-        for mobj in scale_set:
-            mverts, _ = _eval_mesh_world_verts(mobj)
-            all_zs.extend(v.z for v in mverts)
-        if all_zs:
-            z_lo, z_hi = min(all_zs), max(all_zs)
-            cur_h = z_hi - z_lo
-            if cur_h > 1e-4:
-                scale_factor = target_height_m / cur_h
-                if abs(scale_factor - 1.0) > 1e-4 or abs(z_lo) > 1e-4:
-                    for mobj in scale_set:
-                        mmat = mobj.matrix_world
-                        minv = mmat.inverted()
-                        mmesh = mobj.data
-                        if mmesh.shape_keys:
-                            for kb in mmesh.shape_keys.key_blocks:
-                                for item in kb.data:
-                                    wp = mmat @ item.co
-                                    item.co = minv @ Vector((wp.x * scale_factor, wp.y * scale_factor, (wp.z - z_lo) * scale_factor))
-                        else:
-                            for v in mmesh.vertices:
-                                wp = mmat @ v.co
-                                v.co = minv @ Vector((wp.x * scale_factor, wp.y * scale_factor, (wp.z - z_lo) * scale_factor))
-                        mmesh.update()
+    all_zs: list[float] = []
+    for mobj in scale_set:
+        mverts, _ = _eval_mesh_world_verts(mobj)
+        all_zs.extend(v.z for v in mverts)
+    if all_zs:
+        z_lo, z_hi = min(all_zs), max(all_zs)
+        h_all = z_hi - z_lo
+        if target_height_m is not None and h_all > 1e-4:
+            scale_factor = target_height_m / h_all
+        if abs(scale_factor - 1.0) > 1e-4 or abs(z_lo) > 1e-4:
+            for mobj in scale_set:
+                mmat = mobj.matrix_world
+                minv = mmat.inverted()
+                mmesh = mobj.data
+                if mmesh.shape_keys:
+                    for kb in mmesh.shape_keys.key_blocks:
+                        for item in kb.data:
+                            wp = mmat @ item.co
+                            item.co = minv @ Vector((wp.x * scale_factor, wp.y * scale_factor, (wp.z - z_lo) * scale_factor))
+                else:
+                    for v in mmesh.vertices:
+                        wp = mmat @ v.co
+                        v.co = minv @ Vector((wp.x * scale_factor, wp.y * scale_factor, (wp.z - z_lo) * scale_factor))
+                mmesh.update()
 
     after_info = inspect_anatomical_regions(body_obj, assign_vertex_groups=True)
     alm = after_info["landmarks"]
@@ -1068,7 +1102,7 @@ def reproportion_character_assembly(
         "object_name": body_obj.name,
         "validated_controls": validated,
         "scale_factor": round(scale_factor, 4),
-        "before_height_m": res["before_height_m"],
+        "before_height_m": round(cur_h, 4),
         "after_height_m": round(height_after, 4),
         "head_height_m": round(head_h_after, 4),
         "heads_tall": round(height_after / head_h_after, 2),
@@ -1627,6 +1661,8 @@ def create_fitted_boots(
     clearance_m: float = 0.017,
     integrated_cuff: bool = False,
     foot_fullness: float = 1.0,
+    cuff_flare: float = 0.016,
+    heel_height: float = 0.018,
     collection: Any | None = None,
 ) -> dict[str, Any]:
     """Loft grounded boots with cuffs fitted to the posed body.
@@ -1639,7 +1675,8 @@ def create_fitted_boots(
         raise ValueError("Expected MESH body_obj")
     for key, value, low, high in (('shaft_top_z', shaft_top_z, .16, 1.6), ('cuff_height', cuff_height, .015, .20),
                                   ('sole_thickness', sole_thickness, .004, .047), ('clearance_m', clearance_m, .002, .05),
-                                  ('foot_fullness', foot_fullness, .85, 1.35)):
+                                  ('foot_fullness', foot_fullness, .85, 1.35),
+                                  ('cuff_flare', cuff_flare, 0.0, .045), ('heel_height', heel_height, 0.0, .05)):
         if type(value) not in {int, float} or not math.isfinite(value) or not low <= value <= high:
             raise ValueError(f'{key} must be finite and in [{low}, {high}] metres')
     col = collection or (body_obj.users_collection[0] if body_obj.users_collection else None)
@@ -1670,36 +1707,51 @@ def create_fitted_boots(
             ry = max(0.5 * (max(ys) - min(ys)) + clearance_m, fallback_ry)
             return cx, cy, rx, ry
 
-        heel_band = [v for v in sverts if v.z <= ankle_z_est + 0.015]
-        heel_back_y = max((v.y for v in heel_band), default=0.06) + clearance_m + 0.004
+        foot_band = [v for v in sverts if v.z <= ankle_z_est + 0.020]
+        toe_front_y = min((v.y for v in foot_band), default=-0.12) - clearance_m - 0.006
+        heel_back_y = max((v.y for v in foot_band), default=0.07) + clearance_m + 0.005
+        foot_min_x = min((v.x for v in foot_band), default=fcx - 0.04 if 'fcx' in locals() else 0.02) - clearance_m
+        foot_max_x = max((v.x for v in foot_band), default=0.14) + clearance_m
+        if side_sign > 0:
+            foot_min_x = max(foot_min_x, 0.006)
+        else:
+            foot_max_x = min(foot_max_x, -0.006)
 
-        def _cover_heel(cy_val: float, ry_val: float) -> tuple[float, float]:
-            deficit = heel_back_y - (cy_val + ry_val)
-            if deficit > 0.0:
-                return cy_val + 0.5 * deficit, ry_val + 0.5 * deficit
-            return cy_val, ry_val
+        def _cover_foot_y(cy_val: float, ry_val: float, *, need_front: bool = False, need_back: bool = True) -> tuple[float, float]:
+            y_lo = cy_val - ry_val
+            y_hi = cy_val + ry_val
+            if need_front and y_lo > toe_front_y:
+                y_lo = toe_front_y
+            if need_back and y_hi < heel_back_y:
+                y_hi = heel_back_y
+            return 0.5 * (y_lo + y_hi), 0.5 * (y_hi - y_lo)
 
         fcx, fcy, frx, fry = _band(0.0, 0.068, 0.044, 0.100)
-        frx *= foot_fullness
+        fcx = 0.5 * (foot_min_x + foot_max_x)
+        frx = max(frx, 0.5 * (foot_max_x - foot_min_x)) * foot_fullness
         fry *= foot_fullness
-        max_foot_rx = max(0.032, abs(fcx) - 0.008)
-        sole_rx = min(frx * 1.04, max_foot_rx)
-        fore_rx = min(frx * 0.96, max_foot_rx)
+        max_foot_rx = max(0.032, abs(fcx) - 0.005)
+        sole_rx = min(max(frx * 1.04, 0.5 * (foot_max_x - foot_min_x)), max_foot_rx)
+        fore_rx = min(max(frx * 0.96, 0.5 * (foot_max_x - foot_min_x) * 0.96), max_foot_rx)
+        sole_cy, sole_ry = _cover_foot_y(fcy + 0.001, fry * 1.04, need_front=True, need_back=True)
+        fore_cy, fore_ry = _cover_foot_y(fcy + 0.001, fry * 0.98, need_front=True, need_back=True)
+        upper_cy, upper_ry = _cover_foot_y(fcy + 0.001, fry * 0.92, need_front=True, need_back=True)
         acx, acy, arx, ary = _band(max(0.07, ankle_z_est - 0.025), ankle_z_est + 0.030, 0.042, 0.052)
         arx = min(arx, max(0.030, abs(acx) - 0.006))
         mcx, mcy, mrx, mry = _band(0.5 * (ankle_z_est + shaft_top_z) - 0.025, 0.5 * (ankle_z_est + shaft_top_z) + 0.025, 0.044, 0.052)
         mrx = min(mrx, max(0.034, abs(mcx) - 0.005))
         tcx, tcy, trx, try_ = _band(shaft_top_z - 0.025, shaft_top_z + 0.025, 0.048, 0.056)
 
-        instep_z = max(sole_thickness + 0.016, ankle_z_est * 0.58)
-        inst_cy, inst_ry = _cover_heel(0.45 * fcy + 0.55 * acy + 0.004, max(ary * 1.08, fry * 0.72))
-        ank_cy, ank_ry = _cover_heel(acy + 0.003, ary + 0.003)
+        step_h = max(sole_thickness, sole_thickness * 0.65 + heel_height * 0.5)
+        instep_z = max(step_h + 0.016, ankle_z_est * 0.58)
+        inst_cy, inst_ry = _cover_foot_y(0.45 * fcy + 0.55 * acy + 0.004, max(ary * 1.08, fry * 0.72), need_front=False, need_back=True)
+        ank_cy, ank_ry = _cover_foot_y(acy + 0.003, ary + 0.003, need_front=False, need_back=True)
         sections = [
-            {"center": (fcx, fcy + 0.002, 0.000), "rx": sole_rx, "ry": fry * 1.04, "squash_front": 1.00, "squash_back": 1.06},
-            {"center": (fcx, fcy + 0.002, sole_thickness * 0.92), "rx": sole_rx, "ry": fry * 1.04, "squash_front": 1.00, "squash_back": 1.06},
-            {"center": (fcx, fcy + 0.002, sole_thickness), "rx": fore_rx, "ry": fry * 0.98, "squash_front": 1.00, "squash_back": 1.06},
-            {"center": (fcx, fcy + 0.002, sole_thickness + 0.005), "rx": fore_rx * 0.96, "ry": fry * 0.92, "squash_front": 1.02, "squash_back": 1.06},
-            {"center": (0.45 * fcx + 0.55 * acx, inst_cy, instep_z), "rx": min(fore_rx * 0.90, arx * 1.10), "ry": inst_ry, "squash_front": 1.02, "squash_back": 1.06},
+            {"center": (fcx, sole_cy, 0.000), "rx": sole_rx, "ry": sole_ry, "squash_front": 1.00, "squash_back": 1.06},
+            {"center": (fcx, sole_cy, max(0.004, sole_thickness * 0.85)), "rx": sole_rx, "ry": sole_ry, "squash_front": 1.00, "squash_back": 1.06},
+            {"center": (fcx, fore_cy, step_h), "rx": fore_rx, "ry": fore_ry, "squash_front": 1.00, "squash_back": 1.06},
+            {"center": (fcx, upper_cy, step_h + 0.005), "rx": fore_rx * 0.96, "ry": upper_ry, "squash_front": 1.02, "squash_back": 1.06},
+            {"center": (0.45 * fcx + 0.55 * acx, inst_cy, instep_z), "rx": min(fore_rx * 0.92, arx * 1.12), "ry": inst_ry, "squash_front": 1.02, "squash_back": 1.06},
             {"center": (acx, ank_cy, ankle_z_est + 0.010), "rx": arx, "ry": ank_ry, "squash_front": 1.0, "squash_back": 1.06},
             {"center": (mcx, mcy, 0.5 * (ankle_z_est + shaft_top_z)), "rx": mrx, "ry": mry},
             {"center": (tcx, tcy, shaft_top_z), "rx": trx + 0.004, "ry": try_ + 0.004},
@@ -1710,11 +1762,12 @@ def create_fitted_boots(
             shaft_rx = min(trx, abs(tcx) - .002)
             if shaft_rx <= .008:
                 raise ValueError('No separated shaft opening at the chosen cuff height')
-            lip_rx = min(shaft_rx + .013, abs(tcx) - .004)
+            lip_rx = min(shaft_rx + cuff_flare, abs(tcx) - .004)
+            lip_ry = try_ + cuff_flare
             sections[-1:] = [
                 {'center': (tcx, tcy, z), 'rx': shaft_rx, 'ry': try_},
-                {'center': (tcx, tcy, z + .17 * cuff_height), 'rx': lip_rx, 'ry': try_ + .012},
-                {'center': (tcx, tcy, shaft_top_z - .13 * cuff_height), 'rx': lip_rx, 'ry': try_ + .010},
+                {'center': (tcx, tcy, z + .17 * cuff_height), 'rx': lip_rx, 'ry': lip_ry},
+                {'center': (tcx, tcy, shaft_top_z - .13 * cuff_height), 'rx': lip_rx, 'ry': lip_ry - .002},
                 {'center': (tcx, tcy, shaft_top_z), 'rx': shaft_rx, 'ry': try_ + .002},
             ]
         bobj = bt.loft_sections(
@@ -1734,10 +1787,10 @@ def create_fitted_boots(
         c_bot = max(ankle_z_est + 0.025, shaft_top_z - cuff_height)
         c_top = shaft_top_z + 0.014
         # Clamp X radius so left and right cuffs stay cleanly separated across the inner ankle
-        cuff_rx = min(trx + 0.011, max(0.042, abs(tcx) - 0.009))
-        cuff_ry = try_ + 0.011
-        top_rx = min(trx + 0.006, max(0.040, abs(tcx) - 0.011))
-        top_ry = try_ + 0.006
+        cuff_rx = min(trx + cuff_flare * 0.85, max(0.042, abs(tcx) - 0.006))
+        cuff_ry = try_ + cuff_flare * 0.85
+        top_rx = min(trx + cuff_flare * 0.45, max(0.040, abs(tcx) - 0.009))
+        top_ry = try_ + cuff_flare * 0.45
         cuff_secs = [
             {"center": (tcx, tcy, c_bot), "rx": cuff_rx, "ry": cuff_ry},
             {"center": (tcx, tcy, 0.5 * (c_bot + c_top)), "rx": cuff_rx + 0.003, "ry": cuff_ry + 0.003},

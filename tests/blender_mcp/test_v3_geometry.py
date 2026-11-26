@@ -287,8 +287,11 @@ y_span2 = max(v.y for v in rib_vs2 if v.z < 0.95) - min(v.y for v in rib_vs2 if 
 
 from blender_orchestration import base_mesh_ops as bmo
 stock = bpy.data.objects['SM_StockFixture']
-boots_wide = bmo.create_fitted_boots(stock, 'SM_WideBoots', shaft_top_z=0.44, cuff_height=0.05, integrated_cuff=True, foot_fullness=1.35)['boots']
+lm_stock = bmo.inspect_anatomical_regions(stock, assign_vertex_groups=False)['landmarks']
+body_foot_min_y = min((stock.matrix_world @ v.co).y for v in stock.data.vertices if (stock.matrix_world @ v.co).z <= lm_stock['ankle_L'][2] + 0.02)
+boots_wide = bmo.create_fitted_boots(stock, 'SM_WideBoots', shaft_top_z=0.44, cuff_height=0.05, integrated_cuff=True, foot_fullness=1.35, cuff_flare=0.022, heel_height=0.020)['boots']
 boot_stats = bmo.body_structure(boots_wide)
+boot_min_y = min((boots_wide.matrix_world @ v.co).y for v in boots_wide.data.vertices)
 sleeve = bmo.extract_sleeve_from_arm(stock, 'SM_TestSleeve', side='L', start_frac=0.04, end_frac=0.82, rim_flare=0.02, end_taper=0.004)
 belt = bmo.create_fitted_waist_belt(stock, 'SM_TestBelt', diagonal_tilt_m=0.025, add_buckle=False)['belt']
 skirt = bmo.create_flared_skirt_from_waist(stock, 'SM_TestSkirt', flare_y_scale=0.5, front_split_deg=30.0)
@@ -296,22 +299,39 @@ reprop = bmo.reproportion_character_assembly(
     stock,
     [boots_wide, sleeve, belt, skirt],
     target_height_m=1.70,
-    head_scale=-0.20,
-    neck_length=0.15,
-    leg_length=0.14,
+    target_heads_tall=6.6,
 )
+skirt_rebuilt = bmo.create_flared_skirt_from_waist(stock, 'SM_TestSkirtRebuilt', flare_y_scale=0.5, front_split_deg=30.0)
+reprop2 = bmo.reproportion_character_assembly(
+    stock,
+    [boots_wide, sleeve, belt, skirt, skirt_rebuilt],
+    target_height_m=1.70,
+    head_scale=-0.05,
+)
+skirt_z = max((skirt_rebuilt.matrix_world @ v.co).z for v in skirt_rebuilt.data.vertices)
 print('__ORCH_JSON__:' + json.dumps({
     'x_span': x_span, 'y_span': y_span, 'y_span_tapered': y_span2,
+    'elbow_x': lm_stock['elbow_L'][0], 'sh_x': lm_stock['shoulder_L'][0], 'wrist_x': lm_stock['wrist_L'][0], 'hand_x': lm_stock['hand_L'][0],
     'boot_components': boot_stats['components'], 'boot_non_manifold': boot_stats['non_manifold_edges'],
+    'boot_min_y': boot_min_y, 'body_foot_min_y': body_foot_min_y,
     'sleeve_verts': len(sleeve.data.vertices), 'belt_verts': len(belt.data.vertices), 'skirt_verts': len(skirt.data.vertices),
     'reprop_height': reprop['after_height_m'], 'reprop_heads': reprop['heads_tall'], 'reprop_companions': len(reprop['companions_updated']),
+    'reprop2_height': reprop2['after_height_m'], 'reprop2_heads': reprop2['heads_tall'], 'reprop2_waist_z': reprop2['landmarks_after']['waist'][2],
+    'skirt_rebuilt_top_z': skirt_z,
 }))
 ''', label='generic_v32_helpers_fixture')
         assert ext['x_span'] > ext['y_span'] * 2.5
+        arm_span = ext['hand_x'] - ext['sh_x']
+        assert ext['sh_x'] + 0.25 * arm_span <= ext['elbow_x'] <= ext['sh_x'] + 0.55 * arm_span
+        assert ext['elbow_x'] < ext['wrist_x'] < ext['hand_x']
         assert ext['boot_components'] == 2 and ext['boot_non_manifold'] == 0
+        assert ext['boot_min_y'] <= ext['body_foot_min_y']
         assert ext['sleeve_verts'] > 0 and ext['belt_verts'] > 0 and ext['skirt_verts'] > 0
         assert ext['reprop_height'] == pytest.approx(1.70, abs=0.02)
         assert ext['reprop_heads'] > 6.0 and ext['reprop_companions'] == 4
+        assert ext['reprop2_height'] == pytest.approx(1.70, abs=0.02)
+        assert ext['reprop2_heads'] > ext['reprop_heads']
+        assert abs(ext['skirt_rebuilt_top_z'] - ext['reprop2_waist_z']) < 0.08
     finally:
         ex.close()
         BlenderSessionResetter(project_root=ROOT, runtime_dir=runtime, blender_port=port).reset_for_next_model(

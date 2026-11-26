@@ -654,8 +654,8 @@ def regional_inventory(measurement, region):
     anchors, tokens = {
         'boots': (('knee_', 'ankle_', 'foot_', 'ground_z'), ('boot', 'shin', 'trouser', 'cuff')),
         'sleeves': (('shoulder_', 'elbow_', 'wrist_'), ('sleeve', 'glove', 'bolero')),
-        'waist': (('waist', 'hips'), ('belt', 'hip', 'undershirt', 'trouser', 'pouch')),
-        'hair': (('head_center', 'head_top_z', 'neck', 'ear_'), ('hair', 'ear')),
+        'waist': (('waist', 'hips'), ('belt', 'hip', 'undershirt', 'trouser', 'pouch', 'bolero', 'top', 'bodice', 'peplum', 'skirt', 'tunic')),
+        'hair': (('head_center', 'head_top_z', 'neck', 'ear_', 'eye_', 'shoulder_'), ('hair', 'ear')),
     }[region]
     points = {k: v for k, v in measurement.get('anatomy', {}).items() if k.startswith(anchors)}
     meshes = {m['name']: [m.get('bbox_min'), m.get('bbox_max')] for m in measurement['audit']['meshes']

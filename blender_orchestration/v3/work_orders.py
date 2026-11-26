@@ -25,7 +25,7 @@ EXECUTION CONTRACT (harness rules, not design guidance):
 - Never render, save, open or reset files, never add cameras/lights/scenes, never import or download meshes,
   never use network/subprocess. The harness renders and checkpoints after your script.
 - Blender 4.x/5.x API only (no bone.layers, no use_auto_smooth, use Matrix.decompose()).
-- For spatial queries use `from mathutils.kdtree import KDTree` (never `from mathutils import KDTree`); prefer supplied Stage API helpers.
+- For spatial queries use `from mathutils.kdtree import KDTree` (never `from mathutils import KDTree`); `Object.closest_point_on_mesh(origin, distance=...)` takes no `normal_space` kwarg and returns 4 values `(hit, loc, norm, index)`; prefer supplied Stage API helpers.
 - No top-level return. Use normal imports, never __import__. When calling make_pbr_material,
   the color parameter is `base_color`, never `color`. A join invalidates its consumed source objects.
 - Optionally define LANDMARKS = {"name": (x, y, z), ...} for the key points you used (reported back to you).
@@ -80,12 +80,13 @@ STEP_APIS = {
                  'bmo.extract_sleeve_from_arm', 'bmo.create_fitted_boots', 'bmo.create_fitted_waist_belt', 'bmo.create_flared_skirt_from_waist'),
 }
 API_RETURNS = {
-    'bmo.reproportion_character_assembly': 'dict: after_height_m, head_height_m, heads_tall, scale_factor, companions_updated; updates SM_BaseBody + fitted meshes together',
+    'bmo.reproportion_character_assembly': 'dict: after_height_m, head_height_m, heads_tall, scale_factor, companions_updated; incrementally adjusts SM_BaseBody + fitted meshes with optional target_heads_tall without snapping back on repeat calls',
     'bt.build_articulated_arm_chain': 'dict: objects = list of Blender object names; joints = world coordinate mapping',
     'bt.build_stylized_head_base': 'dict: head = Blender object name; objects = list of names; landmarks_world = coordinate mapping',
+    'bt.build_sculpted_hair_sheet': 'broad continuous flowing sheet between left-to-right root_curve and tip_curve across skull/shoulders',
     'bt.sculpt_tapered_ribbon': 'crescent-section strip spanning X width and Y thickness along vertical spines when up_hint=(0,0,1) or (0,-1,0)',
     'bmo.apply_semantic_stylization': 'dict: landmarks_after = world coordinate mapping; edits the input object',
-    'bmo.create_fitted_boots': 'dict: boots and cuff are Blender objects; integrated_cuff=True rolls the shaft rim and returns cuff=None. foot_fullness in [0.85, 1.35] tunes toe/sole contour while clamping inner-leg gap',
+    'bmo.create_fitted_boots': 'dict: boots and cuff are Blender objects traced from SM_BaseBody feet/calves so toes and heels stay enclosed; integrated_cuff=True rolls the shaft rim; cuff_flare and heel_height tune collar flare and heel step',
     'bmo.extract_sleeve_from_arm': 'body-hugging arm shell; rim_flare adds an outer cuff break and end_taper tucks the distal edge',
     'bmo.create_fitted_waist_belt': 'dict: belt and buckle; diagonal_tilt_m tilts the waist wrap vertically across X while staying flush',
     'bmo.create_flared_skirt_from_waist': 'continuous hip/waist panels; flare_y_scale keeps profile slim while front_split_deg opens a front notch',
