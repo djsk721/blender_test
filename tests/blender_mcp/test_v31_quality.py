@@ -10,13 +10,13 @@ from blender_orchestration.base_mesh_ops import validate_stylization_controls
 from blender_orchestration.blender_toolkit import sample_meter_profile
 from blender_orchestration.v3.blender_checks import check_head_height, check_world_boxes
 from blender_orchestration.reference_manifest import build_manifest_with_primary
-from blender_orchestration.v3.pipeline import Blocked, Production, production_height
+from blender_orchestration.v3.pipeline import Blocked, Production, production_height, regional_inventory
 from blender_orchestration.v3.provenance import DEFAULT_REVIEWER_MODEL_ID, REQUIRED_PRODUCER_MODEL_ID, ModelRoles
 from blender_orchestration.v3.status import StageStatus
 from blender_orchestration.v3.reviewer import build_review_prompt, parse_review, verify_render_evidence
-from blender_orchestration.v3.regional_review import region_sheet, regional_verdict
+from blender_orchestration.v3.regional_review import REGIONS, region_sheet, regional_verdict
 from blender_orchestration.v3.script_validator import validate_blender_script
-from blender_orchestration.v3.work_orders import silhouette_step_order
+from blender_orchestration.v3.work_orders import EXECUTION_CONTRACT, silhouette_step_order
 
 
 def test_baseline_failures_are_technical_not_visual():
@@ -244,8 +244,8 @@ def test_repair_seeded_silhouette_keyword_routing(tmp_path):
     d = tmp_path / 'cand_01'
     d.mkdir()
     prod.repair_seeded_silhouette(FakeEx(), {'target_proportions': {'height_m': 1.7}}, d, 'ckpt_001', Mock(strategy=Mock(value='REMODEL')), best, [])
-    assert seen_regions == [('proportions', False), ('ears', True), ('boots', True), ('sleeves', True), ('waist', True), ('hair', True)]
-    for reg_name in ('proportions', 'ears'):
+    assert seen_regions == [('proportions', False), ('ears', False), ('boots', True), ('sleeves', True), ('waist', True), ('hair', True)]
+    for reg_name in ('proportions', 'ears', 'collar'):
         reg_sheet = region_sheet(
             [{'view': v, 'path': str(d / 'before' / f'{v}.png'), 'resolution': [120, 150],
               'framing': {'valid': True, 'rect': [.2, .08, .8, .94]},
@@ -255,3 +255,81 @@ def test_repair_seeded_silhouette_keyword_routing(tmp_path):
             tmp_path / f'{reg_name}_crop.png',
         )
         assert reg_sheet.is_file()
+
+
+def test_collar_and_sleeve_inventory_routing_and_kdtree_contract(tmp_path):
+    assert 'collar' in REGIONS
+    assert 'kd.insert(co, idx)' in EXECUTION_CONTRACT
+    assert 'kd.find(pt)' in EXECUTION_CONTRACT
+    measurement = {
+        'head': {'chin': [0.0, -0.07, 1.50]},
+        'anatomy': {
+            'chin': [0.0, -0.07, 1.50],
+            'neck': [0.0, 0.0, 1.44],
+            'shoulder_L': [0.16, 0.05, 1.36],
+            'elbow_L': [0.24, 0.05, 1.19],
+            'wrist_L': [0.32, 0.01, 1.02],
+        },
+        'audit': {
+            'meshes': [
+                {'name': 'SM_Collar_Undershirt', 'bbox_min': [-0.1, -0.1, 1.39], 'bbox_max': [0.1, 0.12, 1.52]},
+                {'name': 'SM_Top_Bolero', 'bbox_min': [-0.14, -0.1, 1.26], 'bbox_max': [0.14, 0.13, 1.44]},
+                {'name': 'SM_Acc_CuffTrim_L', 'bbox_min': [0.28, -0.06, 0.93], 'bbox_max': [0.40, 0.06, 1.03]},
+            ]
+        },
+    }
+    collar_inv = regional_inventory(measurement, 'collar')
+    assert 'SM_Collar_Undershirt' in collar_inv and 'SM_Top_Bolero' in collar_inv
+    assert 'chin' in collar_inv and 'neck' in collar_inv
+    sleeve_inv = regional_inventory(measurement, 'sleeves')
+    assert 'SM_Acc_CuffTrim_L' in sleeve_inv
+
+    ref = tmp_path / 'ref.png'
+    Image.new('RGB', (16, 16)).save(ref)
+    prod = Production(
+        run=tmp_path / 'run2',
+        root=tmp_path,
+        goal='goal',
+        mode='animated',
+        budget=3,
+        timeout=30,
+        samples=4,
+        invoke=Mock(),
+        roles=ModelRoles(REQUIRED_PRODUCER_MODEL_ID, DEFAULT_REVIEWER_MODEL_ID),
+        manifest=build_manifest_with_primary(tmp_path, ref.name),
+    )
+    seen = []
+
+    class FakeEx:
+        def render(self, out_dir, prefix, **kwargs):
+            out_dir.mkdir(parents=True, exist_ok=True)
+            renders = []
+            for v in ('front', 'three_quarter', 'side', 'rear'):
+                p = out_dir / f'{v}.png'
+                im = Image.new('L', (120, 150), 20)
+                ImageDraw.Draw(im).ellipse((36, 14, 84, 138), fill=220)
+                im.save(p)
+                renders.append({'view': v, 'path': str(p), 'resolution': [120, 150], 'framing': {'valid': True, 'rect': [.2, .08, .8, .94]}})
+            return {'render': {'renders': renders}}
+
+        def measure(self):
+            return {'anatomy': {}, 'audit': {'meshes': []}}
+
+        def load_checkpoint(self, cid):
+            return {'ok': True}
+
+    def fake_edit(ex, stage, prompt, files, sub, checkpoint, step=None, protect_body=None):
+        seen.append((sub.name, protect_body))
+        raise Blocked('bounded technical retries exhausted: simulated')
+
+    prod.edit = fake_edit
+    best = {
+        'defects': [
+            {'defect_id': 'D1', 'region': 'head', 'category': 'collar_chin_overlap_no_neck', 'observed': 'A bulky collar overlaps the chin and jaw.', 'severity': 'CRITICAL'},
+            {'defect_id': 'D2', 'region': 'head', 'category': 'neck_collar_and_ears', 'observed': 'Bulky collar erases the neck and pointed ears are thick.', 'severity': 'CRITICAL'},
+        ]
+    }
+    d = tmp_path / 'cand_02'
+    d.mkdir()
+    prod.repair_seeded_silhouette(FakeEx(), {'target_proportions': {'height_m': 1.7}}, d, 'ckpt_001', Mock(strategy=Mock(value='REMODEL')), best, [])
+    assert seen == [('collar', True), ('ears', False)]

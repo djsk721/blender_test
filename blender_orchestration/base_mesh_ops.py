@@ -1068,11 +1068,18 @@ def reproportion_character_assembly(
         ratio = cur_h / cur_head_h
         if abs(float(leg_length)) < 1e-6:
             leg_length = max(-0.20, min(0.25, ((target_heads_tall / ratio) - 1.0) * 0.45))
+        est_body_h = cur_h + float(leg_length) * max(0.25, float(cur_lm["hips"][2])) - cur_head_h
+        head_h_target = est_body_h / max(1.0, target_heads_tall - 1.0)
+        scale_gain = 1.11 if anat_head_h > raw_head_h else 1.0
+        computed_head_scale = max(-0.45, min(0.25, (head_h_target - cur_head_h) / max(0.05, 0.45 * raw_head_h * scale_gain)))
         if abs(float(head_scale)) < 1e-6:
-            est_body_h = cur_h + float(leg_length) * max(0.25, float(cur_lm["hips"][2])) - cur_head_h
-            head_h_target = est_body_h / max(1.0, target_heads_tall - 1.0)
-            scale_gain = 1.11 if anat_head_h > raw_head_h else 1.0
-            head_scale = max(-0.45, min(0.25, (head_h_target - cur_head_h) / max(0.05, 0.45 * raw_head_h * scale_gain)))
+            head_scale = computed_head_scale
+        elif float(head_scale) * computed_head_scale > 0.0:
+            head_scale = (
+                min(float(head_scale), computed_head_scale)
+                if computed_head_scale < 0.0
+                else max(float(head_scale), computed_head_scale)
+            )
 
     controls = {
         "head_scale": head_scale,
@@ -2176,6 +2183,191 @@ def create_fitted_waist_belt(
         "buckle": buckle_obj,
         "belt_name": belt_obj.name,
         "buckle_name": buckle_obj.name if buckle_obj else None,
+    }
+
+
+def create_fitted_collar(
+    body_obj: Any,
+    name: str = "SM_Collar_Standing",
+    *,
+    bottom_z: float | None = None,
+    top_z: float | None = None,
+    height_m: float = 0.045,
+    clearance_m: float = 0.005,
+    top_flare_m: float = 0.002,
+    chin_clearance_m: float = 0.028,
+    thickness_m: float = 0.0035,
+    front_v_notch_m: float = 0.0,
+    segments: int = 32,
+    collection: Any | None = None,
+) -> Any:
+    """Loft a fitted neck-base collar strictly below the chin so it never overlaps the jaw."""
+    _require_blender()
+    if body_obj is None or body_obj.type != "MESH" or body_obj.data is None:
+        raise ValueError("Expected MESH body_obj")
+    segments = max(12, int(segments))
+    height_m = max(0.018, float(height_m))
+    chin_clear = max(0.018, float(chin_clearance_m))
+    col = collection or (body_obj.users_collection[0] if body_obj.users_collection else None)
+    bt.remove_object_if_exists(name)
+
+    verts_w, _ = _eval_mesh_world_verts(body_obj)
+    arm_info = _get_arm_vertex_indices(body_obj)
+    arm_all = arm_info["arm_L"] | arm_info["arm_R"]
+    info = inspect_anatomical_regions(body_obj, assign_vertex_groups=False)
+    lm = info["landmarks"]
+    chin_z = float(lm["chin"][2])
+    neck_z = float(lm["neck"][2])
+    sh_z = 0.5 * (float(lm["shoulder_L"][2]) + float(lm["shoulder_R"][2]))
+
+    max_top_z = chin_z - chin_clear
+    if top_z is not None:
+        z_top = min(float(top_z), max_top_z)
+    else:
+        default_bot = min(neck_z - 0.012, sh_z + 0.012)
+        z_top = min(default_bot + height_m, max_top_z)
+    if bottom_z is not None:
+        z_bot = min(float(bottom_z), z_top - 0.018)
+    else:
+        z_bot = min(z_top - height_m, min(neck_z - 0.012, sh_z + 0.012), z_top - 0.018)
+
+    def _neck_ring(z_target: float) -> tuple[float, float, float, float]:
+        band = [
+            verts_w[vi]
+            for vi in range(len(verts_w))
+            if vi not in arm_all and abs(verts_w[vi].z - z_target) <= 0.022 and abs(verts_w[vi].x) <= 0.11
+        ]
+        if len(band) < 4:
+            band = [
+                verts_w[vi]
+                for vi in range(len(verts_w))
+                if vi not in arm_all and abs(verts_w[vi].z - neck_z) <= 0.040 and abs(verts_w[vi].x) <= 0.12
+            ]
+        if not band:
+            return 0.0, float(lm["neck"][1]), 0.048, 0.048
+        xs = [v.x for v in band]
+        ys = [v.y for v in band]
+        cx = max(-0.02, min(0.02, 0.5 * (min(xs) + max(xs))))
+        cy = 0.5 * (min(ys) + max(ys))
+        rx = max(0.036, min(0.095, 0.5 * (max(xs) - min(xs))))
+        ry = max(0.036, min(0.095, 0.5 * (max(ys) - min(ys))))
+        return cx, cy, rx, ry
+
+    n_rings = 5
+    rings: list[list[tuple[float, float, float]]] = []
+    notch = max(0.0, min(0.035, float(front_v_notch_m)))
+    for r_idx in range(n_rings):
+        t = r_idx / (n_rings - 1)
+        cz = z_bot * (1.0 - t) + z_top * t
+        rcx, rcy, rrx, rry = _neck_ring(cz)
+        rad_x = rrx + float(clearance_m) + float(top_flare_m) * t
+        rad_y = rry + float(clearance_m) + float(top_flare_m) * t
+        ring: list[tuple[float, float, float]] = []
+        for s_idx in range(segments):
+            ang = (2.0 * math.pi * s_idx) / segments
+            front_w = max(0.0, -math.sin(ang)) ** 2
+            pz = cz - notch * front_w * (t ** 1.2)
+            ring.append((rcx + math.cos(ang) * rad_x, rcy + math.sin(ang) * rad_y, pz))
+        rings.append(ring)
+
+    obj = bt.loft_sections(
+        name,
+        rings,
+        segments=segments,
+        closed_u=True,
+        cap_start=False,
+        cap_end=False,
+        smooth=True,
+        subsurf=0,
+        collection=col,
+    )
+    bt.add_modifiers(obj, solidify=float(thickness_m), solidify_offset=1.0, solidify_even_offset=False, subsurf=1)
+    bt.smart_uv_unwrap(obj)
+    return obj
+
+
+def reshape_base_body_ears(
+    body_obj: Any,
+    *,
+    width_scale: float = 0.68,
+    thickness_scale: float = 0.72,
+    tip_extension_m: float = 0.012,
+    upward_shift_m: float = 0.014,
+    backward_shift_m: float = 0.016,
+    taper_tip: float = 0.45,
+) -> dict[str, Any]:
+    """Slim, taper, and sweep protruding SM_BaseBody ears cleanly without duplicate ear shells."""
+    _require_blender()
+    if body_obj is None or body_obj.type != "MESH" or body_obj.data is None:
+        raise ValueError("Expected MESH body_obj")
+
+    info = inspect_anatomical_regions(body_obj, assign_vertex_groups=False)
+    lm = info["landmarks"]
+    neck_z = float(lm["neck"][2])
+    head_top_z = float(lm["head_top_z"])
+    eye_z = 0.5 * (float(lm["eye_L"][2]) + float(lm["eye_R"][2]))
+    ear_l = Vector(lm["ear_L"])
+    ear_r = Vector(lm["ear_R"])
+
+    verts_w, _ = _eval_mesh_world_verts(body_obj)
+    head_pts = [v for v in verts_w if neck_z <= v.z <= head_top_z and abs(v.x) <= 0.30]
+    head_x_span = (max(v.x for v in head_pts) - min(v.x for v in head_pts)) if head_pts else 0.18
+    eye_band = sorted(abs(v.x) for v in head_pts if abs(v.z - eye_z) <= 0.025 and abs(v.x) <= 0.14)
+    pct_rx = eye_band[int(len(eye_band) * 0.78)] if len(eye_band) >= 8 else (0.5 * head_x_span * 0.62)
+    cranium_rx = max(0.048, min(0.085, 0.5 * (pct_rx + 0.5 * head_x_span * 0.62)))
+
+    max_ear_l = max((v.x for v in head_pts if ear_l.z - 0.055 <= v.z <= ear_l.z + 0.055 and ear_l.y - 0.045 <= v.y <= ear_l.y + 0.065), default=abs(ear_l.x))
+    max_ear_r = max((-v.x for v in head_pts if ear_r.z - 0.055 <= v.z <= ear_r.z + 0.055 and ear_r.y - 0.045 <= v.y <= ear_r.y + 0.065), default=abs(ear_r.x))
+    root_l = min(cranium_rx, 0.80 * max_ear_l) if max_ear_l > 0.02 else cranium_rx
+    root_r = min(cranium_rx, 0.80 * max_ear_r) if max_ear_r > 0.02 else cranium_rx
+
+    mmesh = body_obj.data
+    mmat = body_obj.matrix_world
+    minv = mmat.inverted()
+
+    def _transform_ear_point(wp: Vector) -> Vector | None:
+        if wp.x > root_l and max_ear_l > root_l + 1e-4:
+            ec, side_sign, root_x, max_x = ear_l, 1.0, root_l, max_ear_l
+        elif wp.x < -root_r and max_ear_r > root_r + 1e-4:
+            ec, side_sign, root_x, max_x = ear_r, -1.0, root_r, max_ear_r
+        else:
+            return None
+        if not (ec.z - 0.055 <= wp.z <= ec.z + 0.055 and ec.y - 0.045 <= wp.y <= ec.y + 0.065):
+            return None
+        w = max(0.0, min(1.0, (abs(wp.x) - root_x) / max(0.012, max_x - root_x)))
+        if w <= 1e-4:
+            return None
+        z_off = (wp.z - ec.z) * (1.0 - (1.0 - float(width_scale)) * w) * max(0.25, 1.0 - float(taper_tip) * (w ** 1.5))
+        y_off = (wp.y - ec.y) * (1.0 - (1.0 - float(thickness_scale)) * w)
+        return Vector((
+            wp.x + side_sign * float(tip_extension_m) * (w ** 1.2),
+            ec.y + y_off + float(backward_shift_m) * (w ** 1.2),
+            ec.z + z_off + float(upward_shift_m) * (w ** 1.2),
+        ))
+
+    modified = 0
+    if mmesh.shape_keys:
+        for kb_idx, kb in enumerate(mmesh.shape_keys.key_blocks):
+            for item in kb.data:
+                new_wp = _transform_ear_point(mmat @ item.co)
+                if new_wp is not None:
+                    item.co = minv @ new_wp
+                    if kb_idx == 0:
+                        modified += 1
+    else:
+        for v in mmesh.vertices:
+            new_wp = _transform_ear_point(mmat @ v.co)
+            if new_wp is not None:
+                v.co = minv @ new_wp
+                modified += 1
+
+    mmesh.update()
+    after_lm = inspect_anatomical_regions(body_obj, assign_vertex_groups=True)["landmarks"]
+    return {
+        "object_name": body_obj.name,
+        "vertices_modified": modified,
+        "ear_L_after": after_lm["ear_L"],
+        "ear_R_after": after_lm["ear_R"],
     }
 
 

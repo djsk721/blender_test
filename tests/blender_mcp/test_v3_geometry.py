@@ -287,7 +287,16 @@ y_span2 = max(v.y for v in rib_vs2 if v.z < 0.95) - min(v.y for v in rib_vs2 if 
 
 from blender_orchestration import base_mesh_ops as bmo
 stock = bpy.data.objects['SM_StockFixture']
+stock_dup = stock.copy()
+stock_dup.data = stock.data.copy()
+stock_dup.name = 'SM_StockDup'
+bpy.data.collections['COL_Export'].objects.link(stock_dup)
 lm_stock = bmo.inspect_anatomical_regions(stock, assign_vertex_groups=False)['landmarks']
+collar = bmo.create_fitted_collar(stock, 'SM_TestCollar')
+collar_stats = bmo.body_structure(collar)
+collar_max_z = max((collar.matrix_world @ v.co).z for v in collar.data.vertices)
+ear_res = bmo.reshape_base_body_ears(stock)
+stock_ear_stats = bmo.body_structure(stock)
 body_foot_min_y = min((stock.matrix_world @ v.co).y for v in stock.data.vertices if (stock.matrix_world @ v.co).z <= lm_stock['ankle_L'][2] + 0.02)
 boots_wide = bmo.create_fitted_boots(stock, 'SM_WideBoots', shaft_top_z=0.44, cuff_height=0.05, integrated_cuff=True, foot_fullness=1.35, cuff_flare=0.022, heel_height=0.020)['boots']
 boot_stats = bmo.body_structure(boots_wide)
@@ -321,20 +330,31 @@ hair_stats = bmo.body_structure(hair_sheet)
 skirt_rebuilt = bmo.create_flared_skirt_from_waist(stock, 'SM_TestSkirtRebuilt', flare_y_scale=0.5, front_split_deg=30.0)
 reprop2 = bmo.reproportion_character_assembly(
     stock,
-    [boots_wide, sleeve, belt, skirt, skirt_rebuilt],
+    [boots_wide, sleeve, belt, skirt, collar, skirt_rebuilt],
     target_height_m=1.70,
     head_scale=-0.12,
 )
+reprop3 = bmo.reproportion_character_assembly(
+    stock_dup,
+    [],
+    target_height_m=1.70,
+    target_heads_tall=6.9,
+    head_scale=-0.10,
+)
+bpy.data.objects.remove(stock_dup, do_unlink=True)
 skirt_z = max((skirt_rebuilt.matrix_world @ v.co).z for v in skirt_rebuilt.data.vertices)
 print('__ORCH_JSON__:' + json.dumps({
     'x_span': x_span, 'y_span': y_span, 'y_span_tapered': y_span2,
     'elbow_x': lm_stock['elbow_L'][0], 'sh_x': lm_stock['shoulder_L'][0], 'wrist_x': lm_stock['wrist_L'][0], 'hand_x': lm_stock['hand_L'][0],
+    'chin_z': lm_stock['chin'][2], 'collar_max_z': collar_max_z, 'collar_non_manifold': collar_stats['non_manifold_edges'],
+    'ear_modified': ear_res['vertices_modified'], 'stock_ear_non_manifold': stock_ear_stats['non_manifold_edges'],
     'boot_components': boot_stats['components'], 'boot_non_manifold': boot_stats['non_manifold_edges'],
     'boot_strap_non_manifold': boot_strap_stats['non_manifold_edges'], 'boot_strap_min_y': boot_strap_min_y,
     'boot_min_y': boot_min_y, 'body_foot_min_y': body_foot_min_y,
     'sleeve_verts': len(sleeve.data.vertices), 'belt_verts': len(belt.data.vertices), 'skirt_verts': len(skirt.data.vertices),
     'reprop_height': reprop['after_height_m'], 'reprop_heads': reprop['heads_tall'], 'reprop_companions': len(reprop['companions_updated']),
     'reprop2_height': reprop2['after_height_m'], 'reprop2_heads': reprop2['heads_tall'], 'reprop2_waist_z': reprop2['landmarks_after']['waist'][2],
+    'reprop3_heads': reprop3['heads_tall'],
     'body_depth_before': body_depth_before, 'body_depth_after': body_depth_after,
     'skirt_rebuilt_top_z': skirt_z, 'hair_verts': len(hair_sheet.data.vertices), 'hair_non_manifold': hair_stats['non_manifold_edges'],
 }))
@@ -343,6 +363,8 @@ print('__ORCH_JSON__:' + json.dumps({
         arm_span = ext['hand_x'] - ext['sh_x']
         assert ext['sh_x'] + 0.25 * arm_span <= ext['elbow_x'] <= ext['sh_x'] + 0.55 * arm_span
         assert ext['elbow_x'] < ext['wrist_x'] < ext['hand_x']
+        assert ext['collar_non_manifold'] == 0 and ext['collar_max_z'] <= ext['chin_z'] - 0.025
+        assert ext['ear_modified'] > 0 and ext['stock_ear_non_manifold'] == 0
         assert ext['boot_components'] == 2 and ext['boot_non_manifold'] == 0
         assert ext['boot_min_y'] <= ext['body_foot_min_y']
         assert ext['boot_strap_non_manifold'] == 0 and ext['boot_strap_min_y'] <= ext['body_foot_min_y']
@@ -352,6 +374,7 @@ print('__ORCH_JSON__:' + json.dumps({
         assert ext['body_depth_after'] > ext['body_depth_before'] + 0.025
         assert ext['reprop2_height'] == pytest.approx(1.70, abs=0.02)
         assert ext['reprop2_heads'] > ext['reprop_heads']
+        assert ext['reprop3_heads'] >= 6.5
         assert abs(ext['skirt_rebuilt_top_z'] - ext['reprop2_waist_z']) < 0.08
         assert ext['hair_verts'] > 0 and ext['hair_non_manifold'] == 0
     finally:

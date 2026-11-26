@@ -9,7 +9,7 @@ from .checkpoints import sha256_file, write_json_atomic
 from .reviewer import _extract_json, verify_render_evidence
 
 # Fractions of the projected standing figure measured upward from its feet.
-REGIONS = {'proportions': (0.0, 1.0), 'ears': (0.78, 1.0), 'boots': (0, .36), 'sleeves': (.47, .86), 'waist': (.40, .78), 'hair': (.47, 1.0)}
+REGIONS = {'proportions': (0.0, 1.0), 'collar': (0.72, 0.96), 'ears': (0.78, 1.0), 'boots': (0, .36), 'sleeves': (.47, .86), 'waist': (.40, .78), 'hair': (.47, 1.0)}
 
 
 def region_sheet(renders, region, path):
@@ -65,6 +65,8 @@ def review_region(prod, directory, region, defects, current, candidate, current_
                  if region == 'boots' else
                  'Verify overall head-to-body ratio, leg-to-torso length balance, and aligned costume/hair fit after proportion adjustment. '
                  if region == 'proportions' else
+                 'Verify clean separation between the jawline/chin and standing collar, an unobstructed slender neck, and flush shoulder/upper-chest neckline fit with no chin overlap or floating chest tabs. '
+                 if region == 'collar' else
                  'Verify ear size, projection past the hair silhouette, angle, and clean attachment to the head in front, three-quarter, and rear views. '
                  if region == 'ears' else '') +
               'Do not expect finished color or facial details. No code, no score, no full-character approval. '

@@ -159,7 +159,7 @@ class Production:
         })
         accepted_reviewers = {self.roles.reviewer} | ({prior_reviewer} if allow_reviewer_change and prior_reviewer else set())
         handoff = {}
-        for region in ('proportions', 'ears', 'boots', 'sleeves', 'waist', 'hair'):
+        for region in ('proportions', 'collar', 'ears', 'boots', 'sleeves', 'waist', 'hair'):
             paths = sorted(source.glob(f'candidates/silhouette/*/{region}/regional_qa/review.json'), reverse=True)
             for review_path in paths:
                 review = json.loads(review_path.read_text())
@@ -426,7 +426,7 @@ class Production:
         raise Blocked(f'{stage}: mandatory review gate did not pass')
 
     def repair_seeded_silhouette(self, ex, plan, directory, checkpoint, decision, best, images, *, latest_defects=()):
-        batches = {'proportions': [], 'ears': [], 'boots': [], 'sleeves': [], 'waist': [], 'hair': []}
+        batches = {'proportions': [], 'collar': [], 'ears': [], 'boots': [], 'sleeves': [], 'waist': [], 'hair': []}
         combined = list(best['defects'])
         seen_prop_best = any(str(d.get('region') or '').strip().lower() in {'proportions', 'proportion', 'scale'} for d in combined)
         if not seen_prop_best:
@@ -438,19 +438,28 @@ class Production:
             cue = f"{defect.get('category', '')} {defect.get('observed', '')} {defect.get('object', '')}".lower()
             if defect['severity'] not in {'MAJOR', 'CRITICAL'} and region not in {'proportions', 'proportion', 'scale'}:
                 continue
-            key = {'ears': 'ears',
+            key = {'collar': 'collar', 'neck': 'collar', 'neckline': 'collar',
+                   'ears': 'ears',
                    'legs': 'boots', 'boots': 'boots', 'feet': 'boots',
                    'arms': 'sleeves', 'sleeves': 'sleeves', 'hands': 'sleeves',
                    'torso': 'waist', 'belt': 'waist', 'costume_top': 'waist', 'costume_bottom': 'waist',
                    'hair': 'hair'}.get(region)
             if key == 'waist' and any(w in cue for w in ('flat profile', 'bust', 'lumbar', 'glute', 'side profile', 'head-to-body', 'heads tall', 'posture')):
                 batches['proportions'].append(defect)
+            has_collar = any(w in cue for w in (
+                'collar', 'chin overlap', 'jaw_shelf', 'chin-guard', 'chin/jaw', 'jawline', 'lower jaw',
+                'neck obstruction', 'hides the neck', 'obscuring the neck', 'erasing the neck',
+                'no visible neck', 'turtleneck', 'wing-like flap', 'wing tab', 'bolero'))
             has_ear = (any(w in cue for w in ('hylian ear', 'ear_silhouette', 'ear silhouette', 'missing-hylian-ears',
                                              'missing-ear', 'undersized-hylian-ears', 'undersized_tucked_hylian_ears', 'pointed ear'))
                        or (region == 'head' and 'ear' in cue))
             has_hair = any(w in cue for w in ('hair', 'braid', 'lock', 'bang', 'scalp', 'crown', 'bun', 'occiput'))
             if not key:
-                if has_hair:
+                if has_collar and region not in {'proportions', 'proportion', 'scale'}:
+                    key = 'collar'
+                    if has_ear:
+                        batches['ears'].append(defect)
+                elif has_hair:
                     key = 'hair'
                 elif has_ear and region not in {'proportions', 'proportion', 'scale'} and not any(w in cue for w in ('proportion', 'head-to-body', 'heads tall', 'heads-tall', 'head size', 'head scale')):
                     key = 'ears'
@@ -473,6 +482,8 @@ class Production:
                     key = 'hair'
             elif key == 'hair' and has_ear and not has_hair:
                 key = 'ears'
+            elif key == 'collar' and has_ear:
+                batches['ears'].append(defect)
             if key:
                 batches[key].append(defect)
         if not any(batches.values()):
@@ -493,9 +504,15 @@ class Production:
             scope_note = (
                 'Rescale SM_BaseBody and fitted meshes coherently via bmo.reproportion_character_assembly while preserving the A-pose and alignment. Do not rebuild garments or hair. '
                 if region == 'proportions' else
-                'Remove obsolete SM_Boot_* meshes first and use bmo.create_fitted_boots(body, ..., integrated_cuff=True, cuff_flare=..., heel_height=..., ankle_strap=True) rather than unaligned hand-coded boxes/wedges. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
+                'Remove or replace oversized SM_Collar_* meshes and protruding upper-chest tabs (SM_Top_Bolero, SM_Top_Straps), build a fitted neck-base collar via bmo.create_fitted_collar(body, ...) strictly below the chin leaving a slender exposed neck, and do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
+                if region == 'collar' else
+                'Reshape existing SM_BaseBody ears directly via bmo.reshape_base_body_ears(body, ...) and delete any separate duplicate SM_Ear_* shells so ears are never doubled or forked. Do NOT modify the rest of SM_BaseBody, pose, hair, or clothing. '
+                if region == 'ears' else
+                'Remove obsolete SM_Boot_* and overlapping lower-leg cuff shells (such as knee or trouser cuff cones overlapping the boot shaft) first, and use bmo.create_fitted_boots(body, ..., integrated_cuff=True, cuff_flare=..., heel_height=..., ankle_strap=True) rather than unaligned hand-coded boxes/wedges. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
                 if region == 'boots' else
-                'Close any bodice/ribcage mesh gaps flush to the torso while fitting the waist wrap, tailored hip peplum, and accessories. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass; body proportion/profile changes happen only in the proportions pass). '
+                'Remove any detached floating wrist rings (SM_Acc_CuffTrim_*) and rebuild continuous elbow-to-wrist sleeve shells via bmo.extract_sleeve_from_arm(...) without shoulder gaps. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
+                if region == 'sleeves' else
+                'Remove flat protruding shelf panels (SM_Bottom_SkirtPanels*, SM_Bottom_SkirtTrim*), close any bodice/ribcage mesh gaps flush to the torso, and fit sleek hip-hugging waist/belt layers flush over the trousers without clipping arms. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass; body proportion/profile changes happen only in the proportions pass). '
                 if region == 'waist' else
                 'Keep the anatomy, pose and all unrelated meshes. Remove obsolete overlapping pieces in the same region. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
             )
@@ -517,7 +534,7 @@ class Production:
             write_json_atomic(sub / 'before_measurement.json', measurement)
             try:
                 new_code = self.edit(ex, 'silhouette', prompt, self.files + [before_crop, before_full], sub, checkpoint,
-                                     step=step, protect_body=(region != 'proportions'))
+                                     step=step, protect_body=(region not in {'proportions', 'ears'}))
             except Blocked as exc:
                 if 'bounded technical retries exhausted' not in str(exc):
                     raise
@@ -683,9 +700,10 @@ def regional_inventory(measurement, region):
                 + '\nMeasured landmarks (world metres): ' + json.dumps(points)
                 + '\nExisting mesh bounds: ' + json.dumps(meshes))
     anchors, tokens = {
+        'collar': (('chin', 'neck', 'shoulder_', 'chest'), ('collar', 'bolero', 'strap', 'chest', 'top', 'undershirt')),
         'ears': (('head_center', 'head_top_z', 'ear_', 'eye_'), ('ear', 'hair', 'head')),
         'boots': (('knee_', 'ankle_', 'foot_', 'ground_z'), ('boot', 'shin', 'trouser', 'cuff')),
-        'sleeves': (('shoulder_', 'elbow_', 'wrist_'), ('sleeve', 'glove', 'bolero')),
+        'sleeves': (('shoulder_', 'elbow_', 'wrist_'), ('sleeve', 'glove', 'bolero', 'cuff', 'acc')),
         'waist': (('waist', 'hips'), ('belt', 'hip', 'undershirt', 'trouser', 'pouch', 'bolero', 'top', 'bodice', 'peplum', 'skirt', 'tunic')),
         'hair': (('head_center', 'head_top_z', 'neck', 'ear_', 'eye_', 'shoulder_'), ('hair', 'ear')),
     }[region]
@@ -693,6 +711,6 @@ def regional_inventory(measurement, region):
     meshes = {m['name']: [m.get('bbox_min'), m.get('bbox_max')] for m in measurement['audit']['meshes']
               if any(t in m['name'].lower() for t in tokens)}
     out = 'Measured landmarks (world metres): ' + json.dumps(points) + '\nExisting mesh bounds: ' + json.dumps(meshes)
-    if region in {'hair', 'ears'} and measurement.get('head'):
+    if region in {'hair', 'ears', 'collar'} and measurement.get('head'):
         out += '\nHead bounds: ' + json.dumps(measurement['head'])
     return out
