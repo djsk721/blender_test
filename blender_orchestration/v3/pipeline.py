@@ -323,7 +323,7 @@ class Production:
 
     def candidate(self, ex, stage, plan, edit=True):
         seeded = stage == 'silhouette' and bool(self.seed_checkpoint)
-        gate = CorrectionController(stage, max_attempts=self.budget, max_defects_per_order=4 if seeded else 3)
+        gate = CorrectionController(stage, max_attempts=self.budget, max_defects_per_order=4 if (seeded or (stage == 'silhouette' and self.base_source)) else 3)
         best, last_code, last_review, decision = None, None, None, None
         checkpoint_id = self.approved
         used = self.attempts.get(stage, 0)
@@ -379,7 +379,7 @@ class Production:
                 try:
                     if stage == 'silhouette' and not decision and not checkpoint_id:
                         new_code = self.build_silhouette(ex, plan, d)
-                    elif seeded and decision:
+                    elif stage == 'silhouette' and decision and (seeded or self.base_source):
                         # Split apparel and hair/head repairs to prevent one large script from damaging both.
                         new_code = self.repair_seeded_silhouette(
                             ex, plan, d, checkpoint_id, decision, best, images,

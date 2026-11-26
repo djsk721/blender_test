@@ -91,3 +91,13 @@ Committed fixes at `8b08e49` (`44 passed, 1 skipped` unit tests; `V3_LIVE_MCP=1`
   1. `01/proportions` passed `chest_depth=0.030, glute_depth=0.040` expecting metre offsets instead of `[-0.25, 0.35]` normalized factors (applying only ~1.3 mm displacement), leaving the side profile flat and causing regional QA to return `UNCHANGED` (`5.92` heads persisted).
   2. `boots` regressed across `01..03` due to manual foot/cuff geometry instead of using `bmo.create_fitted_boots(..., ankle_strap=True)`.
   3. Back hair in rear view remained narrower than shoulder width and sleeves clustered two cone bells near the distal forearm.
+
+## Round 9 Execution Results
+
+Committed fixes at `b98d37f` (`44 passed, 1 skipped` unit tests; `V3_LIVE_MCP=1` `test_live_exact_mesh_selection` passed with `reprop_heads >= 6.5` and torso Y-depth increase `> 0.025m`) and ran Round 9 (`output/zelda-v31-regional-r9-gemini-20261127-053026/`, port `19902`, `--max-stage-corrections 3`, seeded from Round 8 `ckpt_009`):
+
+- **Score progression (Gemini `agy/gemini-4-neon-medium`)**: **`52.0 -> 52.0 -> 50.0 -> 55.0` (`EXHAUSTED`, threshold `75.0`)**.
+- **Best reviewed checkpoint**: [002_silhouette_candidate_00.blend](../../output/zelda-v31-regional-r9-gemini-20261127-053026/checkpoints/002_silhouette_candidate_00.blend) (`ckpt_002`, SHA-256 `2aa1671459745b529c516e7cbb91712c82a0de487d67f8e3bc0945b592797d5f`, `score=52.0, critical_defects=1`).
+- **Observed progress & rollback bottleneck**:
+  - `01/proportions` (`IMPROVED`, `5.92 -> 6.35` heads tall at `height_m=1.70`) and `02/proportions` (`IMPROVED`, `6.37` heads) succeeded technically and earned regional approval for the first time cleanly across multiple rounds, and `03/hair` (`IMPROVED`, `hair=8.0, costume=8.0, geometry_quality=10.0`) raised Candidate `03` to `55.0` (`critical_defects=2`).
+  - However, `consider_promotion` kept Candidate `00` (`52.0, crit=1`) over `01` (`52.0, crit=3`), `02` (`50.0, crit=3`), and `03` (`55.0, crit=2`), discarding `01/02/proportions` and `03/hair` between iterations; `boots`, `sleeves`, and `waist` still failed to converge simultaneously within a single seeded pass.

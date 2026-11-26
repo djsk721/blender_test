@@ -72,7 +72,7 @@ SILHOUETTE_STEPS = {
 
 STEP_APIS = {
     'proportions': ('bmo.reproportion_character_assembly', 'bmo.inspect_anatomical_regions'),
-    'body': ('bt.loft_sections', 'bt.build_articulated_arm_chain', 'bt.join_objects', 'bmo.apply_semantic_stylization'),
+    'body': ('bt.loft_sections', 'bt.build_articulated_arm_chain', 'bt.join_objects', 'bmo.apply_semantic_stylization', 'bmo.reproportion_character_assembly'),
     'head': ('bt.build_stylized_head_base', 'bt.deform_mesh_sculpt', 'bt.sculpt_tapered_ribbon', 'bmo.style_face_features'),
     'pose': ('bt.deform_mesh_sculpt', 'bmo.pose_arm_for_prop_hold'),
     'hair': ('bt.taper_mesh_bands', 'bt.build_sculpted_hair_sheet', 'bt.sculpt_tapered_ribbon', 'bt.build_interwoven_braid', 'bmo.build_layered_curve_hair'),
