@@ -1682,6 +1682,7 @@ def create_fitted_boots(
     foot_fullness: float = 1.0,
     cuff_flare: float = 0.016,
     heel_height: float = 0.018,
+    ankle_strap: bool = False,
     collection: Any | None = None,
 ) -> dict[str, Any]:
     """Loft grounded boots with cuffs fitted to the posed body.
@@ -1811,6 +1812,26 @@ def create_fitted_boots(
                     bv.co.z += arch_lift * math.sin(math.pi * t_arch)
             bobj.data.update()
         boot_parts.append(bobj)
+        if ankle_strap:
+            strap_rx = min(arx + 0.005, abs(acx) - 0.005)
+            strap_ry = ank_ry + 0.005
+            strap_z = ankle_z_est + 0.010
+            strap_secs = [
+                {"center": (acx, ank_cy, strap_z - 0.013), "rx": strap_rx - 0.001, "ry": strap_ry - 0.001},
+                {"center": (acx, ank_cy, strap_z), "rx": strap_rx + 0.002, "ry": strap_ry + 0.002},
+                {"center": (acx, ank_cy, strap_z + 0.013), "rx": strap_rx - 0.001, "ry": strap_ry - 0.001},
+            ]
+            sobj = bt.loft_sections(
+                f"{name}_AnkleStrap_{side_tag}",
+                strap_secs,
+                segments=24,
+                cap_start=True,
+                cap_end=True,
+                smooth=True,
+                subsurf=1,
+                collection=col,
+            )
+            boot_parts.append(sobj)
         if integrated_cuff:
             continue
 

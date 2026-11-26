@@ -67,3 +67,15 @@ Committed fixes at `afc2c35` (`44 passed, 1 skipped` unit tests; `V3_LIVE_MCP=1`
 - **Candidate highlights**:
   - Candidate `02` reached `51.0` with `02/ears` (`IMPROVED`) and `02/boots` (`IMPROVED` — full enclosed boot volume replacing bare-toe feet), and Candidate `03` improved `03/sleeves` (`IMPROVED` — seamless shoulder cap transition) while also scoring `51.0` (`critical_defects=2`).
   - `consider_promotion` retained `ckpt_002` (`46.0, crit=1`) over `51.0` (`crit=2..3`), and all `proportions`, `waist`, and `hair` batches stalled against entrenched legacy `ckpt_011` artifacts (`SM_Top_Bolero` ribcage gap + chest bumps, `SM_Hair_NapeGather` occiput lump + protruding crown braid, `SM_Eye_L/R` at `z=1.188`, `5.93` estimated heads tall).
+
+## Round 7 Execution Results
+
+Committed fixes at `5c386ab` (`44 passed, 1 skipped` unit tests; `V3_LIVE_MCP=1` `test_live_exact_mesh_selection` passed with `6.81` heads tall on `target_heads_tall=6.8` + non-zero `leg_length=0.018`) and ran Round 7 (`output/zelda-v31-regional-r7-gemini-20261127-032803/`, port `19900`, `--max-stage-corrections 3`, seeded from Round 6 `ckpt_002`):
+
+- **Score progression (Gemini `agy/gemini-4-neon-medium`)**: **`44.0 -> 52.0 -> 52.0 -> 56.0` (`EXHAUSTED`, threshold `75.0`)**.
+- **Best reviewed checkpoint**: [019_silhouette_candidate_03.blend](../../output/zelda-v31-regional-r7-gemini-20261127-032803/checkpoints/019_silhouette_candidate_03.blend) (`ckpt_019`, SHA-256 `24aa2c8dfefd0a40ce9e9664bb9318f70cc95cfb4c6f7e348d0ad64de76bd371`, `score=56.0, critical_defects=2`).
+- **Category & regional progression**:
+  - `01/ears` (`IMPROVED`): raised candidate score from `44.0 (crit=4)` to `52.0 (crit=2)`, cleanly projecting pointed Hylian ears.
+  - `02/proportions` (`IMPROVED`): improved `silhouette_anatomy` (`11 -> 12`), though `02` tied `01` at `52.0` (`crit=2`) and rolled back to `01` because `consider_promotion` requires `delta >= 0.5`.
+  - `03/sleeves` (`IMPROVED`): joined shoulder caps and added a two-tier sleeve break (`costume: 7 -> 9`), promoting Candidate `03` (`ckpt_019`) to **`56.0` (`crit=2`)**.
+  - **Remaining blockers on `ckpt_019`**: enclosed heeled boots (`D1 CRITICAL` — bare toes still visible after `01..03/boots` regressed), `5.93` heads ratio (`D2 CRITICAL`, since `02/proportions` rolled back when `02` tied `01` and `03/proportions` returned `UNCHANGED`), narrow rear hair + visor-like crown braid (`D3`), and missing flared tunic peplum + standing collar (`D4`, `03/waist` failed on `Protected body mesh or pose changed`).

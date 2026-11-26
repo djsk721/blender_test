@@ -291,6 +291,9 @@ lm_stock = bmo.inspect_anatomical_regions(stock, assign_vertex_groups=False)['la
 body_foot_min_y = min((stock.matrix_world @ v.co).y for v in stock.data.vertices if (stock.matrix_world @ v.co).z <= lm_stock['ankle_L'][2] + 0.02)
 boots_wide = bmo.create_fitted_boots(stock, 'SM_WideBoots', shaft_top_z=0.44, cuff_height=0.05, integrated_cuff=True, foot_fullness=1.35, cuff_flare=0.022, heel_height=0.020)['boots']
 boot_stats = bmo.body_structure(boots_wide)
+boot_strap = bmo.create_fitted_boots(stock, 'SM_StrapBoots', shaft_top_z=0.44, cuff_height=0.05, integrated_cuff=True, ankle_strap=True)['boots']
+boot_strap_stats = bmo.body_structure(boot_strap)
+boot_strap_min_y = min((boot_strap.matrix_world @ v.co).y for v in boot_strap.data.vertices)
 boot_min_y = min((boots_wide.matrix_world @ v.co).y for v in boots_wide.data.vertices)
 sleeve = bmo.extract_sleeve_from_arm(stock, 'SM_TestSleeve', side='L', start_frac=0.04, end_frac=0.82, rim_flare=0.02, end_taper=0.004)
 belt = bmo.create_fitted_waist_belt(stock, 'SM_TestBelt', diagonal_tilt_m=0.025, add_buckle=False)['belt']
@@ -323,6 +326,7 @@ print('__ORCH_JSON__:' + json.dumps({
     'x_span': x_span, 'y_span': y_span, 'y_span_tapered': y_span2,
     'elbow_x': lm_stock['elbow_L'][0], 'sh_x': lm_stock['shoulder_L'][0], 'wrist_x': lm_stock['wrist_L'][0], 'hand_x': lm_stock['hand_L'][0],
     'boot_components': boot_stats['components'], 'boot_non_manifold': boot_stats['non_manifold_edges'],
+    'boot_strap_non_manifold': boot_strap_stats['non_manifold_edges'], 'boot_strap_min_y': boot_strap_min_y,
     'boot_min_y': boot_min_y, 'body_foot_min_y': body_foot_min_y,
     'sleeve_verts': len(sleeve.data.vertices), 'belt_verts': len(belt.data.vertices), 'skirt_verts': len(skirt.data.vertices),
     'reprop_height': reprop['after_height_m'], 'reprop_heads': reprop['heads_tall'], 'reprop_companions': len(reprop['companions_updated']),
@@ -336,6 +340,7 @@ print('__ORCH_JSON__:' + json.dumps({
         assert ext['elbow_x'] < ext['wrist_x'] < ext['hand_x']
         assert ext['boot_components'] == 2 and ext['boot_non_manifold'] == 0
         assert ext['boot_min_y'] <= ext['body_foot_min_y']
+        assert ext['boot_strap_non_manifold'] == 0 and ext['boot_strap_min_y'] <= ext['body_foot_min_y']
         assert ext['sleeve_verts'] > 0 and ext['belt_verts'] > 0 and ext['skirt_verts'] > 0
         assert ext['reprop_height'] == pytest.approx(1.70, abs=0.02)
         assert ext['reprop_heads'] >= 6.4 and ext['reprop_companions'] == 4

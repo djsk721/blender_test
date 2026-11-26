@@ -1502,13 +1502,14 @@ def build_sculpted_hair_sheet(
                 if nrm.dot(out_hint_v) < 0:
                     nrm = -nrm
 
-            # Soft lateral edge feathering + sculpted crown-to-mid-back fullness without corrugated vertical pipes
+            # Soft lateral + top-root feathering & sculpted crown-to-mid-back fullness without corrugated vertical pipes
             edge_soft = math.sin(u * math.pi) ** 0.5
             v_fade = min(1.0, v_raw * 2.5) * (1.0 - 0.45 * v_raw)
             ridge = math.sin(u * math.pi * wave_freq * 2.0 + 0.35 * math.sin(v_raw * math.pi)) * float(wave_amp) * 0.55 * v_fade * edge_soft
             bow = 0.012 * math.sin(u * math.pi) * math.sin(v_raw * math.pi)
             lat_taper = 0.25 + 0.75 * (math.sin(u * math.pi) ** 0.45)
-            half_th = max(0.0018, float(thickness) * 0.5 * (1.0 - 0.82 * (v_raw ** 1.6)) * lat_taper)
+            root_taper = 0.35 + 0.65 * min(1.0, v_raw * 3.5)
+            half_th = max(0.0018, float(thickness) * 0.5 * (1.0 - 0.82 * (v_raw ** 1.6)) * lat_taper * root_taper)
             f_row.append(bm.verts.new(p + nrm * (half_th + ridge + bow)))
             b_row.append(bm.verts.new(p - nrm * (half_th * 0.75)))
         front_grid.append(f_row)
