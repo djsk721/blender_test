@@ -79,3 +79,15 @@ Committed fixes at `5c386ab` (`44 passed, 1 skipped` unit tests; `V3_LIVE_MCP=1`
   - `02/proportions` (`IMPROVED`): improved `silhouette_anatomy` (`11 -> 12`), though `02` tied `01` at `52.0` (`crit=2`) and rolled back to `01` because `consider_promotion` requires `delta >= 0.5`.
   - `03/sleeves` (`IMPROVED`): joined shoulder caps and added a two-tier sleeve break (`costume: 7 -> 9`), promoting Candidate `03` (`ckpt_019`) to **`56.0` (`crit=2`)**.
   - **Remaining blockers on `ckpt_019`**: enclosed heeled boots (`D1 CRITICAL` — bare toes still visible after `01..03/boots` regressed), `5.93` heads ratio (`D2 CRITICAL`, since `02/proportions` rolled back when `02` tied `01` and `03/proportions` returned `UNCHANGED`), narrow rear hair + visor-like crown braid (`D3`), and missing flared tunic peplum + standing collar (`D4`, `03/waist` failed on `Protected body mesh or pose changed`).
+
+## Round 8 Execution Results
+
+Committed fixes at `8b08e49` (`44 passed, 1 skipped` unit tests; `V3_LIVE_MCP=1` `test_live_exact_mesh_selection` passed including `ankle_strap=True`) and ran Round 8 (`output/zelda-v31-regional-r8-gemini-20261127-043202/`, port `19901`, `--max-stage-corrections 3`, seeded from Round 7 `ckpt_019`):
+
+- **Score progression (Gemini `agy/gemini-4-neon-medium`)**: **`52.0 -> 57.0 -> 55.0 -> 56.0` (`EXHAUSTED`, threshold `75.0`)**.
+- **Best reviewed checkpoint**: [009_silhouette_candidate_01.blend](../../output/zelda-v31-regional-r8-gemini-20261127-043202/checkpoints/009_silhouette_candidate_01.blend) (`ckpt_009`, SHA-256 `2492f9c8795ffcd6a46d3b92f94c3d3e0d6e4bf2f8249d4abef83f0c6e9628ac`, `score=57.0, critical_defects=3`).
+- **Regional gains**: `01/ears` (`IMPROVED`), `01/hair` (`IMPROVED`, removing the protruding crown visor and occiput bun, lifting `geometry_quality=10.0`), `02/hair` (`IMPROVED`), `03/waist` (`IMPROVED`, `costume: 7 -> 8`), and `03/hair` (`IMPROVED`, lifting Candidate `03` to `56.0`, though `01` remained best at `57.0`).
+- **Remaining bottlenecks identified**:
+  1. `01/proportions` passed `chest_depth=0.030, glute_depth=0.040` expecting metre offsets instead of `[-0.25, 0.35]` normalized factors (applying only ~1.3 mm displacement), leaving the side profile flat and causing regional QA to return `UNCHANGED` (`5.92` heads persisted).
+  2. `boots` regressed across `01..03` due to manual foot/cuff geometry instead of using `bmo.create_fitted_boots(..., ankle_strap=True)`.
+  3. Back hair in rear view remained narrower than shoulder width and sleeves clustered two cone bells near the distal forearm.

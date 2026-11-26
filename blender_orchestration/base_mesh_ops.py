@@ -35,7 +35,7 @@ def _require_blender() -> None:
 
 # Allowed semantic stylization parameter ranges (validated & clamped)
 SEMANTIC_CONTROL_LIMITS: dict[str, tuple[float, float]] = {
-    "head_scale": (-0.35, 0.25),
+    "head_scale": (-0.45, 0.25),
     "eye_size": (-0.25, 0.28),
     "eye_separation": (-0.18, 0.18),
     "jaw_width": (-0.35, 0.30),
@@ -696,7 +696,10 @@ def inspect_anatomical_regions(obj: Any, *, assign_vertex_groups: bool = True) -
             "ANAT_Hand_R": (landmarks["hand_R"], 0.11),
         }
         for gname, (center, rad) in region_spheres.items():
-            vg = obj.vertex_groups.get(gname) or obj.vertex_groups.new(name=gname)
+            existing_vg = obj.vertex_groups.get(gname)
+            if existing_vg is not None:
+                obj.vertex_groups.remove(existing_vg)
+            vg = obj.vertex_groups.new(name=gname)
             cvec = Vector(center)
             rad = max(1e-4, rad)
             for idx, wco in enumerate(verts):
@@ -773,6 +776,7 @@ def _stylization_delta(
     ctx: dict[str, Any],
     *,
     include_facial_rbf: bool = True,
+    profile_m: dict[str, float] | None = None,
 ) -> Any:
     def _rbf(p: Vector, c: Vector, rad: float) -> float:
         d = (p - c).length
@@ -879,6 +883,28 @@ def _stylization_delta(
         w_leg = min(1.0, max(0.0, (wp.z - 0.02 * h) / max(0.12, hip_z - 0.02 * h)))
         delta.z += leg_shift * w_leg
 
+    if profile_m:
+        bd = profile_m.get("bust_depth_m", 0.0)
+        if abs(bd) > 1e-5 and wp.y < 0.0 and abs(wp.x) < 0.16 * h:
+            chest_z = waist_z + 0.62 * max(0.10, sh_z - waist_z)
+            w_ch = math.exp(-(((wp.z - chest_z) / (0.085 * h)) ** 2)) * max(0.0, 1.0 - (abs(wp.x) / (0.16 * h)) ** 2)
+            delta.y -= bd * w_ch
+        gd = profile_m.get("glute_depth_m", 0.0)
+        if abs(gd) > 1e-5 and wp.y > 0.0 and abs(wp.x) < 0.18 * h:
+            w_gl = math.exp(-(((wp.z - hip_z) / (0.085 * h)) ** 2)) * max(0.0, 1.0 - (abs(wp.x) / (0.18 * h)) ** 2)
+            delta.y += gd * w_gl
+        ld = profile_m.get("lumbar_depth_m", 0.0)
+        if abs(ld) > 1e-5 and wp.y > 0.0 and abs(wp.x) < 0.16 * h:
+            w_lu = math.exp(-(((wp.z - waist_z) / (0.075 * h)) ** 2)) * max(0.0, 1.0 - (abs(wp.x) / (0.16 * h)) ** 2)
+            delta.y -= ld * w_lu
+        wc = profile_m.get("waist_cinch_m", 0.0)
+        if abs(wc) > 1e-5 and abs(wp.z - waist_z) < 0.11 * h and abs(wp.x) < 0.22 * h:
+            w_wc = math.exp(-(((wp.z - waist_z) / (0.070 * h)) ** 2))
+            if abs(wp.x) > 1e-4:
+                delta.x -= math.copysign(wc * min(1.0, abs(wp.x) / 0.11) * w_wc, wp.x)
+            if abs(wp.y) > 1e-4:
+                delta.y -= math.copysign(wc * 0.65 * min(1.0, abs(wp.y) / 0.09) * w_wc, wp.y)
+
     return delta
 
 
@@ -983,6 +1009,21 @@ def apply_semantic_stylization(obj: Any, controls: dict[str, float], *, strict: 
     }
 
 
+def _anat_head_height(obj: Any) -> float | None:
+    group = obj.vertex_groups.get("ANAT_Head") if getattr(obj, "vertex_groups", None) else None
+    if group is None:
+        return None
+    deps = bpy.context.evaluated_depsgraph_get()
+    eo = obj.evaluated_get(deps)
+    me = eo.to_mesh()
+    mw = eo.matrix_world.copy()
+    try:
+        zs = [(mw @ v.co).z for v in me.vertices if any(g.group == group.index and g.weight > 0.05 for g in v.groups)]
+    finally:
+        eo.to_mesh_clear()
+    return (max(zs) - min(zs)) if zs else None
+
+
 def reproportion_character_assembly(
     body_obj: Any,
     target_objects: list[Any] | None = None,
@@ -997,6 +1038,10 @@ def reproportion_character_assembly(
     hip_width: float = 0.0,
     chest_depth: float = 0.0,
     glute_depth: float = 0.0,
+    bust_depth_m: float = 0.0,
+    glute_depth_m: float = 0.0,
+    lumbar_depth_m: float = 0.0,
+    waist_cinch_m: float = 0.0,
     torso_length: float = 0.0,
     limb_slenderness: float = 0.0,
 ) -> dict[str, Any]:
@@ -1016,15 +1061,18 @@ def reproportion_character_assembly(
     before_info = inspect_anatomical_regions(body_obj, assign_vertex_groups=False)
     cur_lm = before_info["landmarks"]
     cur_h = max(1e-4, float(cur_lm["height_m"]))
-    cur_head_h = max(0.05, float(cur_lm["head_top_z"]) - float(cur_lm["neck"][2]))
+    raw_head_h = max(0.05, float(cur_lm["head_top_z"]) - float(cur_lm["neck"][2]))
+    anat_head_h = _anat_head_height(body_obj) or 0.0
+    cur_head_h = max(anat_head_h, raw_head_h)
     if target_heads_tall is not None:
         ratio = cur_h / cur_head_h
         if abs(float(leg_length)) < 1e-6:
             leg_length = max(-0.20, min(0.25, ((target_heads_tall / ratio) - 1.0) * 0.45))
         if abs(float(head_scale)) < 1e-6:
-            est_h = cur_h + float(leg_length) * max(0.25, float(cur_lm["hips"][2]))
-            head_h_target = est_h / target_heads_tall
-            head_scale = max(-0.35, min(0.25, ((head_h_target / cur_head_h) - 1.0) / 0.45))
+            est_body_h = cur_h + float(leg_length) * max(0.25, float(cur_lm["hips"][2])) - cur_head_h
+            head_h_target = est_body_h / max(1.0, target_heads_tall - 1.0)
+            scale_gain = 1.11 if anat_head_h > raw_head_h else 1.0
+            head_scale = max(-0.45, min(0.25, (head_h_target - cur_head_h) / max(0.05, 0.45 * raw_head_h * scale_gain)))
 
     controls = {
         "head_scale": head_scale,
@@ -1039,6 +1087,12 @@ def reproportion_character_assembly(
         "limb_slenderness": limb_slenderness,
     }
     validated = _normalize_stylization_controls(controls)
+    profile_m = {
+        "bust_depth_m": max(-0.03, min(0.06, float(bust_depth_m))),
+        "glute_depth_m": max(-0.03, min(0.06, float(glute_depth_m))),
+        "lumbar_depth_m": max(-0.02, min(0.04, float(lumbar_depth_m))),
+        "waist_cinch_m": max(-0.02, min(0.04, float(waist_cinch_m))),
+    }
     ctx = _stylization_context(cur_lm)
 
     if target_objects is None:
@@ -1059,7 +1113,7 @@ def reproportion_character_assembly(
             scale_set.append(eobj)
             seen_names.add(ename)
 
-    has_delta = any(abs(v) > 1e-6 for v in validated.values())
+    has_delta = any(abs(v) > 1e-6 for v in validated.values()) or any(abs(v) > 1e-6 for v in profile_m.values())
     companions_updated: list[str] = []
     if has_delta:
         for mobj in scale_set:
@@ -1072,13 +1126,13 @@ def reproportion_character_assembly(
                 for kb in mmesh.shape_keys.key_blocks:
                     for item in kb.data:
                         wp = mmat @ item.co
-                        delta = _stylization_delta(wp, validated, ctx, include_facial_rbf=False)
+                        delta = _stylization_delta(wp, validated, ctx, include_facial_rbf=False, profile_m=profile_m)
                         if delta.length > 1e-6:
                             item.co = minv @ (wp + delta)
             else:
                 for v in mmesh.vertices:
                     wp = mmat @ v.co
-                    delta = _stylization_delta(wp, validated, ctx, include_facial_rbf=False)
+                    delta = _stylization_delta(wp, validated, ctx, include_facial_rbf=False, profile_m=profile_m)
                     if delta.length > 1e-6:
                         v.co = minv @ (wp + delta)
             mmesh.update()
@@ -1115,11 +1169,12 @@ def reproportion_character_assembly(
 
     after_info = inspect_anatomical_regions(body_obj, assign_vertex_groups=True)
     alm = after_info["landmarks"]
-    head_h_after = max(0.01, alm["head_top_z"] - alm["neck"][2])
+    head_h_after = max(0.01, _anat_head_height(body_obj) or (alm["head_top_z"] - alm["neck"][2]))
     height_after = alm["height_m"]
     return {
         "object_name": body_obj.name,
         "validated_controls": validated,
+        "profile_m": profile_m,
         "scale_factor": round(scale_factor, 4),
         "before_height_m": round(cur_h, 4),
         "after_height_m": round(height_after, 4),

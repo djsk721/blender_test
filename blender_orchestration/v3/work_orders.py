@@ -80,14 +80,14 @@ STEP_APIS = {
                  'bmo.extract_sleeve_from_arm', 'bmo.create_fitted_boots', 'bmo.create_fitted_waist_belt', 'bmo.create_flared_skirt_from_waist'),
 }
 API_RETURNS = {
-    'bmo.reproportion_character_assembly': 'dict: after_height_m, head_height_m, heads_tall, scale_factor, companions_updated; incrementally adjusts SM_BaseBody + fitted meshes with optional target_heads_tall, chest_depth, and glute_depth without snapping back on repeat calls',
+    'bmo.reproportion_character_assembly': 'dict: after_height_m, head_height_m, heads_tall, scale_factor, companions_updated; incrementally adjusts SM_BaseBody + fitted meshes using target_heads_tall, target_height_m, and direct metre profile kwargs bust_depth_m (in [-0.03,0.06] m), glute_depth_m (in [-0.03,0.06] m), lumbar_depth_m, waist_cinch_m',
     'bt.build_articulated_arm_chain': 'dict: objects = list of Blender object names; joints = world coordinate mapping',
     'bt.build_stylized_head_base': 'dict: head = Blender object name; objects = list of names; landmarks_world = coordinate mapping',
     'bt.build_sculpted_hair_sheet': 'broad continuous flowing sheet between left-to-right root_curve and tip_curve; anchor root_curve inside upper-rear scalp above ear level so it blends seamlessly with zero horizontal gap',
     'bt.sculpt_tapered_ribbon': 'crescent-section strip spanning X width and Y thickness along vertical spines when up_hint=(0,0,1) or (0,-1,0)',
     'bmo.apply_semantic_stylization': 'dict: landmarks_after = world coordinate mapping; edits the input object',
     'bmo.create_fitted_boots': 'dict: boots and cuff are Blender objects traced from SM_BaseBody feet/calves so shaft, enclosed toe box, sole/heel arch, and optional ankle_strap=True stay clean without manual wedges; integrated_cuff=True rolls the shaft rim; cuff_flare and heel_height tune collar flare and sole arch/block heel (avoid oversized manual torus cuff rings)',
-    'bmo.extract_sleeve_from_arm': 'body-hugging arm shell; rim_flare adds an outer cuff break and end_taper tucks the distal edge',
+    'bmo.extract_sleeve_from_arm': 'body-hugging arm shell; use start_frac=0.0, end_frac=0.52 with rim_flare for an elbow-level upper sleeve break and start_frac=0.48, end_frac=0.92 for a tapered forearm sleeve (never spherical cap blobs at shoulders)',
     'bmo.create_fitted_waist_belt': 'dict: belt and buckle; diagonal_tilt_m tilts the waist wrap vertically across X while staying flush',
     'bmo.create_flared_skirt_from_waist': 'continuous hip/waist panels; flare_y_scale keeps profile slim while front_split_deg opens a front notch',
     'bt.taper_mesh_bands': 'edit in place using (world_z, x_width_multiplier, y_shift_metres[, y_depth_multiplier]); use identity at pinned roots',

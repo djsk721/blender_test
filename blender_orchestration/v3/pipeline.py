@@ -493,6 +493,8 @@ class Production:
             scope_note = (
                 'Rescale SM_BaseBody and fitted meshes coherently via bmo.reproportion_character_assembly while preserving the A-pose and alignment. Do not rebuild garments or hair. '
                 if region == 'proportions' else
+                'Remove obsolete SM_Boot_* meshes first and use bmo.create_fitted_boots(body, ..., integrated_cuff=True, cuff_flare=..., heel_height=..., ankle_strap=True) rather than unaligned hand-coded boxes/wedges. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
+                if region == 'boots' else
                 'Close any bodice/ribcage mesh gaps flush to the torso while fitting the waist wrap, tailored hip peplum, and accessories. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass; body proportion/profile changes happen only in the proportions pass). '
                 if region == 'waist' else
                 'Keep the anatomy, pose and all unrelated meshes. Remove obsolete overlapping pieces in the same region. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
