@@ -14,6 +14,7 @@ from blender_orchestration.v3.pipeline import Blocked, Production, production_he
 from blender_orchestration.v3.provenance import DEFAULT_REVIEWER_MODEL_ID, REQUIRED_PRODUCER_MODEL_ID, ModelRoles
 from blender_orchestration.v3.status import StageStatus
 from blender_orchestration.v3.reviewer import build_review_prompt, parse_review, verify_render_evidence
+from blender_orchestration.v3.regional_review import region_sheet, regional_verdict
 from blender_orchestration.v3.script_validator import validate_blender_script
 from blender_orchestration.v3.work_orders import silhouette_step_order
 
@@ -122,3 +123,23 @@ def test_render_evidence_rejects_blank_bad_framing_and_tamper(tmp_path):
     picture.write_bytes(b'tampered')
     with pytest.raises(ValueError, match='hash mismatch'):
         verify_render_evidence(evidence, full_body=True)
+
+
+def test_regional_evidence_and_review_are_not_stage_approval(tmp_path):
+    renders = []
+    for view in ('front', 'three_quarter', 'side', 'rear'):
+        path = tmp_path / f'{view}.png'
+        image = Image.new('L', (120, 150), 20)
+        ImageDraw.Draw(image).ellipse((36, 14, 84, 138), fill=220)
+        image.save(path)
+        renders.append(dict(view=view, path=str(path), resolution=[120, 150],
+                            framing={'valid': True, 'rect': [.2, .08, .8, .94]},
+                            sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
+    path = region_sheet(renders, 'boots', tmp_path / 'crop.png')
+    with Image.open(path) as image:
+        assert image.size == (1440, 460)
+    assert regional_verdict('{"verdict":"IMPROVED"}')['verdict'] == 'NOT_VERIFIED'
+    response = '{"verdict":"IMPROVED","observed":"joined shaft in side view","reference_match":"costume cuff"}'
+    assert regional_verdict(response)['verdict'] == 'IMPROVED'
+    assert regional_verdict(response + '\n```python\npass\n```')['verdict'] == 'NOT_VERIFIED'
+    assert not parse_review(response, phase='silhouette', render_views=['side'])['passed']

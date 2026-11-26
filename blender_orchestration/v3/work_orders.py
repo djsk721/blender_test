@@ -80,7 +80,7 @@ API_RETURNS = {
     'bt.build_articulated_arm_chain': 'dict: objects = list of Blender object names; joints = world coordinate mapping',
     'bt.build_stylized_head_base': 'dict: head = Blender object name; objects = list of names; landmarks_world = coordinate mapping',
     'bmo.apply_semantic_stylization': 'dict: landmarks_after = world coordinate mapping; edits the input object',
-    'bmo.create_fitted_boots': 'dict: boots and cuff are Blender objects',
+    'bmo.create_fitted_boots': 'dict: boots and cuff are Blender objects; integrated_cuff=True makes one continuous shaft/cuff per leg and returns cuff=None',
 }
 
 

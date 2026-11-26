@@ -66,11 +66,13 @@ def snapshot(scene: Any) -> dict[str, Any]:
             "export_triangles_base": tris}
 
 
-def scene_fingerprint(scene: Any) -> str:
+def scene_fingerprint(scene: Any, only=None) -> str:
     """Hash source mesh connectivity, transforms, and morph state, not transient camera/studio state."""
     bpy.context.view_layer.update()
     digest = hashlib.sha256()
     for obj in sorted(scene.objects, key=lambda o: o.name):
+        if only is not None and obj.name not in only:
+            continue
         if any(c.name == 'COL_Studio' for c in obj.users_collection):
             continue
         digest.update(repr((obj.name, obj.type, obj.parent.name if obj.parent else None,

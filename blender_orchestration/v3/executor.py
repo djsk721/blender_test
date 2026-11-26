@@ -180,7 +180,8 @@ class BlenderExecutor:
 
     # -- producer execution -------------------------------------------------
     def execute_producer_script(self, code: str, record: ProvenanceRecord, *, phase: str,
-                                rollback_checkpoint_id: str | None, target_height: float | None = None) -> dict[str, Any]:
+                                rollback_checkpoint_id: str | None, target_height: float | None = None,
+                                protect_body: bool = False) -> dict[str, Any]:
         """Validate, authorize and run producer code; on any failure restore and verify the pre-step scene."""
         self.ledger.authorize_execution(code, record)
         validation = validate_blender_script(code)
@@ -229,6 +230,7 @@ class BlenderExecutor:
             f"PHASE = {phase!r}\n"
             f"_CKPT = {ckpt_path!r}\n"
             f"_H = {target_height!r}\n"
+            f"_protect_body = {protect_body!r}\n"
             "_before = bc.snapshot(scene)\n"
             f"_user_code = {json.dumps(code)}\n"
             "_ns = {'bpy': bpy, 'bmesh': bmesh, 'bt': bt, 'math': math, 'json': json, 'Vector': Vector,\n"
@@ -237,11 +239,14 @@ class BlenderExecutor:
             + base_setup
             + "_base_evidence = None\n_base_attempt = None\n_health = None\n"
             "_fingerprint = bc.scene_fingerprint(scene)\n"
+            "_locked = bc.scene_fingerprint(scene, only={'SM_BaseBody'}) if _protect_body else None\n"
             "_prior = bc.world_health(scene, _H) if _H and _CKPT else {}\n"
             "_prior_topology = bc.topology_defects(scene) if _H and _CKPT else {}\n"
             "try:\n"
             "    exec(compile(_user_code, 'producer_script.py', 'exec'), _ns)\n"
             "    scene = bpy.data.scenes[_SN]\n"
+            "    if _locked and bc.scene_fingerprint(scene, only={'SM_BaseBody'}) != _locked:\n"
+            "        raise RuntimeError('Protected body mesh or pose changed during regional repair')\n"
             "    _moved = bc.relink_stray_meshes(scene, _before)\n"
             "    _guard = bc.geometry_guard(scene, _before)\n"
             "    if not _guard['ok']:\n"

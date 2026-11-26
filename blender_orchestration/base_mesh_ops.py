@@ -1471,19 +1471,31 @@ def create_fitted_boots(
     cuff_height: float = 0.068,
     sole_thickness: float = 0.018,
     clearance_m: float = 0.017,
+    integrated_cuff: bool = False,
     collection: Any | None = None,
 ) -> dict[str, Any]:
-    """Loft smooth, grounded mid-calf boots & fold-over cuffs enveloping body feet (zero toe-crevice or heel poke-through!)."""
+    """Loft grounded boots with cuffs fitted to the posed body.
+
+    An integrated cuff is a rolled profile on the shaft itself, not a detached mesh;
+    in that mode the returned ``cuff`` and ``cuff_name`` are both None.
+    """
     _require_blender()
     if body_obj is None or body_obj.type != "MESH" or body_obj.data is None:
         raise ValueError("Expected MESH body_obj")
+    for key, value, low, high in (('shaft_top_z', shaft_top_z, .16, 1.6), ('cuff_height', cuff_height, .015, .20),
+                                  ('sole_thickness', sole_thickness, .004, .047), ('clearance_m', clearance_m, .002, .05)):
+        if type(value) not in {int, float} or not math.isfinite(value) or not low <= value <= high:
+            raise ValueError(f'{key} must be finite and in [{low}, {high}] metres')
     col = collection or (body_obj.users_collection[0] if body_obj.users_collection else None)
-    bt.remove_object_if_exists(name)
-    bt.remove_object_if_exists(f"{name}_Cuff")
-
     verts_w, _ = _eval_mesh_world_verts(body_obj)
     info = inspect_anatomical_regions(body_obj, assign_vertex_groups=False)
     ankle_z_est = float(info["landmarks"]["ankle_L"][2])
+    if shaft_top_z <= ankle_z_est + .04:
+        raise ValueError(f'shaft_top_z must clear the measured ankle at {ankle_z_est:.3f} m')
+    if integrated_cuff and shaft_top_z - cuff_height <= .5 * (ankle_z_est + shaft_top_z):
+        raise ValueError('Integrated cuff height must leave shaft between mid-calf and the cuff')
+    bt.remove_object_if_exists(name)
+    bt.remove_object_if_exists(f"{name}_Cuff")
 
     boot_parts: list[Any] = []
     cuff_parts: list[Any] = []
@@ -1516,6 +1528,19 @@ def create_fitted_boots(
             {"center": (mcx, mcy, 0.5 * (ankle_z_est + shaft_top_z)), "rx": mrx, "ry": mry},
             {"center": (tcx, tcy, shaft_top_z), "rx": trx + 0.004, "ry": try_ + 0.004},
         ]
+        if integrated_cuff:
+            # Continuous annular bevel on the same rings as the shaft. Respect the inner-leg gap.
+            z = shaft_top_z - cuff_height
+            shaft_rx = min(trx, abs(tcx) - .002)
+            if shaft_rx <= .008:
+                raise ValueError('No separated shaft opening at the chosen cuff height')
+            lip_rx = min(shaft_rx + .010, abs(tcx) - .001)
+            sections[-1:] = [
+                {'center': (tcx, tcy, z), 'rx': shaft_rx, 'ry': try_},
+                {'center': (tcx, tcy, z + .17 * cuff_height), 'rx': lip_rx, 'ry': try_ + .010},
+                {'center': (tcx, tcy, shaft_top_z - .13 * cuff_height), 'rx': lip_rx, 'ry': try_ + .008},
+                {'center': (tcx, tcy, shaft_top_z), 'rx': shaft_rx, 'ry': try_ + .002},
+            ]
         bobj = bt.loft_sections(
             f"{name}_{side_tag}",
             sections,
@@ -1527,6 +1552,8 @@ def create_fitted_boots(
             collection=col,
         )
         boot_parts.append(bobj)
+        if integrated_cuff:
+            continue
 
         c_bot = max(ankle_z_est + 0.025, shaft_top_z - cuff_height)
         c_top = shaft_top_z + 0.014
@@ -1554,7 +1581,7 @@ def create_fitted_boots(
         cuff_parts.append(cobj)
 
     boots_obj = bt.join_objects(boot_parts, name, collection=col)
-    cuff_obj = bt.join_objects(cuff_parts, f"{name}_Cuff", collection=col)
+    cuff_obj = bt.join_objects(cuff_parts, f"{name}_Cuff", collection=col) if cuff_parts else None
     # Snap sole strictly to Z = 0.0
     bverts, _ = _eval_mesh_world_verts(boots_obj)
     b_min_z = min((v.z for v in bverts), default=0.0)
@@ -1563,13 +1590,14 @@ def create_fitted_boots(
             v.co.z -= b_min_z
         boots_obj.data.update()
     bt.smart_uv_unwrap(boots_obj)
-    bt.smart_uv_unwrap(cuff_obj)
+    if cuff_obj:
+        bt.smart_uv_unwrap(cuff_obj)
 
     return {
         "boots": boots_obj,
         "boots_name": boots_obj.name,
         "cuff": cuff_obj,
-        "cuff_name": cuff_obj.name,
+        "cuff_name": cuff_obj.name if cuff_obj else None,
         "shaft_top_z": round(shaft_top_z, 4),
     }
 

@@ -16,6 +16,8 @@ from .correction import CorrectionController
 from .geometry import BASE_BRIEF, BASE_BODY_EDIT, resolve_geometry
 from .provenance import ProvenanceLedger, sha256_text
 from .reviewer import IndependentReviewer, _extract_json, verify_render_evidence
+from .regional_review import region_sheet, review_region
+from .reviewer import compose_sheet
 from .script_validator import extract_python_block
 from .status import StageLedger, StageStatus
 from .work_orders import (SILHOUETTE_STEPS, build_correction_work_order, build_phase_work_order,
@@ -226,7 +228,8 @@ class Production:
                     work_order_id=str(directory.relative_to(self.run)), prompt=prompt, response_text=r['text'], code=code)
                 (directory / 'asset.py').write_text(code, encoding='utf-8')
                 result = ex.execute_producer_script(code, record, phase=f'{stage}_{step}' if step else stage,
-                    rollback_checkpoint_id=rollback, target_height=self.target_height)
+                    rollback_checkpoint_id=rollback, target_height=self.target_height,
+                    protect_body=bool(self.seed_checkpoint and self.base_source and step))
                 write_json_atomic(directory / 'mcp.json', result | {'provenance': record.to_dict()})
                 if result.get('ok') and (result.get('audit') or {}).get('mesh_count'):
                     write_json_atomic(directory / 'skill_evidence.json', {
@@ -383,32 +386,75 @@ class Production:
         raise Blocked(f'{stage}: mandatory review gate did not pass')
 
     def repair_seeded_silhouette(self, ex, plan, directory, checkpoint, decision, best, images):
-        batches = {'clothing': [], 'hair': []}
+        batches = {'boots': [], 'sleeves': [], 'waist': [], 'hair': []}
         for defect in best['defects']:
             if defect['severity'] not in {'MAJOR', 'CRITICAL'}:
                 continue
-            key = ('hair' if defect['region'] in {'hair', 'head', 'ears'} or
-                   (defect['region'] == 'silhouette' and 'hair' in defect['observed'].lower()) else 'clothing')
-            batches[key].append(defect)
+            key = {'legs': 'boots', 'boots': 'boots', 'arms': 'sleeves', 'sleeves': 'sleeves',
+                   'torso': 'waist', 'belt': 'waist', 'costume_top': 'waist', 'costume_bottom': 'waist',
+                   'hair': 'hair', 'head': 'hair', 'ears': 'hair'}.get(defect['region'])
+            if not key and 'hair' in defect['observed'].lower():
+                key = 'hair'
+            if key:
+                batches[key].append(defect)
+        if not any(batches.values()):
+            raise Blocked('No actionable major silhouette defect for targeted repair')
         code = None
-        for step, defects in batches.items():
+        current = self.region_renders(ex, directory / 'before')
+        for region, defects in batches.items():
             if not defects:
                 continue
-            sub = directory / step
+            step = 'hair' if region == 'hair' else 'clothing'
+            sub = directory / region
             sub.mkdir()
             measurement = ex.measure()
-            anatomy = measurement.get('anatomy', {})
-            inventory = 'Measured world anchors: ' + json.dumps(anatomy)[:2400] + '\n' + _format_compact_scene_inventory(measurement['audit'])
+            inventory = regional_inventory(measurement, region)
+            before_crop = region_sheet(current, region, sub / 'before_region.png')
+            before_full = compose_sheet([(p['view'], Path(p['path'])) for p in current], sub / 'before_full.png', tile=320)
             prompt = silhouette_step_order(step, self.goal, plan, inventory, self.lines, base_mesh=bool(self.base_source), repair=True)
-            prompt += f'\nCorrection strategy: {decision.strategy.value}; apply it only to the listed defective parts.'
+            prompt += (f'\nSole target: {region}. Correction strategy: {decision.strategy.value}. '
+                       'The two last images show the current crop and current full turnaround. Inspect them before selecting any dimensions. '
+                       'Keep the anatomy, pose and all unrelated meshes. Remove obsolete overlapping pieces in the same region. '
+                       'Return the smallest complete edit. Use the supplied helpers, not invented BMesh or VertexGroup APIs.')
             prompt += '\nIndependently verified defects to correct without regressing other parts:\n' + json.dumps(defects[:4])[:5200]
+            prior = sorted(directory.parent.glob(f'*/{region}/regional_qa/review.json'))
+            if prior:
+                feedback = json.loads(prior[-1].read_text())
+                prompt += '\nMost recent regional QA: ' + json.dumps({k: feedback.get(k) for k in ('verdict', 'observed', 'next_correction')})[:1200]
             prompt += self.base_context
-            code = self.edit(ex, 'silhouette', prompt, self.files + images, sub, checkpoint, step=step)
-            checkpoint = ex.save_checkpoint(stage='silhouette', label=step + '_repair', kind='diagnostic').checkpoint_id
-            write_json_atomic(sub / 'measurement.json', ex.measure() | {'checkpoint': checkpoint})
-        if code is None:
-            raise Blocked('No actionable major silhouette defect for targeted repair')
+            write_json_atomic(sub / 'before_measurement.json', measurement)
+            try:
+                new_code = self.edit(ex, 'silhouette', prompt, self.files + [before_crop, before_full], sub, checkpoint, step=step)
+            except Blocked as exc:
+                if 'bounded technical retries exhausted' not in str(exc):
+                    raise
+                write_json_atomic(sub / 'decision.json', {'retained': False, 'reason': str(exc)})
+                ex.load_checkpoint(checkpoint)
+                continue
+            proposed = ex.save_checkpoint(stage='silhouette', label=region + '_repair', kind='diagnostic').checkpoint_id
+            write_json_atomic(sub / 'measurement.json', ex.measure() | {'checkpoint': proposed})
+            try:
+                after = self.region_renders(ex, sub / 'after')
+                after_crop = region_sheet(after, region, sub / 'after_region.png')
+                after_full = compose_sheet([(p['view'], Path(p['path'])) for p in after], sub / 'after_full.png', tile=320)
+                review = review_region(self, sub / 'regional_qa', region, defects, before_crop, after_crop, before_full, after_full)
+            except (ValueError, OSError) as exc:
+                review = {'verdict': 'NOT_VERIFIED', 'reason': str(exc)}
+            retained = review['verdict'] == 'IMPROVED'
+            write_json_atomic(sub / 'decision.json', {'retained': retained, 'prior': checkpoint, 'proposal': proposed, 'review': review})
+            print(f'Regional QA {region}: {review["verdict"]}', flush=True)
+            if retained:
+                checkpoint, current, code = proposed, after, new_code
+            else:
+                ex.load_checkpoint(checkpoint)
         return code
+
+    def region_renders(self, ex, directory):
+        renders = ex.render(directory, 'region', mode='clay', res=(480, 600), samples=self.samples, face=False)['render']['renders']
+        evidence = [r | {'sha256': sha256_file(Path(r['path']))} for r in renders]
+        verify_render_evidence(evidence, full_body=True)
+        write_json_atomic(directory / 'evidence.json', evidence)
+        return evidence
 
     def review_candidate(self, stage, plan, renders, directory, best, candidate):
         try:
@@ -532,3 +578,16 @@ def production_height(plan):
     if isinstance(height, bool) or not isinstance(height, (int, float)) or not math.isfinite(height) or not .3 <= height <= 4:
         raise Blocked('Producer plan must specify finite target_proportions.height_m in metres')
     return float(height)
+
+
+def regional_inventory(measurement, region):
+    anchors, tokens = {
+        'boots': (('knee_', 'ankle_', 'foot_', 'ground_z'), ('boot', 'shin', 'trouser', 'cuff')),
+        'sleeves': (('shoulder_', 'elbow_', 'wrist_'), ('sleeve', 'glove', 'bolero')),
+        'waist': (('waist', 'hips'), ('belt', 'hip', 'undershirt', 'trouser', 'pouch')),
+        'hair': (('head_center', 'head_top_z', 'neck', 'ear_'), ('hair', 'ear')),
+    }[region]
+    points = {k: v for k, v in measurement.get('anatomy', {}).items() if k.startswith(anchors)}
+    meshes = {m['name']: [m.get('bbox_min'), m.get('bbox_max')] for m in measurement['audit']['meshes']
+              if any(t in m['name'].lower() for t in tokens)}
+    return 'Measured landmarks (world metres): ' + json.dumps(points) + '\nExisting mesh bounds: ' + json.dumps(meshes)

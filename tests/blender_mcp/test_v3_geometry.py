@@ -230,6 +230,33 @@ print('__ORCH_JSON__:' + json.dumps({'fingerprint': bc.scene_fingerprint(scene)}
         assert not result['ok'] and 'out of world bounds' in result['error']
         assert result['scene_unchanged'] and not result['needs_recovery']
         assert result['rollback_fingerprint']['before'] == result['rollback_fingerprint']['restored']
+        ex.util(ex._scene_expr() + '''
+scene.objects['SM_Calibration'].name = 'SM_BaseBody'
+print('__ORCH_JSON__:' + json.dumps({'ok': True}))
+''', label='body_lock_fixture')
+        locked = ex.save_checkpoint(stage='test', label='body_lock')
+        result = ex.execute_producer_script('scene.objects["SM_BaseBody"].location.z += .01', record,
+                                            phase='test', target_height=1.7, protect_body=True,
+                                            rollback_checkpoint_id=locked.checkpoint_id)
+        assert not result['ok'] and 'Protected body' in result['error'] and result['scene_unchanged']
+        fixture = ex.util(ex._scene_expr() + f'''
+from blender_orchestration import base_mesh_ops as bmo
+fixture = bmo.verify_and_load_base_mesh(scene, {source['manifest_path']!r}, {source['object_name']!r}, new_name='SM_StockFixture')
+fitted = bmo.create_fitted_boots(fixture['object'], 'SM_FixtureBoot', shaft_top_z=.44,
+                               cuff_height=.05, integrated_cuff=True)
+stats = bmo.body_structure(fitted['boots'])
+try:
+    bmo.create_fitted_boots(fixture['object'], 'SM_FixtureBoot', shaft_top_z=float('nan'), integrated_cuff=True)
+except ValueError as error:
+    invalid = str(error)
+else:
+    invalid = ''
+print('__ORCH_JSON__:' + json.dumps({{'stats': stats, 'cuff': fitted['cuff_name'], 'invalid': invalid,
+                                       'object_preserved': scene.objects.get('SM_FixtureBoot') is not None}}))
+''', label='stock_boot_fixture')
+        assert fixture['stats']['components'] == 2 and not fixture['stats']['non_manifold_edges']
+        assert fixture['cuff'] is None
+        assert fixture['object_preserved'] and 'must be finite' in fixture['invalid']
     finally:
         ex.close()
         BlenderSessionResetter(project_root=ROOT, runtime_dir=runtime, blender_port=port).reset_for_next_model(
