@@ -13,12 +13,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from blender_orchestration.reference_manifest import load_reference_manifest
 from blender_orchestration.sequential_benchmark import BlenderSessionResetter
-from blender_orchestration.v3.agents import invoke_isolated
+from blender_orchestration.v3.agents import invoke_isolated, verify_agy_models
 from blender_orchestration.v3.executor import BlenderExecutor
 from blender_orchestration.v3.geometry import STRATEGIES
 from blender_orchestration.v3.pipeline import Production
 from blender_orchestration.v3.provenance import (DEFAULT_REVIEWER_MODEL_ID, REQUIRED_PRODUCER_MODEL_ID,
-                                                  validate_model_roles)
+                                                  is_agy_model, validate_model_roles)
 from run_autonomous_harness import verify_registered_models
 
 
@@ -43,6 +43,8 @@ def main():
     source.add_argument('--resume-checkpoint', type=Path)
     source.add_argument('--silhouette-seed-run', type=Path,
                         help='Start a fresh review round from the best failed silhouette of a completed matching run')
+    parser.add_argument('--allow-reviewer-change', action='store_true',
+                        help='Allow --silhouette-seed-run from a run with a different reviewer model ID (preserves producer, goal, references, and geometry checks)')
     args = parser.parse_args()
     if not re.fullmatch(r'[A-Za-z0-9_-]+', args.asset_name) or not 1024 <= args.blender_port <= 65535:
         parser.error('Invalid asset name or Blender port')
@@ -67,8 +69,16 @@ def main():
                                 asset=args.asset_name, port=args.blender_port, geometry_strategy=args.geometry_strategy,
                                  base_mesh_manifest=args.base_mesh_manifest, base_mesh_name=args.base_mesh_name)
         if args.silhouette_seed_run:
-            production.import_silhouette_seed(args.silhouette_seed_run.resolve())
-        verify_registered_models(set(roles.to_dict().values()))
+            production.import_silhouette_seed(
+                args.silhouette_seed_run.resolve(),
+                allow_reviewer_change=args.allow_reviewer_change,
+            )
+        all_models = set(roles.to_dict().values())
+        agy_models = {m for m in all_models if is_agy_model(m)}
+        oc_models = all_models - agy_models
+        verify_agy_models(agy_models)
+        if oc_models:
+            verify_registered_models(oc_models)
         resetter = BlenderSessionResetter(project_root=ROOT, runtime_dir=runtime, blender_port=args.blender_port)
         ex = BlenderExecutor(project_root=ROOT, scene_name='SCENE_' + args.asset_name, run_dir=run,
                              mcp_env={'BLENDER_HOST': '127.0.0.1', 'BLENDER_PORT': str(args.blender_port),

@@ -1,18 +1,20 @@
 import json
 from dataclasses import replace
 from pathlib import Path
+import subprocess
 from unittest.mock import Mock
 
 import pytest
 from PIL import Image
 
 from blender_orchestration.reference_manifest import build_manifest_with_primary, ReferenceManifestError
+from blender_orchestration.v3.agents import detect_gemini_quota_error, invoke_isolated, verify_agy_models
 from blender_orchestration.v3.checkpoints import CheckpointManager, validate_state_against_registry
 from blender_orchestration.v3.correction import CorrectionController
 from blender_orchestration.v3.executor import BlenderExecutor
 from blender_orchestration.v3.pipeline import Production
 from blender_orchestration.v3.provenance import (DEFAULT_REVIEWER_MODEL_ID, REQUIRED_PRODUCER_MODEL_ID,
-    ProvenanceLedger, RoleViolationError, validate_model_roles)
+    ProvenanceLedger, RoleViolationError, is_agy_model, validate_model_roles)
 from blender_orchestration.v3.reviewer import IndependentReviewer, parse_review
 from blender_orchestration.v3.status import StageLedger, StageLedgerError, StageStatus
 
@@ -24,7 +26,8 @@ def roles():
 def test_only_qwen_source_dispatched(tmp_path):
     with pytest.raises(RoleViolationError):
         validate_model_roles(DEFAULT_REVIEWER_MODEL_ID, DEFAULT_REVIEWER_MODEL_ID)
-    assert roles().reviewer == 'openai/gpt-6.2-sol'
+    assert roles().reviewer == 'agy/gemini-4-neon-medium'
+    assert is_agy_model(DEFAULT_REVIEWER_MODEL_ID) and not is_agy_model(REQUIRED_PRODUCER_MODEL_ID)
     for name in (REQUIRED_PRODUCER_MODEL_ID, 'another/qwen-test', 'strata/alias'):
         with pytest.raises(RoleViolationError):
             validate_model_roles(REQUIRED_PRODUCER_MODEL_ID, name)
@@ -152,3 +155,54 @@ def test_resume_pending_review_never_marks_stage_passed(tmp_path):
     file.unlink()
     with pytest.raises(ValueError, match='checkpoint'):
         Production(**options, resume=file)
+
+
+def test_agy_isolated_invocation_quota_and_errors(tmp_path, monkeypatch):
+    img = tmp_path / 'render.png'
+    Image.new('RGB', (16, 16), (120, 40, 40)).save(img)
+    seen = {}
+
+    def fake_run(cmd, *, cwd, capture_output, text, timeout, check):
+        seen['cmd'] = cmd
+        seen['staged'] = sorted(p.name for p in (Path(cwd) / 'attachments').iterdir())
+        payload = {
+            'conversation_id': 'gem-conv-1',
+            'status': 'SUCCESS',
+            'response': '{"stage_score_100": 82, "passed": true}',
+            'usage': {'input_tokens': 120, 'output_tokens': 45, 'thinking_tokens': 10, 'cache_read_tokens': 30},
+        }
+        return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(payload), stderr='')
+
+    monkeypatch.setattr(subprocess, 'run', fake_run)
+    res = invoke_isolated(
+        'agy/gemini-4-neon-medium',
+        'Do not call tools.\nInspect the image.',
+        files=[img],
+        timeout_sec=45,
+        lock_path=tmp_path / 'lock',
+    )
+    assert res['returncode'] == 0 and res['session_id'] == 'gem-conv-1' and res['transport'] == 'agy'
+    assert res['model_id'] == 'agy/gemini-4-neon-medium' and not res['errors']
+    assert res['tokens'] == {'input': 120, 'output': 45, 'reasoning': 10, 'cache': {'read': 30, 'write': 0}}
+    assert '--model' in seen['cmd'] and 'gemini-4-neon-medium' in seen['cmd']
+    assert seen['staged'] == ['01_render.png']
+    assert 'Use ONLY your `read_file` tool' in seen['cmd'][-1]
+
+    def fake_quota(cmd, **kwargs):
+        return subprocess.CompletedProcess(cmd, 1, stdout='{"conversation_id":"x","status":"ERROR","error":"RESOURCE_EXHAUSTED 429 quota"}', stderr='rate_limit')
+
+    monkeypatch.setattr(subprocess, 'run', fake_quota)
+    qres = invoke_isolated('agy/gemini-4-neon-medium', 'review', files=[img], timeout_sec=30, lock_path=tmp_path / 'lock')
+    assert qres['quota_blocked'] and qres['quota_blocked']['quota_exceeded']
+    assert detect_gemini_quota_error(['RESOURCE_EXHAUSTED'], '')['quota_exceeded']
+
+    def fake_timeout(cmd, **kwargs):
+        raise subprocess.TimeoutExpired(cmd, 5, output=b'')
+
+    monkeypatch.setattr(subprocess, 'run', fake_timeout)
+    tres = invoke_isolated('agy/gemini-4-neon-medium', 'review', files=[img], timeout_sec=5, lock_path=tmp_path / 'lock')
+    assert tres['timed_out'] and tres['returncode'] == 124 and any('Timed out' in e for e in tres['errors'])
+
+    verify_agy_models({'agy/gemini-4-neon-medium'}, list_fn=lambda: {'gemini-4-neon-medium'})
+    with pytest.raises(ValueError, match='unavailable'):
+        verify_agy_models({'agy/missing-model'}, list_fn=lambda: {'gemini-4-neon-medium'})

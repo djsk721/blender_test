@@ -1485,7 +1485,7 @@ def create_fitted_boots(
         raise ValueError("Expected MESH body_obj")
     for key, value, low, high in (('shaft_top_z', shaft_top_z, .16, 1.6), ('cuff_height', cuff_height, .015, .20),
                                   ('sole_thickness', sole_thickness, .004, .047), ('clearance_m', clearance_m, .002, .05),
-                                  ('foot_fullness', foot_fullness, 1., 1.35)):
+                                  ('foot_fullness', foot_fullness, .85, 1.35)):
         if type(value) not in {int, float} or not math.isfinite(value) or not low <= value <= high:
             raise ValueError(f'{key} must be finite and in [{low}, {high}] metres')
     col = collection or (body_obj.users_collection[0] if body_obj.users_collection else None)
@@ -1516,19 +1516,26 @@ def create_fitted_boots(
             ry = max(0.5 * (max(ys) - min(ys)) + clearance_m, fallback_ry)
             return cx, cy, rx, ry
 
-        fcx, fcy, frx, fry = _band(0.0, 0.068, 0.048, 0.104)
+        fcx, fcy, frx, fry = _band(0.0, 0.068, 0.044, 0.100)
         frx *= foot_fullness
         fry *= foot_fullness
-        acx, acy, arx, ary = _band(max(0.07, ankle_z_est - 0.025), ankle_z_est + 0.030, 0.046, 0.056)
-        mcx, mcy, mrx, mry = _band(0.5 * (ankle_z_est + shaft_top_z) - 0.025, 0.5 * (ankle_z_est + shaft_top_z) + 0.025, 0.052, 0.060)
-        tcx, tcy, trx, try_ = _band(shaft_top_z - 0.025, shaft_top_z + 0.025, 0.056, 0.064)
+        max_foot_rx = max(0.032, abs(fcx) - 0.008)
+        sole_rx = min(frx * 1.04, max_foot_rx)
+        fore_rx = min(frx * 0.96, max_foot_rx)
+        acx, acy, arx, ary = _band(max(0.07, ankle_z_est - 0.025), ankle_z_est + 0.030, 0.044, 0.054)
+        arx = min(arx, max(0.030, abs(acx) - 0.006))
+        mcx, mcy, mrx, mry = _band(0.5 * (ankle_z_est + shaft_top_z) - 0.025, 0.5 * (ankle_z_est + shaft_top_z) + 0.025, 0.050, 0.058)
+        mrx = min(mrx, max(0.034, abs(mcx) - 0.005))
+        tcx, tcy, trx, try_ = _band(shaft_top_z - 0.025, shaft_top_z + 0.025, 0.054, 0.062)
 
+        instep_z = max(sole_thickness + 0.016, ankle_z_est * 0.58)
         sections = [
-            {"center": (fcx, fcy + 0.002, 0.000), "rx": frx * 1.12, "ry": fry * 1.11, "squash_front": 1.03, "squash_back": 1.08},
-            {"center": (fcx, fcy + 0.002, sole_thickness), "rx": frx * 1.12, "ry": fry * 1.11, "squash_front": 1.03, "squash_back": 1.08},
-            {"center": (fcx, fcy + 0.002, sole_thickness + 0.006), "rx": frx * 1.01, "ry": fry * 0.95, "squash_front": 1.03, "squash_back": 1.08},
-            {"center": (0.5 * (fcx + acx), fcy * 0.50 + acy * 0.50 + 0.004, 0.064), "rx": frx * 1.00, "ry": fry * 0.84, "squash_front": 1.04, "squash_back": 1.08},
-            {"center": (acx, acy + 0.003, ankle_z_est + 0.012), "rx": arx, "ry": ary + 0.004, "squash_front": 1.0, "squash_back": 1.08},
+            {"center": (fcx, fcy + 0.002, 0.000), "rx": sole_rx, "ry": fry * 1.04, "squash_front": 1.00, "squash_back": 1.06},
+            {"center": (fcx, fcy + 0.002, sole_thickness * 0.92), "rx": sole_rx, "ry": fry * 1.04, "squash_front": 1.00, "squash_back": 1.06},
+            {"center": (fcx, fcy + 0.002, sole_thickness), "rx": fore_rx, "ry": fry * 0.98, "squash_front": 1.00, "squash_back": 1.06},
+            {"center": (fcx, fcy + 0.002, sole_thickness + 0.005), "rx": fore_rx * 0.96, "ry": fry * 0.92, "squash_front": 1.02, "squash_back": 1.06},
+            {"center": (0.45 * fcx + 0.55 * acx, 0.45 * fcy + 0.55 * acy + 0.004, instep_z), "rx": min(fore_rx * 0.90, arx * 1.10), "ry": max(ary * 1.08, fry * 0.72), "squash_front": 1.02, "squash_back": 1.06},
+            {"center": (acx, acy + 0.003, ankle_z_est + 0.010), "rx": arx, "ry": ary + 0.003, "squash_front": 1.0, "squash_back": 1.06},
             {"center": (mcx, mcy, 0.5 * (ankle_z_est + shaft_top_z)), "rx": mrx, "ry": mry},
             {"center": (tcx, tcy, shaft_top_z), "rx": trx + 0.004, "ry": try_ + 0.004},
         ]
@@ -1614,15 +1621,19 @@ def create_flared_skirt_from_waist(
     hem_z: float = 0.64,
     top_clearance: float = 0.008,
     flare_radius_add: float = 0.095,
+    flare_y_scale: float = 0.55,
+    front_split_deg: float = 0.0,
     pleat_count: int = 10,
     pleat_amp: float = 0.008,
     thickness_m: float = 0.004,
     collection: Any | None = None,
 ) -> Any:
-    """Loft a single continuous body-conforming A-line pleated tunic skirt from waist down past hips (excluding arms!)."""
+    """Loft a continuous body-conforming A-line waist panel/skirt (optionally front-split and laterally flared)."""
     _require_blender()
     if body_obj is None or body_obj.type != "MESH" or body_obj.data is None:
         raise ValueError("Expected MESH body_obj")
+    flare_y_scale = max(0.10, min(1.20, float(flare_y_scale)))
+    front_split_deg = max(0.0, min(90.0, float(front_split_deg)))
     col = collection or (body_obj.users_collection[0] if body_obj.users_collection else None)
     bt.remove_object_if_exists(name)
 
@@ -1679,12 +1690,13 @@ def create_flared_skirt_from_waist(
     top_rx = wrx + top_clearance
     top_ry = wry + top_clearance
     hem_rx = max(top_rx + 0.035, hrx) + float(flare_radius_add)
-    hem_ry = max(top_ry + 0.025, hry) + float(flare_radius_add) * 0.85
+    hem_ry = max(top_ry + 0.015, hry + 0.008) + float(flare_radius_add) * flare_y_scale
 
     segments = 32
     rings: list[list[tuple[float, float, float]]] = []
     n_rings = 7
     z_top = wz + 0.012
+    split_half = math.radians(front_split_deg * 0.5)
     for r_idx in range(n_rings):
         t = r_idx / (n_rings - 1)  # 0 at snug waist -> 1 at flared hem
         cz = z_top * (1.0 - t) + hem_z_val * t
@@ -1696,21 +1708,33 @@ def create_flared_skirt_from_waist(
         if r_idx >= 2 and r_idx < n_rings - 1:
             hip_w = math.sin(math.pi * t)
             rx = max(rx, hrx + 0.018 * hip_w)
-            ry = max(ry, hry + 0.016 * hip_w)
+            ry = max(ry, hry + 0.014 * flare_y_scale * hip_w)
         ring: list[tuple[float, float, float]] = []
-        for s_idx in range(segments):
-            ang = (2.0 * math.pi * s_idx) / segments
-            pleat = float(pleat_amp) * math.sin(float(pleat_count) * ang) * flare_t
-            px = cx + math.cos(ang) * (rx + pleat)
-            py = cy + math.sin(ang) * (ry + pleat)
-            ring.append((px, py, cz))
+        if front_split_deg > 1.0:
+            # Open circumference starting on character's front-left (+split) around back to front-right (-split)
+            local_split = split_half * (0.20 + 0.80 * t)
+            a_start = -0.5 * math.pi + local_split
+            a_span = 2.0 * math.pi - 2.0 * local_split
+            for s_idx in range(segments):
+                ang = a_start + (a_span * s_idx) / (segments - 1)
+                pleat = float(pleat_amp) * math.sin(float(pleat_count) * ang) * flare_t
+                px = cx + math.cos(ang) * (rx + pleat)
+                py = cy + math.sin(ang) * (ry + pleat)
+                ring.append((px, py, cz))
+        else:
+            for s_idx in range(segments):
+                ang = (2.0 * math.pi * s_idx) / segments
+                pleat = float(pleat_amp) * math.sin(float(pleat_count) * ang) * flare_t
+                px = cx + math.cos(ang) * (rx + pleat)
+                py = cy + math.sin(ang) * (ry + pleat)
+                ring.append((px, py, cz))
         rings.append(ring)
 
     obj = bt.loft_sections(
         name,
         rings,
         segments=segments,
-        closed_u=True,
+        closed_u=(front_split_deg <= 1.0),
         cap_start=False,
         cap_end=False,
         smooth=True,
@@ -1730,13 +1754,15 @@ def create_fitted_waist_belt(
     belt_height: float = 0.052,
     clearance_m: float = 0.013,
     thickness_m: float = 0.007,
+    diagonal_tilt_m: float = 0.0,
     add_buckle: bool = True,
     collection: Any | None = None,
 ) -> dict[str, Any]:
-    """Loft a smooth arm-excluded body-hugging waist belt with optional front beveled buckle."""
+    """Loft a smooth arm-excluded body-hugging waist belt with optional diagonal wrap tilt and buckle."""
     _require_blender()
     if body_obj is None or body_obj.type != "MESH" or body_obj.data is None:
         raise ValueError("Expected MESH body_obj")
+    diagonal_tilt_m = max(-0.08, min(0.08, float(diagonal_tilt_m)))
     col = collection or (body_obj.users_collection[0] if body_obj.users_collection else None)
     bt.remove_object_if_exists(name)
     bt.remove_object_if_exists(f"{name}_Buckle")
@@ -1776,14 +1802,27 @@ def create_fitted_waist_belt(
     half_h = max(0.015, float(belt_height) * 0.5)
     sections = []
     mid_ring = _ring(wz)
+    segments = 32
     for z_t in (wz - half_h, wz, wz + half_h):
         rcx, rcy, rrx, rry = _ring(z_t)
-        sections.append({"center": (rcx, rcy, z_t), "rx": rrx + clearance_m, "ry": rry + clearance_m})
+        if abs(diagonal_tilt_m) > 1e-5:
+            ring_pts = []
+            for s_idx in range(segments):
+                ang = (2.0 * math.pi * s_idx) / segments
+                dz = diagonal_tilt_m * math.cos(ang)
+                ring_pts.append((
+                    rcx + math.cos(ang) * (rrx + clearance_m),
+                    rcy + math.sin(ang) * (rry + clearance_m),
+                    z_t + dz,
+                ))
+            sections.append(ring_pts)
+        else:
+            sections.append({"center": (rcx, rcy, z_t), "rx": rrx + clearance_m, "ry": rry + clearance_m})
 
     belt_obj = bt.loft_sections(
         name,
         sections,
-        segments=32,
+        segments=segments,
         closed_u=True,
         cap_start=False,
         cap_end=False,
@@ -1826,6 +1865,8 @@ def extract_sleeve_from_arm(
     surface_offset_m: float = 0.010,
     thickness_m: float = 0.004,
     cuff_flare: float = 0.008,
+    rim_flare: float = 0.0,
+    end_taper: float = 0.0,
     subsurf: int = 1,
     collection: Any | None = None,
 ) -> Any:
@@ -1837,6 +1878,8 @@ def extract_sleeve_from_arm(
     if side_u not in ("L", "R"):
         raise ValueError("side must be 'L' or 'R'")
     side_sign = 1.0 if side_u == "L" else -1.0
+    rim_flare = max(0.0, min(0.04, float(rim_flare)))
+    end_taper = max(0.0, min(0.02, float(end_taper)))
 
     bt.remove_object_if_exists(name)
     col = collection or (body_obj.users_collection[0] if body_obj.users_collection else None)
@@ -1899,7 +1942,9 @@ def extract_sleeve_from_arm(
         wp = verts_w[vi]
         _, u = _arm_param(wp)
         flare_t = max(0.0, min(1.0, (u - start_frac) / u_span))
-        disp = vnorm[vi] * (surface_offset_m + (flare_t ** 2.2) * cuff_flare)
+        lip = rim_flare * max(0.0, (flare_t - 0.82) / 0.18) if flare_t >= 0.82 else 0.0
+        tuck = end_taper * max(0.0, (flare_t - 0.90) / 0.10) if flare_t >= 0.90 else 0.0
+        disp = vnorm[vi] * (surface_offset_m + (flare_t ** 2.2) * cuff_flare + lip - tuck)
         vmap[vi] = bm.verts.new(wp + disp)
 
     bm.verts.ensure_lookup_table()

@@ -81,6 +81,51 @@ def test_seed_fork_preserves_failure_and_rejects_tamper(tmp_path):
     mismatched = Production(run=tmp_path / 'other', port=19894, **(options | {'roles': replace(options['roles'], reviewer='other/no')}))
     with pytest.raises(ValueError, match='identity mismatch'):
         mismatched.import_silhouette_seed(source.run)
+
+    legacy_source = Production(
+        run=tmp_path / 'legacy_source',
+        port=19896,
+        **(options | {'roles': replace(options['roles'], reviewer='legacy/prev-reviewer')}),
+    )
+    legacy_source.plan_path.parent.mkdir()
+    legacy_source.plan_path.write_text('{"target_proportions": {"height_m": 1.7}}')
+    legacy_source.ledger.start('plan')
+    legacy_source.ledger.record_execution('plan', str(legacy_source.plan_path))
+    legacy_source.ledger.finish('plan', StageStatus.PASS)
+    legacy_source.ledger.start('silhouette')
+    legacy_blend = legacy_source.manager.new_path('silhouette', 'best')
+    legacy_blend.write_bytes(b'BLENDER' + b'z' * 4096)
+    legacy_entry = legacy_source.manager.register(legacy_blend, stage='silhouette', label='best', extra=legacy_source.geometry)
+    legacy_source.manager.attach_review(legacy_entry.checkpoint_id, score=66, critical_defects=0, review_path=None)
+    legacy_source.manager.consider_promotion('silhouette', legacy_entry.checkpoint_id)
+    pending_blend = legacy_source.manager.new_path('silhouette', 'pending')
+    pending_blend.write_bytes(b'BLENDER' + b'y' * 4096)
+    pending_entry = legacy_source.manager.register(pending_blend, stage='silhouette', label='pending', kind='technical', extra=legacy_source.geometry)
+    legacy_source.pending = {'stage': 'silhouette', 'index': 2, 'checkpoint': pending_entry.checkpoint_id, 'renders': []}
+    legacy_source.ledger.finish('silhouette', StageStatus.NOT_VERIFIED, reason='reviewer quota interrupted')
+    legacy_source.persist()
+    (legacy_source.run / 'iteration_report.json').write_text(json.dumps({'status': 'BLOCKED', 'export_approved': False}))
+    ev_img = legacy_source.run / 'evidence_boots.png'
+    Image.new('RGB', (16, 16), (80, 90, 100)).save(ev_img)
+    reg_rev = legacy_source.run / 'candidates/silhouette/01/boots/regional_qa/review.json'
+    reg_rev.parent.mkdir(parents=True)
+    reg_rev.write_text(json.dumps({
+        'verdict': 'REGRESSED',
+        'observed': 'foot sole flared',
+        'next_correction': 'narrow sole',
+        'reviewer_model_id': 'legacy/prev-reviewer',
+        'evidence': [{'path': str(ev_img), 'sha256': hashlib.sha256(ev_img.read_bytes()).hexdigest()}],
+    }))
+    migrated = Production(run=tmp_path / 'migrated', port=19895, **(options | {'roles': replace(options['roles'], reviewer='agy/gemini-4-neon-medium')}))
+    with pytest.raises(ValueError, match='identity mismatch'):
+        migrated.import_silhouette_seed(legacy_source.run)
+    migrated.import_silhouette_seed(legacy_source.run, allow_reviewer_change=True)
+    assert migrated.manager.verify(migrated.seed_checkpoint).sha256 == legacy_entry.sha256
+    seed_meta = json.loads((migrated.run / 'silhouette_seed.json').read_text())
+    assert seed_meta['previous_reviewer_model_id'] == 'legacy/prev-reviewer' and seed_meta['reviewer_changed'] is True
+    handoff = json.loads((migrated.run / 'silhouette_seed_feedback.json').read_text())
+    assert handoff['boots']['verdict'] == 'REGRESSED' and handoff['boots']['source_reviewer_model_id'] == 'legacy/prev-reviewer'
+
     source.plan_path.write_text('{}')
     with pytest.raises(ValueError, match='plan hash mismatch'):
         target.import_silhouette_seed(source.run)
@@ -145,3 +190,57 @@ def test_regional_evidence_and_review_are_not_stage_approval(tmp_path):
     assert regional_verdict('{"verdict":"REGRESSED","observed":["lost width"],"reference_match":"turnaround"}')['observed'] == 'lost width'
     assert regional_verdict(response + '\n```python\npass\n```')['verdict'] == 'NOT_VERIFIED'
     assert not parse_review(response, phase='silhouette', render_views=['side'])['passed']
+
+
+def test_repair_seeded_silhouette_keyword_routing(tmp_path):
+    ref = tmp_path / 'ref.png'
+    Image.new('RGB', (16, 16)).save(ref)
+    prod = Production(
+        run=tmp_path / 'run',
+        root=tmp_path,
+        goal='goal',
+        mode='animated',
+        budget=3,
+        timeout=30,
+        samples=4,
+        invoke=Mock(),
+        roles=ModelRoles(REQUIRED_PRODUCER_MODEL_ID, DEFAULT_REVIEWER_MODEL_ID),
+        manifest=build_manifest_with_primary(tmp_path, ref.name),
+    )
+    seen_regions = []
+
+    class FakeEx:
+        def render(self, out_dir, prefix, **kwargs):
+            out_dir.mkdir(parents=True, exist_ok=True)
+            renders = []
+            for v in ('front', 'three_quarter', 'side', 'rear'):
+                p = out_dir / f'{v}.png'
+                im = Image.new('L', (120, 150), 20)
+                ImageDraw.Draw(im).ellipse((36, 14, 84, 138), fill=220)
+                im.save(p)
+                renders.append({'view': v, 'path': str(p), 'resolution': [120, 150], 'framing': {'valid': True, 'rect': [.2, .08, .8, .94]}})
+            return {'render': {'renders': renders}}
+
+        def measure(self):
+            return {'anatomy': {}, 'audit': {'meshes': []}}
+
+        def load_checkpoint(self, cid):
+            return {'ok': True}
+
+    def fake_edit(ex, stage, prompt, files, sub, checkpoint, step=None):
+        seen_regions.append(sub.name)
+        raise __import__('blender_orchestration.v3.pipeline', fromlist=['Blocked']).Blocked('bounded technical retries exhausted: simulated')
+
+    prod.edit = fake_edit
+    best = {
+        'defects': [
+            {'defect_id': 'D1', 'region': 'silhouette', 'category': 'boot_contour', 'observed': 'ankle shaft broken', 'severity': 'MAJOR'},
+            {'defect_id': 'D2', 'region': 'proportions', 'category': 'sleeve_break', 'observed': 'cuff missing flare', 'severity': 'MAJOR'},
+            {'defect_id': 'D3', 'region': 'silhouette', 'category': 'waist_peplum', 'observed': 'belt hip panels boxy', 'severity': 'MAJOR'},
+            {'defect_id': 'D4', 'region': 'silhouette', 'category': 'rear_hair_mass', 'observed': 'rear hair bulb', 'severity': 'MAJOR'},
+        ]
+    }
+    d = tmp_path / 'cand_01'
+    d.mkdir()
+    prod.repair_seeded_silhouette(FakeEx(), {'target_proportions': {'height_m': 1.7}}, d, 'ckpt_001', Mock(strategy=Mock(value='REMODEL')), best, [])
+    assert seen_regions == ['boots', 'sleeves', 'waist', 'hair']

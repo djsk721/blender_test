@@ -112,15 +112,26 @@ class Production:
         self.reviewer = IndependentReviewer(roles.reviewer, invoke, timeout_sec=timeout)
         self.persist()
 
-    def import_silhouette_seed(self, source):
-        """Copy a failed diagnostic into a new run; copy no visual approval."""
+    def import_silhouette_seed(self, source, *, allow_reviewer_change: bool = False):
+        """Copy a failed/interrupted diagnostic silhouette into a new run; copy no visual approval."""
         state = json.loads((source / 'production_state.json').read_text())
         report = json.loads((source / 'iteration_report.json').read_text())
-        if (report['status'] != 'BLOCKED' or report['export_approved'] or state.get('pending_review')
-                or StageLedger.from_dict(state['ledger']).status('silhouette') != StageStatus.FAIL):
-            raise ValueError('Seed must be a completed run blocked at silhouette')
-        if any(state['identity'].get(k) != v for k, v in self.identity.items() if k != 'blender_port'):
-            raise ValueError('Seed production identity mismatch')
+        sil_status = StageLedger.from_dict(state['ledger']).status('silhouette')
+        if (report['status'] != 'BLOCKED' or report['export_approved']
+                or sil_status not in {StageStatus.FAIL, StageStatus.NOT_VERIFIED}
+                or (sil_status == StageStatus.FAIL and state.get('pending_review'))):
+            raise ValueError('Seed must be a blocked or interrupted run at silhouette')
+        prior_reviewer = (state['identity'].get('models') or {}).get('reviewer')
+        for k, v in self.identity.items():
+            if k == 'blender_port':
+                continue
+            if k == 'models' and allow_reviewer_change:
+                src_models = state['identity'].get('models') or {}
+                if src_models.get('producer') != v.get('producer'):
+                    raise ValueError('Seed producer model identity mismatch')
+                continue
+            if state['identity'].get(k) != v:
+                raise ValueError('Seed production identity mismatch')
         manager = CheckpointManager(source)
         entry = manager.best_reviewed_entry('silhouette')
         if (not entry or entry.extra != self.geometry or state['best_reviewed'].get('silhouette') != entry.checkpoint_id
@@ -139,20 +150,30 @@ class Production:
         copyfile(plan, self.plan_path)
         self.sessions.update(state.get('producer_sessions', []))
         evidence = self.run / 'silhouette_seed.json'
-        write_json_atomic(evidence, {'source_run': str(source), 'checkpoint': entry.to_dict(),
-                                     'plan_sha256': state['plan_sha256'], 'local_checkpoint': self.seed_checkpoint})
+        write_json_atomic(evidence, {
+            'source_run': str(source), 'checkpoint': entry.to_dict(),
+            'plan_sha256': state['plan_sha256'], 'local_checkpoint': self.seed_checkpoint,
+            'previous_reviewer_model_id': prior_reviewer,
+            'reviewer_model_id': self.roles.reviewer,
+            'reviewer_changed': bool(allow_reviewer_change and prior_reviewer != self.roles.reviewer),
+        })
+        accepted_reviewers = {self.roles.reviewer} | ({prior_reviewer} if allow_reviewer_change and prior_reviewer else set())
         handoff = {}
         for region in ('boots', 'sleeves', 'waist', 'hair'):
             paths = sorted(source.glob(f'candidates/silhouette/*/{region}/regional_qa/review.json'), reverse=True)
             for review_path in paths:
                 review = json.loads(review_path.read_text())
-                if review['reviewer_model_id'] != self.roles.reviewer or not review.get('evidence'):
+                if review.get('reviewer_model_id') not in accepted_reviewers or not review.get('evidence'):
                     continue
                 if any(sha256_file(Path(r['path'])) != r['sha256'] for r in review['evidence']):
                     raise ValueError(f'Seed regional review evidence hash mismatch: {review_path}')
                 note = {k: review[k] for k in ('verdict', 'observed', 'next_correction') if review.get(k)}
                 if len(note) > 1:
-                    handoff[region] = note | {'source_review': str(review_path), 'sha256': sha256_file(review_path)}
+                    handoff[region] = note | {
+                        'source_review': str(review_path),
+                        'sha256': sha256_file(review_path),
+                        'source_reviewer_model_id': review.get('reviewer_model_id'),
+                    }
                     break
         if handoff:
             write_json_atomic(self.run / 'silhouette_seed_feedback.json', handoff)
@@ -405,11 +426,21 @@ class Production:
         for defect in best['defects']:
             if defect['severity'] not in {'MAJOR', 'CRITICAL'}:
                 continue
-            key = {'legs': 'boots', 'boots': 'boots', 'arms': 'sleeves', 'sleeves': 'sleeves',
+            region = str(defect.get('region') or '').strip().lower()
+            key = {'legs': 'boots', 'boots': 'boots', 'feet': 'boots',
+                   'arms': 'sleeves', 'sleeves': 'sleeves', 'hands': 'sleeves',
                    'torso': 'waist', 'belt': 'waist', 'costume_top': 'waist', 'costume_bottom': 'waist',
-                   'hair': 'hair', 'head': 'hair', 'ears': 'hair'}.get(defect['region'])
-            if not key and 'hair' in defect['observed'].lower():
-                key = 'hair'
+                   'hair': 'hair', 'head': 'hair', 'ears': 'hair'}.get(region)
+            if not key:
+                cue = f"{defect.get('category', '')} {defect.get('observed', '')}".lower()
+                if any(w in cue for w in ('boot', 'calf', 'shin', 'ankle', 'toe', 'heel', 'foot', 'feet')):
+                    key = 'boots'
+                elif any(w in cue for w in ('sleeve', 'elbow', 'forearm', 'cuff', 'wrist')):
+                    key = 'sleeves'
+                elif any(w in cue for w in ('waist', 'belt', 'hip', 'peplum', 'tab', 'panel', 'sash', 'corset')):
+                    key = 'waist'
+                elif any(w in cue for w in ('hair', 'braid', 'ear', 'lock', 'bang', 'scalp', 'crown')):
+                    key = 'hair'
             if key:
                 batches[key].append(defect)
         if not any(batches.values()):

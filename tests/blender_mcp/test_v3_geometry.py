@@ -268,6 +268,39 @@ print('__ORCH_JSON__:' + json.dumps({'bottom_x': after[lowest].x / before[lowest
     'top_distance': (after[highest] - before[highest]).length, 'count': len(after)}))
 ''', label='generic_taper_fixture')
         assert taper['count'] == 8 and taper['bottom_x'] == pytest.approx(.5) and taper['top_distance'] < 1e-6
+        ext = ex.util(ex._scene_expr() + '''
+rib = bt.sculpt_tapered_ribbon(
+    'SM_VertRibbon',
+    [(0.0, 0.14, 1.40), (0.0, 0.16, 1.15), (0.0, 0.15, 0.85)],
+    [0.24, 0.28, 0.04],
+    [0.04, 0.05, 0.01],
+    up_hint=(0.0, 0.0, 1.0),
+    subsurf=0,
+    collection=bpy.data.collections['COL_Export'],
+)
+rib_vs = [rib.matrix_world @ v.co for v in rib.data.vertices]
+x_span = max(v.x for v in rib_vs) - min(v.x for v in rib_vs)
+y_span = max(v.y for v in rib_vs) - min(v.y for v in rib_vs)
+bt.taper_mesh_bands(rib, [(0.85, 0.5, 0.0, 0.5), (1.40, 1.0, 0.0, 1.0)])
+rib_vs2 = [rib.matrix_world @ v.co for v in rib.data.vertices]
+y_span2 = max(v.y for v in rib_vs2 if v.z < 0.95) - min(v.y for v in rib_vs2 if v.z < 0.95)
+
+from blender_orchestration import base_mesh_ops as bmo
+stock = bpy.data.objects['SM_StockFixture']
+boots_wide = bmo.create_fitted_boots(stock, 'SM_WideBoots', shaft_top_z=0.44, cuff_height=0.05, integrated_cuff=True, foot_fullness=1.35)['boots']
+boot_stats = bmo.body_structure(boots_wide)
+sleeve = bmo.extract_sleeve_from_arm(stock, 'SM_TestSleeve', side='L', start_frac=0.04, end_frac=0.82, rim_flare=0.02, end_taper=0.004)
+belt = bmo.create_fitted_waist_belt(stock, 'SM_TestBelt', diagonal_tilt_m=0.025, add_buckle=False)['belt']
+skirt = bmo.create_flared_skirt_from_waist(stock, 'SM_TestSkirt', flare_y_scale=0.5, front_split_deg=30.0)
+print('__ORCH_JSON__:' + json.dumps({
+    'x_span': x_span, 'y_span': y_span, 'y_span_tapered': y_span2,
+    'boot_components': boot_stats['components'], 'boot_non_manifold': boot_stats['non_manifold_edges'],
+    'sleeve_verts': len(sleeve.data.vertices), 'belt_verts': len(belt.data.vertices), 'skirt_verts': len(skirt.data.vertices),
+}))
+''', label='generic_v32_helpers_fixture')
+        assert ext['x_span'] > ext['y_span'] * 2.5
+        assert ext['boot_components'] == 2 and ext['boot_non_manifold'] == 0
+        assert ext['sleeve_verts'] > 0 and ext['belt_verts'] > 0 and ext['skirt_verts'] > 0
     finally:
         ex.close()
         BlenderSessionResetter(project_root=ROOT, runtime_dir=runtime, blender_port=port).reset_for_next_model(

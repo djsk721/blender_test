@@ -74,14 +74,18 @@ STEP_APIS = {
     'pose': ('bt.deform_mesh_sculpt', 'bmo.pose_arm_for_prop_hold'),
     'hair': ('bt.taper_mesh_bands', 'bt.build_sculpted_hair_sheet', 'bt.sculpt_tapered_ribbon', 'bt.build_interwoven_braid', 'bmo.build_layered_curve_hair'),
     'clothing': ('bt.loft_sections', 'bt.create_tube_along_curve', 'bt.sample_meter_profile', 'bt.create_beveled_panel', 'bmo.extract_garment_from_body',
-                 'bmo.extract_sleeve_from_arm', 'bmo.create_fitted_boots', 'bmo.create_fitted_waist_belt'),
+                 'bmo.extract_sleeve_from_arm', 'bmo.create_fitted_boots', 'bmo.create_fitted_waist_belt', 'bmo.create_flared_skirt_from_waist'),
 }
 API_RETURNS = {
     'bt.build_articulated_arm_chain': 'dict: objects = list of Blender object names; joints = world coordinate mapping',
     'bt.build_stylized_head_base': 'dict: head = Blender object name; objects = list of names; landmarks_world = coordinate mapping',
+    'bt.sculpt_tapered_ribbon': 'crescent-section strip spanning X width and Y thickness along vertical spines when up_hint=(0,0,1) or (0,-1,0)',
     'bmo.apply_semantic_stylization': 'dict: landmarks_after = world coordinate mapping; edits the input object',
-    'bmo.create_fitted_boots': 'dict: boots and cuff are Blender objects; integrated_cuff=True rolls the shaft rim and returns cuff=None. foot_fullness only expands the forefoot/sole envelope to cover toes',
-    'bt.taper_mesh_bands': 'edit in place using (world_z, x_width_multiplier, y_shift_metres); use (z, 1.0, 0.0) at pinned roots or at levels to preserve',
+    'bmo.create_fitted_boots': 'dict: boots and cuff are Blender objects; integrated_cuff=True rolls the shaft rim and returns cuff=None. foot_fullness in [0.85, 1.35] tunes toe/sole contour while clamping inner-leg gap',
+    'bmo.extract_sleeve_from_arm': 'body-hugging arm shell; rim_flare adds an outer cuff break and end_taper tucks the distal edge',
+    'bmo.create_fitted_waist_belt': 'dict: belt and buckle; diagonal_tilt_m tilts the waist wrap vertically across X while staying flush',
+    'bmo.create_flared_skirt_from_waist': 'continuous hip/waist panels; flare_y_scale keeps profile slim while front_split_deg opens a front notch',
+    'bt.taper_mesh_bands': 'edit in place using (world_z, x_width_multiplier, y_shift_metres[, y_depth_multiplier]); use identity at pinned roots',
 }
 
 

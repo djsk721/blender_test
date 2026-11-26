@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import fcntl
 import json
+import re
+import shutil
 import subprocess
 import tempfile
 import time
@@ -21,10 +23,12 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from ..multimodal_qa import parse_opencode_json_events
+from ..multimodal_qa import _extract_json_object, parse_opencode_json_events
 from ..rubric_evaluator import ISOLATED_NO_MCP_OPENCODE_CONFIG, build_isolated_opencode_env, detect_quota_error
+from .provenance import is_agy_model
 
 LOCK_PATH = Path(tempfile.gettempdir()) / "blender_harness_v3_model.lock"
+_ANSI_OR_CTRL_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]|[\r]")
 
 
 def response_failure(raw: dict[str, Any], model_id: str) -> str | None:
@@ -56,8 +60,211 @@ def strata_health(base_url: str = "http://127.0.0.1:8080", timeout: float = 5.0)
         return {"ok": False, "error": str(exc)[:200]}
 
 
+def _agy_leaf_model(model_id: str) -> str:
+    base = str(model_id).partition("#")[0].strip()
+    if "/" in base:
+        return base.split("/", 1)[1].strip()
+    return base
+
+
+def list_agy_models(timeout_sec: int = 30) -> set[str]:
+    """Return available leaf model IDs reported by `agy models`."""
+    res = subprocess.run(["agy", "models"], capture_output=True, text=True, check=True, timeout=timeout_sec)
+    models: set[str] = set()
+    for raw_line in (res.stdout or "").splitlines():
+        clean = _ANSI_OR_CTRL_RE.sub("", raw_line).strip()
+        if not clean or clean.startswith("Fetching "):
+            continue
+        token = clean.split()[0]
+        if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]+", token):
+            models.add(token)
+    return models
+
+
+def verify_agy_models(model_ids: set[str], *, list_fn: Any = None) -> None:
+    """Verify every `agy/` or `gemini/` model ID is currently exposed by `agy models`."""
+    agy_ids = sorted(m for m in model_ids if is_agy_model(m))
+    if not agy_ids:
+        return
+    available = (list_fn or list_agy_models)()
+    missing = [m for m in agy_ids if _agy_leaf_model(m) not in available]
+    if missing:
+        raise ValueError("Gemini (agy) model IDs unavailable: " + ", ".join(missing))
+
+
+def detect_gemini_quota_error(errors: list[str] | None, stderr: str = "") -> dict[str, Any] | None:
+    """Detect OpenCode or Gemini/agy quota and rate-limit failures."""
+    if quota := detect_quota_error(errors):
+        return quota
+    needles = ("resource_exhausted", "quota", "rate_limit", "rate limit", "too many requests", "429")
+    for item in [*(errors or []), stderr]:
+        text = str(item or "").strip()
+        if text and any(n in text.lower() for n in needles):
+            return {
+                "quota_exceeded": True,
+                "resets_in_seconds": None,
+                "resets_at": None,
+                "raw_excerpt": text[:500],
+            }
+    return None
+
+
+def _rewrite_prompt_for_agy_attachments(prompt: str, staged_pairs: list[tuple[str, str]]) -> str:
+    """Stage exact relative paths and replace tool-ban phrasing that blocks `read_file`."""
+    body = str(prompt or "")
+    replacement = (
+        "Use ONLY your `read_file` tool to inspect every staged attachment image below; "
+        "do not call any other tools, shell commands, or MCP servers."
+    )
+    body = body.replace("Do not call tools.", replacement)
+    body = body.replace("Do NOT call any tools, bash, or MCP servers.", replacement)
+    listing = "\n".join(f"- `{rel_path}` (original attachment: `{orig_name}`)" for rel_path, orig_name in staged_pairs)
+    preamble = (
+        "STAGED ATTACHMENTS IN CURRENT WORKSPACE (in exact order referenced below):\n"
+        f"{listing}\n\n"
+        "MANDATORY INSPECTION STEP:\n"
+        "1. Call `read_file` (in parallel) on ALL staged image files listed above before answering.\n"
+        "2. Inspect ONLY those staged attachments. Do NOT run shell commands, do NOT edit files, "
+        "and do NOT invoke any other tools or write Python code.\n"
+        "3. Return ONLY the single valid JSON object requested below.\n\n"
+    )
+    return preamble + body
+
+
+def invoke_agy_isolated(
+    model_id: str,
+    prompt: str,
+    *,
+    files: list[Path] | None = None,
+    timeout_sec: int = 600,
+    title: str = "Harness V3",
+    lock_path: Path = LOCK_PATH,
+) -> dict[str, Any]:
+    """Run an isolated single-turn Gemini session via `agy --print` with staged attachments."""
+    del title  # agy --print uses ephemeral standalone print execution
+    attached: list[str] = []
+    for fp in files or []:
+        rp = Path(fp).resolve()
+        if not rp.is_file():
+            raise ValueError(f"Missing model attachment: {rp}")
+        attached.append(str(rp))
+
+    leaf_model = _agy_leaf_model(model_id)
+    t0 = time.monotonic()
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(lock_path, "a") as lock:
+        deadline = t0 + timeout_sec
+        while True:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    raise TimeoutError("Timed out waiting for the isolated model request lock")
+                time.sleep(0.15)
+        waited = round(time.monotonic() - t0, 3)
+        try:
+            with tempfile.TemporaryDirectory(prefix="agy_v3_") as tmpdir:
+                attach_dir = Path(tmpdir) / "attachments"
+                attach_dir.mkdir(parents=True, exist_ok=True)
+                staged_pairs: list[tuple[str, str]] = []
+                for idx, src in enumerate(attached, 1):
+                    src_p = Path(src)
+                    dst_name = f"{idx:02d}_{src_p.name}"
+                    shutil.copy2(src_p, attach_dir / dst_name)
+                    staged_pairs.append((f"attachments/{dst_name}", src_p.name))
+                full_prompt = _rewrite_prompt_for_agy_attachments(prompt, staged_pairs)
+                cmd = [
+                    "agy",
+                    "--model",
+                    leaf_model,
+                    "--mode",
+                    "plan",
+                    "--output-format",
+                    "json",
+                    "--print-timeout",
+                    f"{int(timeout_sec)}s",
+                    "--print",
+                    full_prompt,
+                ]
+                res = subprocess.run(
+                    cmd,
+                    cwd=tmpdir,
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout_sec + 15,
+                    check=False,
+                )
+            stdout, rc, timed_out, stderr = res.stdout or "", res.returncode, False, res.stderr or ""
+        except subprocess.TimeoutExpired as exc:
+            stdout = exc.stdout.decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+            stderr = exc.stderr.decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
+            rc, timed_out = 124, True
+        finally:
+            fcntl.flock(lock, fcntl.LOCK_UN)
+
+    payload: dict[str, Any] | None = None
+    try:
+        loaded = json.loads(stdout)
+        if isinstance(loaded, dict):
+            payload = loaded
+    except json.JSONDecodeError:
+        payload = _extract_json_object(stdout)
+
+    session_id = str((payload or {}).get("conversation_id") or "")
+    status = str((payload or {}).get("status") or "")
+    text = str((payload or {}).get("response") or "")
+    usage = (payload or {}).get("usage") if isinstance((payload or {}).get("usage"), dict) else {}
+    tokens = {
+        "input": int(usage.get("input_tokens") or 0),
+        "output": int(usage.get("output_tokens") or 0),
+        "reasoning": int(usage.get("thinking_tokens") or 0),
+        "cache": {"read": int(usage.get("cache_read_tokens") or 0), "write": 0},
+    }
+    errors: list[str] = []
+    if timed_out:
+        errors.append(f"Timed out after {timeout_sec}s")
+    if payload is None:
+        errors.append("Invalid or empty agy JSON output")
+    else:
+        if payload.get("error"):
+            errors.append(str(payload["error"]))
+        if status and status != "SUCCESS":
+            errors.append(f"agy status={status}")
+        if not session_id:
+            errors.append("agy response missing conversation_id")
+    if rc != 0 and not errors:
+        errors.append(f"agy exited with rc={rc}")
+
+    return {
+        "returncode": rc,
+        "duration_sec": round(time.monotonic() - t0, 3),
+        "lock_wait_sec": waited,
+        "session_id": session_id,
+        "text": text,
+        "tokens": tokens,
+        "compactions": 0,
+        "errors": errors,
+        "quota_blocked": detect_gemini_quota_error(errors, stderr),
+        "stderr": stderr[-400:],
+        "timed_out": timed_out,
+        "attached_files": attached,
+        "model_id": model_id,
+        "transport": "agy",
+    }
+
+
 def invoke_isolated(model_id: str, prompt: str, *, files: list[Path] | None = None, timeout_sec: int = 600,
                     title: str = "Harness V3", lock_path: Path = LOCK_PATH) -> dict[str, Any]:
+    if is_agy_model(model_id):
+        return invoke_agy_isolated(
+            model_id,
+            prompt,
+            files=files,
+            timeout_sec=timeout_sec,
+            title=title,
+            lock_path=lock_path,
+        )
     cmd = ["opencode", "run", "--standalone", "--archived", "--format", "json", "-m", model_id, "--title", title]
     attached: list[str] = []
     for fp in files or []:

@@ -16,11 +16,20 @@ from pathlib import Path
 from typing import Any
 
 REQUIRED_PRODUCER_MODEL_ID = "strata/sc117-qwen38-abliterated-iq3_s"
-DEFAULT_REVIEWER_MODEL_ID = "openai/gpt-6.2-sol"
+DEFAULT_REVIEWER_MODEL_ID = "agy/gemini-4-neon-medium"
 
 PRODUCER = "producer"
 REVIEWER = "reviewer"
 HARNESS = "harness"
+
+
+def is_agy_model(model_id: str) -> bool:
+    """Return True when ``model_id`` targets Gemini via the ``agy`` CLI transport."""
+    base = _base(model_id)
+    if "/" not in base:
+        return False
+    provider, leaf = base.split("/", 1)
+    return provider in {"agy", "gemini"} and bool(leaf.strip())
 
 
 class RoleViolationError(RuntimeError):

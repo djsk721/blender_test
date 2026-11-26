@@ -391,7 +391,12 @@ def sculpt_tapered_ribbon(
             tan = Vector((0.0, 0.0, -1.0))
 
         if prev_norm is None:
-            ref = hint if abs(tan.dot(hint)) < 0.92 else Vector((1.0, 0.0, 0.0))
+            if abs(tan.dot(hint)) < 0.92:
+                ref = hint
+            elif abs(tan.y) < 0.92:
+                ref = Vector((0.0, 1.0, 0.0))
+            else:
+                ref = Vector((1.0, 0.0, 0.0))
             side = tan.cross(ref).normalized()
             norm = side.cross(tan).normalized()
         else:
@@ -468,36 +473,60 @@ def scale_about_world_anchor(obj, anchor, scale_xyz):
     obj.matrix_world = Matrix.Translation(p) @ Matrix.Diagonal((*scale, 1.0)) @ Matrix.Translation(tuple(-x for x in p)) @ obj.matrix_world
 
 
-def taper_mesh_bands(obj, bands, *, center_x=0.0):
-    """Edit an existing mesh in world space with (z, width_multiplier, depth_shift_m) bands.
+def taper_mesh_bands(obj, bands, *, center_x=0.0, center_y=None):
+    """Edit an existing mesh in world space with width/depth bands.
 
+    Each band may be ``(z, width_mult, y_shift)`` or ``(z, width_mult, y_shift, depth_mult)``.
     Linear interpolation between sorted bands; the first and last values extend beyond the
     table. Use identity bands at pinned roots. Connectivity and vertical placement are unchanged.
     """
     _require_blender()
     if obj.type != 'MESH' or obj.data.shape_keys or not math.isfinite(center_x):
         raise ValueError('Expected mesh without shape keys and a finite world X anchor')
-    rows = sorted(tuple(row) for row in bands)
-    if len(rows) < 2 or any(len(row) != 3 or not all(math.isfinite(x) for x in row) or
-                            not .15 <= row[1] <= 1.5 or abs(row[2]) > .15 for row in rows):
-        raise ValueError('Need two or more (z, width multiplier .15–1.5, depth shift ±.15 m) bands')
+    if center_y is not None and not math.isfinite(center_y):
+        raise ValueError('center_y must be finite when provided')
+    norm_rows = []
+    for raw in bands:
+        tup = tuple(raw)
+        if len(tup) == 3:
+            tup = (*tup, 1.0)
+        elif len(tup) != 4:
+            raise ValueError('Each band must have 3 or 4 numeric entries')
+        if (not all(math.isfinite(x) for x in tup)
+                or not .15 <= tup[1] <= 1.5
+                or abs(tup[2]) > .15
+                or not .20 <= tup[3] <= 1.5):
+            raise ValueError('Need valid bands: (z, width .15–1.5, y_shift ±.15 m[, depth .20–1.5])')
+        norm_rows.append(tup)
+    rows = sorted(norm_rows)
+    if len(rows) < 2:
+        raise ValueError('Need two or more bands')
     if any(b[0] - a[0] < 1e-6 for a, b in zip(rows, rows[1:])):
         raise ValueError('Band heights must be distinct')
     bpy.context.view_layer.update()
     matrix = obj.matrix_world.copy()
     inv = matrix.inverted()
-    for vertex in obj.data.vertices:
-        p = matrix @ vertex.co
+    world_pts = [matrix @ vertex.co for vertex in obj.data.vertices]
+    if center_y is not None:
+        cy = float(center_y)
+    elif any(abs(r[3] - 1.0) > 1e-6 for r in rows) and world_pts:
+        top_z = rows[-1][0]
+        near_top = [p.y for p in world_pts if abs(p.z - top_z) <= 0.08]
+        ys = near_top or [p.y for p in world_pts]
+        cy = sum(ys) / len(ys)
+    else:
+        cy = 0.0
+    for vertex, p in zip(obj.data.vertices, world_pts):
         if p.z <= rows[0][0]:
-            sx, dy = rows[0][1:]
+            sx, dy, sy = rows[0][1:]
         elif p.z >= rows[-1][0]:
-            sx, dy = rows[-1][1:]
+            sx, dy, sy = rows[-1][1:]
         else:
             a, b = next((a, b) for a, b in zip(rows, rows[1:]) if a[0] <= p.z <= b[0])
             f = (p.z - a[0]) / (b[0] - a[0])
-            sx, dy = (a[i] + f * (b[i] - a[i]) for i in (1, 2))
+            sx, dy, sy = (a[i] + f * (b[i] - a[i]) for i in (1, 2, 3))
         p.x = center_x + (p.x - center_x) * sx
-        p.y += dy
+        p.y = cy + (p.y - cy) * sy + dy
         vertex.co = inv @ p
     obj.data.update()
 
