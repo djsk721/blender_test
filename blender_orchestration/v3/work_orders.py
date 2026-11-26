@@ -25,6 +25,7 @@ EXECUTION CONTRACT (harness rules, not design guidance):
 - Never render, save, open or reset files, never add cameras/lights/scenes, never import or download meshes,
   never use network/subprocess. The harness renders and checkpoints after your script.
 - Blender 4.x/5.x API only (no bone.layers, no use_auto_smooth, use Matrix.decompose()).
+- For spatial queries use `from mathutils.kdtree import KDTree` (never `from mathutils import KDTree`); prefer supplied Stage API helpers.
 - No top-level return. Use normal imports, never __import__. When calling make_pbr_material,
   the color parameter is `base_color`, never `color`. A join invalidates its consumed source objects.
 - Optionally define LANDMARKS = {"name": (x, y, z), ...} for the key points you used (reported back to you).
@@ -61,6 +62,7 @@ or replace them when the reviewer reports a structural mismatch):
 """
 
 SILHOUETTE_STEPS = {
+    'proportions': 'Adjust whole-character proportions (head-to-body ratio, neck length, leg elongation, total height) coherently across SM_BaseBody and fitted meshes via bmo.reproportion_character_assembly without breaking the A-pose or detaching garments.',
     'body': 'Build only the grounded connected anatomical blockout with a rough head and limbs in a neutral A-pose. Match your reference-derived heights and widths. No hair, props or clothing yet; do not add facial detail.',
     'head': 'Shape the head/jaw and ear outline to your plan. Seat the eyes on the anterior surface; do not add a second set or leave imported eye meshes elsewhere. Do not reshape the rest of the body. Do not bisect a full body to create a head if a head outline already exists; refine the existing head or its local vertices.',
     'pose': 'Verify the neutral A-pose and align shoulder, elbow, wrist, knee and ankle joints. If already correct, keep the existing pose. Do not build hair or clothing.',
@@ -69,6 +71,7 @@ SILHOUETTE_STEPS = {
 }
 
 STEP_APIS = {
+    'proportions': ('bmo.reproportion_character_assembly', 'bmo.inspect_anatomical_regions'),
     'body': ('bt.loft_sections', 'bt.build_articulated_arm_chain', 'bt.join_objects', 'bmo.apply_semantic_stylization'),
     'head': ('bt.build_stylized_head_base', 'bt.deform_mesh_sculpt', 'bt.sculpt_tapered_ribbon', 'bmo.style_face_features'),
     'pose': ('bt.deform_mesh_sculpt', 'bmo.pose_arm_for_prop_hold'),
@@ -77,6 +80,7 @@ STEP_APIS = {
                  'bmo.extract_sleeve_from_arm', 'bmo.create_fitted_boots', 'bmo.create_fitted_waist_belt', 'bmo.create_flared_skirt_from_waist'),
 }
 API_RETURNS = {
+    'bmo.reproportion_character_assembly': 'dict: after_height_m, head_height_m, heads_tall, scale_factor, companions_updated; updates SM_BaseBody + fitted meshes together',
     'bt.build_articulated_arm_chain': 'dict: objects = list of Blender object names; joints = world coordinate mapping',
     'bt.build_stylized_head_base': 'dict: head = Blender object name; objects = list of names; landmarks_world = coordinate mapping',
     'bt.sculpt_tapered_ribbon': 'crescent-section strip spanning X width and Y thickness along vertical spines when up_hint=(0,0,1) or (0,-1,0)',
@@ -101,7 +105,8 @@ def silhouette_step_order(step, goal, plan, inventory, reference_lines, *, base_
         args = [p.replace(annotation=inspect.Parameter.empty) for p in sig.parameters.values()]
         line = f'{api}{sig.replace(parameters=args, return_annotation=inspect.Signature.empty)}'
         signatures.append(line + (' -> ' + API_RETURNS[api] if api in API_RETURNS else ''))
-    keys = {'body': ['structural_geometry'], 'head': ['face_landmarks'], 'pose': [],
+    keys = {'proportions': ['target_proportions', 'structural_geometry'],
+            'body': ['structural_geometry'], 'head': ['face_landmarks'], 'pose': [],
             'hair': ['hair_masses'], 'clothing': ['costume_layers', 'accessories']}[step]
     return '\n'.join([
         f'You are the sole asset producer. Silhouette substep: {step}. {SILHOUETTE_STEPS[step]}',

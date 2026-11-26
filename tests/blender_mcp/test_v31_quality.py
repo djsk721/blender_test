@@ -227,13 +227,14 @@ def test_repair_seeded_silhouette_keyword_routing(tmp_path):
         def load_checkpoint(self, cid):
             return {'ok': True}
 
-    def fake_edit(ex, stage, prompt, files, sub, checkpoint, step=None):
-        seen_regions.append(sub.name)
+    def fake_edit(ex, stage, prompt, files, sub, checkpoint, step=None, protect_body=None):
+        seen_regions.append((sub.name, protect_body))
         raise __import__('blender_orchestration.v3.pipeline', fromlist=['Blocked']).Blocked('bounded technical retries exhausted: simulated')
 
     prod.edit = fake_edit
     best = {
         'defects': [
+            {'defect_id': 'D0', 'region': 'proportions', 'category': 'proportion_deviation', 'observed': 'head-to-body ratio 5.4 heads, legs shortened', 'severity': 'CRITICAL'},
             {'defect_id': 'D1', 'region': 'silhouette', 'category': 'boot_contour', 'observed': 'ankle shaft broken', 'severity': 'MAJOR'},
             {'defect_id': 'D2', 'region': 'proportions', 'category': 'sleeve_break', 'observed': 'cuff missing flare', 'severity': 'MAJOR'},
             {'defect_id': 'D3', 'region': 'silhouette', 'category': 'waist_peplum', 'observed': 'belt hip panels boxy', 'severity': 'MAJOR'},
@@ -243,4 +244,13 @@ def test_repair_seeded_silhouette_keyword_routing(tmp_path):
     d = tmp_path / 'cand_01'
     d.mkdir()
     prod.repair_seeded_silhouette(FakeEx(), {'target_proportions': {'height_m': 1.7}}, d, 'ckpt_001', Mock(strategy=Mock(value='REMODEL')), best, [])
-    assert seen_regions == ['boots', 'sleeves', 'waist', 'hair']
+    assert seen_regions == [('proportions', False), ('boots', True), ('sleeves', True), ('waist', True), ('hair', True)]
+    prop_sheet = region_sheet(
+        [{'view': v, 'path': str(d / 'before' / f'{v}.png'), 'resolution': [120, 150],
+          'framing': {'valid': True, 'rect': [.2, .08, .8, .94]},
+          'sha256': hashlib.sha256((d / 'before' / f'{v}.png').read_bytes()).hexdigest()}
+         for v in ('front', 'three_quarter', 'side', 'rear')],
+        'proportions',
+        tmp_path / 'prop_crop.png',
+    )
+    assert prop_sheet.is_file()

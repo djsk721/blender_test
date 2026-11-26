@@ -159,7 +159,7 @@ class Production:
         })
         accepted_reviewers = {self.roles.reviewer} | ({prior_reviewer} if allow_reviewer_change and prior_reviewer else set())
         handoff = {}
-        for region in ('boots', 'sleeves', 'waist', 'hair'):
+        for region in ('proportions', 'boots', 'sleeves', 'waist', 'hair'):
             paths = sorted(source.glob(f'candidates/silhouette/*/{region}/regional_qa/review.json'), reverse=True)
             for review_path in paths:
                 review = json.loads(review_path.read_text())
@@ -246,7 +246,7 @@ class Production:
         self.ledger.record_execution('plan', str(d / 'producer_plan' / 'response.json'))
         return plan
 
-    def edit(self, ex, stage, prompt, files, parent, rollback, *, step=None):
+    def edit(self, ex, stage, prompt, files, parent, rollback, *, step=None, protect_body=None):
         original = ('Keep the complete Python response under 140 lines. Use reusable functions and compact data; '
                     'omit explanatory comments. Finish the closing code fence. Deliver the scoped stage, not later stages.\n\n'
                     'Use explicit keyword arguments and named dictionary fields for toolkit data. Avoid variable-length '
@@ -265,7 +265,7 @@ class Production:
                 (directory / 'asset.py').write_text(code, encoding='utf-8')
                 result = ex.execute_producer_script(code, record, phase=f'{stage}_{step}' if step else stage,
                     rollback_checkpoint_id=rollback, target_height=self.target_height,
-                    protect_body=bool(self.seed_checkpoint and self.base_source and step))
+                    protect_body=(bool(self.seed_checkpoint and self.base_source and step) if protect_body is None else protect_body))
                 write_json_atomic(directory / 'mcp.json', result | {'provenance': record.to_dict()})
                 if result.get('ok') and (result.get('audit') or {}).get('mesh_count'):
                     write_json_atomic(directory / 'skill_evidence.json', {
@@ -299,7 +299,7 @@ class Production:
     def build_silhouette(self, ex, plan, directory):
         checkpoint, code = None, None
         landmarks = {}
-        for step in SILHOUETTE_STEPS:
+        for step in ('body', 'head', 'pose', 'hair', 'clothing'):
             d = directory / step
             d.mkdir()
             measurement = ex.measure() if checkpoint else {}
@@ -422,7 +422,7 @@ class Production:
         raise Blocked(f'{stage}: mandatory review gate did not pass')
 
     def repair_seeded_silhouette(self, ex, plan, directory, checkpoint, decision, best, images):
-        batches = {'boots': [], 'sleeves': [], 'waist': [], 'hair': []}
+        batches = {'proportions': [], 'boots': [], 'sleeves': [], 'waist': [], 'hair': []}
         for defect in best['defects']:
             if defect['severity'] not in {'MAJOR', 'CRITICAL'}:
                 continue
@@ -433,7 +433,10 @@ class Production:
                    'hair': 'hair', 'head': 'hair', 'ears': 'hair'}.get(region)
             if not key:
                 cue = f"{defect.get('category', '')} {defect.get('observed', '')}".lower()
-                if any(w in cue for w in ('boot', 'calf', 'shin', 'ankle', 'toe', 'heel', 'foot', 'feet')):
+                if any(w in cue for w in ('proportion', 'head-to-body', 'heads tall', 'heads-tall', 'head size', 'head scale',
+                                          'leg length', 'leg-to-torso', 'short legs', 'shortened leg', 'stature')):
+                    key = 'proportions'
+                elif any(w in cue for w in ('boot', 'calf', 'shin', 'ankle', 'toe', 'heel', 'foot', 'feet')):
                     key = 'boots'
                 elif any(w in cue for w in ('sleeve', 'elbow', 'forearm', 'cuff', 'wrist')):
                     key = 'sleeves'
@@ -441,6 +444,8 @@ class Production:
                     key = 'waist'
                 elif any(w in cue for w in ('hair', 'braid', 'ear', 'lock', 'bang', 'scalp', 'crown')):
                     key = 'hair'
+                elif region in {'proportions', 'proportion', 'scale'}:
+                    key = 'proportions'
             if key:
                 batches[key].append(defect)
         if not any(batches.values()):
@@ -450,7 +455,7 @@ class Production:
         for region, defects in batches.items():
             if not defects:
                 continue
-            step = 'hair' if region == 'hair' else 'clothing'
+            step = 'proportions' if region == 'proportions' else ('hair' if region == 'hair' else 'clothing')
             sub = directory / region
             sub.mkdir()
             measurement = ex.measure()
@@ -458,9 +463,14 @@ class Production:
             before_crop = region_sheet(current, region, sub / 'before_region.png')
             before_full = compose_sheet([(p['view'], Path(p['path'])) for p in current], sub / 'before_full.png', tile=320)
             prompt = silhouette_step_order(step, self.goal, plan, inventory, self.lines, base_mesh=bool(self.base_source), repair=True)
+            scope_note = (
+                'Rescale SM_BaseBody and fitted meshes coherently via bmo.reproportion_character_assembly while preserving the A-pose and alignment. Do not rebuild garments or hair. '
+                if region == 'proportions' else
+                'Keep the anatomy, pose and all unrelated meshes. Remove obsolete overlapping pieces in the same region. '
+            )
             prompt += (f'\nSole target: {region}. Correction strategy: {decision.strategy.value}. '
                        'The two last images show the current crop and current full turnaround. Inspect them before selecting any dimensions. '
-                       'Keep the anatomy, pose and all unrelated meshes. Remove obsolete overlapping pieces in the same region. '
+                       + scope_note +
                        'Return the smallest complete edit. Use the supplied helpers, not invented BMesh or VertexGroup APIs.')
             prompt += '\nIndependently verified defects to correct without regressing other parts:\n' + json.dumps(defects[:4])[:5200]
             prior = sorted(directory.parent.glob(f'*/{region}/regional_qa/review.json'))
@@ -475,7 +485,8 @@ class Production:
             prompt += self.base_context
             write_json_atomic(sub / 'before_measurement.json', measurement)
             try:
-                new_code = self.edit(ex, 'silhouette', prompt, self.files + [before_crop, before_full], sub, checkpoint, step=step)
+                new_code = self.edit(ex, 'silhouette', prompt, self.files + [before_crop, before_full], sub, checkpoint,
+                                     step=step, protect_body=(region != 'proportions'))
             except Blocked as exc:
                 if 'bounded technical retries exhausted' not in str(exc):
                     raise
@@ -632,6 +643,14 @@ def production_height(plan):
 
 
 def regional_inventory(measurement, region):
+    if region == 'proportions':
+        anchors = ('ground_z', 'ankle_', 'knee_', 'hips', 'waist', 'shoulder_', 'neck', 'chin', 'head_center', 'head_top_z', 'height_m')
+        points = {k: v for k, v in measurement.get('anatomy', {}).items() if k.startswith(anchors)}
+        props = {k: measurement.get(k) for k in ('proportions', 'head') if measurement.get(k)}
+        meshes = {m['name']: [m.get('bbox_min'), m.get('bbox_max')] for m in measurement['audit']['meshes']}
+        return ('Measured proportions: ' + json.dumps(props)
+                + '\nMeasured landmarks (world metres): ' + json.dumps(points)
+                + '\nExisting mesh bounds: ' + json.dumps(meshes))
     anchors, tokens = {
         'boots': (('knee_', 'ankle_', 'foot_', 'ground_z'), ('boot', 'shin', 'trouser', 'cuff')),
         'sleeves': (('shoulder_', 'elbow_', 'wrist_'), ('sleeve', 'glove', 'bolero')),
@@ -641,4 +660,7 @@ def regional_inventory(measurement, region):
     points = {k: v for k, v in measurement.get('anatomy', {}).items() if k.startswith(anchors)}
     meshes = {m['name']: [m.get('bbox_min'), m.get('bbox_max')] for m in measurement['audit']['meshes']
               if any(t in m['name'].lower() for t in tokens)}
-    return 'Measured landmarks (world metres): ' + json.dumps(points) + '\nExisting mesh bounds: ' + json.dumps(meshes)
+    out = 'Measured landmarks (world metres): ' + json.dumps(points) + '\nExisting mesh bounds: ' + json.dumps(meshes)
+    if region == 'hair' and measurement.get('head'):
+        out += '\nHead bounds: ' + json.dumps(measurement['head'])
+    return out

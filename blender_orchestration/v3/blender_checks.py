@@ -318,6 +318,9 @@ def face_report(scene: Any) -> dict[str, Any]:
         if ctr[1] > hc[1]:
             findings.append({"code": "REVERSED_FACE", "object": e.name, "severity": "CRITICAL",
                              "detail": f"eye centre y={ctr[1]:.3f} is behind head centre y={hc[1]:.3f}; front is -Y"})
+        if ctr[2] < hmn[2] - 0.02 or ctr[2] > hmx[2] + 0.02:
+            findings.append({"code": "EMBEDDED_EYE", "object": e.name, "severity": "CRITICAL",
+                             "detail": f"eye centre z={ctr[2]:.3f} lies outside head z=[{hmn[2]:.3f}, {hmx[2]:.3f}]"})
         if surface_y is not None:
             if mn[1] > surface_y + 0.004:
                 findings.append({"code": "EMBEDDED_EYE", "object": e.name, "severity": "MAJOR",

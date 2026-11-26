@@ -292,15 +292,26 @@ boot_stats = bmo.body_structure(boots_wide)
 sleeve = bmo.extract_sleeve_from_arm(stock, 'SM_TestSleeve', side='L', start_frac=0.04, end_frac=0.82, rim_flare=0.02, end_taper=0.004)
 belt = bmo.create_fitted_waist_belt(stock, 'SM_TestBelt', diagonal_tilt_m=0.025, add_buckle=False)['belt']
 skirt = bmo.create_flared_skirt_from_waist(stock, 'SM_TestSkirt', flare_y_scale=0.5, front_split_deg=30.0)
+reprop = bmo.reproportion_character_assembly(
+    stock,
+    [boots_wide, sleeve, belt, skirt],
+    target_height_m=1.70,
+    head_scale=-0.20,
+    neck_length=0.15,
+    leg_length=0.14,
+)
 print('__ORCH_JSON__:' + json.dumps({
     'x_span': x_span, 'y_span': y_span, 'y_span_tapered': y_span2,
     'boot_components': boot_stats['components'], 'boot_non_manifold': boot_stats['non_manifold_edges'],
     'sleeve_verts': len(sleeve.data.vertices), 'belt_verts': len(belt.data.vertices), 'skirt_verts': len(skirt.data.vertices),
+    'reprop_height': reprop['after_height_m'], 'reprop_heads': reprop['heads_tall'], 'reprop_companions': len(reprop['companions_updated']),
 }))
 ''', label='generic_v32_helpers_fixture')
         assert ext['x_span'] > ext['y_span'] * 2.5
         assert ext['boot_components'] == 2 and ext['boot_non_manifold'] == 0
         assert ext['sleeve_verts'] > 0 and ext['belt_verts'] > 0 and ext['skirt_verts'] > 0
+        assert ext['reprop_height'] == pytest.approx(1.70, abs=0.02)
+        assert ext['reprop_heads'] > 6.0 and ext['reprop_companions'] == 4
     finally:
         ex.close()
         BlenderSessionResetter(project_root=ROOT, runtime_dir=runtime, blender_port=port).reset_for_next_model(
