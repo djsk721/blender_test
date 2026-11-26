@@ -1,0 +1,68 @@
+import hashlib
+
+import pytest
+from PIL import Image, ImageDraw
+
+from blender_orchestration.base_mesh_ops import validate_stylization_controls
+from blender_orchestration.blender_toolkit import sample_meter_profile
+from blender_orchestration.v3.blender_checks import check_world_boxes
+from blender_orchestration.v3.pipeline import Blocked, production_height
+from blender_orchestration.v3.reviewer import verify_render_evidence
+from blender_orchestration.v3.script_validator import validate_blender_script
+from blender_orchestration.v3.work_orders import silhouette_step_order
+
+
+def test_baseline_failures_are_technical_not_visual():
+    boxes = {'SM_Body': ([-.35, -.15, 0], [.35, .15, 1.7])}
+    assert check_world_boxes(boxes, height=1.7)['ok']
+    for part in [([-.1, -.1, 4.4068], [.1, .12, 5.1938]),
+                 ([-160.7629, -18.5471, -17.5245], [10.3036, 18.5551, 19.5645]),
+                 ([-.1, -.1, 1.85], [.1, .1, 1.89]), ([float('nan'), 0, 0], [1, 1, 1])]:
+        assert not check_world_boxes(boxes | {'bad': part}, height=1.7)['ok']
+
+
+def test_descending_limb_samples_never_extrapolate():
+    rows = [(1.2, .24, -.02, .07), (.8, .31, 0., .04)]
+    assert sample_meter_profile(rows, 1.) == pytest.approx((.275, -.01, .055))
+    assert sample_meter_profile(rows, -.5) == rows[1][1:]
+    with pytest.raises(ValueError, match='distinct'):
+        sample_meter_profile([rows[0], rows[0]], 1.)
+
+
+def test_toolkit_arguments_and_scope_checked():
+    assert validate_blender_script('bt.make_pbr_material("MAT", base_color="#aaaaaa")').ok
+    assert not validate_blender_script('bt.make_pbr_material("MAT", color="#aaaaaa")').ok
+    assert not validate_blender_script('bmo.no_such_helper()').ok
+    validate_stylization_controls({'head_scale': -.1})
+    with pytest.raises(ValueError, match='Unknown'):
+        validate_stylization_controls({'head': -.1})
+    with pytest.raises(ValueError, match='finite signed delta'):
+        validate_stylization_controls({'head_scale': float('nan')})
+    text = silhouette_step_order('hair', 'goal', {}, 'measurements', ['ref'], base_mesh=False)
+    assert 'bt.build_sculpted_hair_sheet(' in text and 'bmo.' not in text and 'bt.create_fitted_boots' not in text
+    assert 'measurements' in text
+    assert production_height({'target_proportions': {'height_m': 1.7}}) == 1.7
+    with pytest.raises(Blocked):
+        production_height({'target_proportions': {'height_m': float('inf')}})
+
+
+def test_render_evidence_rejects_blank_bad_framing_and_tamper(tmp_path):
+    picture = tmp_path / 'figure.png'
+
+    def packet(valid=True):
+        return [dict(path=str(picture), view=v, resolution=[120, 150], framing={'valid': valid},
+                     sha256=hashlib.sha256(picture.read_bytes()).hexdigest()) for v in ('front', 'three_quarter', 'side', 'rear')]
+
+    image = Image.new('L', (120, 150), 20)
+    image.save(picture)
+    with pytest.raises(ValueError, match='Blank'):
+        verify_render_evidence(packet(), full_body=True)
+    ImageDraw.Draw(image).ellipse((36, 14, 84, 138), fill=220)
+    image.save(picture)
+    evidence = packet()
+    verify_render_evidence(evidence, full_body=True)
+    with pytest.raises(ValueError, match='framing'):
+        verify_render_evidence(packet(False), full_body=True)
+    picture.write_bytes(b'tampered')
+    with pytest.raises(ValueError, match='hash mismatch'):
+        verify_render_evidence(evidence, full_body=True)

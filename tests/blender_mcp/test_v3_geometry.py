@@ -213,6 +213,23 @@ def test_live_exact_mesh_selection(tmp_path, monkeypatch):
         with pytest.raises(MCPAdapterError, match='not a nonempty polygon mesh'):
             ex.inspect_base_mesh(source | {'object_name': 'stylized_body_female'})
         assert ex.init_scene()['audit']['mesh_count'] == 0
+        # Generic validator fixture only: mutate an anonymous calibration cube, never production geometry.
+        ex.util(ex._scene_expr() + '''
+bpy.ops.mesh.primitive_cube_add(size=1.7, location=(0, 0, .85))
+cube = bpy.context.object
+cube.name = 'SM_Calibration'
+bt.link_to_collection(cube, bpy.data.collections['COL_Export'])
+print('__ORCH_JSON__:' + json.dumps({'fingerprint': bc.scene_fingerprint(scene)}))
+''', label='calibration_fixture')
+        saved = ex.save_checkpoint(stage='test', label='rollback')
+        record = Mock(record_id='generic-fixture')
+        ex.ledger = Mock(geometry={})  # the production provenance enforcement is tested separately
+        script = 'obj = bpy.data.objects["SM_Calibration"]\nobj.data.vertices[0].co.x += .1\nobj.location.z += 4'
+        result = ex.execute_producer_script(script, record, phase='test', target_height=1.7,
+                                            rollback_checkpoint_id=saved.checkpoint_id)
+        assert not result['ok'] and 'out of world bounds' in result['error']
+        assert result['scene_unchanged'] and not result['needs_recovery']
+        assert result['rollback_fingerprint']['before'] == result['rollback_fingerprint']['restored']
     finally:
         ex.close()
         BlenderSessionResetter(project_root=ROOT, runtime_dir=runtime, blender_port=port).reset_for_next_model(

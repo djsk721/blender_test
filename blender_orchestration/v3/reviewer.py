@@ -80,6 +80,29 @@ def compose_sheet(images: list[tuple[str, Path]], out_path: Path, *, tile: int =
     return out_path
 
 
+def verify_render_evidence(renders, *, full_body=False):
+    """Reject missing, altered, uniform and badly framed technical evidence before model scoring."""
+    from PIL import Image, ImageStat
+
+    views = [r.get('view') for r in renders]
+    if not views or len(set(views)) != len(views):
+        raise ValueError('Absent or duplicate render views')
+    if full_body and not {'front', 'three_quarter', 'side', 'rear'} <= set(views):
+        raise ValueError('Missing required four-view turnaround')
+    for r in renders:
+        path = Path(r['path'])
+        if r.get('sha256') != _sha(path):
+            raise ValueError(f'Render hash mismatch: {path}')
+        if full_body and r['view'] in {'front', 'three_quarter', 'side', 'rear'} and not r.get('framing', {}).get('valid'):
+            raise ValueError(f'Invalid figure framing for {r["view"]}: {r.get("framing")}')
+        with Image.open(path) as image:
+            image.load()
+            if image.format != 'PNG' or list(image.size) != r.get('resolution'):
+                raise ValueError(f'Unexpected render format or dimensions: {path}')
+            if ImageStat.Stat(image.convert('L').resize((96, 96))).stddev[0] < 4:
+                raise ValueError(f'Blank or low-contrast render: {path}')
+
+
 def build_review_prompt(*, phase: str, goal_excerpt: str, plan_excerpt: str, render_names: list[str],
                         reference_lines: list[str], prior_summary: str | None, base_mesh: bool = False) -> str:
     regions = ", ".join(PHASE_REGIONS.get(phase, list(REGION_PRIORITY)))

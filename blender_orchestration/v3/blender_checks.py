@@ -7,11 +7,15 @@ states: export meshes are named ``SM_<Region>_<Part>`` (e.g. ``SM_Head``, ``SM_E
 
 from __future__ import annotations
 
+import hashlib
+import math
 import re
+import struct
 from typing import Any
 
 try:  # pragma: no cover - only available inside Blender
     import bpy
+    import bmesh
     from mathutils import Matrix, Vector
     from mathutils.bvhtree import BVHTree
 except Exception:  # pragma: no cover
@@ -60,6 +64,112 @@ def snapshot(scene: Any) -> dict[str, Any]:
         tris += sum(max(0, len(p.vertices) - 2) for p in o.data.polygons)
     return {"objects": sorted(o.name for o in scene.objects), "export_meshes": sorted(o.name for o in meshes),
             "export_triangles_base": tris}
+
+
+def scene_fingerprint(scene: Any) -> str:
+    """Hash source mesh connectivity, transforms, and morph state, not transient camera/studio state."""
+    bpy.context.view_layer.update()
+    digest = hashlib.sha256()
+    for obj in sorted(scene.objects, key=lambda o: o.name):
+        if any(c.name == 'COL_Studio' for c in obj.users_collection):
+            continue
+        digest.update(repr((obj.name, obj.type, obj.parent.name if obj.parent else None,
+                            obj.hide_render, sorted(c.name for c in obj.users_collection),
+                            [round(x, 7) for row in obj.matrix_world for x in row])).encode())
+        if obj.type != 'MESH':
+            continue
+        mesh = obj.data
+        digest.update(struct.pack('<III', len(mesh.vertices), len(mesh.edges), len(mesh.polygons)))
+        for v in mesh.vertices:
+            digest.update(struct.pack('<3f', *v.co))
+        for edge in mesh.edges:
+            digest.update(struct.pack('<2I', *edge.vertices))
+        for face in mesh.polygons:
+            digest.update(struct.pack(f'<{len(face.vertices) + 1}I', len(face.vertices), *face.vertices))
+        if mesh.shape_keys:
+            for key in mesh.shape_keys.key_blocks:
+                digest.update(repr((key.name, round(key.value, 7))).encode())
+                for v in key.data:
+                    digest.update(struct.pack('<3f', *v.co))
+    return digest.hexdigest()
+
+
+def check_world_boxes(boxes, *, height, previous_height=None):
+    """Check finite, grounded, meter-scale geometry and isolated bounds clusters."""
+    if not boxes:
+        return {'ok': False, 'problems': ['No visible export meshes'], 'height_m': None}
+    low = [min(box[0][i] for box in boxes.values()) for i in range(3)]
+    high = [max(box[1][i] for box in boxes.values()) for i in range(3)]
+    span = [high[i] - low[i] for i in range(3)]
+    problems = []
+    for name, (a, b) in boxes.items():
+        if any(not math.isfinite(t) for t in [*a, *b]):
+            problems.append(f'{name} has non-finite world coordinates')
+        elif max(abs(t) for t in (a[0], b[0], a[1], b[1])) > 1.25 * height or a[2] < -.12 * height or b[2] > 1.25 * height:
+            problems.append(f'{name} out of world bounds: {a} to {b}')
+    if not .75 * height <= span[2] <= 1.22 * height or abs(low[2]) > .10 * height:
+        problems.append(f'Unnormalized assembly: height {span[2]:.3f} m, floor {low[2]:.3f} m; target {height:.3f} m')
+    if previous_height and abs(span[2] - previous_height) > .18 * height:
+        problems.append(f'Unexpected height change: {previous_height:.3f} to {span[2]:.3f} m')
+    if not problems:
+        def near(a, b):
+            return sum(max(0, a[0][i]-b[1][i], b[0][i]-a[1][i]) ** 2 for i in range(3)) <= (.045 * height) ** 2
+        anchor = max(boxes, key=lambda n: boxes[n][1][2] - boxes[n][0][2])
+        unseen = set(boxes) - {anchor}
+        todo = [anchor]
+        while todo:
+            neighbors = {n for n in unseen if near(boxes[todo[-1]], boxes[n])}
+            todo.pop()
+            todo.extend(neighbors)
+            unseen -= neighbors
+        if unseen:
+            problems.append('Detached mesh bounds: ' + ', '.join(sorted(unseen)[:12]))
+    return {'ok': not problems, 'problems': problems, 'height_m': round(span[2], 5), 'bounds': [low, high]}
+
+
+def world_health(scene, height, previous_height=None):
+    bpy.context.view_layer.update()
+    boxes, problems = {}, []
+    for obj in _export_meshes(scene):
+        if obj.hide_render:
+            continue
+        matrix = obj.matrix_world
+        scales = matrix.to_scale()
+        if (not all(math.isfinite(x) for row in matrix for x in row)
+                or min(scales) < 1e-6 or max(scales) > 1000 or matrix.to_3x3().determinant() <= 0):
+            problems.append(f'{obj.name}: invalid world transform')
+            continue
+        verts = _world_verts(obj)
+        if not verts or not obj.data.polygons or any(not math.isfinite(x) for v in verts for x in v):
+            problems.append(f'{obj.name}: empty mesh or non-finite evaluated coordinates')
+            continue
+        boxes[obj.name] = tuple([round(x, 5) for x in b] for b in _bbox(verts))
+    result = check_world_boxes(boxes, height=height, previous_height=previous_height)
+    result['problems'].extend(problems)
+    result['ok'] = not result['problems']
+    return result
+
+
+def topology_defects(scene):
+    """Raw connectivity defects; open garment boundaries are not defects by themselves."""
+    defects = {}
+    for obj in _export_meshes(scene):
+        bm = bmesh.new()
+        try:
+            bm.from_mesh(obj.data)
+            defects[obj.name] = {
+                'non_manifold': sum(not e.is_manifold and not e.is_boundary and not e.is_wire for e in bm.edges),
+                'inconsistent_winding': sum(e.is_manifold and not e.is_contiguous for e in bm.edges),
+                'zero_area_faces': sum(face.calc_area() < 1e-12 for face in bm.faces),
+            }
+        finally:
+            bm.free()
+    return defects
+
+
+def topology_regressions(previous, current):
+    return [f'{name} {metric}: {previous[name][metric]} → {count}' for name, metrics in current.items()
+            if name in previous for metric, count in metrics.items() if count > previous[name][metric]]
 
 
 def geometry_guard(scene: Any, before: dict[str, Any], *, max_new_objects: int = 40, max_export_meshes: int = 90,

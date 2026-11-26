@@ -9,6 +9,7 @@ that are fed back to the producer verbatim.
 from __future__ import annotations
 
 import ast
+import inspect
 import re
 from dataclasses import dataclass, field
 
@@ -110,6 +111,19 @@ def validate_blender_script(code: str, *, max_lines: int = MAX_SCRIPT_LINES_DEFA
                     errors.append(f"import of {mod!r} is not allowed")
         elif isinstance(node, ast.Call):
             target = _dotted(node.func)
+            if target.startswith(('bt.', 'bmo.')) and target.count('.') == 1:
+                from .. import base_mesh_ops, blender_toolkit
+
+                module = base_mesh_ops if target.startswith('bmo.') else blender_toolkit
+                name = target.split('.')[1]
+                fn = getattr(module, name, None)
+                if not inspect.isfunction(fn):
+                    errors.append(f'line {node.lineno}: unknown toolkit function {target}')
+                elif not any(isinstance(a, ast.Starred) for a in node.args) and all(k.arg for k in node.keywords):
+                    try:
+                        inspect.signature(fn).bind(*node.args, **{k.arg: k.value for k in node.keywords})
+                    except TypeError as exc:
+                        errors.append(f'line {node.lineno}: {target}: {exc}')
             if target in FORBIDDEN_CALLS:
                 errors.append(f"line {node.lineno}: {target}() refused - {FORBIDDEN_CALLS[target]}")
             for prefix, why in FORBIDDEN_CALL_PREFIXES.items():

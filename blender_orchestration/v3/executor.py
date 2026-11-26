@@ -180,7 +180,7 @@ class BlenderExecutor:
 
     # -- producer execution -------------------------------------------------
     def execute_producer_script(self, code: str, record: ProvenanceRecord, *, phase: str,
-                                rollback_checkpoint_id: str | None) -> dict[str, Any]:
+                                rollback_checkpoint_id: str | None, target_height: float | None = None) -> dict[str, Any]:
         """Validate, authorize and run producer code; on any failure restore and verify the pre-step scene."""
         self.ledger.authorize_execution(code, record)
         validation = validate_blender_script(code)
@@ -197,7 +197,7 @@ class BlenderExecutor:
             '_body = col_export.all_objects.get("SM_BaseBody")\n'
             '_base = {"object": _body, "before": bmo.body_structure(_body)} if _body else {}\n'
             'def load_approved_body():\n'
-            '    if _base or PHASE != "silhouette" or _CKPT:\n'
+            '    if _base or PHASE not in ("silhouette", "silhouette_body") or _CKPT:\n'
             '        raise RuntimeError("Approved body can only be loaded once in the initial silhouette edit")\n'
             '    loaded = bmo.verify_and_load_base_mesh(scene, _source["manifest_path"], _source["object_name"],\n'
             '        collection=col_export, expected_source=_source)\n'
@@ -209,7 +209,7 @@ class BlenderExecutor:
             '    _body = col_export.all_objects.get("SM_BaseBody")\n'
             '    if not _base or _body is None or _body != _base["object"] or _body.type != "MESH":\n'
             '        raise RuntimeError("Expected the verified SM_BaseBody in COL_Export; preserve the imported body object")\n'
-            '    if PHASE == "silhouette" and not _CKPT and not _base.get("loaded"):\n'
+            '    if PHASE in ("silhouette", "silhouette_body") and not _CKPT and not _base.get("loaded"):\n'
             '        raise RuntimeError("Initial silhouette must load the pinned source using load_approved_body()")\n'
             '    _old, _new = _base["before"], bmo.body_structure(_body)\n'
             '    _changed = _new["shape_sha256"] != _old["shape_sha256"]\n'
@@ -228,13 +228,17 @@ class BlenderExecutor:
             "col_rig = bt.get_or_create_collection(scene, 'COL_Rig')\n"
             f"PHASE = {phase!r}\n"
             f"_CKPT = {ckpt_path!r}\n"
+            f"_H = {target_height!r}\n"
             "_before = bc.snapshot(scene)\n"
             f"_user_code = {json.dumps(code)}\n"
             "_ns = {'bpy': bpy, 'bmesh': bmesh, 'bt': bt, 'math': math, 'json': json, 'Vector': Vector,\n"
             "       'Euler': Euler, 'Matrix': Matrix, 'scene': scene, 'col_export': col_export, 'col_rig': col_rig,\n"
             "       'SCENE_NAME': _SN, 'PHASE': PHASE}\n"
             + base_setup
-            + "_base_evidence = None\n_base_attempt = None\n"
+            + "_base_evidence = None\n_base_attempt = None\n_health = None\n"
+            "_fingerprint = bc.scene_fingerprint(scene)\n"
+            "_prior = bc.world_health(scene, _H) if _H and _CKPT else {}\n"
+            "_prior_topology = bc.topology_defects(scene) if _H and _CKPT else {}\n"
             "try:\n"
             "    exec(compile(_user_code, 'producer_script.py', 'exec'), _ns)\n"
             "    scene = bpy.data.scenes[_SN]\n"
@@ -242,24 +246,36 @@ class BlenderExecutor:
             "    _guard = bc.geometry_guard(scene, _before)\n"
             "    if not _guard['ok']:\n"
             "        raise RuntimeError('geometry guard: ' + '; '.join(_guard['problems']))\n"
+            "    if _H:\n"
+            "        _health = bc.world_health(scene, _H, _prior.get('height_m'))\n"
+            "        _health['topology'] = bc.topology_defects(scene)\n"
+            "        _health['problems'].extend(bc.topology_regressions(_prior_topology, _health['topology']))\n"
+            "        _health['ok'] = not _health['problems']\n"
+            "        if not _health['ok']:\n"
+            "            raise RuntimeError('world geometry: ' + '; '.join(_health['problems']))\n"
             + base_check
             + "    print('__ORCH_JSON__:' + json.dumps({'ok': True, 'base_mesh': _base_evidence, 'audit': bt.get_scene_audit(scene), 'guard': _guard,\n"
-            "          'relinked': _moved, 'landmarks': _ns.get('LANDMARKS') if isinstance(_ns.get('LANDMARKS'), dict) else None}, default=str))\n"
+            "          'world_health': _health, 'relinked': _moved, 'landmarks': _ns.get('LANDMARKS') if isinstance(_ns.get('LANDMARKS'), dict) else None}, default=str))\n"
             "except Exception as _exc:\n"
             "    if globals().get('_base', {}).get('loaded'):\n"
             "        _base_attempt = {'source': _source, 'loaded': True, 'before': _base['before']}\n"
             "    _tb = traceback.format_exc()[-1800:]\n"
             "    _rb = False\n"
-            "    _same = False\n"
+            "    _same = False\n    _restored = None\n"
             "    if _CKPT:\n"
             "        try:\n"
             "            _rb = 'FINISHED' in bpy.ops.wm.open_mainfile(filepath=_CKPT, use_scripts=False)\n"
             "            _s2 = bpy.data.scenes.get(_SN)\n"
-            "            _same = bool(_s2) and bc.snapshot(_s2)['objects'] == _before['objects']\n"
+            "            if _s2 and bpy.context.window:\n"
+            "                bpy.context.window.scene = _s2\n"
+            "            _restored = bc.scene_fingerprint(_s2) if _s2 else None\n"
+            "            _same = _rb and _restored == _fingerprint\n"
             "        except Exception:\n"
             "            pass\n"
             "    print('__ORCH_JSON__:' + json.dumps({'ok': False, 'error': str(_exc)[:900], 'traceback': _tb,\n"
-            "          'rolled_back': _rb, 'scene_unchanged': _same, 'base_mesh_attempt': _base_attempt}))\n"
+            "          'rolled_back': _rb, 'scene_unchanged': _same, 'needs_recovery': bool(_CKPT) and not _same,\n"
+            "          'rollback_fingerprint': {'before': _fingerprint, 'restored': _restored},\n"
+            "          'world_health': _health, 'base_mesh_attempt': _base_attempt}))\n"
         )
         try:
             res = self.adapter.execute_blender_json(wrapper, user_prompt=f"producer:{phase}", stage=f"producer_{phase}")["parsed"]
@@ -275,10 +291,15 @@ class BlenderExecutor:
 
     # -- measurement & rendering ---------------------------------------------
     def measure(self) -> dict[str, Any]:
+        base = bool(self.ledger.geometry.get('base_mesh'))
         return self.util(
             self._scene_expr()
+            + "anatomy = {}\n"
+            + ("from blender_orchestration import base_mesh_ops as bmo\n"
+               "body = scene.objects.get('SM_BaseBody')\n"
+               "if body:\n    anatomy = bmo.inspect_anatomical_regions(body, assign_vertex_groups=False)['landmarks']\n" if base else '')
             + "print('__ORCH_JSON__:' + json.dumps({'audit': bt.get_scene_audit(scene), 'anomalies': bt.audit_geometry_anomalies(scene),\n"
-            "      'face': bc.face_report(scene), 'proportions': bc.proportion_report(scene)}, default=str))\n",
+            "      'face': bc.face_report(scene), 'head': bc.head_region(scene), 'anatomy': anatomy, 'proportions': bc.proportion_report(scene)}, default=str))\n",
             label="measure")
 
     def render(self, out_dir: Path, prefix: str, *, mode: str, res: tuple[int, int], samples: int,
@@ -289,7 +310,7 @@ class BlenderExecutor:
             self._scene_expr()
             + "fb = bc.face_focus_boxes(scene)\n"
             f"r = bt.render_standard_views(scene, {str(out_dir)!r}, {prefix!r}, views={views!r}, mode={mode!r},\n"
-            f"    res={list(res)!r}, samples={int(samples)}, focus_boxes=fb, use_gpu=False)\n"
+            f"    res={list(res)!r}, samples={int(samples)}, focus_boxes=fb, use_gpu=False, verify_framing=True)\n"
             "print('__ORCH_JSON__:' + json.dumps({'render': r}, default=str))\n",
             label=f"render_{prefix}")
 

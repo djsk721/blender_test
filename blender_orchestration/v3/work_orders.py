@@ -9,6 +9,7 @@ execution contract, the naming contract, generic tool documentation and reviewer
 from __future__ import annotations
 
 import json
+import inspect
 from typing import Any
 
 EXECUTION_CONTRACT = """\
@@ -47,6 +48,8 @@ TOOLKIT `bt` (generic geometry helpers; plain bpy/bmesh is equally allowed):
 - bt.create_beveled_panel(name, profile_2d, depth, location=(0,0,0), rotation=(0,0,0), bevel_width=0.003, bevel_segments=2, smooth=True, collection=col_export)
 - bt.add_modifiers(obj, solidify=None, solidify_offset=1.0, bevel=None, bevel_segments=2, subsurf=None, mirror_x=False)
 - bt.smart_uv_unwrap(obj); bt.make_pbr_material(name, base_color="#RRGGBB", roughness=0.5, metallic=0.0, subsurface=0.0, surface_type="skin|fabric|leather|hair|metal"); bt.assign_material(obj, mat)
+- bt.scale_about_world_anchor(obj, anchor, scale_xyz) # keeps a measured world point fixed, no added translation
+- bt.sample_meter_profile(samples, z) # rows (z, x, y, radius), safe bounded interpolation
 - bt.create_painted_image_texture(name, width, height, ops, base_color=(r,g,b,1.0))  # ops in UV 0..1: rect, ellipse, line, polyline, ring, linear_gradient
 OPTIONAL generic humanoid starters (they are templates, not a likeness; reshape them with deform_mesh_sculpt/bmesh
 or replace them when the reviewer reports a structural mismatch):
@@ -56,6 +59,56 @@ or replace them when the reviewer reports a structural mismatch):
 - bt.create_rig_and_bind(scene, bone_specs, target_meshes=None, armature_name="ARM_Asset") -> dict (then bpy.data.objects["ARM_Asset"])
 - bt.create_cycle_animation(armature_obj, {frame: {bone: (rx_deg, ry_deg, rz_deg)}}, action_name="ACT_Cycle", frame_start=1, frame_end=24)
 """
+
+SILHOUETTE_STEPS = {
+    'body': 'Build only the grounded connected anatomical blockout with a rough head and limbs in a neutral A-pose. Match your reference-derived heights and widths. No hair, props or clothing yet; do not add facial detail.',
+    'head': 'Shape the head/jaw and ear outline to your plan. Seat the eyes on the anterior surface; do not add a second set or leave imported eye meshes elsewhere. Do not reshape the rest of the body.',
+    'pose': 'Verify the neutral A-pose and align shoulder, elbow, wrist, knee and ankle joints. If already correct, keep the existing pose. Do not build hair or clothing.',
+    'hair': 'Build the reference hair silhouette, joining scalp, broad back volume and side masses visually. Anchor all roots to the actual measured skull in world space. No free-floating hair.',
+    'clothing': 'Build the outfit silhouette on the existing posed body, tracing the actual shoulder-elbow-wrist and knees-ankles. Fit the waist layers, sleeve breaks and boots first. Avoid floating shells and repeated generic belt blocks.',
+}
+
+STEP_APIS = {
+    'body': ('bt.loft_sections', 'bt.build_articulated_arm_chain', 'bt.join_objects', 'bmo.apply_semantic_stylization'),
+    'head': ('bt.build_stylized_head_base', 'bt.deform_mesh_sculpt', 'bt.sculpt_tapered_ribbon', 'bmo.style_face_features'),
+    'pose': ('bt.deform_mesh_sculpt', 'bmo.pose_arm_for_prop_hold'),
+    'hair': ('bt.build_sculpted_hair_sheet', 'bt.sculpt_tapered_ribbon', 'bt.build_interwoven_braid', 'bmo.build_layered_curve_hair'),
+    'clothing': ('bt.loft_sections', 'bt.create_tube_along_curve', 'bt.sample_meter_profile', 'bt.create_beveled_panel', 'bmo.extract_garment_from_body',
+                 'bmo.extract_sleeve_from_arm', 'bmo.create_fitted_boots', 'bmo.create_fitted_waist_belt'),
+}
+API_RETURNS = {
+    'bt.build_articulated_arm_chain': 'dict: objects = list of Blender object names; joints = world coordinate mapping',
+    'bt.build_stylized_head_base': 'dict: head = Blender object name; objects = list of names; landmarks_world = coordinate mapping',
+    'bmo.apply_semantic_stylization': 'dict: landmarks_after = world coordinate mapping; edits the input object',
+    'bmo.create_fitted_boots': 'dict: boots and cuff are Blender objects',
+}
+
+
+def silhouette_step_order(step, goal, plan, inventory, reference_lines, *, base_mesh):
+    from .. import base_mesh_ops, blender_toolkit
+
+    signatures = []
+    for api in STEP_APIS[step]:
+        ns, name = api.split('.')
+        if ns == 'bmo' and not base_mesh:
+            continue
+        sig = inspect.signature(getattr(base_mesh_ops if ns == 'bmo' else blender_toolkit, name))
+        args = [p.replace(annotation=inspect.Parameter.empty) for p in sig.parameters.values()]
+        line = f'{api}{sig.replace(parameters=args, return_annotation=inspect.Signature.empty)}'
+        signatures.append(line + (' -> ' + API_RETURNS[api] if api in API_RETURNS else ''))
+    keys = {'body': ['structural_geometry'], 'head': ['face_landmarks'], 'pose': [],
+            'hair': ['hair_masses'], 'clothing': ['costume_layers', 'accessories']}[step]
+    return '\n'.join([
+        f'You are the sole asset producer. Silhouette substep: {step}. {SILHOUETTE_STEPS[step]}',
+        'GOAL:\n' + goal.strip()[:1600], 'YOUR REFERENCE-DERIVED PLAN:\n' + _plan_excerpt(plan, keys, 2200),
+        'REFERENCE ATTACHMENTS:\n' + '\n'.join(reference_lines), 'MEASURED SCENE:\n' + inventory[:3000],
+        EXECUTION_CONTRACT, 'Stage APIs (exact signatures):\n' + '\n'.join(signatures),
+        ('Return `LANDMARKS` with your measured world-space anchors used by later passes. Prefer a compact '
+         'shoulder_L/R, elbow_L/R, wrist_L/R, hip_L/R, knee_L/R, ankle_L/R and crown/chin mapping.' if step in {'body', 'head', 'pose'} else ''),
+        'For lofts use sections=[{"center": (x,y,z), "rx": r, "ry": r}, ...]. All generated meshes go in col_export. '
+        'Look up returned names with bpy.data.objects[name]; never pass the result dict to mesh functions. '
+        'Use measured centers and bounds, not Vector sum divided by the wrong count. No blanket exception suppression.',
+    ])
 
 PHASES: dict[str, dict[str, Any]] = {
     "silhouette": {

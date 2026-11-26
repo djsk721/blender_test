@@ -48,3 +48,13 @@ Use your own measured landmark adjustments where needed, including elbow/knee pl
 and arm repose; check sockets after moving the head. Block out fitted garments, boots and hair masses
 so the body is clothed and the four renders read as the target, not a bare generic T-pose.
 """
+
+BASE_BODY_EDIT = """
+Call `loaded = load_approved_body()` once. `body = loaded['object']` is already linked and grounded.
+Read `loaded['landmarks']['landmarks']` and apply your reference-derived changes to the body now.
+Use bmo.apply_semantic_stylization(body, controls, strict=True); exact keys include head_scale,
+shoulder_width, waist_taper, hip_width, torso_length, limb_slenderness, jaw_width, ear_pointedness,
+neck_length. Values are signed fractions near zero (ear_pointedness is 0..1). No ad-hoc piecewise
+warps or whole-object scaling. Companion eye names are in loaded['companion_eyes']; preserve them
+and verify they remain near the sockets. Do not add anything unrelated in this substep.
+"""

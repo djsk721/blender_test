@@ -439,6 +439,35 @@ def sculpt_tapered_ribbon(
     return _finalize_bmesh_object(name, bm, collection=collection, smooth=smooth, subsurf=subsurf)
 
 
+def sample_meter_profile(samples, z):
+    """Sample (z, x, y, radius) rows monotonically, clamping outside the sampled span."""
+    if not samples or not math.isfinite(z):
+        raise ValueError('A nonempty profile and finite sample height are required')
+    rows = sorted(tuple(row) for row in samples)
+    if any(len(row) != 4 or not all(math.isfinite(v) for v in row) or row[3] <= 0 for row in rows):
+        raise ValueError('Each profile row must be finite (z, x, y, positive_radius)')
+    if any(b[0] - a[0] < 1e-6 for a, b in zip(rows, rows[1:])):
+        raise ValueError('Profile sample heights must be distinct')
+    if z <= rows[0][0]:
+        return rows[0][1:]
+    if z >= rows[-1][0]:
+        return rows[-1][1:]
+    for a, b in zip(rows, rows[1:]):
+        if a[0] <= z <= b[0]:
+            t = (z - a[0]) / (b[0] - a[0])
+            return tuple(a[i] + t * (b[i] - a[i]) for i in (1, 2, 3))
+
+
+def scale_about_world_anchor(obj, anchor, scale_xyz):
+    """Apply a bounded positive world scale while keeping the supplied point fixed."""
+    _require_blender()
+    p, scale = tuple(anchor), tuple(scale_xyz)
+    if (len(p) != 3 or len(scale) != 3 or not all(math.isfinite(x) for x in p)
+            or not all(math.isfinite(x) and .5 <= x <= 2 for x in scale)):
+        raise ValueError('Expected finite XYZ anchor and positive refinement scalars between 0.5 and 2')
+    obj.matrix_world = Matrix.Translation(p) @ Matrix.Diagonal((*scale, 1.0)) @ Matrix.Translation(tuple(-x for x in p)) @ obj.matrix_world
+
+
 def create_tube_along_curve(
     name: str,
     points: list[tuple[float, float, float]],
@@ -457,6 +486,12 @@ def create_tube_along_curve(
         raise ValueError("points and radii must share length >= 2.")
 
     pts = [Vector(p) for p in points]
+    if any(len(p) != 3 or any(not math.isfinite(v) for v in p) for p in pts):
+        raise ValueError('Tube points must be finite 3D coordinates')
+    for radius in radii:
+        values = radius if isinstance(radius, (tuple, list)) else (radius,)
+        if any(not math.isfinite(v) or v < 0 for v in values):
+            raise ValueError('Tube radii must be finite and nonnegative amounts')
     rings_xyz: list[list[tuple[float, float, float]]] = []
     prev_n = None
     for idx in range(n_pts):
@@ -2099,7 +2134,7 @@ def _is_studio_object(obj: Any) -> bool:
     return False
 
 
-def _compute_collection_bounds(scene: Any, export_collection: str = "COL_Export") -> dict[str, Any]:
+def _compute_collection_bounds(scene: Any, export_collection: str = "COL_Export", *, include_outliers: bool = False) -> dict[str, Any]:
     col = bpy.data.collections.get(export_collection)
     meshes = [
         o
@@ -2125,7 +2160,7 @@ def _compute_collection_bounds(scene: Any, export_collection: str = "COL_Export"
     # If SM_BaseBody is present, exclude tight outlier spikes so studio lighting/camera framing stays anchored to character
     anchor_box = None
     body_obj = next((o for o in meshes if o.name == "SM_BaseBody"), None)
-    if body_obj is not None:
+    if body_obj is not None and not include_outliers:
         anchor_box = _box(body_obj)
 
     xs, ys, zs = [], [], []
@@ -2555,6 +2590,7 @@ def render_standard_views(
     studio_collection: str = "COL_Studio",
     focus_boxes: dict[str, dict[str, Any]] | None = None,
     use_gpu: bool = True,
+    verify_framing: bool = False,
 ) -> dict[str, Any]:
     """Render standardized studio multi-view + closeup PNGs cleanly in clay or full lookdev mode."""
     _require_blender()
@@ -2562,7 +2598,7 @@ def render_standard_views(
     out_path.mkdir(parents=True, exist_ok=True)
     scene.use_nodes = False  # prevent broken compositor trees from blanking renders
     _ensure_export_meshes_renderable(scene, export_collection=export_collection, studio_collection=studio_collection)
-    bounds = _compute_collection_bounds(scene, export_collection)
+    bounds = _compute_collection_bounds(scene, export_collection, include_outliers=verify_framing)
     engine_device = _configure_render_engine(scene, res=res, samples=samples, use_gpu=use_gpu)
     _setup_studio_lights_and_world(scene, bounds, mode=mode, studio_collection=studio_collection)
 
@@ -2636,6 +2672,18 @@ def render_standard_views(
             cam_data.lens = lens
             cam_obj.location = pos
             cam_obj.rotation_euler = (tgt - pos).to_track_quat("-Z", "Y").to_euler()
+            framing = None
+            if verify_framing and vname in {'front', 'three_quarter', 'side', 'rear'}:
+                from bpy_extras.object_utils import world_to_camera_view
+
+                bpy.context.view_layer.update()
+                projected = [world_to_camera_view(scene, cam_obj, Vector((x, y, z)))
+                             for x in (mn.x, mx.x) for y in (mn.y, mx.y) for z in (mn.z, mx.z)]
+                x0, x1 = min(v.x for v in projected), max(v.x for v in projected)
+                y0, y1 = min(v.y for v in projected), max(v.y for v in projected)
+                framing = {'rect': [x0, y0, x1, y1], 'valid': bool(
+                    min(v.z for v in projected) > 0 and -.02 <= x0 < x1 <= 1.02
+                    and -.02 <= y0 < y1 <= 1.02 and y1 - y0 >= .39)}
             fpath = out_path / f"{prefix}_{vname}.png"
             scene.render.filepath = str(fpath)
             try:
@@ -2654,6 +2702,7 @@ def render_standard_views(
                     "path": str(fpath),
                     "bytes": fpath.stat().st_size if fpath.is_file() else 0,
                     "resolution": list(res),
+                    **({'framing': framing} if framing is not None else {}),
                 }
             )
     finally:

@@ -276,6 +276,11 @@ def body_structure(obj: Any) -> dict[str, Any]:
         origin = obj.data.vertices[0].co if len(obj.data.vertices) else Vector((0, 0, 0))
         for vert in obj.data.vertices:
             shape.update(','.join(f'{v:.6f}' for v in (vert.co - origin)).encode() + b';')
+        if obj.data.shape_keys:
+            for key in obj.data.shape_keys.key_blocks:
+                shape.update(repr((key.name, round(key.value, 6))).encode())
+                for vert in key.data:
+                    shape.update(','.join(f'{v:.6f}' for v in vert.co - origin).encode() + b';')
         while remaining:
             components += 1
             pending = [remaining.pop()]
@@ -692,8 +697,21 @@ def inspect_anatomical_regions(obj: Any, *, assign_vertex_groups: bool = True) -
     }
 
 
-def apply_semantic_stylization(obj: Any, controls: dict[str, float]) -> dict[str, Any]:
+def validate_stylization_controls(controls):
+    if not isinstance(controls, dict) or not controls:
+        raise ValueError('Stylization controls must be a nonempty dict of signed deltas')
+    for key, value in controls.items():
+        if key not in SEMANTIC_CONTROL_LIMITS:
+            raise ValueError(f'Unknown stylization control {key!r}; allowed: {sorted(SEMANTIC_CONTROL_LIMITS)}')
+        lo, hi = SEMANTIC_CONTROL_LIMITS[key]
+        if isinstance(value, bool) or not isinstance(value, (float, int)) or not math.isfinite(value) or not lo <= value <= hi:
+            raise ValueError(f'{key} must be a finite signed delta in [{lo}, {hi}], got {value!r}')
+
+
+def apply_semantic_stylization(obj: Any, controls: dict[str, float], *, strict: bool = False) -> dict[str, Any]:
     """Apply clamped semantic artistic stylization via non-destructive Blender Shape Keys."""
+    if strict:
+        validate_stylization_controls(controls)
     _require_blender()
     if obj.type != "MESH" or obj.data is None:
         raise ValueError(f"Expected MESH object, got {obj.type}")

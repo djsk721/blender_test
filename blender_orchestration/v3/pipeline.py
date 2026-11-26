@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from shutil import copyfile
 
@@ -12,13 +13,13 @@ from ..rubric_evaluator import BlindRubricEvaluator, FROZEN_MIN_TOTAL_SCORE
 from .checkpoints import CheckpointManager, sha256_file, validate_state_against_registry, write_json_atomic
 from .agents import response_failure
 from .correction import CorrectionController
-from .geometry import BASE_BRIEF, BASE_FIRST_EDIT, resolve_geometry
+from .geometry import BASE_BRIEF, BASE_BODY_EDIT, resolve_geometry
 from .provenance import ProvenanceLedger, sha256_text
-from .reviewer import IndependentReviewer, _extract_json
+from .reviewer import IndependentReviewer, _extract_json, verify_render_evidence
 from .script_validator import extract_python_block
 from .status import StageLedger, StageStatus
-from .work_orders import (build_correction_work_order, build_phase_work_order,
-                          build_retry_work_order, plan_work_order, reference_analysis_prompt)
+from .work_orders import (SILHOUETTE_STEPS, build_correction_work_order, build_phase_work_order,
+                          build_retry_work_order, plan_work_order, reference_analysis_prompt, silhouette_step_order)
 
 STAGES = ['plan', 'silhouette', 'face', 'hair', 'costume', 'modeling_gate', 'materials', 'rigging', 'animation', 'final']
 PREREQUISITES = {stage: [previous] for previous, stage in zip(STAGES, STAGES[1:])}
@@ -48,6 +49,7 @@ class Production:
         self.geometry = resolve_geometry(geometry_strategy, base_mesh_manifest, base_mesh_name)
         self.base_source = self.geometry.get('base_mesh')
         self.base_context = ''
+        self.target_height = None
         self.identity = {'goal_sha256': sha256_text(goal), 'models': roles.to_dict(),
                          'references': manifest.to_dict(), 'animation_mode': mode, 'asset': asset,
                          **self.geometry, 'reference_mode': 'REFERENCE_GUIDED',
@@ -167,12 +169,12 @@ class Production:
         self.ledger.record_execution('plan', str(d / 'producer_plan' / 'response.json'))
         return plan
 
-    def edit(self, ex, stage, prompt, files, parent, rollback):
+    def edit(self, ex, stage, prompt, files, parent, rollback, *, step=None):
         original = ('Keep the complete Python response under 140 lines. Use reusable functions and compact data; '
                     'omit explanatory comments. Finish the closing code fence. Deliver the scoped stage, not later stages.\n\n'
                     'Use explicit keyword arguments and named dictionary fields for toolkit data. Avoid variable-length '
                     'positional tuple encodings for sections; check every call against its callee signature.\n\n'
-                    + prompt + self.skills(stage))
+                    + prompt + (self.skills(stage) if not step else ''))
         prompt = original
         code = None
         failures = []
@@ -184,7 +186,8 @@ class Production:
                 record = self.provenance.register_producer_output(model_id=self.roles.producer, session_id=r['session_id'],
                     work_order_id=str(directory.relative_to(self.run)), prompt=prompt, response_text=r['text'], code=code)
                 (directory / 'asset.py').write_text(code, encoding='utf-8')
-                result = ex.execute_producer_script(code, record, phase=stage, rollback_checkpoint_id=rollback)
+                result = ex.execute_producer_script(code, record, phase=f'{stage}_{step}' if step else stage,
+                    rollback_checkpoint_id=rollback, target_height=self.target_height)
                 write_json_atomic(directory / 'mcp.json', result | {'provenance': record.to_dict()})
                 if result.get('ok') and (result.get('audit') or {}).get('mesh_count'):
                     write_json_atomic(directory / 'skill_evidence.json', {
@@ -193,9 +196,14 @@ class Production:
                         'applied_skill_status': 'NOT_VERIFIED',
                     })
                     self.ledger.record_execution(stage, str(directory / 'mcp.json'))
+                    if step:
+                        write_json_atomic(parent / 'edit_summary.json', {
+                            'source': str(directory / 'asset.py'), 'landmarks': result.get('landmarks'),
+                            'world_health': result.get('world_health'),
+                        })
                     return code
                 if result.get('needs_recovery'):
-                    raise Blocked('MCP transport failed; restart isolated runtime from recorded checkpoint: ' + result['error'])
+                    raise Blocked('MCP execution or fingerprint rollback failed; restart from a verified checkpoint: ' + result['error'])
                 if rollback and not result.get('scene_unchanged'):
                     ex.load_checkpoint(rollback)
                 if not rollback and not result.get('scene_unchanged'):
@@ -209,6 +217,31 @@ class Production:
                 + '\nFix invalid indentation and top-level return before emitting the fence. For indexing or '
                 'unpacking errors, use named fields rather than changing the tuple size in just one caller.')
         raise Blocked(f'{stage}: bounded technical retries exhausted: {result.get("error")}')
+
+    def build_silhouette(self, ex, plan, directory):
+        checkpoint, code = None, None
+        landmarks = {}
+        for step in SILHOUETTE_STEPS:
+            d = directory / step
+            d.mkdir()
+            measurement = ex.measure() if checkpoint else {}
+            inventory = _format_compact_scene_inventory(measurement.get('audit', {}), measurement.get('anomalies'))
+            inventory = ('Head world bounds: ' + json.dumps(measurement.get('head', {}))
+                         + '\nProducer joint anchors (world metres, not independently measured): '
+                         + json.dumps(landmarks)[:850]
+                         + '\nMeasured anatomical points: ' + json.dumps(measurement.get('anatomy', {}))[:1500]
+                         + '\n' + inventory)
+            prompt = silhouette_step_order(step, self.goal, plan, inventory, self.lines, base_mesh=bool(self.base_source))
+            if self.base_source:
+                prompt += self.base_context + (BASE_BODY_EDIT if step == 'body' else '')
+            code = self.edit(ex, 'silhouette', prompt, self.files, d, checkpoint, step=step)
+            summary = json.loads((d / 'edit_summary.json').read_text())
+            measured_anchors = summary.get('landmarks') or {}
+            landmarks.update({k: v for k, v in measured_anchors.items() if isinstance(v, list) and len(v) == 3
+                              and all(isinstance(x, (int, float)) and math.isfinite(x) for x in v)})
+            checkpoint = ex.save_checkpoint(stage='silhouette', label=step, kind='diagnostic').checkpoint_id
+            write_json_atomic(d / 'measurement.json', ex.measure() | {'checkpoint': checkpoint})
+        return code
 
     def candidate(self, ex, stage, plan, edit=True):
         gate = CorrectionController(stage, max_attempts=self.budget)
@@ -260,11 +293,12 @@ class Production:
                     reference_lines=self.lines, automated_findings=findings)
             if decision or (edit and stage != 'modeling_gate'):
                 prompt += self.base_context
-                if self.base_source and stage == 'silhouette' and not checkpoint_id:
-                    prompt += BASE_FIRST_EDIT
                 images = [Path(best['sheet'])] if best and best.get('sheet') else []
                 try:
-                    new_code = self.edit(ex, stage, prompt, self.files + images, d, checkpoint_id)
+                    if stage == 'silhouette' and not decision and not checkpoint_id:
+                        new_code = self.build_silhouette(ex, plan, d)
+                    else:
+                        new_code = self.edit(ex, stage, prompt, self.files + images, d, checkpoint_id)
                 except Blocked as exc:
                     gate.observe_technical_error(str(exc))
                     write_json_atomic(d / 'correction.json', gate.to_dict())
@@ -303,6 +337,11 @@ class Production:
         raise Blocked(f'{stage}: mandatory review gate did not pass')
 
     def review_candidate(self, stage, plan, renders, directory, best, candidate):
+        try:
+            verify_render_evidence(self.pending['renders'], full_body=stage not in {'rigging', 'animation'})
+        except (ValueError, OSError) as exc:
+            write_json_atomic(directory / 'render_failure.json', {'reason': str(exc), 'score': None})
+            raise Blocked(f'Technical render failure (unscored): {exc}') from exc
         review = self.reviewer.review(phase=stage, renders=renders, reference_copies=self.copies, goal_excerpt=self.goal,
             plan_excerpt=json.dumps(plan), out_dir=directory, producer_session_ids=self.sessions, prior=best,
             base_mesh=bool(self.base_source))
@@ -338,6 +377,7 @@ class Production:
         directory = self.run / 'diagnostics'
         directory.mkdir(exist_ok=True)
         renders = ex.render(directory / 'renders', 'final', mode='lookdev', res=(768, 960), samples=self.samples * 2)['render']['renders']
+        verify_render_evidence([r | {'sha256': sha256_file(Path(r['path']))} for r in renders], full_body=True)
         pending = directory / f'{self.asset}.glb'
         technical = ex.export_glb(pending, mode=self.mode)
         write_json_atomic(directory / 'export_validation.json', technical)
@@ -391,6 +431,7 @@ class Production:
                 elif stage == 'final':
                     score = self.release(ex, plan)
                 else:
+                    self.target_height = production_height(plan)
                     self.approved, score = self.candidate(ex, stage, plan)
                 self.ledger.finish(stage, StageStatus.PASS, score=score)
                 self.persist()
@@ -409,3 +450,11 @@ class Production:
             'reason': reason, 'ledger': self.ledger.to_dict(), 'checkpoint_registry': self.manager.summary(),
             'export_approved': not reason and self.ledger.status('final') == StageStatus.PASS})
         return 1 if reason else 0
+
+
+def production_height(plan):
+    p = plan.get('target_proportions')
+    height = p.get('height_m') if isinstance(p, dict) else None
+    if isinstance(height, bool) or not isinstance(height, (int, float)) or not math.isfinite(height) or not .3 <= height <= 4:
+        raise Blocked('Producer plan must specify finite target_proportions.height_m in metres')
+    return float(height)
