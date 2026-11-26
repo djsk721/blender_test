@@ -159,7 +159,7 @@ class Production:
         })
         accepted_reviewers = {self.roles.reviewer} | ({prior_reviewer} if allow_reviewer_change and prior_reviewer else set())
         handoff = {}
-        for region in ('proportions', 'boots', 'sleeves', 'waist', 'hair'):
+        for region in ('proportions', 'ears', 'boots', 'sleeves', 'waist', 'hair'):
             paths = sorted(source.glob(f'candidates/silhouette/*/{region}/regional_qa/review.json'), reverse=True)
             for review_path in paths:
                 review = json.loads(review_path.read_text())
@@ -324,7 +324,7 @@ class Production:
     def candidate(self, ex, stage, plan, edit=True):
         seeded = stage == 'silhouette' and bool(self.seed_checkpoint)
         gate = CorrectionController(stage, max_attempts=self.budget, max_defects_per_order=4 if seeded else 3)
-        best, last_code, decision = None, None, None
+        best, last_code, last_review, decision = None, None, None, None
         checkpoint_id = self.approved
         used = self.attempts.get(stage, 0)
         if seeded and not self.pending and used == 0:
@@ -381,7 +381,10 @@ class Production:
                         new_code = self.build_silhouette(ex, plan, d)
                     elif seeded and decision:
                         # Split apparel and hair/head repairs to prevent one large script from damaging both.
-                        new_code = self.repair_seeded_silhouette(ex, plan, d, checkpoint_id, decision, best, images)
+                        new_code = self.repair_seeded_silhouette(
+                            ex, plan, d, checkpoint_id, decision, best, images,
+                            latest_defects=(last_review or {}).get('defects', ()),
+                        )
                     else:
                         new_code = self.edit(ex, stage, prompt, self.files + images, d, checkpoint_id)
                 except Blocked as exc:
@@ -404,6 +407,7 @@ class Production:
             self.persist()
             review = self.review_candidate(stage, plan, renders, d, best, candidate)
             self.pending = None
+            last_review = review
             promotion = self.manager.consider_promotion(stage, candidate.checkpoint_id)
             gate.observe_review(score=review['score'], passed=review['passed'], defects=review['defects'], accepted=promotion['promoted'])
             if promotion['promoted']:
@@ -421,31 +425,46 @@ class Production:
                            score=best['score'] if best else None)
         raise Blocked(f'{stage}: mandatory review gate did not pass')
 
-    def repair_seeded_silhouette(self, ex, plan, directory, checkpoint, decision, best, images):
-        batches = {'proportions': [], 'boots': [], 'sleeves': [], 'waist': [], 'hair': []}
-        for defect in best['defects']:
-            if defect['severity'] not in {'MAJOR', 'CRITICAL'}:
-                continue
+    def repair_seeded_silhouette(self, ex, plan, directory, checkpoint, decision, best, images, *, latest_defects=()):
+        batches = {'proportions': [], 'ears': [], 'boots': [], 'sleeves': [], 'waist': [], 'hair': []}
+        combined = list(best['defects'])
+        seen_prop_best = any(str(d.get('region') or '').strip().lower() in {'proportions', 'proportion', 'scale'} for d in combined)
+        if not seen_prop_best:
+            for d in latest_defects:
+                if d.get('severity') in {'MAJOR', 'CRITICAL'} and str(d.get('region') or '').strip().lower() in {'proportions', 'proportion', 'scale'}:
+                    combined.append(d)
+        for defect in combined:
             region = str(defect.get('region') or '').strip().lower()
-            key = {'legs': 'boots', 'boots': 'boots', 'feet': 'boots',
+            cue = f"{defect.get('category', '')} {defect.get('observed', '')}".lower()
+            if defect['severity'] not in {'MAJOR', 'CRITICAL'} and region not in {'proportions', 'proportion', 'scale'}:
+                continue
+            key = {'ears': 'ears',
+                   'legs': 'boots', 'boots': 'boots', 'feet': 'boots',
                    'arms': 'sleeves', 'sleeves': 'sleeves', 'hands': 'sleeves',
                    'torso': 'waist', 'belt': 'waist', 'costume_top': 'waist', 'costume_bottom': 'waist',
-                   'hair': 'hair', 'head': 'hair', 'ears': 'hair'}.get(region)
+                   'hair': 'hair'}.get(region)
+            if key == 'waist' and any(w in cue for w in ('flat profile', 'bust', 'lumbar', 'glute', 'side profile', 'head-to-body', 'heads tall', 'posture')):
+                batches['proportions'].append(defect)
             if not key:
-                cue = f"{defect.get('category', '')} {defect.get('observed', '')}".lower()
-                if any(w in cue for w in ('proportion', 'head-to-body', 'heads tall', 'heads-tall', 'head size', 'head scale',
-                                          'leg length', 'leg-to-torso', 'short legs', 'shortened leg', 'stature')):
+                if any(w in cue for w in ('hylian ear', 'ear_silhouette', 'ears ', 'ear silhouette', 'missing-hylian-ears', 'undersized-hylian-ears')) and 'hair' not in str(defect.get('category', '')).lower():
+                    key = 'ears'
+                elif any(w in cue for w in ('proportion', 'head-to-body', 'heads tall', 'heads-tall', 'head size', 'head scale',
+                                            'leg length', 'leg-to-torso', 'short legs', 'shortened leg', 'stature', 'flat profile', 'side profile', 'posture')):
                     key = 'proportions'
                 elif any(w in cue for w in ('boot', 'calf', 'shin', 'ankle', 'toe', 'heel', 'foot', 'feet')):
                     key = 'boots'
                 elif any(w in cue for w in ('sleeve', 'elbow', 'forearm', 'cuff', 'wrist')):
                     key = 'sleeves'
-                elif any(w in cue for w in ('waist', 'belt', 'hip', 'peplum', 'tab', 'panel', 'sash', 'corset')):
+                elif any(w in cue for w in ('waist', 'belt', 'hip', 'peplum', 'tab', 'panel', 'sash', 'corset', 'bodice', 'bust')):
                     key = 'waist'
-                elif any(w in cue for w in ('hair', 'braid', 'ear', 'lock', 'bang', 'scalp', 'crown')):
+                elif any(w in cue for w in ('hair', 'braid', 'lock', 'bang', 'scalp', 'crown', 'bun', 'occiput')):
+                    key = 'hair'
+                elif region in {'head', 'ears'}:
                     key = 'hair'
                 elif region in {'proportions', 'proportion', 'scale'}:
                     key = 'proportions'
+            elif key == 'hair' and any(w in cue for w in ('hylian ear', 'ears ', 'ear silhouette', 'missing-hylian-ears', 'undersized-hylian-ears')) and 'hair' not in cue:
+                key = 'ears'
             if key:
                 batches[key].append(defect)
         if not any(batches.values()):
@@ -455,7 +474,7 @@ class Production:
         for region, defects in batches.items():
             if not defects:
                 continue
-            step = 'proportions' if region == 'proportions' else ('hair' if region == 'hair' else 'clothing')
+            step = 'proportions' if region == 'proportions' else ('hair' if region in {'hair', 'ears'} else 'clothing')
             sub = directory / region
             sub.mkdir()
             measurement = ex.measure()
@@ -652,6 +671,7 @@ def regional_inventory(measurement, region):
                 + '\nMeasured landmarks (world metres): ' + json.dumps(points)
                 + '\nExisting mesh bounds: ' + json.dumps(meshes))
     anchors, tokens = {
+        'ears': (('head_center', 'head_top_z', 'ear_', 'eye_'), ('ear', 'hair', 'head')),
         'boots': (('knee_', 'ankle_', 'foot_', 'ground_z'), ('boot', 'shin', 'trouser', 'cuff')),
         'sleeves': (('shoulder_', 'elbow_', 'wrist_'), ('sleeve', 'glove', 'bolero')),
         'waist': (('waist', 'hips'), ('belt', 'hip', 'undershirt', 'trouser', 'pouch', 'bolero', 'top', 'bodice', 'peplum', 'skirt', 'tunic')),
@@ -661,6 +681,6 @@ def regional_inventory(measurement, region):
     meshes = {m['name']: [m.get('bbox_min'), m.get('bbox_max')] for m in measurement['audit']['meshes']
               if any(t in m['name'].lower() for t in tokens)}
     out = 'Measured landmarks (world metres): ' + json.dumps(points) + '\nExisting mesh bounds: ' + json.dumps(meshes)
-    if region == 'hair' and measurement.get('head'):
+    if region in {'hair', 'ears'} and measurement.get('head'):
         out += '\nHead bounds: ' + json.dumps(measurement['head'])
     return out

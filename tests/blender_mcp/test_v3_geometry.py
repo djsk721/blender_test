@@ -300,7 +300,16 @@ reprop = bmo.reproportion_character_assembly(
     [boots_wide, sleeve, belt, skirt],
     target_height_m=1.70,
     target_heads_tall=6.6,
+    chest_depth=0.20,
+    glute_depth=0.20,
 )
+hair_sheet = bt.build_sculpted_hair_sheet(
+    'SM_TestHairSheet',
+    [(0.08, 0.12, 1.50), (-0.08, 0.12, 1.50)],
+    [(0.06, 0.12, 0.90), (-0.06, 0.12, 0.90)],
+    collection=bpy.data.collections['COL_Export'],
+)
+hair_stats = bmo.body_structure(hair_sheet)
 skirt_rebuilt = bmo.create_flared_skirt_from_waist(stock, 'SM_TestSkirtRebuilt', flare_y_scale=0.5, front_split_deg=30.0)
 reprop2 = bmo.reproportion_character_assembly(
     stock,
@@ -317,7 +326,7 @@ print('__ORCH_JSON__:' + json.dumps({
     'sleeve_verts': len(sleeve.data.vertices), 'belt_verts': len(belt.data.vertices), 'skirt_verts': len(skirt.data.vertices),
     'reprop_height': reprop['after_height_m'], 'reprop_heads': reprop['heads_tall'], 'reprop_companions': len(reprop['companions_updated']),
     'reprop2_height': reprop2['after_height_m'], 'reprop2_heads': reprop2['heads_tall'], 'reprop2_waist_z': reprop2['landmarks_after']['waist'][2],
-    'skirt_rebuilt_top_z': skirt_z,
+    'skirt_rebuilt_top_z': skirt_z, 'hair_verts': len(hair_sheet.data.vertices), 'hair_non_manifold': hair_stats['non_manifold_edges'],
 }))
 ''', label='generic_v32_helpers_fixture')
         assert ext['x_span'] > ext['y_span'] * 2.5
@@ -332,6 +341,7 @@ print('__ORCH_JSON__:' + json.dumps({
         assert ext['reprop2_height'] == pytest.approx(1.70, abs=0.02)
         assert ext['reprop2_heads'] > ext['reprop_heads']
         assert abs(ext['skirt_rebuilt_top_z'] - ext['reprop2_waist_z']) < 0.08
+        assert ext['hair_verts'] > 0 and ext['hair_non_manifold'] == 0
     finally:
         ex.close()
         BlenderSessionResetter(project_root=ROOT, runtime_dir=runtime, blender_port=port).reset_for_next_model(

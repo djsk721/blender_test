@@ -45,3 +45,15 @@ In commit `dc4cbcc`, `repair_seeded_silhouette` gained a `proportions` batch (`p
   2. `reproportion_character_assembly` called `apply_semantic_stylization` (`Basis`-resetting), snapping `SM_BaseBody` back on repeat calls (`02`, `03`) while shifting newly rebuilt sleeves/garments upward. Refactored to apply deltas incrementally across evaluated `Basis`/shape keys with an optional `target_heads_tall` target.
   3. Boot toe/heel coverage left bare foot contours visible in Candidate `01` despite slim shafts; `create_fitted_boots` now enforces explicit `[toe_front_y, heel_back_y]` and lateral foot bounds plus `cuff_flare` and `heel_height` step parameters.
   4. Expanded `regional_inventory` (`waist` bodice/bolero tokens; `hair` eye/shoulder landmarks) and documented `Object.closest_point_on_mesh` and `bt.build_sculpted_hair_sheet` signatures in `work_orders.py`. Verified with `44 passed, 1 skipped` unit tests and live MCP `test_live_exact_mesh_selection`.
+
+## Round 5 Execution Results
+
+Committed fixes at `1a03cb5` on `feat/harness-v3-qwen-only` and ran Round 5 (`output/zelda-v31-regional-r5-gemini-20261127-014002/`, port `19898`, `--max-stage-corrections 3`, seeded from Round 4 `ckpt_008`):
+
+- **Score progression (Gemini `agy/gemini-4-neon-medium`)**: **`42.0 -> 40.0 -> 41.0 -> 42.0` (`EXHAUSTED`, threshold `75.0`)**.
+- **Best reviewed checkpoint**: [002_silhouette_candidate_00.blend](../../output/zelda-v31-regional-r5-gemini-20261127-014002/checkpoints/002_silhouette_candidate_00.blend) (`ckpt_002`, SHA-256 `527097f0776f382afacbc99ecf9b7daf039f9df0007c0f65e48a7e437222f051`, score `42.0`).
+- **Observed visual findings**:
+  - `01/boots` (`IMPROVED` in regional QA): `bmo.create_fitted_boots` completely eliminated bare-toe poke-through in all views, though Qwen's custom post-hoc `plush_cuff` ring (`base=0.030, bulge=0.024`) over-bulked the knee collars (`01` holistic `D4 CRITICAL`).
+  - `01/sleeves` (`IMPROVED` in regional QA): elbow/wrist spatial landmarks accurately placed the mid-arm transition (`elbow_L.x=0.3414m`), though `start_frac=0.0` shoulder caps left pinched gaps beside the narrow `SM_Top_Bolero` edge and oversized closed forearm tubes.
+  - `01/hair` and `01/waist` were rolled back despite fixing pointed Hylian ears and the front-split skirt/sash, because unrelated co-located seed defects (`SM_Hair_NapeGather` occiput lump, tilted crown braid visor, narrow corrugated back hair slab, floating `SM_Top_Bolero` ribcage edges, chest bumps) caused regional QA `REGRESSED` verdicts.
+  - Seeded scene retains legacy `ckpt_011` artifacts (`SM_Eye_L/R` at `z=1.188`, `5.93` estimated heads tall in `00`/`03` measurement) fighting incremental regional patches.

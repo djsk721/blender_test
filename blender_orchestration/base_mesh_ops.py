@@ -45,6 +45,8 @@ SEMANTIC_CONTROL_LIMITS: dict[str, tuple[float, float]] = {
     "shoulder_width": (-0.30, 0.25),
     "waist_taper": (-0.35, 0.25),
     "hip_width": (-0.25, 0.25),
+    "chest_depth": (-0.25, 0.35),
+    "glute_depth": (-0.25, 0.35),
     "torso_length": (-0.25, 0.25),
     "leg_length": (-0.20, 0.25),
     "limb_slenderness": (-0.30, 0.30),
@@ -852,6 +854,15 @@ def _stylization_delta(
         w_hp = math.exp(-(((wp.z - hip_z) / (0.08 * h)) ** 2))
         delta.x += wp.x * hw * 0.30 * w_hp
         delta.y += wp.y * hw * 0.20 * w_hp
+    cd = validated.get("chest_depth", 0.0)
+    if abs(cd) > 1e-4 and wp.y < 0.0 and abs(wp.x) < 0.16 * h:
+        chest_z = waist_z + 0.62 * max(0.10, sh_z - waist_z)
+        w_ch = math.exp(-(((wp.z - chest_z) / (0.08 * h)) ** 2)) * max(0.0, 1.0 - (abs(wp.x) / (0.16 * h)) ** 2)
+        delta.y -= cd * 0.045 * w_ch
+    gd = validated.get("glute_depth", 0.0)
+    if abs(gd) > 1e-4 and wp.y > 0.0 and abs(wp.x) < 0.18 * h:
+        w_gl = math.exp(-(((wp.z - hip_z) / (0.085 * h)) ** 2)) * max(0.0, 1.0 - (abs(wp.x) / (0.18 * h)) ** 2)
+        delta.y += gd * 0.040 * w_gl
     if abs(tl) > 1e-4 and wp.z > hip_z:
         w_tl = min(1.0, max(0.0, (wp.z - hip_z) / max(0.15, sh_z - hip_z)))
         delta.z += tl * 0.09 * w_tl
@@ -984,6 +995,8 @@ def reproportion_character_assembly(
     shoulder_width: float = 0.0,
     waist_taper: float = 0.0,
     hip_width: float = 0.0,
+    chest_depth: float = 0.0,
+    glute_depth: float = 0.0,
     torso_length: float = 0.0,
     limb_slenderness: float = 0.0,
 ) -> dict[str, Any]:
@@ -1016,6 +1029,8 @@ def reproportion_character_assembly(
         "shoulder_width": shoulder_width,
         "waist_taper": waist_taper,
         "hip_width": hip_width,
+        "chest_depth": chest_depth,
+        "glute_depth": glute_depth,
         "torso_length": torso_length,
         "limb_slenderness": limb_slenderness,
     }
@@ -1780,6 +1795,17 @@ def create_fitted_boots(
             subsurf=1,
             collection=col,
         )
+        if heel_height > 0.005 and bobj and bobj.data:
+            arch_y0 = fcy - 0.05 * fry
+            arch_y1 = fcy + 0.42 * fry
+            arch_span = max(arch_y1 - arch_y0, 1e-4)
+            arch_lift = min(sole_thickness * 0.55, heel_height * 0.45)
+            z_ceil = sole_thickness * 0.95
+            for bv in bobj.data.vertices:
+                if bv.co.z <= z_ceil and arch_y0 <= bv.co.y <= arch_y1:
+                    t_arch = (bv.co.y - arch_y0) / arch_span
+                    bv.co.z += arch_lift * math.sin(math.pi * t_arch)
+            bobj.data.update()
         boot_parts.append(bobj)
         if integrated_cuff:
             continue
@@ -2129,9 +2155,9 @@ def extract_sleeve_from_arm(
         c = poly["center"]
         is_shoulder_cap = (
             start_frac <= 0.05
-            and c.x * side_sign >= abs(sh.x) - 0.048
-            and (sh.z - 0.055) <= c.z <= (sh.z + 0.075)
-            and _pt_seg_dist(c, sh, el) <= 0.105
+            and c.x * side_sign >= abs(sh.x) - 0.068
+            and (sh.z - 0.065) <= c.z <= (sh.z + 0.085)
+            and _pt_seg_dist(c, sh, el) <= 0.118
         )
         if not is_shoulder_cap and arm_verts_side and sum(1 for vi in poly["verts"] if vi in arm_verts_side) < 2:
             continue
@@ -2161,9 +2187,9 @@ def extract_sleeve_from_arm(
         _, u = _arm_param(wp)
         flare_t = max(0.0, min(1.0, (u - start_frac) / u_span))
         base_off = surface_offset_m
-        if start_frac <= 0.05 and u < 0.06:
-            prox_w = max(0.0, min(1.0, (u + 0.02) / 0.08))
-            base_off = min(surface_offset_m, 0.004 + max(0.0, surface_offset_m - 0.004) * prox_w)
+        if start_frac <= 0.05 and u < 0.08:
+            prox_w = max(0.0, min(1.0, (u + 0.03) / 0.11))
+            base_off = min(surface_offset_m, 0.003 + max(0.0, surface_offset_m - 0.003) * prox_w)
         lip = rim_flare * max(0.0, (flare_t - 0.82) / 0.18) if flare_t >= 0.82 else 0.0
         tuck = end_taper * max(0.0, (flare_t - 0.90) / 0.10) if flare_t >= 0.90 else 0.0
         disp = vnorm[vi] * (base_off + (flare_t ** 2.2) * cuff_flare + lip - tuck)

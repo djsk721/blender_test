@@ -234,7 +234,8 @@ def test_repair_seeded_silhouette_keyword_routing(tmp_path):
     prod.edit = fake_edit
     best = {
         'defects': [
-            {'defect_id': 'D0', 'region': 'proportions', 'category': 'proportion_deviation', 'observed': 'head-to-body ratio 5.4 heads, legs shortened', 'severity': 'CRITICAL'},
+            {'defect_id': 'D0', 'region': 'proportions', 'category': 'proportion_deviation', 'observed': 'head-to-body ratio 5.4 heads, legs shortened', 'severity': 'MINOR'},
+            {'defect_id': 'D0b', 'region': 'head', 'category': 'missing-hylian-ears', 'observed': 'pointed Hylian ears missing from outline', 'severity': 'CRITICAL'},
             {'defect_id': 'D1', 'region': 'silhouette', 'category': 'boot_contour', 'observed': 'ankle shaft broken', 'severity': 'MAJOR'},
             {'defect_id': 'D2', 'region': 'proportions', 'category': 'sleeve_break', 'observed': 'cuff missing flare', 'severity': 'MAJOR'},
             {'defect_id': 'D3', 'region': 'silhouette', 'category': 'waist_peplum', 'observed': 'belt hip panels boxy', 'severity': 'MAJOR'},
@@ -244,13 +245,14 @@ def test_repair_seeded_silhouette_keyword_routing(tmp_path):
     d = tmp_path / 'cand_01'
     d.mkdir()
     prod.repair_seeded_silhouette(FakeEx(), {'target_proportions': {'height_m': 1.7}}, d, 'ckpt_001', Mock(strategy=Mock(value='REMODEL')), best, [])
-    assert seen_regions == [('proportions', False), ('boots', True), ('sleeves', True), ('waist', True), ('hair', True)]
-    prop_sheet = region_sheet(
-        [{'view': v, 'path': str(d / 'before' / f'{v}.png'), 'resolution': [120, 150],
-          'framing': {'valid': True, 'rect': [.2, .08, .8, .94]},
-          'sha256': hashlib.sha256((d / 'before' / f'{v}.png').read_bytes()).hexdigest()}
-         for v in ('front', 'three_quarter', 'side', 'rear')],
-        'proportions',
-        tmp_path / 'prop_crop.png',
-    )
-    assert prop_sheet.is_file()
+    assert seen_regions == [('proportions', False), ('ears', True), ('boots', True), ('sleeves', True), ('waist', True), ('hair', True)]
+    for reg_name in ('proportions', 'ears'):
+        reg_sheet = region_sheet(
+            [{'view': v, 'path': str(d / 'before' / f'{v}.png'), 'resolution': [120, 150],
+              'framing': {'valid': True, 'rect': [.2, .08, .8, .94]},
+              'sha256': hashlib.sha256((d / 'before' / f'{v}.png').read_bytes()).hexdigest()}
+             for v in ('front', 'three_quarter', 'side', 'rear')],
+            reg_name,
+            tmp_path / f'{reg_name}_crop.png',
+        )
+        assert reg_sheet.is_file()

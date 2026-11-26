@@ -9,7 +9,7 @@ from .checkpoints import sha256_file, write_json_atomic
 from .reviewer import _extract_json, verify_render_evidence
 
 # Fractions of the projected standing figure measured upward from its feet.
-REGIONS = {'proportions': (0.0, 1.0), 'boots': (0, .36), 'sleeves': (.47, .86), 'waist': (.40, .70), 'hair': (.47, 1)}
+REGIONS = {'proportions': (0.0, 1.0), 'ears': (0.78, 1.0), 'boots': (0, .36), 'sleeves': (.47, .86), 'waist': (.40, .78), 'hair': (.47, 1.0)}
 
 
 def region_sheet(renders, region, path):
@@ -60,10 +60,13 @@ def review_region(prod, directory, region, defects, current, candidate, current_
     prompt = (f'Independently compare the current and proposed {region} on the actual Blender images. '
               'Attachment order: current crop, proposed crop, current full turnaround, proposed full turnaround, then all references. '
               'Retain only a measurable improvement in reference shape and fit without losing resolved contours anywhere. '
+              'Reject as REGRESSED if the proposal introduces bulky/oversized volumes, detached gaps, unreferenced lumps, or crude primitives, even if one prior defect improved. '
               + ('Distinguish knee cuffs from lower rings and verify continuous shafts and fully enclosed toes in side and three-quarter views. '
                  if region == 'boots' else
                  'Verify overall head-to-body ratio, leg-to-torso length balance, and aligned costume/hair fit after proportion adjustment. '
-                 if region == 'proportions' else '') +
+                 if region == 'proportions' else
+                 'Verify ear size, projection past the hair silhouette, angle, and clean attachment to the head in front, three-quarter, and rear views. '
+                 if region == 'ears' else '') +
               'Do not expect finished color or facial details. No code, no score, no full-character approval. '
               'Return JSON with verdict IMPROVED, UNCHANGED, or REGRESSED; observed (one text string naming views and changes); '
               'reference_match (cite the specific reference cue); and next_correction (one short instruction).\n'
