@@ -36,12 +36,19 @@ def region_sheet(renders, region, path):
 
 def regional_verdict(text):
     data = _extract_json(text)
-    if (not data or '```' in text and ('```python' in text.lower() or '```py\n' in text.lower())
-            or data.get('verdict') not in {'IMPROVED', 'UNCHANGED', 'REGRESSED'}
-            or not isinstance(data.get('observed'), str) or not data['observed'].strip()
+    if not data or '```python' in text.lower() or '```py\n' in text.lower():
+        return {'verdict': 'NOT_VERIFIED', 'reason': 'No valid comparison tied to rendered and reference evidence'}
+    observed = data.get('observed')
+    if isinstance(observed, dict) and all(isinstance(k, str) and isinstance(v, str) for k, v in observed.items()):
+        observed = '; '.join(f'{k}: {v}' for k, v in observed.items() if v.strip())
+    elif isinstance(observed, list) and all(isinstance(item, str) for item in observed):
+        observed = '; '.join(item for item in observed if item.strip())
+    if (
+            data.get('verdict') not in {'IMPROVED', 'UNCHANGED', 'REGRESSED'}
+            or not isinstance(observed, str) or not observed.strip()
             or not isinstance(data.get('reference_match'), str) or not data['reference_match'].strip()):
         return {'verdict': 'NOT_VERIFIED', 'reason': 'No valid comparison tied to rendered and reference evidence'}
-    return data
+    return data | {'observed': observed}
 
 
 def review_region(prod, directory, region, defects, current, candidate, current_full, candidate_full):
@@ -53,9 +60,10 @@ def review_region(prod, directory, region, defects, current, candidate, current_
     prompt = (f'Independently compare the current and proposed {region} on the actual Blender images. '
               'Attachment order: current crop, proposed crop, current full turnaround, proposed full turnaround, then all references. '
               'Retain only a measurable improvement in reference shape and fit without losing resolved contours anywhere. '
-              'For boots specifically distinguish knee cuffs from the former ankle rings and verify continuous shafts in side view. '
+              + ('Distinguish knee cuffs from lower rings and verify continuous shafts and fully enclosed toes in side and three-quarter views. '
+                 if region == 'boots' else '') +
               'Do not expect finished color or facial details. No code, no score, no full-character approval. '
-              'Return JSON with verdict IMPROVED, UNCHANGED, or REGRESSED; observed (name views and changes); '
+              'Return JSON with verdict IMPROVED, UNCHANGED, or REGRESSED; observed (one text string naming views and changes); '
               'reference_match (cite the specific reference cue); and next_correction (one short instruction).\n'
               + '\n'.join(prod.lines) + '\nDefects: ' + json.dumps(defects)[:2600])
     directory.mkdir(exist_ok=False)

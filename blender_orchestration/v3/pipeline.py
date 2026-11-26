@@ -141,6 +141,21 @@ class Production:
         evidence = self.run / 'silhouette_seed.json'
         write_json_atomic(evidence, {'source_run': str(source), 'checkpoint': entry.to_dict(),
                                      'plan_sha256': state['plan_sha256'], 'local_checkpoint': self.seed_checkpoint})
+        handoff = {}
+        for region in ('boots', 'sleeves', 'waist', 'hair'):
+            paths = sorted(source.glob(f'candidates/silhouette/*/{region}/regional_qa/review.json'), reverse=True)
+            for review_path in paths:
+                review = json.loads(review_path.read_text())
+                if review['reviewer_model_id'] != self.roles.reviewer or not review.get('evidence'):
+                    continue
+                if any(sha256_file(Path(r['path'])) != r['sha256'] for r in review['evidence']):
+                    raise ValueError(f'Seed regional review evidence hash mismatch: {review_path}')
+                note = {k: review[k] for k in ('verdict', 'observed', 'next_correction') if review.get(k)}
+                if len(note) > 1:
+                    handoff[region] = note | {'source_review': str(review_path), 'sha256': sha256_file(review_path)}
+                    break
+        if handoff:
+            write_json_atomic(self.run / 'silhouette_seed_feedback.json', handoff)
         self.ledger.start('plan')
         self.ledger.record_execution('plan', str(evidence))
         self.ledger.finish('plan', StageStatus.PASS)
@@ -421,6 +436,11 @@ class Production:
             if prior:
                 feedback = json.loads(prior[-1].read_text())
                 prompt += '\nMost recent regional QA: ' + json.dumps({k: feedback.get(k) for k in ('verdict', 'observed', 'next_correction')})[:1200]
+            source_feedback = self.run / 'silhouette_seed_feedback.json'
+            if source_feedback.is_file():
+                feedback = json.loads(source_feedback.read_text()).get(region)
+                if feedback:
+                    prompt += '\nPrevious run regional finding (do not repeat the regression): ' + json.dumps(feedback)[:1600]
             prompt += self.base_context
             write_json_atomic(sub / 'before_measurement.json', measurement)
             try:

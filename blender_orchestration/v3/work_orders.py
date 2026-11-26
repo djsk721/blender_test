@@ -72,7 +72,7 @@ STEP_APIS = {
     'body': ('bt.loft_sections', 'bt.build_articulated_arm_chain', 'bt.join_objects', 'bmo.apply_semantic_stylization'),
     'head': ('bt.build_stylized_head_base', 'bt.deform_mesh_sculpt', 'bt.sculpt_tapered_ribbon', 'bmo.style_face_features'),
     'pose': ('bt.deform_mesh_sculpt', 'bmo.pose_arm_for_prop_hold'),
-    'hair': ('bt.build_sculpted_hair_sheet', 'bt.sculpt_tapered_ribbon', 'bt.build_interwoven_braid', 'bmo.build_layered_curve_hair'),
+    'hair': ('bt.taper_mesh_bands', 'bt.build_sculpted_hair_sheet', 'bt.sculpt_tapered_ribbon', 'bt.build_interwoven_braid', 'bmo.build_layered_curve_hair'),
     'clothing': ('bt.loft_sections', 'bt.create_tube_along_curve', 'bt.sample_meter_profile', 'bt.create_beveled_panel', 'bmo.extract_garment_from_body',
                  'bmo.extract_sleeve_from_arm', 'bmo.create_fitted_boots', 'bmo.create_fitted_waist_belt'),
 }
@@ -80,7 +80,8 @@ API_RETURNS = {
     'bt.build_articulated_arm_chain': 'dict: objects = list of Blender object names; joints = world coordinate mapping',
     'bt.build_stylized_head_base': 'dict: head = Blender object name; objects = list of names; landmarks_world = coordinate mapping',
     'bmo.apply_semantic_stylization': 'dict: landmarks_after = world coordinate mapping; edits the input object',
-    'bmo.create_fitted_boots': 'dict: boots and cuff are Blender objects; integrated_cuff=True makes one continuous shaft/cuff per leg and returns cuff=None',
+    'bmo.create_fitted_boots': 'dict: boots and cuff are Blender objects; integrated_cuff=True rolls the shaft rim and returns cuff=None. foot_fullness only expands the forefoot/sole envelope to cover toes',
+    'bt.taper_mesh_bands': 'edit in place using (world_z, x_width_multiplier, y_shift_metres); use (z, 1.0, 0.0) at pinned roots or at levels to preserve',
 }
 
 

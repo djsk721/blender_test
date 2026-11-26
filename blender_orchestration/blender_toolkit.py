@@ -468,6 +468,40 @@ def scale_about_world_anchor(obj, anchor, scale_xyz):
     obj.matrix_world = Matrix.Translation(p) @ Matrix.Diagonal((*scale, 1.0)) @ Matrix.Translation(tuple(-x for x in p)) @ obj.matrix_world
 
 
+def taper_mesh_bands(obj, bands, *, center_x=0.0):
+    """Edit an existing mesh in world space with (z, width_multiplier, depth_shift_m) bands.
+
+    Linear interpolation between sorted bands; the first and last values extend beyond the
+    table. Use identity bands at pinned roots. Connectivity and vertical placement are unchanged.
+    """
+    _require_blender()
+    if obj.type != 'MESH' or obj.data.shape_keys or not math.isfinite(center_x):
+        raise ValueError('Expected mesh without shape keys and a finite world X anchor')
+    rows = sorted(tuple(row) for row in bands)
+    if len(rows) < 2 or any(len(row) != 3 or not all(math.isfinite(x) for x in row) or
+                            not .15 <= row[1] <= 1.5 or abs(row[2]) > .15 for row in rows):
+        raise ValueError('Need two or more (z, width multiplier .15–1.5, depth shift ±.15 m) bands')
+    if any(b[0] - a[0] < 1e-6 for a, b in zip(rows, rows[1:])):
+        raise ValueError('Band heights must be distinct')
+    bpy.context.view_layer.update()
+    matrix = obj.matrix_world.copy()
+    inv = matrix.inverted()
+    for vertex in obj.data.vertices:
+        p = matrix @ vertex.co
+        if p.z <= rows[0][0]:
+            sx, dy = rows[0][1:]
+        elif p.z >= rows[-1][0]:
+            sx, dy = rows[-1][1:]
+        else:
+            a, b = next((a, b) for a, b in zip(rows, rows[1:]) if a[0] <= p.z <= b[0])
+            f = (p.z - a[0]) / (b[0] - a[0])
+            sx, dy = (a[i] + f * (b[i] - a[i]) for i in (1, 2))
+        p.x = center_x + (p.x - center_x) * sx
+        p.y += dy
+        vertex.co = inv @ p
+    obj.data.update()
+
+
 def create_tube_along_curve(
     name: str,
     points: list[tuple[float, float, float]],

@@ -1472,6 +1472,7 @@ def create_fitted_boots(
     sole_thickness: float = 0.018,
     clearance_m: float = 0.017,
     integrated_cuff: bool = False,
+    foot_fullness: float = 1.0,
     collection: Any | None = None,
 ) -> dict[str, Any]:
     """Loft grounded boots with cuffs fitted to the posed body.
@@ -1483,7 +1484,8 @@ def create_fitted_boots(
     if body_obj is None or body_obj.type != "MESH" or body_obj.data is None:
         raise ValueError("Expected MESH body_obj")
     for key, value, low, high in (('shaft_top_z', shaft_top_z, .16, 1.6), ('cuff_height', cuff_height, .015, .20),
-                                  ('sole_thickness', sole_thickness, .004, .047), ('clearance_m', clearance_m, .002, .05)):
+                                  ('sole_thickness', sole_thickness, .004, .047), ('clearance_m', clearance_m, .002, .05),
+                                  ('foot_fullness', foot_fullness, 1., 1.35)):
         if type(value) not in {int, float} or not math.isfinite(value) or not low <= value <= high:
             raise ValueError(f'{key} must be finite and in [{low}, {high}] metres')
     col = collection or (body_obj.users_collection[0] if body_obj.users_collection else None)
@@ -1515,6 +1517,8 @@ def create_fitted_boots(
             return cx, cy, rx, ry
 
         fcx, fcy, frx, fry = _band(0.0, 0.068, 0.048, 0.104)
+        frx *= foot_fullness
+        fry *= foot_fullness
         acx, acy, arx, ary = _band(max(0.07, ankle_z_est - 0.025), ankle_z_est + 0.030, 0.046, 0.056)
         mcx, mcy, mrx, mry = _band(0.5 * (ankle_z_est + shaft_top_z) - 0.025, 0.5 * (ankle_z_est + shaft_top_z) + 0.025, 0.052, 0.060)
         tcx, tcy, trx, try_ = _band(shaft_top_z - 0.025, shaft_top_z + 0.025, 0.056, 0.064)

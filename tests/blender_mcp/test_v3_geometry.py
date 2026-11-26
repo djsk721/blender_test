@@ -257,6 +257,17 @@ print('__ORCH_JSON__:' + json.dumps({{'stats': stats, 'cuff': fitted['cuff_name'
         assert fixture['stats']['components'] == 2 and not fixture['stats']['non_manifold_edges']
         assert fixture['cuff'] is None
         assert fixture['object_preserved'] and 'must be finite' in fixture['invalid']
+        taper = ex.util(ex._scene_expr() + '''
+obj = scene.objects['SM_BaseBody']
+before = [obj.matrix_world @ v.co for v in obj.data.vertices]
+bt.taper_mesh_bands(obj, [(0., .5, .02), (1.7, 1., 0.)])
+after = [obj.matrix_world @ v.co for v in obj.data.vertices]
+lowest = min(range(len(before)), key=lambda i: before[i].z)
+highest = max(range(len(before)), key=lambda i: before[i].z)
+print('__ORCH_JSON__:' + json.dumps({'bottom_x': after[lowest].x / before[lowest].x,
+    'top_distance': (after[highest] - before[highest]).length, 'count': len(after)}))
+''', label='generic_taper_fixture')
+        assert taper['count'] == 8 and taper['bottom_x'] == pytest.approx(.5) and taper['top_distance'] < 1e-6
     finally:
         ex.close()
         BlenderSessionResetter(project_root=ROOT, runtime_dir=runtime, blender_port=port).reset_for_next_model(

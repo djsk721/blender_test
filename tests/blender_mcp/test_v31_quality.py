@@ -141,5 +141,7 @@ def test_regional_evidence_and_review_are_not_stage_approval(tmp_path):
     assert regional_verdict('{"verdict":"IMPROVED"}')['verdict'] == 'NOT_VERIFIED'
     response = '{"verdict":"IMPROVED","observed":"joined shaft in side view","reference_match":"costume cuff"}'
     assert regional_verdict(response)['verdict'] == 'IMPROVED'
+    assert regional_verdict('{"verdict":"REGRESSED","observed":{"rear":"lost width"},"reference_match":"turnaround"}')['observed'] == 'rear: lost width'
+    assert regional_verdict('{"verdict":"REGRESSED","observed":["lost width"],"reference_match":"turnaround"}')['observed'] == 'lost width'
     assert regional_verdict(response + '\n```python\npass\n```')['verdict'] == 'NOT_VERIFIED'
     assert not parse_review(response, phase='silhouette', render_views=['side'])['passed']
