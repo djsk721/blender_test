@@ -435,7 +435,7 @@ class Production:
                     combined.append(d)
         for defect in combined:
             region = str(defect.get('region') or '').strip().lower()
-            cue = f"{defect.get('category', '')} {defect.get('observed', '')}".lower()
+            cue = f"{defect.get('category', '')} {defect.get('observed', '')} {defect.get('object', '')}".lower()
             if defect['severity'] not in {'MAJOR', 'CRITICAL'} and region not in {'proportions', 'proportion', 'scale'}:
                 continue
             key = {'ears': 'ears',
@@ -445,25 +445,33 @@ class Production:
                    'hair': 'hair'}.get(region)
             if key == 'waist' and any(w in cue for w in ('flat profile', 'bust', 'lumbar', 'glute', 'side profile', 'head-to-body', 'heads tall', 'posture')):
                 batches['proportions'].append(defect)
+            has_ear = (any(w in cue for w in ('hylian ear', 'ear_silhouette', 'ear silhouette', 'missing-hylian-ears',
+                                             'missing-ear', 'undersized-hylian-ears', 'undersized_tucked_hylian_ears', 'pointed ear'))
+                       or (region == 'head' and 'ear' in cue))
+            has_hair = any(w in cue for w in ('hair', 'braid', 'lock', 'bang', 'scalp', 'crown', 'bun', 'occiput'))
             if not key:
-                if any(w in cue for w in ('hylian ear', 'ear_silhouette', 'ears ', 'ear silhouette', 'missing-hylian-ears', 'undersized-hylian-ears')) and 'hair' not in str(defect.get('category', '')).lower():
+                if has_hair:
+                    key = 'hair'
+                elif has_ear and region not in {'proportions', 'proportion', 'scale'} and not any(w in cue for w in ('proportion', 'head-to-body', 'heads tall', 'heads-tall', 'head size', 'head scale')):
                     key = 'ears'
-                elif any(w in cue for w in ('proportion', 'head-to-body', 'heads tall', 'heads-tall', 'head size', 'head scale',
-                                            'leg length', 'leg-to-torso', 'short legs', 'shortened leg', 'stature', 'flat profile', 'side profile', 'posture')):
-                    key = 'proportions'
-                elif any(w in cue for w in ('boot', 'calf', 'shin', 'ankle', 'toe', 'heel', 'foot', 'feet')):
-                    key = 'boots'
                 elif any(w in cue for w in ('sleeve', 'elbow', 'forearm', 'cuff', 'wrist')):
                     key = 'sleeves'
+                elif (region in {'proportions', 'proportion', 'scale'}
+                      or any(w in cue for w in ('proportion', 'head-to-body', 'heads tall', 'heads-tall', 'head size', 'head scale',
+                                                'head-ratio', 'head_body_ratio', 'leg length', 'leg-to-torso', 'short legs',
+                                                'shortened leg', 'stature', 'flat profile', 'side profile', 'posture'))):
+                    key = 'proportions'
+                    if has_ear:
+                        batches['ears'].append(defect)
+                elif any(w in cue for w in ('boot', 'calf', 'shin', 'ankle', 'toe', 'heel', 'foot', 'feet')):
+                    key = 'boots'
                 elif any(w in cue for w in ('waist', 'belt', 'hip', 'peplum', 'tab', 'panel', 'sash', 'corset', 'bodice', 'bust')):
                     key = 'waist'
-                elif any(w in cue for w in ('hair', 'braid', 'lock', 'bang', 'scalp', 'crown', 'bun', 'occiput')):
+                elif has_ear or region == 'ears':
+                    key = 'ears'
+                elif region == 'head':
                     key = 'hair'
-                elif region in {'head', 'ears'}:
-                    key = 'hair'
-                elif region in {'proportions', 'proportion', 'scale'}:
-                    key = 'proportions'
-            elif key == 'hair' and any(w in cue for w in ('hylian ear', 'ears ', 'ear silhouette', 'missing-hylian-ears', 'undersized-hylian-ears')) and 'hair' not in cue:
+            elif key == 'hair' and has_ear and not has_hair:
                 key = 'ears'
             if key:
                 batches[key].append(defect)
@@ -485,6 +493,8 @@ class Production:
             scope_note = (
                 'Rescale SM_BaseBody and fitted meshes coherently via bmo.reproportion_character_assembly while preserving the A-pose and alignment. Do not rebuild garments or hair. '
                 if region == 'proportions' else
+                'Close any bodice/ribcage mesh gaps flush to the torso while fitting the waist wrap, tailored hip peplum, and accessories; keep anatomy, pose and unrelated meshes. '
+                if region == 'waist' else
                 'Keep the anatomy, pose and all unrelated meshes. Remove obsolete overlapping pieces in the same region. '
             )
             prompt += (f'\nSole target: {region}. Correction strategy: {decision.strategy.value}. '

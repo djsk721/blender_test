@@ -57,3 +57,13 @@ Committed fixes at `1a03cb5` on `feat/harness-v3-qwen-only` and ran Round 5 (`ou
   - `01/sleeves` (`IMPROVED` in regional QA): elbow/wrist spatial landmarks accurately placed the mid-arm transition (`elbow_L.x=0.3414m`), though `start_frac=0.0` shoulder caps left pinched gaps beside the narrow `SM_Top_Bolero` edge and oversized closed forearm tubes.
   - `01/hair` and `01/waist` were rolled back despite fixing pointed Hylian ears and the front-split skirt/sash, because unrelated co-located seed defects (`SM_Hair_NapeGather` occiput lump, tilted crown braid visor, narrow corrugated back hair slab, floating `SM_Top_Bolero` ribcage edges, chest bumps) caused regional QA `REGRESSED` verdicts.
   - Seeded scene retains legacy `ckpt_011` artifacts (`SM_Eye_L/R` at `z=1.188`, `5.93` estimated heads tall in `00`/`03` measurement) fighting incremental regional patches.
+
+## Round 6 Execution Results
+
+Committed fixes at `afc2c35` (`44 passed, 1 skipped` unit tests; `V3_LIVE_MCP=1` `test_live_exact_mesh_selection` passed) and ran Round 6 (`output/zelda-v31-regional-r6-gemini-20261127-023216/`, port `19899`, `--max-stage-corrections 3`, seeded from Round 5 `ckpt_002`):
+
+- **Score progression (Gemini `agy/gemini-4-neon-medium`)**: **`46.0 -> 45.0 -> 51.0 -> 51.0` (`EXHAUSTED`, threshold `75.0`)**.
+- **Best reviewed checkpoint**: [002_silhouette_candidate_00.blend](../../output/zelda-v31-regional-r6-gemini-20261127-023216/checkpoints/002_silhouette_candidate_00.blend) (`ckpt_002`, SHA-256 `f6f2f081047c258c62df597e0c1b01c7765658bd32831ef6b2cac793a052fed0`, `score=46.0, critical_defects=1`).
+- **Candidate highlights**:
+  - Candidate `02` reached `51.0` with `02/ears` (`IMPROVED`) and `02/boots` (`IMPROVED` — full enclosed boot volume replacing bare-toe feet), and Candidate `03` improved `03/sleeves` (`IMPROVED` — seamless shoulder cap transition) while also scoring `51.0` (`critical_defects=2`).
+  - `consider_promotion` retained `ckpt_002` (`46.0, crit=1`) over `51.0` (`crit=2..3`), and all `proportions`, `waist`, and `hair` batches stalled against entrenched legacy `ckpt_011` artifacts (`SM_Top_Bolero` ribcage gap + chest bumps, `SM_Hair_NapeGather` occiput lump + protruding crown braid, `SM_Eye_L/R` at `z=1.188`, `5.93` estimated heads tall).

@@ -299,7 +299,8 @@ reprop = bmo.reproportion_character_assembly(
     stock,
     [boots_wide, sleeve, belt, skirt],
     target_height_m=1.70,
-    target_heads_tall=6.6,
+    target_heads_tall=6.8,
+    leg_length=0.018,
     chest_depth=0.20,
     glute_depth=0.20,
 )
@@ -315,7 +316,7 @@ reprop2 = bmo.reproportion_character_assembly(
     stock,
     [boots_wide, sleeve, belt, skirt, skirt_rebuilt],
     target_height_m=1.70,
-    head_scale=-0.05,
+    head_scale=-0.12,
 )
 skirt_z = max((skirt_rebuilt.matrix_world @ v.co).z for v in skirt_rebuilt.data.vertices)
 print('__ORCH_JSON__:' + json.dumps({
@@ -337,7 +338,7 @@ print('__ORCH_JSON__:' + json.dumps({
         assert ext['boot_min_y'] <= ext['body_foot_min_y']
         assert ext['sleeve_verts'] > 0 and ext['belt_verts'] > 0 and ext['skirt_verts'] > 0
         assert ext['reprop_height'] == pytest.approx(1.70, abs=0.02)
-        assert ext['reprop_heads'] > 6.0 and ext['reprop_companions'] == 4
+        assert ext['reprop_heads'] >= 6.4 and ext['reprop_companions'] == 4
         assert ext['reprop2_height'] == pytest.approx(1.70, abs=0.02)
         assert ext['reprop2_heads'] > ext['reprop_heads']
         assert abs(ext['skirt_rebuilt_top_z'] - ext['reprop2_waist_z']) < 0.08

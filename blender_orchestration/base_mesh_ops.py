@@ -1017,10 +1017,14 @@ def reproportion_character_assembly(
     cur_lm = before_info["landmarks"]
     cur_h = max(1e-4, float(cur_lm["height_m"]))
     cur_head_h = max(0.05, float(cur_lm["head_top_z"]) - float(cur_lm["neck"][2]))
-    if target_heads_tall is not None and abs(float(head_scale)) < 1e-6 and abs(float(leg_length)) < 1e-6:
+    if target_heads_tall is not None:
         ratio = cur_h / cur_head_h
-        head_scale = max(-0.35, min(0.25, ((ratio / target_heads_tall) - 1.0) / 0.45 * 0.65))
-        leg_length = max(-0.20, min(0.25, ((target_heads_tall / ratio) - 1.0) * 0.45))
+        if abs(float(leg_length)) < 1e-6:
+            leg_length = max(-0.20, min(0.25, ((target_heads_tall / ratio) - 1.0) * 0.45))
+        if abs(float(head_scale)) < 1e-6:
+            est_h = cur_h + float(leg_length) * max(0.25, float(cur_lm["hips"][2]))
+            head_h_target = est_h / target_heads_tall
+            head_scale = max(-0.35, min(0.25, ((head_h_target / cur_head_h) - 1.0) / 0.45))
 
     controls = {
         "head_scale": head_scale,
@@ -1796,11 +1800,11 @@ def create_fitted_boots(
             collection=col,
         )
         if heel_height > 0.005 and bobj and bobj.data:
-            arch_y0 = fcy - 0.05 * fry
-            arch_y1 = fcy + 0.42 * fry
+            arch_y0 = fcy - 0.10 * fry
+            arch_y1 = fcy + 0.35 * fry
             arch_span = max(arch_y1 - arch_y0, 1e-4)
-            arch_lift = min(sole_thickness * 0.55, heel_height * 0.45)
-            z_ceil = sole_thickness * 0.95
+            arch_lift = min(sole_thickness * 0.85, heel_height * 0.65)
+            z_ceil = step_h
             for bv in bobj.data.vertices:
                 if bv.co.z <= z_ceil and arch_y0 <= bv.co.y <= arch_y1:
                     t_arch = (bv.co.y - arch_y0) / arch_span
@@ -1864,8 +1868,8 @@ def create_flared_skirt_from_waist(
     waist_z: float | None = None,
     hem_z: float = 0.64,
     top_clearance: float = 0.008,
-    flare_radius_add: float = 0.095,
-    flare_y_scale: float = 0.55,
+    flare_radius_add: float = 0.035,
+    flare_y_scale: float = 0.45,
     front_split_deg: float = 0.0,
     pleat_count: int = 10,
     pleat_amp: float = 0.008,

@@ -234,12 +234,11 @@ def test_repair_seeded_silhouette_keyword_routing(tmp_path):
     prod.edit = fake_edit
     best = {
         'defects': [
-            {'defect_id': 'D0', 'region': 'proportions', 'category': 'proportion_deviation', 'observed': 'head-to-body ratio 5.4 heads, legs shortened', 'severity': 'MINOR'},
-            {'defect_id': 'D0b', 'region': 'head', 'category': 'missing-hylian-ears', 'observed': 'pointed Hylian ears missing from outline', 'severity': 'CRITICAL'},
+            {'defect_id': 'D0', 'region': 'proportions', 'category': 'oversized-head-and-missing-ear-silhouett', 'observed': 'Head too large (~6.1 heads) and pointed Hylian ears barely protrude', 'severity': 'MINOR'},
             {'defect_id': 'D1', 'region': 'silhouette', 'category': 'boot_contour', 'observed': 'ankle shaft broken', 'severity': 'MAJOR'},
             {'defect_id': 'D2', 'region': 'proportions', 'category': 'sleeve_break', 'observed': 'cuff missing flare', 'severity': 'MAJOR'},
             {'defect_id': 'D3', 'region': 'silhouette', 'category': 'waist_peplum', 'observed': 'belt hip panels boxy', 'severity': 'MAJOR'},
-            {'defect_id': 'D4', 'region': 'silhouette', 'category': 'rear_hair_mass', 'observed': 'rear hair bulb', 'severity': 'MAJOR'},
+            {'defect_id': 'D4', 'region': 'silhouette', 'category': 'narrow-flat-hair-mass', 'observed': 'Rear hair mass is too flat in side profile with bun', 'severity': 'MAJOR'},
         ]
     }
     d = tmp_path / 'cand_01'
