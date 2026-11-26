@@ -172,6 +172,15 @@ def topology_regressions(previous, current):
             if name in previous for metric, count in metrics.items() if count > previous[name][metric]]
 
 
+def check_head_height(head, target_height):
+    if not head.get('found') or head.get('source') == 'top_slice':
+        return ['No separately measurable head or continuous-body head group']
+    ratio = head['height'] / target_height
+    if not .08 <= ratio <= .32:
+        return [f'Head region spans {head["height"]:.3f} m ({ratio:.1%} of target height); inspect the head mesh or vertex group']
+    return []
+
+
 def geometry_guard(scene: Any, before: dict[str, Any], *, max_new_objects: int = 40, max_export_meshes: int = 90,
                    max_triangles: int = 220000) -> dict[str, Any]:
     """Detect accumulation after a producer script. Returns problems (fatal) and warnings."""

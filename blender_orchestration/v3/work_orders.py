@@ -62,7 +62,7 @@ or replace them when the reviewer reports a structural mismatch):
 
 SILHOUETTE_STEPS = {
     'body': 'Build only the grounded connected anatomical blockout with a rough head and limbs in a neutral A-pose. Match your reference-derived heights and widths. No hair, props or clothing yet; do not add facial detail.',
-    'head': 'Shape the head/jaw and ear outline to your plan. Seat the eyes on the anterior surface; do not add a second set or leave imported eye meshes elsewhere. Do not reshape the rest of the body.',
+    'head': 'Shape the head/jaw and ear outline to your plan. Seat the eyes on the anterior surface; do not add a second set or leave imported eye meshes elsewhere. Do not reshape the rest of the body. Do not bisect a full body to create a head if a head outline already exists; refine the existing head or its local vertices.',
     'pose': 'Verify the neutral A-pose and align shoulder, elbow, wrist, knee and ankle joints. If already correct, keep the existing pose. Do not build hair or clothing.',
     'hair': 'Build the reference hair silhouette, joining scalp, broad back volume and side masses visually. Anchor all roots to the actual measured skull in world space. No free-floating hair.',
     'clothing': 'Build the outfit silhouette on the existing posed body, tracing the actual shoulder-elbow-wrist and knees-ankles. Fit the waist layers, sleeve breaks and boots first. Avoid floating shells and repeated generic belt blocks.',

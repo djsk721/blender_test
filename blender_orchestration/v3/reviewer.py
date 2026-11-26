@@ -111,6 +111,9 @@ def build_review_prompt(*, phase: str, goal_excerpt: str, plan_excerpt: str, ren
         f"You are the INDEPENDENT visual QA reviewer for phase `{phase}` of a reference-guided Blender character.",
         "You review; you never write Blender code. Do not call tools. Inspect ONLY the attached images.",
         PHASE_FOCUS.get(phase, PHASE_FOCUS["modeling_gate"]),
+        ("Score the silhouette on a full 0–100 scale against the reference, using only visible silhouette criteria. "
+         "It is not the sum of category_scores. Omit unassessed detail categories rather than scoring them zero. "
+         "Assess outer costume volumes (sleeve breaks, torso-to-hip transition, boot shafts) even in clay." if phase == 'silhouette' else ''),
         "Attached renders (actual Blender output): " + ", ".join(render_names),
         "Attached references (approved):",
         *reference_lines,

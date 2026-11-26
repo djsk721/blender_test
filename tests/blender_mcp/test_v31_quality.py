@@ -5,9 +5,9 @@ from PIL import Image, ImageDraw
 
 from blender_orchestration.base_mesh_ops import validate_stylization_controls
 from blender_orchestration.blender_toolkit import sample_meter_profile
-from blender_orchestration.v3.blender_checks import check_world_boxes
+from blender_orchestration.v3.blender_checks import check_head_height, check_world_boxes
 from blender_orchestration.v3.pipeline import Blocked, production_height
-from blender_orchestration.v3.reviewer import verify_render_evidence
+from blender_orchestration.v3.reviewer import build_review_prompt, parse_review, verify_render_evidence
 from blender_orchestration.v3.script_validator import validate_blender_script
 from blender_orchestration.v3.work_orders import silhouette_step_order
 
@@ -27,6 +27,21 @@ def test_descending_limb_samples_never_extrapolate():
     assert sample_meter_profile(rows, -.5) == rows[1][1:]
     with pytest.raises(ValueError, match='distinct'):
         sample_meter_profile([rows[0], rows[0]], 1.)
+
+
+def test_head_guard_rejects_round_one_full_height_head():
+    assert check_head_height({'found': True, 'source': 'SM_Head', 'height': 1.6419}, 1.7)
+    assert check_head_height({'found': True, 'source': 'top_slice', 'height': .23}, 1.7)
+    assert not check_head_height({'found': True, 'source': 'SM_BaseBody/ANAT_Head', 'height': .29}, 1.7)
+
+
+def test_silhouette_prompt_does_not_penalize_out_of_scope_categories():
+    prompt = build_review_prompt(phase='silhouette', goal_excerpt='goal', plan_excerpt='plan',
+                                 render_names=['views'], reference_lines=['ref'], prior_summary=None)
+    assert 'not the sum of category_scores' in prompt
+    for score, expected in [(74, False), (75, True)]:
+        text = '{"stage_score_100": %s, "passed": true, "observations_by_view": {"front": ["seen"]}}' % score
+        assert parse_review(text, phase='silhouette', render_views=['front'])['passed'] is expected
 
 
 def test_toolkit_arguments_and_scope_checked():

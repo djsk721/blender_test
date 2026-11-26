@@ -26,4 +26,14 @@ Compatible regression suite: **104 passed, 1 skipped, 1 failed** (`output/zelda-
 
 Round 1 uses FROM_SCRATCH (the stronger baseline), port **19891**, animated mode, three visual corrections, 360 s model-call timeout, and eight CPU samples. Run: `output/zelda-v31-r1-from-scratch-20261126-201705/`. It uses the exact `docs/zelda-production-goal.txt` text and the four files pinned by `output/v3-inputs/zelda.json`. Producer: `strata/sc117-qwen38-abliterated-iq3_s`. Independent reviewer: `openai/gpt-6.2-sol`. No generated geometry from GPT or an external provider.
 
-Results and any strategy change will be recorded from actual checkpoint, render and review evidence. No Zelda release is approved at this point.
+### Round 1 result — FROM_SCRATCH
+
+GPT-6.2 scored **19 → 28 → 38 → 25** across four candidates; none passed 75. The [highest-scoring four-view render](../../output/zelda-v31-r1-from-scratch-20261126-201705/candidates/silhouette/02/silhouette_body_sheet.png) and [GPT review](../../output/zelda-v31-r1-from-scratch-20261126-201705/candidates/silhouette/02/review.json) show improved arm continuity and a fuller back hair mass, but squared sleeve caps, a barrel chest, absent boot shafts/cuffs, and weak garment breaks. All four reviews' referenced render/evidence SHA-256 values matched. The highest numerical score was **not** promoted: it had two critical defects versus one for the 28-point [retained checkpoint](../../output/zelda-v31-r1-from-scratch-20261126-201705/checkpoints/007_silhouette_candidate_01.blend), whose SHA-256 was verified as `73c22ed3f0b737c11e263a964dd360ac5e1a423c36f4a0e755633f07da8cbe1d`.
+
+The head edit attempted to bisect the torso mesh, but Blender measured a 1.6419 m `SM_Head_*` region on a 1.642 m assembly. That invalid reference frame persisted into hair and clothing prompts. Also, the reviewer explicitly set the unassessed facial category to zero and referred to it as contributing no points. The Round 2 work order disallows that head-splitting approach, and the technical guard rejects a missing or implausibly tall head region before later passes. The reviewer is explicitly asked for a holistic silhouette score in the existing 0–100 range, without converting unassessed detail categories into zero-point penalties. The 75 cutoff and existing category floors remain unchanged. Round 1 and Round 2 are iterative runs, not a controlled A/B comparison.
+
+### Round 2 — BASE_MESH
+
+`output/zelda-v31-r2-base-mesh-20261126-204418/`, port **19892**, same goal/references, models, animated mode and budgets as Round 1. Switched to the approved `GEO-body_female_stylized` to avoid reconstructing and bisecting the anatomical scaffold. The aim is to spend Qwen's short edit budget on reference-specific shapes rather than rebuilding basic anatomical continuity.
+
+No Zelda release is approved at this point.

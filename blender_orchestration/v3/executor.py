@@ -250,6 +250,8 @@ class BlenderExecutor:
             "        _health = bc.world_health(scene, _H, _prior.get('height_m'))\n"
             "        _health['topology'] = bc.topology_defects(scene)\n"
             "        _health['problems'].extend(bc.topology_regressions(_prior_topology, _health['topology']))\n"
+            "        if PHASE in ('silhouette_head', 'silhouette_pose', 'silhouette_hair', 'silhouette_clothing', 'silhouette'):\n"
+            "            _health['problems'].extend(bc.check_head_height(bc.head_region(scene), _H))\n"
             "        _health['ok'] = not _health['problems']\n"
             "        if not _health['ok']:\n"
             "            raise RuntimeError('world geometry: ' + '; '.join(_health['problems']))\n"
