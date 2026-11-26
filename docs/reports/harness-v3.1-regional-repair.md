@@ -101,3 +101,19 @@ Committed fixes at `b98d37f` (`44 passed, 1 skipped` unit tests; `V3_LIVE_MCP=1`
 - **Observed progress & rollback bottleneck**:
   - `01/proportions` (`IMPROVED`, `5.92 -> 6.35` heads tall at `height_m=1.70`) and `02/proportions` (`IMPROVED`, `6.37` heads) succeeded technically and earned regional approval for the first time cleanly across multiple rounds, and `03/hair` (`IMPROVED`, `hair=8.0, costume=8.0, geometry_quality=10.0`) raised Candidate `03` to `55.0` (`critical_defects=2`).
   - However, `consider_promotion` kept Candidate `00` (`52.0, crit=1`) over `01` (`52.0, crit=3`), `02` (`50.0, crit=3`), and `03` (`55.0, crit=2`), discarding `01/02/proportions` and `03/hair` between iterations; `boots`, `sleeves`, and `waist` still failed to converge simultaneously within a single seeded pass.
+
+## Fresh Unseeded `BASE_MESH` Run (`v32`, Gemini `agy/gemini-4-neon-medium`)
+
+Committed fresh `BASE_MESH` regional-repair support at `7bd3f9a` (`44 passed, 1 skipped` unit tests) and launched a clean unseeded `BASE_MESH` production run (`output/zelda-v32-fresh-gemini-20261127-062017/`, port `19903`, `--max-stage-corrections 4`, no `--silhouette-seed-run`):
+
+- **Score progression**: **`24.0 -> 32.0 -> 36.0 -> 42.0 -> 40.0` (`EXHAUSTED`, threshold `75.0`)**.
+- **Best reviewed checkpoint**: [026_silhouette_candidate_03.blend](../../output/zelda-v32-fresh-gemini-20261127-062017/checkpoints/026_silhouette_candidate_03.blend) (`ckpt_026`, SHA-256 `120d8d64ff73684ad67d4fe83133fc1ed5279579570137686dfce8122185fead`, `score=42.0, critical_defects=3`).
+- **Validated improvements vs legacy R1 seed**:
+  - `SM_BaseBody_Eye_L/R` cleanly seated in eye sockets (`z=[1.586, 1.617]`), eliminating chest-embedded eye debt.
+  - `03/proportions` (`IMPROVED`, promoted into `ckpt_026`) reached **`7.16` estimated heads tall** (`height_m=1.7071`, `estimated_head_height_m=0.2383`).
+  - `02/waist` (`IMPROVED`, `36.0`) removed the rigid A-line mini-skirt in favor of fitted trousers; `01/boots`, `02/boots`, `01/hair`, `01/sleeves`, and `04/sleeves` (`IMPROVED`, removing floating wrist rings) all proved monotonic category gains.
+- **Root causes blocking `>= 75.0`**:
+  1. **Unaddressed `D1 CRITICAL` collar/chin overlap**: `SM_Collar_Undershirt` spans `z=[1.394, 1.522]`, `y=[-0.104, 0.121]`, jutting `3.3 cm` forward of `chin` (`z=1.505, y=-0.071`) and erasing the neck silhouette; `repair_seeded_silhouette` has no `'collar'`/`'neck'`/`'head'` repair batch targeting `SM_Collar_Undershirt` or upper-chest wing tabs (`SM_Top_Bolero`/`SM_Top_Straps`).
+  2. **`KDTree` API misuse in `04/hair` and `04/waist`**: Qwen exhausted 4 retries with `insert() missing required argument 'index' (pos 2)` (`04/hair`) and `'KDTree' object has no attribute 'find_nearest'` (`04/waist`).
+  3. **Remaining hair/peplum/boot geometry**: `SM_Hair_BackMass` remains too narrow and short (`z=[1.021, 1.597]`) with a narrow crown ridge and missing cheek sidelocks; waist peplum (`SM_Belt_WaistWrap` / `SM_Bottom_SkirtPanels`) projects as a stiff horizontal ledge; knee boot cuffs flare outward like wide cones.
+
