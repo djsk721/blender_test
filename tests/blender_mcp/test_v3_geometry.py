@@ -371,12 +371,22 @@ hair_mid_xs = [(hair_sheet.matrix_world @ v.co).x for v in hair_sheet.data.verti
 hair_mid_x_span = (max(hair_mid_xs) - min(hair_mid_xs)) if hair_mid_xs else 0.0
 hair_stats = bmo.body_structure(hair_sheet)
 skirt_rebuilt = bmo.create_flared_skirt_from_waist(stock, 'SM_TestSkirtRebuilt', flare_y_scale=0.5, front_split_deg=30.0)
+hip_xs_before = [(stock.matrix_world @ v.co).x for v in stock.data.vertices if abs((stock.matrix_world @ v.co).z - reprop['landmarks_after']['hips'][2]) <= 0.04 and abs((stock.matrix_world @ v.co).x) <= 0.22]
+hip_width_before = max(hip_xs_before) - min(hip_xs_before)
+sh_xs_before = [(stock.matrix_world @ v.co).x for v in stock.data.vertices if abs((stock.matrix_world @ v.co).z - reprop['landmarks_after']['shoulder_L'][2]) <= 0.04 and abs((stock.matrix_world @ v.co).x) <= 0.25 and abs((stock.matrix_world @ v.co).y - reprop['landmarks_after']['shoulder_L'][1]) <= 0.12]
+shoulder_width_before = max(sh_xs_before) - min(sh_xs_before)
 reprop2 = bmo.reproportion_character_assembly(
     stock,
     [boots_wide, sleeve, belt, skirt, collar, skirt_rebuilt],
     target_height_m=1.70,
     head_scale=-0.12,
+    shoulder_width_delta_m=0.024,
+    hip_width_delta_m=-0.030,
 )
+hip_xs_after = [(stock.matrix_world @ v.co).x for v in stock.data.vertices if abs((stock.matrix_world @ v.co).z - reprop2['landmarks_after']['hips'][2]) <= 0.04 and abs((stock.matrix_world @ v.co).x) <= 0.22]
+hip_width_after = max(hip_xs_after) - min(hip_xs_after)
+sh_xs_after = [(stock.matrix_world @ v.co).x for v in stock.data.vertices if abs((stock.matrix_world @ v.co).z - reprop2['landmarks_after']['shoulder_L'][2]) <= 0.04 and abs((stock.matrix_world @ v.co).x) <= 0.25 and abs((stock.matrix_world @ v.co).y - reprop2['landmarks_after']['shoulder_L'][1]) <= 0.12]
+shoulder_width_after = max(sh_xs_after) - min(sh_xs_after)
 reprop3 = bmo.reproportion_character_assembly(
     stock_dup,
     [],
@@ -405,6 +415,8 @@ print('__ORCH_JSON__:' + json.dumps({
     'reprop2_height': reprop2['after_height_m'], 'reprop2_heads': reprop2['heads_tall'], 'reprop2_waist_z': reprop2['landmarks_after']['waist'][2],
     'reprop3_heads': reprop3['heads_tall'],
     'body_depth_before': body_depth_before, 'body_depth_after': body_depth_after,
+    'hip_width_before': hip_width_before, 'hip_width_after': hip_width_after,
+    'shoulder_width_before': shoulder_width_before, 'shoulder_width_after': shoulder_width_after,
     'skirt_rebuilt_top_z': skirt_z, 'hair_verts': len(hair_sheet.data.vertices), 'hair_non_manifold': hair_stats['non_manifold_edges'], 'hair_mid_x_span': hair_mid_x_span,
     'draped_non_manifold': draped_stats['non_manifold_edges'], 'draped_mid_span': draped_mid_span, 'draped_mid_depth_y': draped_mid_depth_y, 'draped_tip_span': draped_tip_span,
     'v_ribbon_x_span': v_ribbon_x_span,
@@ -429,6 +441,8 @@ print('__ORCH_JSON__:' + json.dumps({
         assert ext['reprop_height'] == pytest.approx(1.70, abs=0.02)
         assert ext['reprop_heads'] >= 6.5 and ext['reprop_companions'] == 4
         assert ext['body_depth_after'] > ext['body_depth_before'] + 0.025
+        assert ext['hip_width_after'] < ext['hip_width_before'] - 0.015
+        assert ext['shoulder_width_after'] > ext['shoulder_width_before'] + 0.010
         assert ext['reprop2_height'] == pytest.approx(1.70, abs=0.02)
         assert ext['reprop2_heads'] > ext['reprop_heads']
         assert ext['reprop3_heads'] >= 6.5

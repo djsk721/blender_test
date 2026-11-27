@@ -910,9 +910,18 @@ def _stylization_delta(
         if abs(wc) > 1e-5 and abs(wp.z - waist_z) < 0.11 * h and abs(wp.x) < 0.22 * h:
             w_wc = math.exp(-(((wp.z - waist_z) / (0.070 * h)) ** 2))
             if abs(wp.x) > 1e-4:
-                delta.x -= math.copysign(wc * min(1.0, abs(wp.x) / 0.11) * w_wc, wp.x)
+                delta.x -= math.copysign(1.0, wp.x) * (wc * min(1.0, abs(wp.x) / 0.11) * w_wc)
             if abs(wp.y) > 1e-4:
-                delta.y -= math.copysign(wc * 0.65 * min(1.0, abs(wp.y) / 0.09) * w_wc, wp.y)
+                delta.y -= math.copysign(1.0, wp.y) * (wc * 0.65 * min(1.0, abs(wp.y) / 0.09) * w_wc)
+        sw_m = profile_m.get("shoulder_width_delta_m", 0.0)
+        if abs(sw_m) > 1e-5 and abs(wp.z - sh_z) < 0.14 * h and abs(wp.x) > 0.03:
+            w_sh_m = min(1.0, (abs(wp.x) - 0.03) / 0.11) * math.exp(-(((wp.z - sh_z) / (0.085 * h)) ** 2))
+            delta.x += math.copysign(1.0, wp.x) * (0.5 * sw_m * w_sh_m)
+        hw_m = profile_m.get("hip_width_delta_m", 0.0)
+        if abs(hw_m) > 1e-5 and 0.42 * h <= wp.z <= waist_z - 0.01 and 0.02 < abs(wp.x) < 0.145 * h:
+            hip_focus_z = hip_z - 0.035 * h
+            w_hp_m = min(1.0, (abs(wp.x) - 0.02) / 0.12) * math.exp(-(((wp.z - hip_focus_z) / (0.115 * h)) ** 2))
+            delta.x += math.copysign(1.0, wp.x) * (0.5 * hw_m * w_hp_m)
 
     return delta
 
@@ -1051,6 +1060,8 @@ def reproportion_character_assembly(
     glute_depth_m: float = 0.0,
     lumbar_depth_m: float = 0.0,
     waist_cinch_m: float = 0.0,
+    shoulder_width_delta_m: float = 0.0,
+    hip_width_delta_m: float = 0.0,
     torso_length: float = 0.0,
     limb_slenderness: float = 0.0,
 ) -> dict[str, Any]:
@@ -1108,6 +1119,8 @@ def reproportion_character_assembly(
         "glute_depth_m": max(-0.03, min(0.06, float(glute_depth_m))),
         "lumbar_depth_m": max(-0.02, min(0.04, float(lumbar_depth_m))),
         "waist_cinch_m": max(-0.02, min(0.04, float(waist_cinch_m))),
+        "shoulder_width_delta_m": max(-0.04, min(0.06, float(shoulder_width_delta_m))),
+        "hip_width_delta_m": max(-0.06, min(0.04, float(hip_width_delta_m))),
     }
     ctx = _stylization_context(cur_lm)
 
@@ -1844,8 +1857,8 @@ def create_fitted_boots(
         mcx, mcy, mrx, mry = _band(0.5 * (ankle_z_est + shaft_top_z) - 0.025, 0.5 * (ankle_z_est + shaft_top_z) + 0.025, 0.030, 0.036)
         mrx = min(mrx, max(0.030, abs(mcx) - 0.005))
         tcx, tcy, trx, try_ = _band(shaft_top_z - 0.025, shaft_top_z + 0.025, 0.038, 0.044)
-        arx = min(arx, max(0.024, trx * 0.66))
-        ary = min(ary, max(0.028, try_ * 0.72))
+        arx = min(arx, max(0.022, trx * 0.60))
+        ary = min(ary, max(0.026, try_ * 0.66))
         mrx = min(mrx, max(0.031, trx * 0.88))
 
         shin_z = ankle_z_est + 0.30 * (shaft_top_z - ankle_z_est)
@@ -1881,10 +1894,10 @@ def create_fitted_boots(
             if shaft_rx <= .008:
                 raise ValueError('No separated shaft opening at the chosen cuff height')
             abs_inner = max(0.004, abs(tcx) - shaft_rx - cuff_flare * 0.35)
-            abs_outer = abs(tcx) + shaft_rx + cuff_flare
+            abs_outer = abs(tcx) + shaft_rx + cuff_flare * 1.25
             lip_cx = side_sign * 0.5 * (abs_inner + abs_outer)
             lip_rx = 0.5 * (abs_outer - abs_inner)
-            lip_ry = try_ + cuff_flare
+            lip_ry = try_ + cuff_flare * 1.10
             shaft_rx_below = max(0.026, shaft_rx - 0.003)
             tuck_rx = max(0.024, shaft_rx_below - 0.002)
             tuck_ry = max(0.026, try_ - 0.002)
@@ -1894,6 +1907,7 @@ def create_fitted_boots(
                 {'center': (lip_cx, tcy, z + .08 * cuff_height), 'rx': lip_rx * 0.92, 'ry': lip_ry * 0.94},
                 {'center': (lip_cx, tcy, shaft_top_z - .22 * cuff_height), 'rx': lip_rx * 1.02, 'ry': lip_ry * 1.01},
                 {'center': (lip_cx, tcy, shaft_top_z - .04 * cuff_height), 'rx': lip_rx * 1.08, 'ry': lip_ry * 1.05},
+                {'center': (lip_cx, tcy, shaft_top_z - .015 * cuff_height), 'rx': lip_rx * 1.07, 'ry': lip_ry * 1.04},
                 {'center': (tcx, tcy, shaft_top_z), 'rx': shaft_rx, 'ry': try_ + .002},
             ]
         bobj = bt.loft_sections(
@@ -2107,8 +2121,6 @@ def create_flared_skirt_from_waist(
 
     top_rx = wrx + top_clearance
     top_ry = wry + top_clearance
-    hem_rx = max(top_rx + 0.003, hrx + 0.002) + float(flare_radius_add)
-    hem_ry = max(top_ry + 0.003, hry + 0.002) + float(flare_radius_add) * flare_y_scale
 
     segments = 32
     rings: list[list[tuple[float, float, float]]] = []
@@ -2119,14 +2131,14 @@ def create_flared_skirt_from_waist(
         t = r_idx / (n_rings - 1)  # 0 at snug waist -> 1 at flared hem
         cz = z_top * (1.0 - t) + hem_z_val * t
         flare_t = t ** 1.15
-        cx = wcx * (1.0 - t) + hcx * t
-        cy = wcy * (1.0 - t) + hcy * t
-        rx = top_rx * (1.0 - flare_t) + hem_rx * flare_t
-        ry = top_ry * (1.0 - flare_t) + hem_ry * flare_t
-        if r_idx >= 2 and r_idx < n_rings - 1:
-            hip_w = math.sin(math.pi * t)
-            rx = max(rx, hrx + 0.003 * hip_w)
-            ry = max(ry, hry + 0.002 * flare_y_scale * hip_w)
+        lcx, lcy, lrx, lry = _torso_ring(cz, wrx, wry)
+        lcx = max(-0.03, min(0.03, lcx))
+        lrx = max(wrx, min(0.190, lrx))
+        lry = max(wry, min(0.145, lry))
+        cx = wcx * (1.0 - t) + lcx * t
+        cy = wcy * (1.0 - t) + lcy * t
+        rx = max(top_rx, lrx + top_clearance + float(flare_radius_add) * flare_t)
+        ry = max(top_ry, lry + top_clearance + float(flare_radius_add) * flare_y_scale * flare_t)
         ring: list[tuple[float, float, float]] = []
         if front_split_deg > 1.0:
             # Open circumference starting on character's front-left (+split) around back to front-right (-split)
@@ -2537,11 +2549,12 @@ def create_draped_back_hair_sheet(
     *,
     width_m: float = 0.30,
     tip_z: float | None = None,
-    tip_width_m: float = 0.080,
+    tip_width_m: float = 0.095,
     clearance_m: float = 0.016,
+    lower_swell_m: float = 0.022,
     thickness_m: float = 0.062,
     wave_amp: float = 0.003,
-    tip_scallop: float = 0.05,
+    tip_scallop: float = 0.075,
     collection: Any | None = None,
 ) -> Any:
     """Build a broad back hair sheet conforming smoothly outside rear body and garment points."""
@@ -2594,12 +2607,13 @@ def create_draped_back_hair_sheet(
         y = _rear_surface_y(x, z, hc.y + cranium_ry) + 0.008
         root_curve.append((float(x), float(y), float(z)))
 
+    swell = max(0.0, min(0.06, float(lower_swell_m)))
     mid_curve: list[tuple[float, float, float]] = []
     for i in range(7):
         frac = -1.0 + (2.0 * i) / 6.0
         x = frac * 0.5 * float(width_m)
         z = mid_z + 0.04 * (abs(frac) ** 1.3)
-        y = _rear_surface_y(x, z, hc.y + 0.11) + float(clearance_m) + 0.018 * (1.0 - abs(frac) ** 1.2)
+        y = _rear_surface_y(x, z, hc.y + 0.11) + float(clearance_m) + 0.012 * (1.0 - abs(frac) ** 1.2)
         mid_curve.append((float(x), float(y), float(z)))
 
     mid_center_y = mid_curve[3][1]
@@ -2607,8 +2621,11 @@ def create_draped_back_hair_sheet(
     for i in range(5):
         frac = -1.0 + 0.5 * i
         x = frac * 0.5 * max(0.015, float(tip_width_m))
-        z = target_tip_z + 0.042 * (abs(frac) ** 1.3)
-        y = max(_rear_surface_y(x, z, hc.y + 0.11) + float(clearance_m), mid_center_y - 0.015)
+        z = target_tip_z + 0.024 * (abs(frac) ** 1.8)
+        y = max(
+            _rear_surface_y(x, z, hc.y + 0.11) + float(clearance_m) + swell * (1.0 - 0.45 * abs(frac)),
+            mid_center_y + 0.5 * swell,
+        )
         tip_curve.append((float(x), float(y), float(z)))
 
     return bt.build_sculpted_hair_sheet(
@@ -2620,7 +2637,8 @@ def create_draped_back_hair_sheet(
         cols=26,
         thickness=float(thickness_m),
         wave_amp=float(wave_amp),
-        tip_scallop=float(tip_scallop),
+        wave_freq=5.0,
+        tip_scallop=max(float(tip_scallop), 0.075),
         outward_hint=(0.0, 1.0, 0.10),
         subsurf=1,
         collection=col,

@@ -80,7 +80,7 @@ STEP_APIS = {
                  'bmo.extract_sleeve_from_arm', 'bmo.create_fitted_collar', 'bmo.create_fitted_boots', 'bmo.create_fitted_waist_belt', 'bmo.create_flared_skirt_from_waist', 'bmo.create_fitted_hip_pouch'),
 }
 API_RETURNS = {
-    'bmo.reproportion_character_assembly': 'dict: after_height_m, head_height_m, heads_tall, scale_factor, companions_updated; incrementally adjusts SM_BaseBody + fitted meshes using target_heads_tall, target_height_m, and direct metre profile kwargs bust_depth_m (in [-0.03,0.06] m), glute_depth_m (in [-0.03,0.06] m), lumbar_depth_m, waist_cinch_m',
+    'bmo.reproportion_character_assembly': 'dict: after_height_m, head_height_m, heads_tall, scale_factor, companions_updated; shoulder_width/hip_width/waist_taper are signed fractional deltas in [-0.25,+0.25] (0.0=unchanged, NEVER target widths in metres!); prefer direct signed metre delta kwargs shoulder_width_delta_m ([-0.04,0.06]), hip_width_delta_m ([-0.06,0.04], negative slims lateral hips/outer thighs), bust_depth_m ([-0.03,0.06]), glute_depth_m ([-0.03,0.06]), lumbar_depth_m, waist_cinch_m along with target_heads_tall/target_height_m',
     'bt.build_articulated_arm_chain': 'dict: objects = list of Blender object names; joints = world coordinate mapping',
     'bt.build_stylized_head_base': 'dict: head = Blender object name; objects = list of names; landmarks_world = coordinate mapping',
     'bt.build_sculpted_hair_sheet': 'broad continuous flowing sheet between left-to-right root_curve and tip_curve; anchor root_curve inside upper-rear scalp above ear level so it blends seamlessly with zero horizontal gap',
@@ -91,10 +91,10 @@ API_RETURNS = {
     'bmo.create_fitted_collar': 'fitted standing collar lofted around the measured neck strictly below chin clearance so it never overlaps the jaw',
     'bmo.create_fitted_hair_cap': 'rounded ear-excluded scalp dome fitting the upper cranium and occiput cleanly',
     'bmo.create_fitted_crown_braid': 'interwoven braided crown fitted flush onto ear-excluded cranium surface points (`clearance_m=0.002`) with `arch_height_m` for domed upper contour (never floating out to ear-tip width)',
-    'bmo.create_draped_back_hair_sheet': 'arm-excluded back hair sheet conforming smoothly outside torso/garment/belt surfaces; `tip_z` is the world-space Z height of the tip in metres (NOT hair length)',
+    'bmo.create_draped_back_hair_sheet': 'arm-excluded back hair sheet conforming smoothly outside torso/garment/belt surfaces; `tip_z` is the world-space Z height of the tip in metres (NOT hair length), `lower_swell_m` adds gentle lower-back curve, `tip_width_m` softens the layered lower tip',
     'bmo.create_fitted_hip_pouch': 'contoured hip pouch placed tangentially on arm-excluded hip surface points cleanly outside the waist belt (zero arm raycast hits)',
     'bmo.reshape_base_body_ears': 'dict: object_name, vertices_modified, ear_L_after, ear_R_after; slims, tapers, and sweeps existing base-body ears upward/backward cleanly without creating duplicate ear shells',
-    'bmo.create_fitted_waist_belt': 'dict: belt and buckle; diagonal_tilt_m tilts the waist wrap vertically across X while staying flush',
+    'bmo.create_fitted_waist_belt': 'dict: belt and buckle; positive diagonal_tilt_m raises +X (character-left / viewer-right) and lowers -X (character-right / viewer-left), negative reverses while staying flush',
     'bmo.create_flared_skirt_from_waist': 'continuous hip/waist panels; flare_y_scale keeps profile slim while front_split_deg opens a front notch',
     'bt.taper_mesh_bands': 'edit in place using (world_z, x_width_multiplier, y_shift_metres[, y_depth_multiplier]); use identity at pinned roots',
 }
