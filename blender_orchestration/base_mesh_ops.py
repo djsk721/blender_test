@@ -1752,6 +1752,7 @@ def create_fitted_boots(
     integrated_cuff: bool = False,
     foot_fullness: float = 1.0,
     cuff_flare: float = 0.016,
+    cuff_front_dip_m: float = 0.012,
     heel_height: float = 0.018,
     ankle_strap: bool = False,
     collection: Any | None = None,
@@ -1767,7 +1768,8 @@ def create_fitted_boots(
     for key, value, low, high in (('shaft_top_z', shaft_top_z, .16, 1.6), ('cuff_height', cuff_height, .015, .20),
                                   ('sole_thickness', sole_thickness, .004, .047), ('clearance_m', clearance_m, .002, .05),
                                   ('foot_fullness', foot_fullness, .85, 1.35),
-                                  ('cuff_flare', cuff_flare, 0.0, .045), ('heel_height', heel_height, 0.0, .05)):
+                                  ('cuff_flare', cuff_flare, 0.0, .045), ('cuff_front_dip_m', cuff_front_dip_m, 0.0, .04),
+                                  ('heel_height', heel_height, 0.0, .05)):
         if type(value) not in {int, float} or not math.isfinite(value) or not low <= value <= high:
             raise ValueError(f'{key} must be finite and in [{low}, {high}] metres')
     col = collection or (body_obj.users_collection[0] if body_obj.users_collection else None)
@@ -1895,15 +1897,26 @@ def create_fitted_boots(
             collection=col,
         )
         if heel_height > 0.005 and bobj and bobj.data:
-            arch_y0 = fcy - 0.10 * fry
-            arch_y1 = fcy + 0.35 * fry
+            arch_y0 = fcy - 0.18 * fry
+            arch_y1 = heel_back_y - 0.30 * max(0.05, heel_back_y - toe_front_y)
             arch_span = max(arch_y1 - arch_y0, 1e-4)
-            arch_lift = min(sole_thickness * 0.95, heel_height * 0.85)
-            z_ceil = step_h
+            arch_lift = min(sole_thickness * 1.15, heel_height * 0.90)
+            z_ceil = step_h + 0.012
             for bv in bobj.data.vertices:
                 if bv.co.z <= z_ceil and arch_y0 <= bv.co.y <= arch_y1:
                     t_arch = (bv.co.y - arch_y0) / arch_span
-                    bv.co.z += arch_lift * math.sin(math.pi * t_arch)
+                    bv.co.z += arch_lift * (math.sin(math.pi * t_arch) ** 0.65)
+            bobj.data.update()
+        if integrated_cuff and cuff_front_dip_m > 0.001 and bobj and bobj.data:
+            z_cuff_lo = shaft_top_z - cuff_height * 0.95
+            z_tuck_floor = (shaft_top_z - cuff_height) + 0.08 * cuff_height + 0.003
+            c_lip_ry = max(lip_ry, 1e-4)
+            c_h = max(cuff_height, 1e-4)
+            for bv in bobj.data.vertices:
+                if bv.co.z >= z_cuff_lo and bv.co.y < tcy:
+                    front_w = min(1.0, max(0.0, (tcy - bv.co.y) / c_lip_ry)) ** 1.4
+                    top_w = max(0.0, min(1.0, (bv.co.z - (shaft_top_z - cuff_height)) / c_h))
+                    bv.co.z = max(z_tuck_floor, bv.co.z - float(cuff_front_dip_m) * front_w * top_w)
             bobj.data.update()
         boot_parts.append(bobj)
         if ankle_strap:
@@ -2052,8 +2065,8 @@ def create_flared_skirt_from_waist(
 
     top_rx = wrx + top_clearance
     top_ry = wry + top_clearance
-    hem_rx = max(top_rx + 0.010, hrx + 0.008) + float(flare_radius_add)
-    hem_ry = max(top_ry + 0.008, hry + 0.006) + float(flare_radius_add) * flare_y_scale
+    hem_rx = max(top_rx + 0.006, hrx + 0.004) + float(flare_radius_add)
+    hem_ry = max(top_ry + 0.005, hry + 0.004) + float(flare_radius_add) * flare_y_scale
 
     segments = 32
     rings: list[list[tuple[float, float, float]]] = []
@@ -2070,8 +2083,8 @@ def create_flared_skirt_from_waist(
         ry = top_ry * (1.0 - flare_t) + hem_ry * flare_t
         if r_idx >= 2 and r_idx < n_rings - 1:
             hip_w = math.sin(math.pi * t)
-            rx = max(rx, hrx + 0.018 * hip_w)
-            ry = max(ry, hry + 0.014 * flare_y_scale * hip_w)
+            rx = max(rx, hrx + 0.008 * hip_w)
+            ry = max(ry, hry + 0.006 * flare_y_scale * hip_w)
         ring: list[tuple[float, float, float]] = []
         if front_split_deg > 1.0:
             # Open circumference starting on character's front-left (+split) around back to front-right (-split)
@@ -2303,6 +2316,7 @@ def create_fitted_crown_braid(
     radius: float = 0.013,
     elevation_frac: float = 0.68,
     azimuth_span_deg: float = 210.0,
+    arch_height_m: float = 0.020,
     clearance_m: float = 0.004,
     twists: float = 8.0,
     collection: Any | None = None,
@@ -2336,25 +2350,27 @@ def create_fitted_crown_braid(
     z_target = eye_z + (head_top_z - eye_z) * max(0.25, min(0.92, float(elevation_frac)))
     span = max(30.0, min(330.0, float(azimuth_span_deg)))
     offset = max(0.001, float(clearance_m)) + max(0.004, float(radius)) * 0.45
-    ell_s = math.sqrt(max(0.15, 1.0 - ((z_target - hc.z) / max(0.05, head_top_z - hc.z)) ** 2))
+    top_den = max(0.05, head_top_z - hc.z)
 
     spine_pts: list[tuple[float, float, float]] = []
     for i in range(17):
         a_deg = -0.5 * span + span * (i / 16.0)
         rad = math.radians(a_deg)
         dx, dy = math.sin(rad), -math.cos(rad)
-        ana = Vector((hc.x + cranium_rx * ell_s * dx, hc.y + cranium_ry * ell_s * dy, z_target))
+        local_z = min(head_top_z - 0.004, z_target + float(arch_height_m) * (max(0.0, math.cos(rad)) ** 1.1))
+        ell_s = math.sqrt(max(0.15, 1.0 - ((local_z - hc.z) / top_den) ** 2))
+        ana = Vector((hc.x + cranium_rx * ell_s * dx, hc.y + cranium_ry * ell_s * dy, local_z))
         dir_xy = Vector((dx, dy))
         nbrs = [
             v for v in cranium_verts
-            if abs(v.z - z_target) <= 0.030
+            if abs(v.z - local_z) <= 0.030
             and Vector((v.x - hc.x, v.y - hc.y)).length > 1e-4
             and Vector((v.x - hc.x, v.y - hc.y)).normalized().dot(dir_xy) >= 0.85
         ]
         if nbrs:
             mean_v = sum(nbrs, Vector((0.0, 0.0, 0.0))) / float(len(nbrs))
             mean_v.x = max(hc.x - cranium_rx - 0.005, min(hc.x + cranium_rx + 0.005, mean_v.x))
-            mean_v.z = z_target
+            mean_v.z = local_z
             surf = mean_v.lerp(ana, 0.25)
         else:
             surf = ana
@@ -2373,6 +2389,97 @@ def create_fitted_crown_braid(
     )
     bt.smart_uv_unwrap(obj)
     return obj
+
+
+def create_draped_back_hair_sheet(
+    body_obj: Any,
+    name: str = "SM_Hair_Back",
+    *,
+    width_m: float = 0.30,
+    length_z: float | None = None,
+    tip_width_m: float = 0.045,
+    clearance_m: float = 0.022,
+    thickness_m: float = 0.024,
+    wave_amp: float = 0.003,
+    tip_scallop: float = 0.05,
+    collection: Any | None = None,
+) -> Any:
+    """Build a broad back hair sheet conforming smoothly along arm-excluded rear torso points."""
+    _require_blender()
+    if body_obj is None or body_obj.type != "MESH" or body_obj.data is None:
+        raise ValueError("Expected MESH body_obj")
+    col = collection or (body_obj.users_collection[0] if body_obj.users_collection else None)
+    bt.remove_object_if_exists(name)
+
+    verts_w, _ = _eval_mesh_world_verts(body_obj)
+    arm_info = _get_arm_vertex_indices(body_obj)
+    arm_all = arm_info["arm_L"] | arm_info["arm_R"]
+    lm = inspect_anatomical_regions(body_obj, assign_vertex_groups=False)["landmarks"]
+
+    hc = Vector(lm["head_center"])
+    head_top_z = float(lm["head_top_z"])
+    cranium_rx = float(lm.get("cranium_rx_m", 0.075))
+    cranium_ry = float(lm.get("cranium_ry_m", 0.092))
+    neck_z = float(lm["neck"][2])
+    waist_z = float(lm["waist"][2])
+    hips_z = float(lm["hips"][2])
+
+    tip_z = float(length_z) if length_z is not None else max(hips_z + 0.04, waist_z - 0.08)
+    mid_z = neck_z * 0.48 + tip_z * 0.52
+
+    def _rear_surface_y(x_q: float, z_q: float, fallback_y: float) -> float:
+        pts = [
+            verts_w[vi]
+            for vi in range(len(verts_w))
+            if vi not in arm_all and abs(verts_w[vi].z - z_q) <= 0.055 and abs(verts_w[vi].x - x_q) <= 0.065
+        ]
+        if not pts:
+            pts = [
+                verts_w[vi]
+                for vi in range(len(verts_w))
+                if vi not in arm_all and abs(verts_w[vi].z - z_q) <= 0.070 and abs(verts_w[vi].x - x_q) <= 0.12
+            ]
+        return max((v.y for v in pts), default=fallback_y)
+
+    root_curve: list[tuple[float, float, float]] = []
+    for i in range(5):
+        frac = -1.0 + 0.5 * i
+        x = frac * 0.90 * cranium_rx
+        z = (hc.z + 0.02) + (head_top_z - 0.038 - (hc.z + 0.02)) * (1.0 - abs(frac) ** 1.4)
+        y = _rear_surface_y(x, z, hc.y + cranium_ry) + 0.006
+        root_curve.append((float(x), float(y), float(z)))
+
+    mid_curve: list[tuple[float, float, float]] = []
+    for i in range(7):
+        frac = -1.0 + (2.0 * i) / 6.0
+        x = frac * 0.5 * float(width_m)
+        z = mid_z + 0.04 * (abs(frac) ** 1.3)
+        y = _rear_surface_y(x, z, hc.y + 0.11) + float(clearance_m) + 0.008 * (1.0 - abs(frac))
+        mid_curve.append((float(x), float(y), float(z)))
+
+    mid_center_y = mid_curve[3][1]
+    tip_curve: list[tuple[float, float, float]] = []
+    for i in range(5):
+        frac = -1.0 + 0.5 * i
+        x = frac * 0.5 * max(0.015, float(tip_width_m))
+        z = tip_z + 0.055 * (abs(frac) ** 1.1)
+        y = max(_rear_surface_y(x, z, hc.y + 0.11) + float(clearance_m), mid_center_y - 0.015)
+        tip_curve.append((float(x), float(y), float(z)))
+
+    return bt.build_sculpted_hair_sheet(
+        name,
+        root_curve,
+        tip_curve,
+        mid_curve=mid_curve,
+        rows=14,
+        cols=26,
+        thickness=float(thickness_m),
+        wave_amp=float(wave_amp),
+        tip_scallop=float(tip_scallop),
+        outward_hint=(0.0, 1.0, 0.10),
+        subsurf=1,
+        collection=col,
+    )
 
 
 def create_fitted_collar(
@@ -2583,7 +2690,7 @@ def extract_sleeve_from_arm(
     if side_u not in ("L", "R"):
         raise ValueError("side must be 'L' or 'R'")
     side_sign = 1.0 if side_u == "L" else -1.0
-    rim_flare = max(0.0, min(0.04, float(rim_flare)))
+    rim_flare = max(0.0, min(0.05, float(rim_flare)))
     end_taper = max(0.0, min(0.02, float(end_taper)))
 
     bt.remove_object_if_exists(name)

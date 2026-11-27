@@ -339,6 +339,24 @@ hair_sheet = bt.build_sculpted_hair_sheet(
     mid_curve=[(-0.15, 0.16, 1.20), (0.15, 0.16, 1.20)],
     collection=bpy.data.collections['COL_Export'],
 )
+draped_hair = bmo.create_draped_back_hair_sheet(stock, 'SM_TestDrapedBackHair', width_m=0.30, tip_width_m=0.045, collection=bpy.data.collections['COL_Export'])
+draped_stats = bmo.body_structure(draped_hair)
+draped_vs = [draped_hair.matrix_world @ v.co for v in draped_hair.data.vertices]
+draped_z_lo, draped_z_hi = min(v.z for v in draped_vs), max(v.z for v in draped_vs)
+draped_mid_xs = [v.x for v in draped_vs if abs(v.z - 0.5 * (draped_z_lo + draped_z_hi)) <= 0.06]
+draped_tip_xs = [v.x for v in draped_vs if v.z <= draped_z_lo + 0.05]
+draped_mid_span = (max(draped_mid_xs) - min(draped_mid_xs)) if draped_mid_xs else 0.0
+draped_tip_span = (max(draped_tip_xs) - min(draped_tip_xs)) if draped_tip_xs else 999.0
+v_ribbon = bt.sculpt_tapered_ribbon(
+    'SM_TestCheekLock',
+    [(0.07, -0.05, 1.58), (0.07, -0.06, 1.50), (0.065, -0.055, 1.42)],
+    [0.025, 0.020, 0.008],
+    [0.012, 0.010, 0.005],
+    up_hint=(0.0, 0.0, 1.0),
+    subsurf=0,
+    collection=bpy.data.collections['COL_Export'],
+)
+v_ribbon_x_span = max((v_ribbon.matrix_world @ v.co).x for v in v_ribbon.data.vertices) - min((v_ribbon.matrix_world @ v.co).x for v in v_ribbon.data.vertices)
 hair_mid_xs = [(hair_sheet.matrix_world @ v.co).x for v in hair_sheet.data.vertices if 1.15 <= (hair_sheet.matrix_world @ v.co).z <= 1.25]
 hair_mid_x_span = (max(hair_mid_xs) - min(hair_mid_xs)) if hair_mid_xs else 0.0
 hair_stats = bmo.body_structure(hair_sheet)
@@ -376,6 +394,8 @@ print('__ORCH_JSON__:' + json.dumps({
     'reprop3_heads': reprop3['heads_tall'],
     'body_depth_before': body_depth_before, 'body_depth_after': body_depth_after,
     'skirt_rebuilt_top_z': skirt_z, 'hair_verts': len(hair_sheet.data.vertices), 'hair_non_manifold': hair_stats['non_manifold_edges'], 'hair_mid_x_span': hair_mid_x_span,
+    'draped_non_manifold': draped_stats['non_manifold_edges'], 'draped_mid_span': draped_mid_span, 'draped_tip_span': draped_tip_span,
+    'v_ribbon_x_span': v_ribbon_x_span,
 }))
 ''', label='generic_v32_helpers_fixture')
         assert ext['x_span'] > ext['y_span'] * 2.5
@@ -400,6 +420,8 @@ print('__ORCH_JSON__:' + json.dumps({
         assert ext['reprop3_heads'] >= 6.5
         assert abs(ext['skirt_rebuilt_top_z'] - ext['reprop2_waist_z']) < 0.08
         assert ext['hair_verts'] > 0 and ext['hair_non_manifold'] == 0 and ext['hair_mid_x_span'] >= 0.27
+        assert ext['draped_non_manifold'] == 0 and ext['draped_mid_span'] >= 0.25 and ext['draped_tip_span'] < 0.12
+        assert ext['v_ribbon_x_span'] < 0.08
     finally:
         ex.close()
         BlenderSessionResetter(project_root=ROOT, runtime_dir=runtime, blender_port=port).reset_for_next_model(

@@ -391,10 +391,10 @@ def sculpt_tapered_ribbon(
             tan = Vector((0.0, 0.0, -1.0))
 
         if prev_norm is None:
-            if abs(tan.dot(hint)) < 0.92:
+            if abs(tan.dot(hint)) < 0.85:
                 ref = hint
-            elif abs(tan.y) < 0.92:
-                ref = Vector((0.0, 1.0, 0.0))
+            elif abs(tan.y) < 0.85:
+                ref = Vector((0.0, -1.0, 0.0))
             else:
                 ref = Vector((1.0, 0.0, 0.0))
             side = tan.cross(ref).normalized()
