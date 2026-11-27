@@ -261,6 +261,7 @@ def test_collar_and_sleeve_inventory_routing_and_kdtree_contract(tmp_path):
     assert 'collar' in REGIONS
     assert 'kd.insert(co, idx)' in EXECUTION_CONTRACT
     assert 'kd.find(pt)' in EXECUTION_CONTRACT
+    assert 'VertexGroup' in EXECUTION_CONTRACT and 'vg.index' in EXECUTION_CONTRACT
     measurement = {
         'head': {'chin': [0.0, -0.07, 1.50]},
         'anatomy': {

@@ -1823,6 +1823,8 @@ def create_fitted_boots(
         mcx, mcy, mrx, mry = _band(0.5 * (ankle_z_est + shaft_top_z) - 0.025, 0.5 * (ankle_z_est + shaft_top_z) + 0.025, 0.044, 0.052)
         mrx = min(mrx, max(0.034, abs(mcx) - 0.005))
         tcx, tcy, trx, try_ = _band(shaft_top_z - 0.025, shaft_top_z + 0.025, 0.048, 0.056)
+        arx = min(arx, max(0.028, trx * 0.78))
+        mrx = min(mrx, max(0.032, trx * 0.92))
 
         step_h = max(sole_thickness, sole_thickness * 0.65 + heel_height * 0.5)
         instep_z = max(step_h + 0.016, ankle_z_est * 0.58)
@@ -1844,12 +1846,16 @@ def create_fitted_boots(
             shaft_rx = min(trx, abs(tcx) - .002)
             if shaft_rx <= .008:
                 raise ValueError('No separated shaft opening at the chosen cuff height')
-            lip_rx = min(shaft_rx + cuff_flare, abs(tcx) - .004)
+            abs_inner = max(0.004, abs(tcx) - shaft_rx - cuff_flare * 0.35)
+            abs_outer = abs(tcx) + shaft_rx + cuff_flare
+            lip_cx = side_sign * 0.5 * (abs_inner + abs_outer)
+            lip_rx = 0.5 * (abs_outer - abs_inner)
             lip_ry = try_ + cuff_flare
+            shaft_rx_below = max(0.028, shaft_rx - 0.003)
             sections[-1:] = [
-                {'center': (tcx, tcy, z), 'rx': shaft_rx, 'ry': try_},
-                {'center': (tcx, tcy, z + .17 * cuff_height), 'rx': lip_rx, 'ry': lip_ry},
-                {'center': (tcx, tcy, shaft_top_z - .13 * cuff_height), 'rx': lip_rx, 'ry': lip_ry - .002},
+                {'center': (tcx, tcy, z), 'rx': shaft_rx_below, 'ry': try_},
+                {'center': (lip_cx, tcy, z + .10 * cuff_height), 'rx': lip_rx, 'ry': lip_ry},
+                {'center': (lip_cx, tcy, shaft_top_z - .12 * cuff_height), 'rx': lip_rx, 'ry': lip_ry - .002},
                 {'center': (tcx, tcy, shaft_top_z), 'rx': shaft_rx, 'ry': try_ + .002},
             ]
         bobj = bt.loft_sections(

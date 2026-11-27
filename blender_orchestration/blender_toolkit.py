@@ -1465,6 +1465,15 @@ def build_sculpted_hair_sheet(
             out.append(vecs[seg].lerp(vecs[seg + 1], t))
         return out
 
+    r_dir = Vector(root_curve[-1]) - Vector(root_curve[0])
+    if r_dir.length > 1e-5:
+        if (Vector(tip_curve[-1]) - Vector(tip_curve[0])).dot(r_dir) < 0.0:
+            tip_curve = list(reversed(tip_curve))
+        if mid_curve and len(mid_curve) >= 2 and (Vector(mid_curve[-1]) - Vector(mid_curve[0])).dot(r_dir) < 0.0:
+            mid_curve = list(reversed(mid_curve))
+    eff_wave = min(float(wave_amp), 0.0045)
+    eff_scallop = min(float(tip_scallop), 0.08)
+
     roots = _sample_poly(root_curve, cols)
     tips = _sample_poly(tip_curve, cols)
     if mid_curve and len(mid_curve) >= 2:
@@ -1485,7 +1494,7 @@ def build_sculpted_hair_sheet(
         for ci in range(cols):
             u = ci / float(max(cols - 1, 1))
             # Natural scalloped lock tips along trailing edge
-            scallop = 1.0 - float(tip_scallop) * (0.5 + 0.5 * math.cos(u * math.pi * wave_freq * 2.0))
+            scallop = 1.0 - eff_scallop * (0.5 + 0.5 * math.cos(u * math.pi * wave_freq * 2.0))
             v = min(1.0, v_raw * (1.0 if v_raw < 0.65 else (0.65 + (v_raw - 0.65) * scallop) / max(v_raw, 1e-5)))
             # Quadratic Bezier from root -> mid -> tip
             p = ((1.0 - v) ** 2) * roots[ci] + (2.0 * (1.0 - v) * v) * mids[ci] + (v ** 2) * tips[ci]
@@ -1505,7 +1514,7 @@ def build_sculpted_hair_sheet(
             # Soft lateral + top-root feathering & sculpted crown-to-mid-back fullness without corrugated vertical pipes
             edge_soft = math.sin(u * math.pi) ** 0.5
             v_fade = min(1.0, v_raw * 2.5) * (1.0 - 0.45 * v_raw)
-            ridge = math.sin(u * math.pi * wave_freq * 2.0 + 0.35 * math.sin(v_raw * math.pi)) * float(wave_amp) * 0.55 * v_fade * edge_soft
+            ridge = math.sin(u * math.pi * wave_freq * 2.0 + 0.35 * math.sin(v_raw * math.pi)) * eff_wave * 0.55 * v_fade * edge_soft
             bow = 0.012 * math.sin(u * math.pi) * math.sin(v_raw * math.pi)
             lat_taper = 0.25 + 0.75 * (math.sin(u * math.pi) ** 0.45)
             root_taper = 0.35 + 0.65 * min(1.0, v_raw * 3.5)
