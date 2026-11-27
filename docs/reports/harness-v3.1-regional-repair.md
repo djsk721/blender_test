@@ -156,6 +156,20 @@ Committed exact `mid_curve` Bezier control interpolation, folded boot cuff overh
   - `04/hair` (`build_sculpted_hair_sheet`) visibly produced broad (~`0.30 m`), smooth, waist-length rear hair, but Regional QA rejected the pass because `SM_Hair_BraidCrown` used full ear-to-ear `head.width` (`0.238 m` -> `RX=0.119*1.05`) and floated `4–5 cm` outside the forehead/temples.
   - `04/waist` regressed because horizontal `body.ray_cast` hit the A-pose arms and placed floating rectangular bars across the hips/ribcage alongside stacked `SM_Top_Bolero`/`SM_Top_ChestBand`/`SM_Top_Corset` plates.
 
+## GPU-Accelerated Seeded Repair (`v32-r5`, Gemini `agy/gemini-4-neon-medium`)
+
+Committed ear-excluded cranium radii (`cranium_rx_m`/`cranium_ry_m`), `create_fitted_crown_braid`, `create_fitted_hip_pouch`, and hair/waist scope updates at `22ad1b8` (`58 passed, 1 skipped` unit tests; `V3_LIVE_MCP=1` `test_live_exact_mesh_selection` passed in `35.65s`), and launched GPU `v32-r5` seeded from `v32-r2` `ckpt_017` (`output/zelda-v32-r5-gemini-gpu-20261127-115526/`, `--render-device GPU`, port `19907`).
+
+- **Score progression**: **`44.0 -> 51.0 -> 50.0 -> 64.0 -> 63.0` (`EXHAUSTED`, threshold `75.0`)**.
+- **Best reviewed checkpoint**: [021_silhouette_candidate_03.blend](../../output/zelda-v32-r5-gemini-gpu-20261127-115526/checkpoints/021_silhouette_candidate_03.blend) (`ckpt_021`, SHA-256 `fc347274a385d4d69a441226931c14664dc63d9113582cadf17f1065a73b8997`, **`score=64.0, critical_defects=0`**, `silhouette_anatomy=14.0`, `geometry_quality=11.0`) — first `BASE_MESH` candidate to eliminate **all CRITICAL defects**.
+- **Validated Candidate `03` wins (`4/4` targeted regions `IMPROVED` simultaneously)**:
+  - `03/boots` (`IMPROVED`): removed oversized bell flares cleanly without breaking the knee cuff.
+  - `03/sleeves` (`IMPROVED`) and `04/sleeves` (`IMPROVED`): eliminated lampshade wrist cones and added angled elbow breaks.
+  - `03/waist` (`IMPROVED`): unified stacked chest plates into a smooth continuous bodice via `extract_garment_from_body`, added standing collar (`create_fitted_collar`), inverted-V peplum (`create_flared_skirt_from_waist`), diagonal belt, and flush hip pouch (`create_fitted_hip_pouch`) with zero arm-raycast artifacts.
+  - `03/hair` (`IMPROVED`): widened rear hair (`build_sculpted_hair_sheet`) and fitted the crown braid cleanly onto the cranium (`create_fitted_crown_braid`) with zero floating temple halo.
+- **Remaining non-critical polish items (`64.0 -> >=75.0`)**: stronger calf-to-ankle boot taper and defined heel step; closer side-view hair drape tapering cleanly to a pointed V-tip + forward cheek sidelocks and plumper crown braid; wider diagonal waist sash over continuous peplum + wrapped wrist cuff beneath elbow sleeve flare.
+
+
 
 
 
