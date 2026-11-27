@@ -475,8 +475,8 @@ def main(argv: list[str] | None = None) -> int:
         "before_preflight": res_before,
         "during_blender_session": res_during,
         "after_preflight": res_after,
-        "gpu_safe_vram_threshold_mib": 6000,
-        "recommended_blender_render_device": "CPU" if (res_before.get("min_free_vram_mib") or 0) < 6000 else "GPU",
+        "gpu_safe_vram_threshold_mib": 1024,
+        "recommended_blender_render_device": "CPU" if (res_before.get("min_free_vram_mib") or 0) < 1024 else "GPU",
         "recommended_qwen_execution": "sequential (parallel=1, prompt<=12000 tokens)",
     }
 

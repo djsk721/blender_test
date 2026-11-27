@@ -169,6 +169,63 @@ def test_explicit_cpu_render_skips_gpu_probe(monkeypatch):
     assert scene.cycles.device == "CPU"
 
 
+def test_gpu_render_enables_optix_under_4gb_free_vram(monkeypatch):
+    from types import SimpleNamespace
+
+    from blender_orchestration import blender_toolkit
+
+    class _Dev(SimpleNamespace):
+        pass
+
+    optix_dev = _Dev(name="RTX 3090", type="OPTIX", use=False)
+    cuda_dev = _Dev(name="RTX 3090", type="CUDA", use=False)
+    cpu_dev = _Dev(name="CPU", type="CPU", use=False)
+
+    class _Prefs:
+        def __init__(self):
+            self.compute_device_type = "NONE"
+            self.devices = [optix_dev, cuda_dev, cpu_dev]
+
+        def get_devices(self):
+            return self.devices
+
+    prefs = _Prefs()
+    fake_bpy = SimpleNamespace(
+        context=SimpleNamespace(
+            preferences=SimpleNamespace(addons={"cycles": SimpleNamespace(preferences=prefs)})
+        )
+    )
+    scene = SimpleNamespace(
+        render=SimpleNamespace(image_settings=SimpleNamespace()),
+        cycles=SimpleNamespace(),
+        view_settings=SimpleNamespace(),
+    )
+
+    monkeypatch.setattr(blender_toolkit, "bpy", fake_bpy)
+    monkeypatch.setenv("BLENDER_RENDER_DEVICE", "GPU")
+    monkeypatch.delenv("BLENDER_MIN_FREE_VRAM_MIB", raising=False)
+    monkeypatch.delenv("BLENDER_CYCLES_BACKEND", raising=False)
+    monkeypatch.setattr(blender_toolkit, "_min_free_gpu_vram_mib", lambda: 4100)
+
+    assert blender_toolkit._configure_render_engine(scene, res=(384, 384), samples=8, use_gpu=True) == "GPU:OPTIX"
+    assert scene.cycles.device == "GPU"
+    assert scene.cycles.denoiser == "OPTIX"
+    assert optix_dev.use is True and cuda_dev.use is False and cpu_dev.use is False
+
+    monkeypatch.setenv("BLENDER_RENDER_DEVICE", "AUTO")
+    assert blender_toolkit._configure_render_engine(scene, res=(384, 384), samples=8, use_gpu=True) == "GPU:OPTIX"
+
+    monkeypatch.setattr(blender_toolkit, "_min_free_gpu_vram_mib", lambda: 400)
+    assert blender_toolkit._configure_render_engine(scene, res=(384, 384), samples=8, use_gpu=True) == "CPU"
+    assert scene.cycles.device == "CPU"
+
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "")
+    from blender_orchestration import blender_toolkit as bt_mod
+    monkeypatch.undo()
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "")
+    assert bt_mod._min_free_gpu_vram_mib() == 0
+
+
 def test_producer_render_is_rejected_before_blender_execution(tmp_path):
     (tmp_path / "checkpoints").mkdir()
     scripts = tmp_path / "scripts"

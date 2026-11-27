@@ -39,6 +39,11 @@ def main():
     parser.add_argument('--max-stage-corrections', type=int, choices=range(7), default=3)
     parser.add_argument('--stage-timeout', type=int, default=240)
     parser.add_argument('--samples', type=int, choices=range(1, 33), default=8, metavar='1..32')
+    default_dev = os.environ.get('BLENDER_RENDER_DEVICE', 'GPU').strip().upper()
+    if default_dev not in {'GPU', 'AUTO', 'CPU'}:
+        default_dev = 'GPU'
+    parser.add_argument('--render-device', choices=['GPU', 'AUTO', 'CPU'], default=default_dev,
+                        help='Cycles render device policy (default: %(default)s)')
     source = parser.add_mutually_exclusive_group()
     source.add_argument('--resume-checkpoint', type=Path)
     source.add_argument('--silhouette-seed-run', type=Path,
@@ -61,7 +66,9 @@ def main():
             sock.bind(('127.0.0.1', args.blender_port))
         roles = validate_model_roles(args.producer_model_id, args.reviewer_model_id)
         manifest = load_reference_manifest(args.reference_manifest)
-        os.environ.update(BLENDER_RENDER_DEVICE='CPU', BLENDER_CPU_SOFTWARE_VIEWPORT='true')
+        render_device = args.render_device.upper()
+        sw_viewport = 'true' if render_device == 'CPU' else 'false'
+        os.environ.update(BLENDER_RENDER_DEVICE=render_device, BLENDER_CPU_SOFTWARE_VIEWPORT=sw_viewport)
         os.environ['BLENDER_MCP_MANAGE_EXTERNAL'] = 'false'
         production = Production(run=run, root=ROOT, goal=args.prompt, manifest=manifest, roles=roles,
                                 mode=args.animation_mode, invoke=invoke_isolated, budget=args.max_stage_corrections,
@@ -83,7 +90,9 @@ def main():
         ex = BlenderExecutor(project_root=ROOT, scene_name='SCENE_' + args.asset_name, run_dir=run,
                              mcp_env={'BLENDER_HOST': '127.0.0.1', 'BLENDER_PORT': str(args.blender_port),
                                       'BLENDER_MCP_RUNTIME_DIR': str(runtime), 'BLENDER_MCP_AUTO_RESTORE': 'false',
-                                      'BLENDER_MCP_IDLE_TIMEOUT': '900'}, ledger=production.provenance,
+                                      'BLENDER_MCP_IDLE_TIMEOUT': '900',
+                                      'BLENDER_RENDER_DEVICE': render_device,
+                                      'BLENDER_CPU_SOFTWARE_VIEWPORT': sw_viewport}, ledger=production.provenance,
                              checkpoints=production.manager, rpc_timeout_sec=300)
         try:
             return production.execute(ex)

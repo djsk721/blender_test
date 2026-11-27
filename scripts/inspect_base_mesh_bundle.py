@@ -39,7 +39,8 @@ def main() -> int:
         parser.error(f'Output already exists: {args.output}')
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', args.port))
-    os.environ.update(BLENDER_RENDER_DEVICE='CPU', BLENDER_CPU_SOFTWARE_VIEWPORT='true')
+    os.environ.setdefault('BLENDER_RENDER_DEVICE', 'AUTO')
+    os.environ.setdefault('BLENDER_CPU_SOFTWARE_VIEWPORT', 'false')
     resetter = BlenderSessionResetter(project_root=PROJECT_ROOT, runtime_dir=args.runtime.resolve(), blender_port=args.port)
     env = {
         "BLENDER_HOST": "127.0.0.1",

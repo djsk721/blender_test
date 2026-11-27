@@ -427,7 +427,7 @@ def motion_review(scene: Any, directory: str, *, animation: bool, samples: int) 
 
     def capture(label):
         items = bt.render_standard_views(scene, directory, label, views=['three_quarter'], res=(360, 450),
-                                         samples=samples, use_gpu=False)['renders']
+                                         samples=samples, use_gpu=True)['renders']
         renders.extend([item | {'view': label} for item in items])
 
     rig.data.pose_position = 'POSE'

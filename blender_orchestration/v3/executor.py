@@ -317,7 +317,7 @@ class BlenderExecutor:
             self._scene_expr()
             + "fb = bc.face_focus_boxes(scene)\n"
             f"r = bt.render_standard_views(scene, {str(out_dir)!r}, {prefix!r}, views={views!r}, mode={mode!r},\n"
-            f"    res={list(res)!r}, samples={int(samples)}, focus_boxes=fb, use_gpu=False, verify_framing=True)\n"
+            f"    res={list(res)!r}, samples={int(samples)}, focus_boxes=fb, use_gpu=True, verify_framing=True)\n"
             "print('__ORCH_JSON__:' + json.dumps({'render': r}, default=str))\n",
             label=f"render_{prefix}")
 

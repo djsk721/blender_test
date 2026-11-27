@@ -2341,16 +2341,33 @@ def get_scene_audit(scene: Any, *, export_collection: str = "COL_Export") -> dic
 def _min_free_gpu_vram_mib() -> int | None:
     """Return max free GPU VRAM in MiB across visible NVIDIA GPUs (None if nvidia-smi unavailable)."""
     import subprocess
+    vis = os.environ.get("CUDA_VISIBLE_DEVICES")
+    if vis is not None:
+        vis_s = vis.strip()
+        if vis_s == "" or vis_s == "-1":
+            return 0
+        vis_indices = {tok.strip() for tok in vis_s.split(",") if tok.strip().isdigit()}
+    else:
+        vis_indices = set()
     for exe in ("nvidia-smi", "/usr/bin/nvidia-smi"):
         try:
             out = subprocess.check_output(
-                [exe, "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
+                [exe, "--query-gpu=index,memory.free", "--format=csv,noheader,nounits"],
                 text=True,
                 timeout=3.0,
             )
-            vals = [int(line.strip()) for line in out.splitlines() if line.strip().isdigit()]
+            vals: list[int] = []
+            all_vals: list[int] = []
+            for line in out.splitlines():
+                parts = [p.strip() for p in line.split(",")]
+                if len(parts) >= 2 and parts[1].isdigit():
+                    all_vals.append(int(parts[1]))
+                    if not vis_indices or parts[0] in vis_indices:
+                        vals.append(int(parts[1]))
             if vals:
                 return max(vals)
+            if all_vals:
+                return max(all_vals)
         except Exception:
             continue
     return None
@@ -2396,19 +2413,29 @@ def _configure_render_engine(scene: Any, *, res: tuple[int, int], samples: int, 
         scene.view_settings.view_transform = "Standard"
     scene.view_settings.exposure = 0.0
 
-    if os.environ.get("BLENDER_RENDER_DEVICE", "").strip().upper() == "CPU":
+    req_device = os.environ.get("BLENDER_RENDER_DEVICE", "AUTO").strip().upper()
+    if req_device == "CPU":
         return _switch_cycles_to_cpu(scene)
 
+    default_min_vram = 512 if req_device == "GPU" else 1024
+    raw_min_vram = os.environ.get("BLENDER_MIN_FREE_VRAM_MIB", "").strip()
+    try:
+        min_vram_mib = int(raw_min_vram) if raw_min_vram else default_min_vram
+    except ValueError:
+        min_vram_mib = default_min_vram
+
     free_mib = _min_free_gpu_vram_mib() if use_gpu else 0
-    if use_gpu and (free_mib is None or free_mib < 6000):
-        # Yield GPU cleanly to host workloads (e.g. Strata reserving 4096 MiB) rather than triggering CUDA/OptiX OOM!
+    if use_gpu and (free_mib is None or free_mib < min_vram_mib):
         return _switch_cycles_to_cpu(scene)
+
+    pref_backend = os.environ.get("BLENDER_CYCLES_BACKEND", "OPTIX").strip().upper()
+    backends = ("CUDA", "OPTIX") if pref_backend == "CUDA" else ("OPTIX", "CUDA")
 
     effective = "CPU"
     if use_gpu:
         try:
             prefs = bpy.context.preferences.addons["cycles"].preferences
-            for backend in ("OPTIX", "CUDA"):
+            for backend in backends:
                 try:
                     prefs.compute_device_type = backend
                     prefs.get_devices()
