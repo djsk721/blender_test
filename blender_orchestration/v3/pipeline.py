@@ -514,9 +514,9 @@ class Production:
                 if region == 'boots' else
                 'Remove any detached floating wrist rings (SM_Acc_CuffTrim_*) and rebuild continuous elbow-to-wrist sleeve shells via bmo.extract_sleeve_from_arm(...) without shoulder gaps. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
                 if region == 'sleeves' else
-                'Remove flat protruding shelf panels (SM_Bottom_SkirtPanels*, SM_Bottom_SkirtTrim*), close any bodice/ribcage mesh gaps flush to the torso, and rebuild the waist wrap and hip-hugging inverted-V peplum cleanly via bmo.create_fitted_waist_belt and bmo.create_flared_skirt_from_waist rather than manual vertex-stretching loops that can explode horizontally. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass; body proportion/profile changes happen only in the proportions pass). '
+                'Remove flat protruding shelf panels (SM_Bottom_SkirtPanels*, SM_Bottom_SkirtTrim*), replace segmented stacked chest plates (SM_Top_Bolero, SM_Top_ChestBand, SM_Top_Corset) with ONE continuous smooth torso bodice via bmo.extract_garment_from_body(body, "SM_Top_Corset", z_min=waist_z-0.02, z_max=shoulder_z+0.03, ...) (plus bmo.create_fitted_collar(body, ...) if a standing collar is needed), ONE hip-hugging inverted-V peplum via bmo.create_flared_skirt_from_waist, ONE snug diagonal belt via bmo.create_fitted_waist_belt, and ONE flush hip pouch via bmo.create_fitted_hip_pouch — NEVER use manual body.ray_cast loops that hit the A-pose arms. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass; body proportion/profile changes happen only in the proportions pass). '
                 if region == 'waist' else
-                'Widen back hair across the upper back via bt.build_sculpted_hair_sheet(..., wave_amp=0.003, tip_scallop=0.05) with matched left-to-right curves, add slender cheek-framing SM_Hair_SideLock_L/R ribbons in front of the ears, and keep SM_Hair_BraidCrown/SM_Hair_Cap seated strictly on the cranium (never snap crown rings out to protruding ear tips via closest_point_on_mesh). Remove obsolete overlapping pieces and do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
+                'Use bmo.create_fitted_crown_braid(body, ...) for any braided crown (NEVER use full ear-to-ear head.width / 2 as cranium radius!), widen back hair across the upper back via bt.build_sculpted_hair_sheet(..., mid_curve=..., wave_amp=0.003, tip_scallop=0.05) with matched left-to-right curves, and add slender cheek-framing SM_Hair_SideLock_L/R ribbons in front of the ears. Remove obsolete overlapping pieces and do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
             )
             prompt += (f'\nSole target: {region}. Correction strategy: {decision.strategy.value}. '
                        'The two last images show the current crop and current full turnaround. Inspect them before selecting any dimensions. '
@@ -707,7 +707,7 @@ def regional_inventory(measurement, region):
         'boots': (('knee_', 'ankle_', 'foot_', 'ground_z'), ('boot', 'shin', 'trouser', 'cuff')),
         'sleeves': (('shoulder_', 'elbow_', 'wrist_'), ('sleeve', 'glove', 'bolero', 'cuff', 'acc')),
         'waist': (('waist', 'hips'), ('belt', 'hip', 'undershirt', 'trouser', 'pouch', 'bolero', 'top', 'bodice', 'peplum', 'skirt', 'tunic')),
-        'hair': (('head_center', 'head_top_z', 'neck', 'ear_', 'eye_', 'shoulder_'), ('hair', 'ear')),
+        'hair': (('head_center', 'head_top_z', 'cranium_', 'neck', 'ear_', 'eye_', 'shoulder_'), ('hair', 'ear')),
     }[region]
     points = {k: v for k, v in measurement.get('anatomy', {}).items() if k.startswith(anchors)}
     meshes = {m['name']: [m.get('bbox_min'), m.get('bbox_max')] for m in measurement['audit']['meshes']

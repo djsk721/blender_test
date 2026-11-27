@@ -636,6 +636,13 @@ def inspect_anatomical_regions(obj: Any, *, assign_vertex_groups: bool = True) -
 
     feet_l_pts = [v for v in verts if v.x > 0.01 and v.z <= splits["ankle_z"]]
     feet_r_pts = [v for v in verts if v.x < -0.01 and v.z <= splits["ankle_z"]]
+    cranium_pts = [v for v in head_pts if v.z >= eye_z + 0.020 and abs(v.x) <= 0.11]
+    if cranium_pts:
+        cranium_rx_m = max(0.055, min(0.095, 0.5 * (max(v.x for v in cranium_pts) - min(v.x for v in cranium_pts))))
+        cranium_ry_m = max(0.065, min(0.115, 0.5 * (max(v.y for v in cranium_pts) - min(v.y for v in cranium_pts))))
+    else:
+        cranium_rx_m = max(0.055, min(0.095, 0.5 * head_x_span * 0.62))
+        cranium_ry_m = 0.090
 
     landmarks: dict[str, Any] = {
         "ground_z": round(z_min, 4),
@@ -643,6 +650,8 @@ def inspect_anatomical_regions(obj: Any, *, assign_vertex_groups: bool = True) -
         "height_m": round(h, 4),
         "neck": _mean_pt([v for v in verts if abs(v.z - neck_z) <= 0.02 * h and abs(v.x) <= 0.06 * h], (0.0, 0.0, neck_z)),
         "head_center": [0.0, round(head_cy, 4), round(0.5 * (neck_z + z_max), 4)],
+        "cranium_rx_m": round(cranium_rx_m, 4),
+        "cranium_ry_m": round(cranium_ry_m, 4),
         "forehead": _front_near(0.0, forehead_z, 0.035, 0.025),
         "eye_L": eye_l_pos,
         "eye_R": eye_r_pos,
@@ -2194,6 +2203,163 @@ def create_fitted_waist_belt(
         "belt_name": belt_obj.name,
         "buckle_name": buckle_obj.name if buckle_obj else None,
     }
+
+
+def create_fitted_hip_pouch(
+    body_obj: Any,
+    name: str = "SM_Acc_HipPouch",
+    *,
+    side: str = "L",
+    angle_deg: float = 130.0,
+    waist_z: float | None = None,
+    width_m: float = 0.075,
+    height_m: float = 0.088,
+    depth_m: float = 0.032,
+    clearance_m: float = 0.016,
+    collection: Any | None = None,
+) -> Any:
+    """Place a contoured beveled hip pouch tangentially on arm-excluded hip surface points."""
+    _require_blender()
+    if body_obj is None or body_obj.type != "MESH" or body_obj.data is None:
+        raise ValueError("Expected MESH body_obj")
+    col = collection or (body_obj.users_collection[0] if body_obj.users_collection else None)
+    bt.remove_object_if_exists(name)
+
+    verts_w, _ = _eval_mesh_world_verts(body_obj)
+    arm_info = _get_arm_vertex_indices(body_obj)
+    arm_all = arm_info["arm_L"] | arm_info["arm_R"]
+    info = inspect_anatomical_regions(body_obj, assign_vertex_groups=False)
+    lm = info["landmarks"]
+    wz = float(waist_z if waist_z is not None else float(lm["waist"][2]) - 0.02)
+
+    hip_band = [
+        verts_w[vi]
+        for vi in range(len(verts_w))
+        if vi not in arm_all and abs(verts_w[vi].z - wz) <= 0.05 and abs(verts_w[vi].x) <= 0.22
+    ]
+    if hip_band:
+        xs = [v.x for v in hip_band]
+        ys = [v.y for v in hip_band]
+        cx = max(-0.03, min(0.03, 0.5 * (min(xs) + max(xs))))
+        cy = 0.5 * (min(ys) + max(ys))
+        rx = max(0.085, min(0.180, 0.5 * (max(xs) - min(xs))))
+        ry = max(0.065, min(0.140, 0.5 * (max(ys) - min(ys))))
+    else:
+        cx, cy, rx, ry = 0.0, 0.0, 0.130, 0.095
+
+    side_sign = 1.0 if str(side).strip().upper() != "R" else -1.0
+    ang = math.radians(float(angle_deg))
+    ux = side_sign * math.sin(ang)
+    uy = -math.cos(ang)
+    surf = Vector((cx + ux * rx, cy + uy * ry, wz))
+    nrm = Vector((ux / max(rx, 1e-4), uy / max(ry, 1e-4), 0.0))
+    nrm = nrm.normalized() if nrm.length > 1e-5 else Vector((side_sign, 0.0, 0.0))
+    loc = surf + nrm * (float(clearance_m) + float(depth_m) * 0.45)
+    rot = tuple(nrm.to_track_quat("Y", "Z").to_euler())
+
+    hw = max(0.015, float(width_m) * 0.5)
+    hh = max(0.020, float(height_m) * 0.5)
+    profile = [
+        (-hw * 0.88, hh),
+        (hw * 0.88, hh),
+        (hw, hh * 0.45),
+        (hw * 0.92, -hh * 0.78),
+        (0.0, -hh),
+        (-hw * 0.92, -hh * 0.78),
+        (-hw, hh * 0.45),
+    ]
+    obj = bt.create_beveled_panel(
+        name,
+        profile,
+        depth=float(depth_m),
+        location=tuple(loc),
+        rotation=rot,
+        bevel_width=0.004,
+        bevel_segments=2,
+        smooth=True,
+        collection=col,
+    )
+    bt.smart_uv_unwrap(obj)
+    return obj
+
+
+def create_fitted_crown_braid(
+    body_obj: Any,
+    name: str = "SM_Hair_BraidCrown",
+    *,
+    radius: float = 0.013,
+    elevation_frac: float = 0.68,
+    azimuth_span_deg: float = 210.0,
+    clearance_m: float = 0.004,
+    twists: float = 8.0,
+    collection: Any | None = None,
+) -> Any:
+    """Build an interwoven crown braid fitted flush onto ear-excluded cranium surface points."""
+    _require_blender()
+    if body_obj is None or body_obj.type != "MESH" or body_obj.data is None:
+        raise ValueError("Expected MESH body_obj")
+    col = collection or (body_obj.users_collection[0] if body_obj.users_collection else None)
+    bt.remove_object_if_exists(name)
+
+    verts_w, _ = _eval_mesh_world_verts(body_obj)
+    info = inspect_anatomical_regions(body_obj, assign_vertex_groups=False)
+    lm = info["landmarks"]
+    hc = Vector(lm["head_center"])
+    head_top_z = float(lm["head_top_z"])
+    eye_z = 0.5 * (float(lm["eye_L"][2]) + float(lm["eye_R"][2]))
+    cranium_rx = float(lm.get("cranium_rx_m", 0.075))
+    cranium_ry = float(lm.get("cranium_ry_m", 0.092))
+
+    cranium_verts = [
+        v for v in verts_w
+        if v.z >= eye_z + 0.015 and abs(v.x - hc.x) <= cranium_rx + 0.010 and abs(v.y - hc.y) <= 0.16
+    ]
+    if len(cranium_verts) < 16:
+        cranium_verts = [
+            v for v in verts_w
+            if v.z >= eye_z and abs(v.x - hc.x) <= cranium_rx + 0.025 and abs(v.y - hc.y) <= 0.18
+        ]
+
+    z_target = eye_z + (head_top_z - eye_z) * max(0.25, min(0.92, float(elevation_frac)))
+    span = max(30.0, min(330.0, float(azimuth_span_deg)))
+    offset = max(0.001, float(clearance_m)) + max(0.004, float(radius)) * 0.45
+    ell_s = math.sqrt(max(0.15, 1.0 - ((z_target - hc.z) / max(0.05, head_top_z - hc.z)) ** 2))
+
+    spine_pts: list[tuple[float, float, float]] = []
+    for i in range(17):
+        a_deg = -0.5 * span + span * (i / 16.0)
+        rad = math.radians(a_deg)
+        dx, dy = math.sin(rad), -math.cos(rad)
+        ana = Vector((hc.x + cranium_rx * ell_s * dx, hc.y + cranium_ry * ell_s * dy, z_target))
+        dir_xy = Vector((dx, dy))
+        nbrs = [
+            v for v in cranium_verts
+            if abs(v.z - z_target) <= 0.030
+            and Vector((v.x - hc.x, v.y - hc.y)).length > 1e-4
+            and Vector((v.x - hc.x, v.y - hc.y)).normalized().dot(dir_xy) >= 0.85
+        ]
+        if nbrs:
+            mean_v = sum(nbrs, Vector((0.0, 0.0, 0.0))) / float(len(nbrs))
+            mean_v.x = max(hc.x - cranium_rx - 0.005, min(hc.x + cranium_rx + 0.005, mean_v.x))
+            mean_v.z = z_target
+            surf = mean_v.lerp(ana, 0.25)
+        else:
+            surf = ana
+        out_dir = (surf - hc).normalized() if (surf - hc).length > 1e-5 else Vector((dx, dy, 0.35)).normalized()
+        pt = surf + out_dir * offset
+        spine_pts.append((float(pt.x), float(pt.y), float(pt.z)))
+
+    obj = bt.build_interwoven_braid(
+        name,
+        spine_pts,
+        radius=float(radius),
+        twists=float(twists),
+        samples=44,
+        segments=10,
+        collection=col,
+    )
+    bt.smart_uv_unwrap(obj)
+    return obj
 
 
 def create_fitted_collar(

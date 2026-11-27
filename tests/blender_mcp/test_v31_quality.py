@@ -265,6 +265,10 @@ def test_collar_and_sleeve_inventory_routing_and_kdtree_contract(tmp_path):
     measurement = {
         'head': {'chin': [0.0, -0.07, 1.50]},
         'anatomy': {
+            'head_center': [0.0, 0.0, 1.58],
+            'head_top_z': 1.70,
+            'cranium_rx_m': 0.074,
+            'cranium_ry_m': 0.095,
             'chin': [0.0, -0.07, 1.50],
             'neck': [0.0, 0.0, 1.44],
             'shoulder_L': [0.16, 0.05, 1.36],
@@ -279,6 +283,12 @@ def test_collar_and_sleeve_inventory_routing_and_kdtree_contract(tmp_path):
             ]
         },
     }
+    hair_inv = regional_inventory(measurement, 'hair')
+    assert 'cranium_rx_m' in hair_inv
+    hair_order = silhouette_step_order('hair', 'goal', {'hair_masses': {}}, hair_inv, ['ref'], base_mesh=True)
+    cloth_order = silhouette_step_order('clothing', 'goal', {'costume_layers': {}, 'accessories': {}}, hair_inv, ['ref'], base_mesh=True)
+    assert 'bmo.create_fitted_crown_braid' in hair_order
+    assert 'bmo.create_fitted_hip_pouch' in cloth_order
     collar_inv = regional_inventory(measurement, 'collar')
     assert 'SM_Collar_Undershirt' in collar_inv and 'SM_Top_Bolero' in collar_inv
     assert 'chin' in collar_inv and 'neck' in collar_inv

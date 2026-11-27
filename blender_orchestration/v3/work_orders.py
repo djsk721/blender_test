@@ -75,9 +75,9 @@ STEP_APIS = {
     'body': ('bt.loft_sections', 'bt.build_articulated_arm_chain', 'bt.join_objects', 'bmo.apply_semantic_stylization', 'bmo.reproportion_character_assembly'),
     'head': ('bt.build_stylized_head_base', 'bt.deform_mesh_sculpt', 'bt.sculpt_tapered_ribbon', 'bmo.style_face_features', 'bmo.reshape_base_body_ears'),
     'pose': ('bt.deform_mesh_sculpt', 'bmo.pose_arm_for_prop_hold'),
-    'hair': ('bt.taper_mesh_bands', 'bt.build_sculpted_hair_sheet', 'bt.sculpt_tapered_ribbon', 'bt.build_interwoven_braid', 'bmo.build_layered_curve_hair', 'bmo.reshape_base_body_ears'),
+    'hair': ('bt.taper_mesh_bands', 'bt.build_sculpted_hair_sheet', 'bt.sculpt_tapered_ribbon', 'bt.build_interwoven_braid', 'bmo.build_layered_curve_hair', 'bmo.create_fitted_crown_braid', 'bmo.reshape_base_body_ears'),
     'clothing': ('bt.loft_sections', 'bt.create_tube_along_curve', 'bt.sample_meter_profile', 'bt.create_beveled_panel', 'bmo.extract_garment_from_body',
-                 'bmo.extract_sleeve_from_arm', 'bmo.create_fitted_collar', 'bmo.create_fitted_boots', 'bmo.create_fitted_waist_belt', 'bmo.create_flared_skirt_from_waist'),
+                 'bmo.extract_sleeve_from_arm', 'bmo.create_fitted_collar', 'bmo.create_fitted_boots', 'bmo.create_fitted_waist_belt', 'bmo.create_flared_skirt_from_waist', 'bmo.create_fitted_hip_pouch'),
 }
 API_RETURNS = {
     'bmo.reproportion_character_assembly': 'dict: after_height_m, head_height_m, heads_tall, scale_factor, companions_updated; incrementally adjusts SM_BaseBody + fitted meshes using target_heads_tall, target_height_m, and direct metre profile kwargs bust_depth_m (in [-0.03,0.06] m), glute_depth_m (in [-0.03,0.06] m), lumbar_depth_m, waist_cinch_m',
@@ -89,6 +89,8 @@ API_RETURNS = {
     'bmo.create_fitted_boots': 'dict: boots and cuff are Blender objects traced from SM_BaseBody feet/calves so shaft, enclosed toe box, sole/heel arch, and optional ankle_strap=True stay clean without manual wedges; integrated_cuff=True rolls the shaft rim; cuff_flare and heel_height tune collar flare and sole arch/block heel (avoid oversized manual torus cuff rings)',
     'bmo.extract_sleeve_from_arm': 'body-hugging arm shell; use start_frac=0.0, end_frac=0.52 with rim_flare for an elbow-level upper sleeve break and start_frac=0.48, end_frac=0.92 for a tapered forearm sleeve (never spherical cap blobs at shoulders)',
     'bmo.create_fitted_collar': 'fitted standing collar lofted around the measured neck strictly below chin clearance so it never overlaps the jaw',
+    'bmo.create_fitted_crown_braid': 'interwoven braided crown fitted directly onto ear-excluded cranium surface points (never floating out to ear-tip width)',
+    'bmo.create_fitted_hip_pouch': 'contoured hip pouch placed tangentially on arm-excluded hip surface points cleanly outside the waist belt (zero arm raycast hits)',
     'bmo.reshape_base_body_ears': 'dict: object_name, vertices_modified, ear_L_after, ear_R_after; slims, tapers, and sweeps existing base-body ears upward/backward cleanly without creating duplicate ear shells',
     'bmo.create_fitted_waist_belt': 'dict: belt and buckle; diagonal_tilt_m tilts the waist wrap vertically across X while staying flush',
     'bmo.create_flared_skirt_from_waist': 'continuous hip/waist panels; flare_y_scale keeps profile slim while front_split_deg opens a front notch',

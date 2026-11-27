@@ -297,6 +297,12 @@ collar_stats = bmo.body_structure(collar)
 collar_max_z = max((collar.matrix_world @ v.co).z for v in collar.data.vertices)
 ear_res = bmo.reshape_base_body_ears(stock)
 stock_ear_stats = bmo.body_structure(stock)
+crown_braid = bmo.create_fitted_crown_braid(stock, 'SM_TestCrownBraid')
+crown_stats = bmo.body_structure(crown_braid)
+crown_max_x = max(abs((crown_braid.matrix_world @ v.co).x) for v in crown_braid.data.vertices)
+hip_pouch = bmo.create_fitted_hip_pouch(stock, 'SM_TestHipPouch')
+pouch_stats = bmo.body_structure(hip_pouch)
+pouch_center_x = sum((hip_pouch.matrix_world @ v.co).x for v in hip_pouch.data.vertices) / max(1, len(hip_pouch.data.vertices))
 body_foot_min_y = min((stock.matrix_world @ v.co).y for v in stock.data.vertices if (stock.matrix_world @ v.co).z <= lm_stock['ankle_L'][2] + 0.02)
 boots_wide = bmo.create_fitted_boots(stock, 'SM_WideBoots', shaft_top_z=0.44, cuff_height=0.05, integrated_cuff=True, foot_fullness=1.35, cuff_flare=0.022, heel_height=0.020)['boots']
 boot_stats = bmo.body_structure(boots_wide)
@@ -353,6 +359,8 @@ print('__ORCH_JSON__:' + json.dumps({
     'elbow_x': lm_stock['elbow_L'][0], 'sh_x': lm_stock['shoulder_L'][0], 'wrist_x': lm_stock['wrist_L'][0], 'hand_x': lm_stock['hand_L'][0],
     'chin_z': lm_stock['chin'][2], 'collar_max_z': collar_max_z, 'collar_non_manifold': collar_stats['non_manifold_edges'],
     'ear_modified': ear_res['vertices_modified'], 'stock_ear_non_manifold': stock_ear_stats['non_manifold_edges'],
+    'cranium_rx_m': lm_stock['cranium_rx_m'], 'crown_max_x': crown_max_x, 'crown_non_manifold': crown_stats['non_manifold_edges'],
+    'pouch_verts': len(hip_pouch.data.vertices), 'pouch_non_manifold': pouch_stats['non_manifold_edges'], 'pouch_center_x': pouch_center_x,
     'boot_components': boot_stats['components'], 'boot_non_manifold': boot_stats['non_manifold_edges'],
     'boot_strap_components': boot_strap_stats['components'], 'boot_strap_non_manifold': boot_strap_stats['non_manifold_edges'], 'boot_strap_min_y': boot_strap_min_y,
     'boot_cuff_max_x': boot_cuff_max_x, 'boot_mid_max_x': boot_mid_max_x,
@@ -371,6 +379,8 @@ print('__ORCH_JSON__:' + json.dumps({
         assert ext['elbow_x'] < ext['wrist_x'] < ext['hand_x']
         assert ext['collar_non_manifold'] == 0 and ext['collar_max_z'] <= ext['chin_z'] - 0.025
         assert ext['ear_modified'] > 0 and ext['stock_ear_non_manifold'] == 0
+        assert ext['crown_non_manifold'] == 0 and ext['crown_max_x'] <= ext['cranium_rx_m'] + 0.030
+        assert ext['pouch_verts'] > 0 and ext['pouch_non_manifold'] == 0 and abs(ext['pouch_center_x']) <= 0.25
         assert ext['boot_components'] == 2 and ext['boot_non_manifold'] == 0
         assert ext['boot_min_y'] <= ext['body_foot_min_y']
         assert ext['boot_strap_components'] == 4 and ext['boot_strap_non_manifold'] == 0 and ext['boot_strap_min_y'] <= ext['body_foot_min_y']

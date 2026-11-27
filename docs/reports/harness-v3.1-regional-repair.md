@@ -146,5 +146,16 @@ Committed integrated boot cuff outward X-flare, hair sheet curve direction auto-
   - **Root cause #3 — Standing collar & inverted-V peplum notch**: `torso` defects citing missing standing collar needed co-routing to `'collar'`, and `create_flared_skirt_from_waist` needed a progressive `(t ** 1.35)` front split instead of `0.20 + 0.80 * t`.
 - **GPU Rendering Switch (`89475c7`)**: Switched Cycles rendering to GPU (`OPTIX` / `CUDA` with low-VRAM/OOM CPU fallback) in `blender_toolkit.py`, `executor.py`, `blender_checks.py`, and `run_harness_v3.py` (`--render-device GPU`); verified `59 passed, 1 skipped` unit tests and live `BlenderExecutor` `GPU:OPTIX` render in `2.64 s`.
 
+## GPU-Accelerated Seeded Repair (`v32-r4`, Gemini `agy/gemini-4-neon-medium`)
+
+Committed exact `mid_curve` Bezier control interpolation, folded boot cuff overhang rings, progressive inverted-V skirt split, and collar co-routing at `ebbf094` (`58 passed, 1 skipped` unit tests; `V3_LIVE_MCP=1` `test_live_exact_mesh_selection` passed in `35.65s` with `hair_mid_x_span >= 0.27`), and ran `v32-r4` on GPU (`output/zelda-v32-r4-gemini-gpu-20261127-105418/`, `--render-device GPU`, port `19906`).
+
+- **Speedup & score progression**: GPU (`OPTIX`) rendered 4 turnaround views in ~`1.1 s/view` (vs ~8–12 s CPU); scores **`44.0 -> 47.0 -> 44.0 -> 46.0 -> 46.0` (`EXHAUSTED`)**, best reviewed checkpoint [020_silhouette_candidate_03.blend](../../output/zelda-v32-r4-gemini-gpu-20261127-105418/checkpoints/020_silhouette_candidate_03.blend) (`ckpt_020`, SHA-256 `22e8a7258b27e77e8e41d7c62fa620bce2441aa2aa71b46282d8eba4c0a22e1a`, `score=46.0, critical_defects=3`).
+- **Validated wins & exact remaining blockers**:
+  - `02/boots` and `04/boots` both earned Regional QA `IMPROVED` with crisp compact folded knee cuffs and enclosed feet/ankles.
+  - `04/hair` (`build_sculpted_hair_sheet`) visibly produced broad (~`0.30 m`), smooth, waist-length rear hair, but Regional QA rejected the pass because `SM_Hair_BraidCrown` used full ear-to-ear `head.width` (`0.238 m` -> `RX=0.119*1.05`) and floated `4–5 cm` outside the forehead/temples.
+  - `04/waist` regressed because horizontal `body.ray_cast` hit the A-pose arms and placed floating rectangular bars across the hips/ribcage alongside stacked `SM_Top_Bolero`/`SM_Top_ChestBand`/`SM_Top_Corset` plates.
+
+
 
 
