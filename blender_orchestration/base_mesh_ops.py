@@ -1883,9 +1883,9 @@ def create_fitted_boots(
         mcx, mcy, mrx, mry = _band(0.5 * (ankle_z_est + shaft_top_z) - 0.025, 0.5 * (ankle_z_est + shaft_top_z) + 0.025, 0.030, 0.036)
         mrx = min(mrx, max(0.030, abs(mcx) - 0.005))
         tcx, tcy, trx, try_ = _band(shaft_top_z - 0.025, shaft_top_z + 0.025, 0.038, 0.044)
-        arx = min(arx, max(0.021, trx * 0.56))
-        ary = min(ary, max(0.025, try_ * 0.60))
-        mrx = min(mrx, max(0.030, trx * 0.86))
+        arx = min(arx, max(0.021, trx * 0.54))
+        ary = min(ary, max(0.024, try_ * 0.58))
+        mrx = min(mrx, max(0.029, trx * 0.84))
 
         shin_z = ankle_z_est + 0.30 * (shaft_top_z - ankle_z_est)
         calf_z = ankle_z_est + 0.58 * (shaft_top_z - ankle_z_est)
@@ -1894,12 +1894,12 @@ def create_fitted_boots(
             calf_z = max(ankle_z_est + 0.030, calf_z)
             shin_z = min(shin_z, 0.5 * (ankle_z_est + 0.010 + calf_z))
         ccx, ccy, crx, cry = _band(calf_z - 0.025, calf_z + 0.025, 0.035, 0.042)
-        crx = min(max(crx, mrx * 1.02), max(0.036, abs(ccx) - 0.005))
-        calf_ry = max(cry, try_ * 1.05)
+        crx = min(max(crx * 1.03, mrx * 1.04), max(0.038, abs(ccx) - 0.005))
+        calf_ry = max(cry * 1.04, try_ * 1.08)
 
         step_h = max(sole_thickness, sole_thickness * 0.65 + heel_height * 0.5)
         instep_z = max(step_h + 0.016, ankle_z_est * 0.58)
-        inst_cy, inst_ry = _cover_foot_y(0.45 * fcy + 0.55 * acy + 0.004, max(ary * 1.08, fry * 0.72), need_front=False, need_back=True)
+        inst_cy, inst_ry = _cover_foot_y(0.45 * fcy + 0.55 * acy + 0.004, max(ary * 1.06, fry * 0.54), need_front=False, need_back=True)
         ank_cy, ank_ry = acy + 0.002, ary + 0.002
         sections = [
             {"center": (fcx, sole_cy, 0.000), "rx": sole_rx, "ry": sole_ry, "squash_front": 1.00, "squash_back": 1.06},
@@ -1909,7 +1909,7 @@ def create_fitted_boots(
             {"center": (0.45 * fcx + 0.55 * acx, inst_cy, instep_z), "rx": min(fore_rx * 0.92, arx * 1.12), "ry": inst_ry, "squash_front": 1.02, "squash_back": 1.06},
             {"center": (acx, ank_cy, ankle_z_est + 0.010), "rx": arx, "ry": ank_ry, "squash_front": 1.0, "squash_back": 1.06},
             {"center": (mcx, mcy, shin_z), "rx": mrx, "ry": mry},
-            {"center": (ccx, ccy + 0.007, calf_z), "rx": crx, "ry": calf_ry},
+            {"center": (ccx, ccy + 0.008, calf_z), "rx": crx, "ry": calf_ry},
             {"center": (tcx, tcy, shaft_top_z), "rx": trx + 0.004, "ry": try_ + 0.004},
         ]
         if integrated_cuff:
@@ -1919,22 +1919,22 @@ def create_fitted_boots(
             shaft_rx = min(trx, abs(tcx) - .002)
             if shaft_rx <= .008:
                 raise ValueError('No separated shaft opening at the chosen cuff height')
-            abs_inner = max(0.004, abs(tcx) - shaft_rx - cuff_flare * 0.40)
-            abs_outer = abs(tcx) + shaft_rx + cuff_flare * 1.35
+            abs_inner = max(0.004, abs(tcx) - shaft_rx - cuff_flare * 0.32)
+            abs_outer = abs(tcx) + shaft_rx + cuff_flare * 1.12
             lip_cx = side_sign * 0.5 * (abs_inner + abs_outer)
             lip_rx = 0.5 * (abs_outer - abs_inner)
-            lip_ry = try_ + cuff_flare * 1.15
+            lip_ry = try_ + cuff_flare * 0.96
             shaft_rx_below = max(0.026, shaft_rx - 0.003)
             tuck_rx = max(0.023, shaft_rx_below - 0.003)
             tuck_ry = max(0.025, try_ - 0.003)
             sections[-1:] = [
                 {'center': (tcx, tcy, z_below), 'rx': shaft_rx_below, 'ry': try_},
                 {'center': (tcx, tcy, z + .02 * cuff_height), 'rx': tuck_rx, 'ry': tuck_ry},
-                {'center': (lip_cx, tcy, z + .05 * cuff_height), 'rx': lip_rx * 0.98, 'ry': lip_ry * 0.99},
-                {'center': (lip_cx, tcy, z + .10 * cuff_height), 'rx': lip_rx * 1.04, 'ry': lip_ry * 1.03},
-                {'center': (lip_cx, tcy, shaft_top_z - .28 * cuff_height), 'rx': lip_rx * 1.08, 'ry': lip_ry * 1.05},
-                {'center': (lip_cx, tcy, shaft_top_z - .05 * cuff_height), 'rx': lip_rx * 1.14, 'ry': lip_ry * 1.09},
-                {'center': (lip_cx, tcy, shaft_top_z - .015 * cuff_height), 'rx': lip_rx * 1.12, 'ry': lip_ry * 1.07},
+                {'center': (lip_cx, tcy, z + .06 * cuff_height), 'rx': lip_rx * 0.93, 'ry': lip_ry * 0.94},
+                {'center': (lip_cx, tcy, z + .14 * cuff_height), 'rx': lip_rx * 0.99, 'ry': lip_ry * 0.98},
+                {'center': (lip_cx, tcy, shaft_top_z - .30 * cuff_height), 'rx': lip_rx * 1.04, 'ry': lip_ry * 1.02},
+                {'center': (lip_cx, tcy, shaft_top_z - .07 * cuff_height), 'rx': lip_rx * 1.09, 'ry': lip_ry * 1.05},
+                {'center': (lip_cx, tcy, shaft_top_z - .02 * cuff_height), 'rx': lip_rx * 1.07, 'ry': lip_ry * 1.04},
                 {'center': (tcx, tcy, shaft_top_z), 'rx': shaft_rx, 'ry': try_ + .002},
             ]
         bobj = bt.loft_sections(
@@ -1965,22 +1965,25 @@ def create_fitted_boots(
             z_cuff_lo = shaft_top_z - cuff_height * 0.95
             z_tuck_floor = (shaft_top_z - cuff_height) + 0.06 * cuff_height + 0.003
             c_lip_ry = max(lip_ry, 1e-4)
+            c_lip_rx = max(lip_rx * 0.95, 1e-4)
             c_h = max(cuff_height, 1e-4)
             for bv in bobj.data.vertices:
                 if bv.co.z >= z_cuff_lo and bv.co.y < tcy:
-                    front_w = min(1.0, max(0.0, (tcy - bv.co.y) / (0.85 * c_lip_ry))) ** 1.3
+                    ant_w = min(1.0, max(0.0, (tcy - bv.co.y) / (0.80 * c_lip_ry))) ** 1.15
+                    ctr_w = max(0.25, 1.0 - min(1.0, (abs(bv.co.x - tcx) / c_lip_rx) ** 2))
+                    front_w = ant_w * ctr_w
                     top_w = max(0.0, min(1.0, (bv.co.z - (shaft_top_z - cuff_height)) / c_h))
                     bv.co.z = max(z_tuck_floor, bv.co.z - float(cuff_front_dip_m) * front_w * top_w)
             bobj.data.update()
         boot_parts.append(bobj)
         if ankle_strap:
-            strap_rx = min(arx + 0.005, abs(acx) - 0.005)
-            strap_ry = ank_ry + 0.005
+            strap_rx = min(arx + 0.003, abs(acx) - 0.005)
+            strap_ry = ank_ry + 0.003
             strap_z = ankle_z_est + 0.010
             strap_secs = [
-                {"center": (acx, ank_cy, strap_z - 0.013), "rx": strap_rx - 0.001, "ry": strap_ry - 0.001},
-                {"center": (acx, ank_cy, strap_z), "rx": strap_rx + 0.002, "ry": strap_ry + 0.002},
-                {"center": (acx, ank_cy, strap_z + 0.013), "rx": strap_rx - 0.001, "ry": strap_ry - 0.001},
+                {"center": (acx, ank_cy, strap_z - 0.010), "rx": strap_rx - 0.001, "ry": strap_ry - 0.001},
+                {"center": (acx, ank_cy, strap_z), "rx": strap_rx + 0.001, "ry": strap_ry + 0.001},
+                {"center": (acx, ank_cy, strap_z + 0.010), "rx": strap_rx - 0.001, "ry": strap_ry - 0.001},
             ]
             sobj = bt.loft_sections(
                 f"{name}_AnkleStrap_{side_tag}",
