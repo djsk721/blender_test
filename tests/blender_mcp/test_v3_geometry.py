@@ -328,6 +328,8 @@ belt = bmo.create_fitted_waist_belt(stock, 'SM_TestBelt', clearance_m=0.010, dia
 belt_max_x = max((belt.matrix_world @ v.co).x for v in belt.data.vertices)
 skirt = bmo.create_flared_skirt_from_waist(stock, 'SM_TestSkirt', flare_y_scale=0.5, front_split_deg=30.0)
 body_depth_before = max((stock.matrix_world @ v.co).y for v in stock.data.vertices if 0.78 <= (stock.matrix_world @ v.co).z <= 1.36) - min((stock.matrix_world @ v.co).y for v in stock.data.vertices if 0.78 <= (stock.matrix_world @ v.co).z <= 1.36)
+arm_x_before = max((stock.matrix_world @ v.co).x for v in stock.data.vertices if 0.90 <= (stock.matrix_world @ v.co).z <= 1.25)
+thigh_x_before = max((stock.matrix_world @ v.co).x for v in stock.data.vertices if 0.60 <= (stock.matrix_world @ v.co).z <= 0.75 and abs((stock.matrix_world @ v.co).x) < 0.22)
 reprop = bmo.reproportion_character_assembly(
     stock,
     [boots_wide, sleeve, belt, skirt],
@@ -347,7 +349,7 @@ hair_sheet = bt.build_sculpted_hair_sheet(
     mid_curve=[(-0.15, 0.16, 1.20), (0.15, 0.16, 1.20)],
     collection=bpy.data.collections['COL_Export'],
 )
-draped_hair = bmo.create_draped_back_hair_sheet(stock, 'SM_TestDrapedBackHair', width_m=0.30, tip_z=lm_stock['waist'][2] - 0.06, tip_width_m=0.045, collection=bpy.data.collections['COL_Export'])
+draped_hair = bmo.create_draped_back_hair_sheet(stock, 'SM_TestDrapedBackHair', width_m=0.30, tip_z=lm_stock['waist'][2] - 0.06, tip_width_m=0.045, layered_locks=5, collection=bpy.data.collections['COL_Export'])
 draped_stats = bmo.body_structure(draped_hair)
 draped_vs = [draped_hair.matrix_world @ v.co for v in draped_hair.data.vertices]
 draped_z_lo, draped_z_hi = min(v.z for v in draped_vs), max(v.z for v in draped_vs)
@@ -370,19 +372,32 @@ v_ribbon_x_span = max((v_ribbon.matrix_world @ v.co).x for v in v_ribbon.data.ve
 hair_mid_xs = [(hair_sheet.matrix_world @ v.co).x for v in hair_sheet.data.vertices if 1.15 <= (hair_sheet.matrix_world @ v.co).z <= 1.25]
 hair_mid_x_span = (max(hair_mid_xs) - min(hair_mid_xs)) if hair_mid_xs else 0.0
 hair_stats = bmo.body_structure(hair_sheet)
-skirt_rebuilt = bmo.create_flared_skirt_from_waist(stock, 'SM_TestSkirtRebuilt', flare_y_scale=0.5, front_split_deg=30.0)
+belt_for_order = bmo.create_fitted_waist_belt(stock, 'SM_Belt_OrderTest', clearance_m=0.006, diagonal_tilt_m=0.02, add_buckle=False)['belt']
+skirt_rebuilt = bmo.create_flared_skirt_from_waist(stock, 'SM_TestSkirtRebuilt', flare_y_scale=0.5, front_split_deg=30.0, hem_point_m=0.014)
+belt_order_max_x = max((belt_for_order.matrix_world @ v.co).x for v in belt_for_order.data.vertices)
+skirt_rebuilt_top_max_x = max(((skirt_rebuilt.matrix_world @ v.co).x for v in skirt_rebuilt.data.vertices if (skirt_rebuilt.matrix_world @ v.co).z >= reprop['landmarks_after']['waist'][2] - 0.03), default=999.0)
+angled_sleeve = bmo.extract_sleeve_from_arm(stock, 'SM_TestAngledSleeve', side='L', start_frac=0.0, end_frac=0.52, cuff_angle_m=0.04, bell_cinch_frac=0.20, subsurf=0)
+angled_vs = [angled_sleeve.matrix_world @ v.co for v in angled_sleeve.data.vertices]
+el_y_ref = lm_stock['elbow_L'][1]
+angled_outer_z = min((v.z for v in angled_vs if v.x > 0.18 and v.y > el_y_ref + 0.005), default=999.0)
+angled_inner_z = min((v.z for v in angled_vs if v.x > 0.14 and v.y < el_y_ref - 0.005), default=0.0)
 hip_xs_before = [(stock.matrix_world @ v.co).x for v in stock.data.vertices if abs((stock.matrix_world @ v.co).z - reprop['landmarks_after']['hips'][2]) <= 0.04 and abs((stock.matrix_world @ v.co).x) <= 0.22]
 hip_width_before = max(hip_xs_before) - min(hip_xs_before)
 sh_xs_before = [(stock.matrix_world @ v.co).x for v in stock.data.vertices if abs((stock.matrix_world @ v.co).z - reprop['landmarks_after']['shoulder_L'][2]) <= 0.04 and abs((stock.matrix_world @ v.co).x) <= 0.25 and abs((stock.matrix_world @ v.co).y - reprop['landmarks_after']['shoulder_L'][1]) <= 0.12]
 shoulder_width_before = max(sh_xs_before) - min(sh_xs_before)
 reprop2 = bmo.reproportion_character_assembly(
     stock,
-    [boots_wide, sleeve, belt, skirt, collar, skirt_rebuilt],
+    [boots_wide, sleeve, belt, skirt, collar, skirt_rebuilt, angled_sleeve],
     target_height_m=1.70,
     head_scale=-0.12,
-    shoulder_width_delta_m=0.024,
-    hip_width_delta_m=-0.030,
+    shoulder_width_delta_m=0.040,
+    hip_width_delta_m=-0.040,
 )
+arm_x_after = max((stock.matrix_world @ v.co).x for v in stock.data.vertices if 0.90 <= (stock.matrix_world @ v.co).z <= 1.25)
+thigh_x_after = max((stock.matrix_world @ v.co).x for v in stock.data.vertices if 0.60 <= (stock.matrix_world @ v.co).z <= 0.75 and abs((stock.matrix_world @ v.co).x) < 0.22)
+crown_with_cap = bmo.create_fitted_crown_braid(stock, 'SM_TestCrownWithCap', radius=0.018, clearance_m=0.003)
+crown_cap_max_z = max((crown_with_cap.matrix_world @ v.co).z for v in crown_with_cap.data.vertices)
+hair_cap_ref_max_z = max((hair_cap.matrix_world @ v.co).z for v in hair_cap.data.vertices)
 hip_xs_after = [(stock.matrix_world @ v.co).x for v in stock.data.vertices if abs((stock.matrix_world @ v.co).z - reprop2['landmarks_after']['hips'][2]) <= 0.04 and abs((stock.matrix_world @ v.co).x) <= 0.22]
 hip_width_after = max(hip_xs_after) - min(hip_xs_after)
 sh_xs_after = [(stock.matrix_world @ v.co).x for v in stock.data.vertices if abs((stock.matrix_world @ v.co).z - reprop2['landmarks_after']['shoulder_L'][2]) <= 0.04 and abs((stock.matrix_world @ v.co).x) <= 0.25 and abs((stock.matrix_world @ v.co).y - reprop2['landmarks_after']['shoulder_L'][1]) <= 0.12]
@@ -420,6 +435,11 @@ print('__ORCH_JSON__:' + json.dumps({
     'skirt_rebuilt_top_z': skirt_z, 'hair_verts': len(hair_sheet.data.vertices), 'hair_non_manifold': hair_stats['non_manifold_edges'], 'hair_mid_x_span': hair_mid_x_span,
     'draped_non_manifold': draped_stats['non_manifold_edges'], 'draped_mid_span': draped_mid_span, 'draped_mid_depth_y': draped_mid_depth_y, 'draped_tip_span': draped_tip_span,
     'v_ribbon_x_span': v_ribbon_x_span,
+    'arm_x_before': arm_x_before, 'arm_x_after': arm_x_after,
+    'thigh_x_before': thigh_x_before, 'thigh_x_after': thigh_x_after,
+    'belt_order_max_x': belt_order_max_x, 'skirt_rebuilt_top_max_x': skirt_rebuilt_top_max_x,
+    'angled_outer_z': angled_outer_z, 'angled_inner_z': angled_inner_z,
+    'crown_cap_max_z': crown_cap_max_z, 'hair_cap_ref_max_z': hair_cap_ref_max_z,
 }))
 ''', label='generic_v32_helpers_fixture')
         assert ext['x_span'] > ext['y_span'] * 2.5
@@ -443,12 +463,17 @@ print('__ORCH_JSON__:' + json.dumps({
         assert ext['body_depth_after'] > ext['body_depth_before'] + 0.025
         assert ext['hip_width_after'] < ext['hip_width_before'] - 0.015
         assert ext['shoulder_width_after'] > ext['shoulder_width_before'] + 0.010
+        assert ext['arm_x_after'] > ext['arm_x_before'] + 0.010
+        assert ext['thigh_x_after'] < ext['thigh_x_before'] - 0.010
+        assert ext['belt_order_max_x'] > ext['skirt_rebuilt_top_max_x'] + 0.002
+        assert ext['angled_outer_z'] < ext['angled_inner_z'] - 0.005
+        assert ext['crown_cap_max_z'] >= ext['hair_cap_ref_max_z'] - 0.015
         assert ext['reprop2_height'] == pytest.approx(1.70, abs=0.02)
         assert ext['reprop2_heads'] > ext['reprop_heads']
         assert ext['reprop3_heads'] >= 6.5
         assert abs(ext['skirt_rebuilt_top_z'] - ext['reprop2_waist_z']) < 0.08
         assert ext['hair_verts'] > 0 and ext['hair_non_manifold'] == 0 and ext['hair_mid_x_span'] >= 0.27
-        assert ext['draped_non_manifold'] == 0 and ext['draped_mid_span'] >= 0.25 and ext['draped_mid_depth_y'] >= 0.045 and ext['draped_tip_span'] < 0.12
+        assert ext['draped_non_manifold'] == 0 and ext['draped_mid_span'] >= 0.25 and ext['draped_mid_depth_y'] >= 0.045 and ext['draped_tip_span'] < 0.14
         assert ext['v_ribbon_x_span'] < 0.08
     finally:
         ex.close()

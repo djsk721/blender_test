@@ -355,3 +355,88 @@ def test_collar_and_sleeve_inventory_routing_and_kdtree_contract(tmp_path):
     d2.mkdir()
     prod.repair_seeded_silhouette(FakeEx(), {'target_proportions': {'height_m': 1.7}}, d2, 'ckpt_001', Mock(strategy=Mock(value='REMODEL')), best_torso_collar, [])
     assert seen == [('collar', True), ('waist', True)]
+
+
+def test_seed_budget_and_working_base_accumulation(tmp_path):
+    ref = tmp_path / 'ref.png'
+    Image.new('RGB', (16, 16)).save(ref)
+    options = dict(root=tmp_path, goal='goal', mode='animated', timeout=30, samples=4, invoke=Mock(),
+                   roles=ModelRoles(REQUIRED_PRODUCER_MODEL_ID, DEFAULT_REVIEWER_MODEL_ID),
+                   manifest=build_manifest_with_primary(tmp_path, ref.name))
+    source = Production(run=tmp_path / 'src_b', port=19890, budget=3, **options)
+    source.plan_path.parent.mkdir()
+    source.plan_path.write_text('{"target_proportions": {"height_m": 1.7}}')
+    source.ledger.start('plan')
+    source.ledger.record_execution('plan', str(source.plan_path))
+    source.ledger.finish('plan', StageStatus.PASS)
+    source.ledger.start('silhouette')
+    source.ledger.finish('silhouette', StageStatus.FAIL)
+    blend = source.manager.new_path('silhouette', 'failed')
+    blend.write_bytes(b'BLENDER' + b'x' * 4096)
+    entry = source.manager.register(blend, stage='silhouette', label='failed', extra=source.geometry)
+    source.manager.attach_review(entry.checkpoint_id, score=54.0, critical_defects=0, review_path=None)
+    source.manager.consider_promotion('silhouette', entry.checkpoint_id)
+    source.persist()
+    (source.run / 'iteration_report.json').write_text(json.dumps({'status': 'BLOCKED', 'export_approved': False}))
+
+    target = Production(run=tmp_path / 'tgt_b', port=19891, budget=5, **options)
+    target.import_silhouette_seed(source.run)
+    assert target.seed_checkpoint
+
+    loaded = []
+    saved_n = {'n': 0}
+
+    class FakeEx:
+        def load_checkpoint(self, cid):
+            loaded.append(cid)
+
+        def measure(self):
+            return {'anatomy': {}, 'audit': {'meshes': []}}
+
+        def save_checkpoint(self, *, stage, label):
+            saved_n['n'] += 1
+            p = target.manager.new_path(stage, label)
+            p.write_bytes(b'BLENDER' + f'{saved_n["n"]}'.encode() * 2048)
+            return target.manager.register(p, stage=stage, label=label, extra=target.geometry)
+
+        def render(self, out_dir, prefix, **kwargs):
+            out_dir.mkdir(parents=True, exist_ok=True)
+            renders = []
+            for v in ('front', 'three_quarter', 'side', 'rear'):
+                p = out_dir / f'{v}.png'
+                im = Image.new('L', (120, 150), 20)
+                ImageDraw.Draw(im).ellipse((36, 14, 84, 138), fill=220)
+                im.save(p)
+                renders.append({'view': v, 'path': str(p), 'resolution': [120, 150], 'framing': {'valid': True, 'rect': [.2, .08, .8, .94]}})
+            return {'render': {'renders': renders}}
+
+    reviews = iter([
+        {'verdict': 'FAIL', 'passed': False, 'score': 54.0, 'critical_defects': 0, 'defects': [{'defect_id': 'D1', 'region': 'hair', 'severity': 'MAJOR'}], 'sheet': None},
+        {'verdict': 'FAIL', 'passed': False, 'score': 53.0, 'critical_defects': 1, 'defects': [{'defect_id': 'D1', 'region': 'hair', 'severity': 'CRITICAL'}], 'sheet': None},
+        {'verdict': 'FAIL', 'passed': False, 'score': 52.0, 'critical_defects': 1, 'defects': [{'defect_id': 'D1', 'region': 'hair', 'severity': 'CRITICAL'}], 'sheet': None},
+        {'verdict': 'PASS', 'passed': True, 'score': 78.0, 'critical_defects': 0, 'defects': [], 'sheet': None},
+    ])
+    retained_seq = iter([3, 1, 2])
+
+    def fake_review(stage, plan, renders, directory, best, candidate):
+        r = next(reviews)
+        target.manager.attach_review(candidate.checkpoint_id, score=r['score'], critical_defects=r['critical_defects'], review_path=None)
+        return r
+
+    target.review_candidate = fake_review
+
+    def fake_repair(ex, plan, d, ckpt, decision, best, images, **kwargs):
+        target._last_retained_regions = next(retained_seq)
+        return 'pass'
+
+    target.repair_seeded_silhouette = fake_repair
+    target.ledger.start('silhouette')
+    best_cid, best_sc = target.candidate(FakeEx(), 'silhouette', {'target_proportions': {'height_m': 1.7}})
+    assert best_sc == 78.0
+    # loaded[0] = seed (ckpt_001), loaded[1] = cand 00 (ckpt_002), loaded[2] = cand 01 (ckpt_003) kept as working base,
+    # loaded[3] = rolled back to best_reviewed (ckpt_002) after cand 02 had only 1 retained region.
+    assert loaded[2] == 'ckpt_003'
+    assert json.loads((target.run / 'candidates/silhouette/01/correction.json').read_text())['kept_working_base'] is True
+    assert json.loads((target.run / 'candidates/silhouette/02/correction.json').read_text())['kept_working_base'] is False
+    assert loaded[3] == 'ckpt_002'
+    assert target.manager.best_reviewed_entry('silhouette').checkpoint_id == best_cid

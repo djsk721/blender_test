@@ -123,7 +123,7 @@ class Production:
             raise ValueError('Seed must be a blocked or interrupted run at silhouette')
         prior_reviewer = (state['identity'].get('models') or {}).get('reviewer')
         for k, v in self.identity.items():
-            if k == 'blender_port':
+            if k in {'blender_port', 'correction_budget'}:
                 continue
             if k == 'models' and allow_reviewer_change:
                 src_models = state['identity'].get('models') or {}
@@ -326,9 +326,14 @@ class Production:
         gate = CorrectionController(stage, max_attempts=self.budget, max_defects_per_order=4 if (seeded or (stage == 'silhouette' and self.base_source)) else 3)
         best, last_code, last_review, decision = None, None, None, None
         checkpoint_id = self.approved
+        work_checkpoint_id = self.approved
+        work_review = None
+        consecutive_unpromoted = 0
+        self._last_retained_regions = 0
         used = self.attempts.get(stage, 0)
         if seeded and not self.pending and used == 0:
             checkpoint_id = self.seed_checkpoint
+            work_checkpoint_id = self.seed_checkpoint
             ex.load_checkpoint(checkpoint_id)
         if self.pending:
             pending = self.pending
@@ -349,7 +354,9 @@ class Production:
                 return checkpoint_id, review['score']
             old = self.manager.best_reviewed_entry(stage)
             checkpoint_id = old.checkpoint_id
+            work_checkpoint_id = checkpoint_id
             best = json.loads(Path(old.review_path).read_text())
+            work_review = best
             ex.load_checkpoint(checkpoint_id)
             self.pending = None
             gate.attempts = max(0, used - 1)
@@ -362,7 +369,7 @@ class Production:
             self.persist()
             d = self.run / 'candidates' / stage / f'{index:02d}'
             d.mkdir(parents=True, exist_ok=False)
-            measurement = ex.measure() if checkpoint_id else {}
+            measurement = ex.measure() if work_checkpoint_id else {}
             inventory = _format_compact_scene_inventory(measurement.get('audit', {}), measurement.get('anomalies'))
             findings = measurement.get('face', {}).get('findings', [])
             if decision:
@@ -373,20 +380,22 @@ class Production:
             else:
                 prompt = build_phase_work_order(phase=stage, goal=self.goal, plan=plan, inventory=inventory,
                     reference_lines=self.lines, automated_findings=findings)
+            self._last_retained_regions = 0
             if decision or (edit and stage != 'modeling_gate' and not (seeded and index == 0)):
                 prompt += self.base_context
-                images = [Path(best['sheet'])] if best and best.get('sheet') else []
+                images = [Path(work_review['sheet'])] if work_review and work_review.get('sheet') else (
+                    [Path(best['sheet'])] if best and best.get('sheet') else [])
                 try:
-                    if stage == 'silhouette' and not decision and not checkpoint_id:
+                    if stage == 'silhouette' and not decision and not work_checkpoint_id:
                         new_code = self.build_silhouette(ex, plan, d)
                     elif stage == 'silhouette' and decision and (seeded or self.base_source):
                         # Split apparel and hair/head repairs to prevent one large script from damaging both.
                         new_code = self.repair_seeded_silhouette(
-                            ex, plan, d, checkpoint_id, decision, best, images,
+                            ex, plan, d, work_checkpoint_id, decision, work_review or best, images,
                             latest_defects=(last_review or {}).get('defects', ()),
                         )
                     else:
-                        new_code = self.edit(ex, stage, prompt, self.files + images, d, checkpoint_id)
+                        new_code = self.edit(ex, stage, prompt, self.files + images, d, work_checkpoint_id)
                 except Blocked as exc:
                     gate.observe_technical_error(str(exc))
                     write_json_atomic(d / 'correction.json', gate.to_dict())
@@ -405,18 +414,33 @@ class Production:
                             'renders': [r | {'sha256': sha256_file(Path(r['path']))} for r in renders],
                             'measurement': measurement}
             self.persist()
-            review = self.review_candidate(stage, plan, renders, d, best, candidate)
+            review = self.review_candidate(stage, plan, renders, d, work_review or best, candidate)
             self.pending = None
             last_review = review
             promotion = self.manager.consider_promotion(stage, candidate.checkpoint_id)
-            gate.observe_review(score=review['score'], passed=review['passed'], defects=review['defects'], accepted=promotion['promoted'])
+            retained_n = int(getattr(self, '_last_retained_regions', 0) or 0)
+            kept_working_base = False
             if promotion['promoted']:
                 best, last_code, checkpoint_id = review, new_code, candidate.checkpoint_id
-            decision = gate.decide(passed=bool(promotion['promoted'] and review['passed']), defects=(best or review)['defects'])
-            write_json_atomic(d / 'correction.json', gate.to_dict() | {'promotion': promotion})
+                work_checkpoint_id, work_review = candidate.checkpoint_id, review
+                consecutive_unpromoted = 0
+            elif (stage == 'silhouette' and retained_n >= 2 and best is not None
+                  and review['score'] >= best['score'] - 3.0 and consecutive_unpromoted < 1
+                  and not review.get('passed')):
+                work_checkpoint_id, work_review, last_code = candidate.checkpoint_id, review, new_code
+                consecutive_unpromoted += 1
+                kept_working_base = True
+            else:
+                work_checkpoint_id, work_review = checkpoint_id, best
+                consecutive_unpromoted = 0
+            gate.observe_review(score=review['score'], passed=review['passed'], defects=review['defects'],
+                                accepted=(promotion['promoted'] or kept_working_base))
+            decision = gate.decide(passed=bool(promotion['promoted'] and review['passed']), defects=(work_review or review)['defects'])
+            write_json_atomic(d / 'correction.json', gate.to_dict() | {
+                'promotion': promotion, 'retained_regions': retained_n, 'kept_working_base': kept_working_base})
             print(f"{stage} {index}: {review['score']}/100 {review['verdict']}; {decision.action}", flush=True)
             self.persist()
-            ex.load_checkpoint(checkpoint_id)
+            ex.load_checkpoint(work_checkpoint_id if decision.action == 'CORRECT' else checkpoint_id)
             if decision.action == 'PASS':
                 return checkpoint_id, review['score']
             if decision.action != 'CORRECT':
@@ -493,6 +517,7 @@ class Production:
         if not any(batches.values()):
             raise Blocked('No actionable major silhouette defect for targeted repair')
         code = None
+        retained_count = 0
         current = self.region_renders(ex, directory / 'before')
         for region, defects in batches.items():
             if not defects:
@@ -514,11 +539,11 @@ class Production:
                 if region == 'ears' else
                 'Remove obsolete SM_Boot_* and overlapping lower-leg cuff shells (SM_Bottom_TrouserCuffs, SM_Bottom_TrouserCuff_*, etc.) first and NEVER create separate manual torus/donut cuff rings on top of bmo.create_fitted_boots; check Existing mesh bounds for any trouser bbox_min[2] and call bmo.create_fitted_boots(body, ..., shaft_top_z >= max(knee_z + 0.015, trouser_min_z + 0.025), integrated_cuff=True, cuff_height=0.075..0.085, cuff_flare=0.018..0.024, cuff_front_dip_m=0.012, heel_height=0.028..0.035, ankle_strap=True) directly WITHOUT post-hoc vertex-pinching loops that distort toes or soles. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
                 if region == 'boots' else
-                'Remove any detached floating wrist rings (SM_Acc_CuffTrim_*) and rebuild continuous two-stage sleeve shells via bmo.extract_sleeve_from_arm(...) without shoulder gaps, matching the reference elbow break (start_frac=0.0, end_frac=0.52, rim_flare=...) and extending the full-length lower forearm sleeve to the wrist cuff (start_frac=0.48, end_frac=0.94..0.96 with cuff_flare/rim_flare for flared cuffs or end_taper for snug wrists). Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
+                'Remove any detached floating wrist rings (SM_Acc_CuffTrim_*) and rebuild continuous two-stage sleeve shells via bmo.extract_sleeve_from_arm(...) without shoulder gaps, using cuff_angle_m (e.g. 0.025..0.045) for an angled outer-elbow break (start_frac=0.0, end_frac=0.52, rim_flare=...) and extending the lower forearm sleeve (start_frac=0.48, end_frac=0.94..0.96 with cuff_flare + bell_cinch_frac=0.20..0.28 + end_taper) for a billowing cuff gathered cleanly at the wrist. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
                 if region == 'sleeves' else
-                'Remove flat protruding shelf panels (SM_Bottom_SkirtPanels*, SM_Bottom_SkirtTrim*), replace segmented stacked chest plates (SM_Top_Bolero, SM_Top_ChestBand, SM_Top_Corset) with ONE continuous smooth torso bodice via bmo.extract_garment_from_body(body, "SM_Top_Corset", z_min=waist_z-0.02, z_max=shoulder_z+0.03, ...), a flush standing collar via bmo.create_fitted_collar(body, ..., clearance_m=0.004, height_m=0.042..0.050, chin_clearance_m=0.025) if needed, ONE short tailored upper-hip peplum via bmo.create_flared_skirt_from_waist(body, ..., hem_z=waist_z-0.11..0.14, top_clearance=0.004, flare_radius_add=0.006..0.010, front_split_deg=22.0, thickness_m=0.003) (never mid-thigh length), ONE snug diagonal belt/sash via bmo.create_fitted_waist_belt(body, ..., belt_height=0.080..0.095, clearance_m=0.004..0.006, thickness_m=0.004..0.005, diagonal_tilt_m=<positive raises character-left/viewer-right and lowers character-right/viewer-left; negative reverses — match the reference>, add_buckle=False unless the reference shows a central buckle), and ONE flush hip pouch via bmo.create_fitted_hip_pouch (note: create_fitted_waist_belt and create_flared_skirt_from_waist already measure outside underlying torso/trouser garments, so slim clearances stay flush without bulging shelves) — NEVER use manual body.ray_cast loops that hit the A-pose arms. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass; body proportion/profile changes happen only in the proportions pass). '
+                'Remove flat protruding shelf panels (SM_Bottom_SkirtPanels*, SM_Bottom_SkirtTrim*), replace segmented stacked chest plates (SM_Top_Bolero, SM_Top_ChestBand, SM_Top_Corset) with ONE continuous smooth torso bodice via bmo.extract_garment_from_body(body, "SM_Top_Corset", z_min=waist_z-0.02, z_max=shoulder_z+0.03, ...), a flush standing collar via bmo.create_fitted_collar(body, ..., clearance_m=0.004, height_m=0.042..0.050, chin_clearance_m=0.025) if needed, ONE short tailored upper-hip peplum via bmo.create_flared_skirt_from_waist(body, ..., hem_z=waist_z-0.11..0.14, top_clearance=0.003, flare_radius_add=0.005..0.009, front_split_deg=20.0, hem_point_m=0.014, thickness_m=0.0025) (tucked cleanly beneath the belt, never swallowing it), ONE snug diagonal belt/sash via bmo.create_fitted_waist_belt(body, ..., belt_height=0.080..0.095, clearance_m=0.005..0.007, thickness_m=0.004..0.005, diagonal_tilt_m=<positive raises character-left/viewer-right and lowers character-right/viewer-left; negative reverses — match the reference>, add_buckle=False unless the reference shows a central buckle), and ONE flush hip pouch via bmo.create_fitted_hip_pouch — NEVER use manual body.ray_cast loops that hit the A-pose arms. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass; body proportion/profile changes happen only in the proportions pass). '
                 if region == 'waist' else
-                'Rebuild a plush rounded scalp dome via bmo.create_fitted_hair_cap(body, "SM_Hair_Cap", crown_loft_m=0.024, side_loft_m=0.015, back_loft_m=0.022), build back hair with full curved side-view volume via bmo.create_draped_back_hair_sheet(body, ..., width_m=0.34..0.38, tip_z=<world_z_near_waist>, tip_width_m=0.10..0.14, lower_swell_m=0.022..0.032, thickness_m=0.065..0.080) (pass a world-space Z coordinate near the waist for tip_z, NEVER length in metres, and do NOT crush or scale +Y inward afterward!), build any braided crown via bmo.create_fitted_crown_braid(body, ..., radius=0.018..0.022, arch_height_m=0.020, clearance_m=0.004) without scaling it outward off the head, and build slender tapered cheek-framing SM_Hair_SideLock_L/R ribbons (widths ~ 0.015..0.004, thicknesses ~ 0.009..0.003) forward of the ears/cheeks past the jawline via bt.sculpt_tapered_ribbon(..., up_hint=(0.0, -1.0, 0.0)). Remove obsolete overlapping pieces and do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
+                'Rebuild a plush rounded scalp dome via bmo.create_fitted_hair_cap(body, "SM_Hair_Cap", crown_loft_m=0.022, side_loft_m=0.015, back_loft_m=0.020), build back hair with full curved side-view volume and layered locks via bmo.create_draped_back_hair_sheet(body, ..., width_m=0.34..0.38, tip_z=<world_z_near_waist>, tip_width_m=0.10..0.14, nape_hug_m=0.008, lower_swell_m=0.026..0.036, layered_locks=5, thickness_m=0.062..0.076) (pass a world-space Z coordinate near the waist for tip_z, NEVER length in metres, and do NOT crush or scale +Y inward afterward!), build any braided crown via bmo.create_fitted_crown_braid(body, ..., radius=0.018..0.022, arch_height_m=0.020, clearance_m=0.003) AFTER create_fitted_hair_cap so it sits proud on top of the cap, and build slender tapered cheek-framing SM_Hair_SideLock_L/R ribbons (widths ~ 0.015..0.004, thicknesses ~ 0.009..0.003) forward of the ears/cheeks past the jawline via bt.sculpt_tapered_ribbon(..., up_hint=(0.0, -1.0, 0.0)). Remove obsolete overlapping pieces and do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
             )
             prompt += (f'\nSole target: {region}. Correction strategy: {decision.strategy.value}. '
                        'The two last images show the current crop and current full turnaround. Inspect them before selecting any dimensions. '
@@ -559,8 +584,10 @@ class Production:
             print(f'Regional QA {region}: {review["verdict"]}', flush=True)
             if retained:
                 checkpoint, current, code = proposed, after, new_code
+                retained_count += 1
             else:
                 ex.load_checkpoint(checkpoint)
+        self._last_retained_regions = retained_count
         return code
 
     def region_renders(self, ex, directory):
