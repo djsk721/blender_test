@@ -334,3 +334,14 @@ def test_collar_and_sleeve_inventory_routing_and_kdtree_contract(tmp_path):
     d.mkdir()
     prod.repair_seeded_silhouette(FakeEx(), {'target_proportions': {'height_m': 1.7}}, d, 'ckpt_001', Mock(strategy=Mock(value='REMODEL')), best, [])
     assert seen == [('collar', True), ('ears', False)]
+
+    seen.clear()
+    best_torso_collar = {
+        'defects': [
+            {'defect_id': 'D2', 'region': 'torso', 'category': 'blocky_bodice_and_missing_collar', 'observed': 'Neck is bare with missing standing collar and flat peplum.', 'severity': 'MAJOR'},
+        ]
+    }
+    d2 = tmp_path / 'cand_03'
+    d2.mkdir()
+    prod.repair_seeded_silhouette(FakeEx(), {'target_proportions': {'height_m': 1.7}}, d2, 'ckpt_001', Mock(strategy=Mock(value='REMODEL')), best_torso_collar, [])
+    assert seen == [('collar', True), ('waist', True)]

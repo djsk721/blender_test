@@ -1478,9 +1478,17 @@ def build_sculpted_hair_sheet(
     tips = _sample_poly(tip_curve, cols)
     if mid_curve and len(mid_curve) >= 2:
         mids = _sample_poly(mid_curve, cols)
+        ctrl = []
+        for r, m, t in zip(roots, mids, tips):
+            z_lo, z_hi = min(r.z, t.z), max(r.z, t.z)
+            ctrl.append(Vector((
+                2.0 * m.x - 0.5 * (r.x + t.x),
+                2.0 * m.y - 0.5 * (r.y + t.y),
+                max(z_lo, min(z_hi, 2.0 * m.z - 0.5 * (r.z + t.z))),
+            )))
     else:
         out_v = Vector(outward_hint).normalized()
-        mids = [r.lerp(t, 0.5) + out_v * (0.04 * (t - r).length) for r, t in zip(roots, tips)]
+        ctrl = [r.lerp(t, 0.5) + out_v * (0.04 * (t - r).length) for r, t in zip(roots, tips)]
 
     bm = bmesh.new()
     out_hint_v = Vector(outward_hint).normalized()
@@ -1496,13 +1504,13 @@ def build_sculpted_hair_sheet(
             # Natural scalloped lock tips along trailing edge
             scallop = 1.0 - eff_scallop * (0.5 + 0.5 * math.cos(u * math.pi * wave_freq * 2.0))
             v = min(1.0, v_raw * (1.0 if v_raw < 0.65 else (0.65 + (v_raw - 0.65) * scallop) / max(v_raw, 1e-5)))
-            # Quadratic Bezier from root -> mid -> tip
-            p = ((1.0 - v) ** 2) * roots[ci] + (2.0 * (1.0 - v) * v) * mids[ci] + (v ** 2) * tips[ci]
+            # Quadratic Bezier from root -> mid -> tip using exact-interpolating control point ctrl[ci]
+            p = ((1.0 - v) ** 2) * roots[ci] + (2.0 * (1.0 - v) * v) * ctrl[ci] + (v ** 2) * tips[ci]
             # Local normal approx
-            p_next_u = ((1.0 - v) ** 2) * roots[min(cols - 1, ci + 1)] + (2.0 * (1.0 - v) * v) * mids[min(cols - 1, ci + 1)] + (v ** 2) * tips[min(cols - 1, ci + 1)]
-            p_prev_u = ((1.0 - v) ** 2) * roots[max(0, ci - 1)] + (2.0 * (1.0 - v) * v) * mids[max(0, ci - 1)] + (v ** 2) * tips[max(0, ci - 1)]
+            p_next_u = ((1.0 - v) ** 2) * roots[min(cols - 1, ci + 1)] + (2.0 * (1.0 - v) * v) * ctrl[min(cols - 1, ci + 1)] + (v ** 2) * tips[min(cols - 1, ci + 1)]
+            p_prev_u = ((1.0 - v) ** 2) * roots[max(0, ci - 1)] + (2.0 * (1.0 - v) * v) * ctrl[max(0, ci - 1)] + (v ** 2) * tips[max(0, ci - 1)]
             tan_u = (p_next_u - p_prev_u)
-            tan_v = 2.0 * (1.0 - v) * (mids[ci] - roots[ci]) + 2.0 * v * (tips[ci] - mids[ci])
+            tan_v = 2.0 * (1.0 - v) * (ctrl[ci] - roots[ci]) + 2.0 * v * (tips[ci] - ctrl[ci])
             nrm = tan_u.cross(tan_v)
             if nrm.length < 1e-6:
                 nrm = out_hint_v

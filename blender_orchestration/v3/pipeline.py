@@ -450,6 +450,8 @@ class Production:
                 'collar', 'chin overlap', 'jaw_shelf', 'chin-guard', 'chin/jaw', 'jawline', 'lower jaw',
                 'neck obstruction', 'hides the neck', 'obscuring the neck', 'erasing the neck',
                 'no visible neck', 'turtleneck', 'wing-like flap', 'wing tab', 'bolero'))
+            if key == 'waist' and has_collar:
+                batches['collar'].append(defect)
             has_ear = (any(w in cue for w in ('hylian ear', 'ear_silhouette', 'ear silhouette', 'missing-hylian-ears',
                                              'missing-ear', 'undersized-hylian-ears', 'undersized_tucked_hylian_ears', 'pointed ear'))
                        or (region == 'head' and 'ear' in cue))
@@ -508,11 +510,11 @@ class Production:
                 if region == 'collar' else
                 'Reshape existing SM_BaseBody ears directly via bmo.reshape_base_body_ears(body, ...) and delete any separate duplicate SM_Ear_* shells so ears are never doubled or forked. Do NOT modify the rest of SM_BaseBody, pose, hair, or clothing. '
                 if region == 'ears' else
-                'Remove obsolete SM_Boot_* and overlapping lower-leg cuff shells (SM_Bottom_TrouserCuffs or knee cuff cones overlapping the boot shaft) first, then call bmo.create_fitted_boots(body, ..., integrated_cuff=True, cuff_flare=0.014..0.018, heel_height=..., ankle_strap=True) so a distinct compact folded knee cuff remains visible with no bare shin gap. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
+                'Remove obsolete SM_Boot_* and overlapping lower-leg cuff shells (SM_Bottom_TrouserCuffs, SM_Bottom_TrouserCuff_*, etc.) first and NEVER create separate manual torus/donut cuff rings on top of bmo.create_fitted_boots; build the complete boot + compact folded knee cuff in a single call to bmo.create_fitted_boots(body, ..., shaft_top_z=..., cuff_height=0.070..0.085, integrated_cuff=True, cuff_flare=0.014..0.018, heel_height=..., ankle_strap=True). Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
                 if region == 'boots' else
                 'Remove any detached floating wrist rings (SM_Acc_CuffTrim_*) and rebuild continuous elbow-to-wrist sleeve shells via bmo.extract_sleeve_from_arm(...) without shoulder gaps. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
                 if region == 'sleeves' else
-                'Remove flat protruding shelf panels (SM_Bottom_SkirtPanels*, SM_Bottom_SkirtTrim*), close any bodice/ribcage mesh gaps flush to the torso, and fit sleek hip-hugging waist/belt layers flush over the trousers without clipping arms. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass; body proportion/profile changes happen only in the proportions pass). '
+                'Remove flat protruding shelf panels (SM_Bottom_SkirtPanels*, SM_Bottom_SkirtTrim*), close any bodice/ribcage mesh gaps flush to the torso, and rebuild the waist wrap and hip-hugging inverted-V peplum cleanly via bmo.create_fitted_waist_belt and bmo.create_flared_skirt_from_waist rather than manual vertex-stretching loops that can explode horizontally. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass; body proportion/profile changes happen only in the proportions pass). '
                 if region == 'waist' else
                 'Widen back hair across the upper back via bt.build_sculpted_hair_sheet(..., wave_amp=0.003, tip_scallop=0.05) with matched left-to-right curves, add slender cheek-framing SM_Hair_SideLock_L/R ribbons in front of the ears, and keep SM_Hair_BraidCrown/SM_Hair_Cap seated strictly on the cranium (never snap crown rings out to protruding ear tips via closest_point_on_mesh). Remove obsolete overlapping pieces and do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
             )

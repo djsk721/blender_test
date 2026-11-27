@@ -133,4 +133,18 @@ Committed generic `create_fitted_collar`, `reshape_base_body_ears`, `KDTree` con
   2. **Boot cuff dichotomy (`02..04/boots` all `REGRESSED`)**: Oversized upper-shin cones live in `SM_Bottom_TrouserCuffs` (`0.368 m` span across calves); removing them without keeping compact `integrated_cuff=True` flare on `SM_Boot_Pair` left an un-cuffed trouser-to-boot gap rejected by regional QA.
   3. **Proportion oscillation (`7.16 -> 6.41 -> 6.88` heads)** and **hidden standing collar**: `02/proportions` enlarged the head after `01/review` called it slightly narrow; `SM_Collar_Undershirt` (`z=[1.342, 1.420]`) sits flush/buried under `SM_Top_Bolero` (`z=[1.233, 1.410]`) without standing neck height.
 
+## Seeded `BASE_MESH` Regional Repair (`v32-r3`, Gemini `agy/gemini-4-neon-medium`) & GPU Migration
+
+Committed integrated boot cuff outward X-flare, hair sheet curve direction auto-alignment + wave/scallop clamping, and `VertexGroup` contract note at `43e76fe` (`45 passed, 1 skipped` unit tests; `V3_LIVE_MCP=1` `test_live_exact_mesh_selection` passed in `35.24s`), and launched `v32-r3` seeded from `v32-r2` `ckpt_017` (`output/zelda-v32-r3-gemini-20261127-095255/`, port `19905`, `--max-stage-corrections 4`).
+
+- **Score progression**: **`46.0 -> 49.0 -> 48.0 -> 48.0 -> 48.0` (`EXHAUSTED`, threshold `75.0`)**.
+- **Best reviewed checkpoint**: [008_silhouette_candidate_01.blend](../../output/zelda-v32-r3-gemini-20261127-095255/checkpoints/008_silhouette_candidate_01.blend) (`ckpt_008`, SHA-256 `f2d662743071878530a745ee7774f7f807c8a056faab2528796593f42705b7f3`, `score=49.0, critical_defects=2`).
+- **Validated improvements & exact mechanical root causes**:
+  - `01..04/proportions` (`IMPROVED`, ~`7.1` heads tall with natural bust/waist/lumbar S-curve) and `01..02/sleeves` (`IMPROVED`) succeeded cleanly.
+  - **Root cause #1 — Quadratic Bezier mid-span shrinkage in `bt.build_sculpted_hair_sheet`**: Because `P(0.5) = 0.25*root + 0.5*mid + 0.25*tip`, passing shoulder target width (`±0.14..0.15 m`) in `mid_curve` shrank the actual mesh at mid-back to `±0.107 m` (`0.214 m` total), causing narrow rear hair across both `v32-r2` (`x=[-0.111, 0.111]`) and `v32-r3`.
+  - **Root cause #2 — Boot cuff torus/smoothing tradeoff**: `04/boots` manually stacked rounded `CUFF_SECTIONS` donuts on top of `create_fitted_boots`, while earlier `subsurf=1` softened single-loop integrated cuffs into faint rims.
+  - **Root cause #3 — Standing collar & inverted-V peplum notch**: `torso` defects citing missing standing collar needed co-routing to `'collar'`, and `create_flared_skirt_from_waist` needed a progressive `(t ** 1.35)` front split instead of `0.20 + 0.80 * t`.
+- **GPU Rendering Switch (`89475c7`)**: Switched Cycles rendering to GPU (`OPTIX` / `CUDA` with low-VRAM/OOM CPU fallback) in `blender_toolkit.py`, `executor.py`, `blender_checks.py`, and `run_harness_v3.py` (`--render-device GPU`); verified `59 passed, 1 skipped` unit tests and live `BlenderExecutor` `GPU:OPTIX` render in `2.64 s`.
+
+
 

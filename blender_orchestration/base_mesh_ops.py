@@ -1852,10 +1852,14 @@ def create_fitted_boots(
             lip_rx = 0.5 * (abs_outer - abs_inner)
             lip_ry = try_ + cuff_flare
             shaft_rx_below = max(0.028, shaft_rx - 0.003)
+            tuck_rx = max(0.026, shaft_rx_below - 0.002)
+            tuck_ry = max(0.028, try_ - 0.002)
             sections[-1:] = [
-                {'center': (tcx, tcy, z), 'rx': shaft_rx_below, 'ry': try_},
-                {'center': (lip_cx, tcy, z + .10 * cuff_height), 'rx': lip_rx, 'ry': lip_ry},
-                {'center': (lip_cx, tcy, shaft_top_z - .12 * cuff_height), 'rx': lip_rx, 'ry': lip_ry - .002},
+                {'center': (tcx, tcy, z - 0.008), 'rx': shaft_rx_below, 'ry': try_},
+                {'center': (tcx, tcy, z + .02 * cuff_height), 'rx': tuck_rx, 'ry': tuck_ry},
+                {'center': (lip_cx, tcy, z + .08 * cuff_height), 'rx': lip_rx, 'ry': lip_ry},
+                {'center': (lip_cx, tcy, shaft_top_z - .14 * cuff_height), 'rx': lip_rx * 1.03, 'ry': lip_ry * 1.02},
+                {'center': (lip_cx, tcy, shaft_top_z - .03 * cuff_height), 'rx': lip_rx * 0.99, 'ry': lip_ry * 0.99},
                 {'center': (tcx, tcy, shaft_top_z), 'rx': shaft_rx, 'ry': try_ + .002},
             ]
         bobj = bt.loft_sections(
@@ -2049,7 +2053,7 @@ def create_flared_skirt_from_waist(
         ring: list[tuple[float, float, float]] = []
         if front_split_deg > 1.0:
             # Open circumference starting on character's front-left (+split) around back to front-right (-split)
-            local_split = split_half * (0.20 + 0.80 * t)
+            local_split = max(0.015, split_half * (t ** 1.35))
             a_start = -0.5 * math.pi + local_split
             a_span = 2.0 * math.pi - 2.0 * local_split
             for s_idx in range(segments):

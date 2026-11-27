@@ -324,8 +324,9 @@ reprop = bmo.reproportion_character_assembly(
 body_depth_after = max((stock.matrix_world @ v.co).y for v in stock.data.vertices if 0.78 <= (stock.matrix_world @ v.co).z <= 1.36) - min((stock.matrix_world @ v.co).y for v in stock.data.vertices if 0.78 <= (stock.matrix_world @ v.co).z <= 1.36)
 hair_sheet = bt.build_sculpted_hair_sheet(
     'SM_TestHairSheet',
-    [(0.08, 0.12, 1.50), (-0.08, 0.12, 1.50)],
-    [(-0.08, 0.14, 0.90), (0.08, 0.14, 0.90)],
+    [(0.07, 0.12, 1.50), (-0.07, 0.12, 1.50)],
+    [(-0.06, 0.14, 0.90), (0.06, 0.14, 0.90)],
+    mid_curve=[(-0.15, 0.16, 1.20), (0.15, 0.16, 1.20)],
     collection=bpy.data.collections['COL_Export'],
 )
 hair_mid_xs = [(hair_sheet.matrix_world @ v.co).x for v in hair_sheet.data.vertices if 1.15 <= (hair_sheet.matrix_world @ v.co).z <= 1.25]
@@ -382,7 +383,7 @@ print('__ORCH_JSON__:' + json.dumps({
         assert ext['reprop2_heads'] > ext['reprop_heads']
         assert ext['reprop3_heads'] >= 6.5
         assert abs(ext['skirt_rebuilt_top_z'] - ext['reprop2_waist_z']) < 0.08
-        assert ext['hair_verts'] > 0 and ext['hair_non_manifold'] == 0 and ext['hair_mid_x_span'] >= 0.10
+        assert ext['hair_verts'] > 0 and ext['hair_non_manifold'] == 0 and ext['hair_mid_x_span'] >= 0.27
     finally:
         ex.close()
         BlenderSessionResetter(project_root=ROOT, runtime_dir=runtime, blender_port=port).reset_for_next_model(
