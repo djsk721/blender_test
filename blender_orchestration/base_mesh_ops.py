@@ -1790,21 +1790,31 @@ def create_fitted_boots(
         if not sverts:
             continue
 
-        def _band(z_lo: float, z_hi: float, fallback_rx: float, fallback_ry: float) -> tuple[float, float, float, float]:
+        shaft_clear = min(float(clearance_m), 0.0055)
+        foot_clear = min(float(clearance_m), 0.008)
+
+        def _band(
+            z_lo: float,
+            z_hi: float,
+            fallback_rx: float,
+            fallback_ry: float,
+            *,
+            clear: float = shaft_clear,
+        ) -> tuple[float, float, float, float]:
             band = [v for v in sverts if z_lo <= v.z <= z_hi] or sverts
             xs = [v.x for v in band]
             ys = [v.y for v in band]
             cx = 0.5 * (min(xs) + max(xs))
             cy = 0.5 * (min(ys) + max(ys))
-            rx = max(0.5 * (max(xs) - min(xs)) + clearance_m, fallback_rx)
-            ry = max(0.5 * (max(ys) - min(ys)) + clearance_m, fallback_ry)
+            rx = max(0.5 * (max(xs) - min(xs)) + clear, fallback_rx)
+            ry = max(0.5 * (max(ys) - min(ys)) + clear, fallback_ry)
             return cx, cy, rx, ry
 
         foot_band = [v for v in sverts if v.z <= ankle_z_est + 0.020]
-        toe_front_y = min((v.y for v in foot_band), default=-0.12) - clearance_m - 0.006
-        heel_back_y = max((v.y for v in foot_band), default=0.07) + clearance_m + 0.005
-        foot_min_x = min((v.x for v in foot_band), default=fcx - 0.04 if 'fcx' in locals() else 0.02) - clearance_m
-        foot_max_x = max((v.x for v in foot_band), default=0.14) + clearance_m
+        toe_front_y = min((v.y for v in foot_band), default=-0.12) - foot_clear - 0.005
+        heel_back_y = max((v.y for v in foot_band), default=0.07) + foot_clear + 0.004
+        foot_min_x = min((v.x for v in foot_band), default=fcx - 0.04 if 'fcx' in locals() else 0.02) - foot_clear
+        foot_max_x = max((v.x for v in foot_band), default=0.14) + foot_clear
         if side_sign > 0:
             foot_min_x = max(foot_min_x, 0.006)
         else:
@@ -1819,7 +1829,7 @@ def create_fitted_boots(
                 y_hi = heel_back_y
             return 0.5 * (y_lo + y_hi), 0.5 * (y_hi - y_lo)
 
-        fcx, fcy, frx, fry = _band(0.0, 0.068, 0.044, 0.100)
+        fcx, fcy, frx, fry = _band(0.0, 0.068, 0.044, 0.100, clear=foot_clear)
         fcx = 0.5 * (foot_min_x + foot_max_x)
         frx = max(frx, 0.5 * (foot_max_x - foot_min_x)) * foot_fullness
         fry *= foot_fullness
@@ -1829,14 +1839,14 @@ def create_fitted_boots(
         sole_cy, sole_ry = _cover_foot_y(fcy + 0.001, fry * 1.04, need_front=True, need_back=True)
         fore_cy, fore_ry = _cover_foot_y(fcy + 0.001, fry * 0.98, need_front=True, need_back=True)
         upper_cy, upper_ry = _cover_foot_y(fcy + 0.001, fry * 0.92, need_front=True, need_back=True)
-        acx, acy, arx, ary = _band(max(0.07, ankle_z_est - 0.025), ankle_z_est + 0.030, 0.026, 0.032)
-        arx = min(arx, max(0.026, abs(acx) - 0.006))
-        mcx, mcy, mrx, mry = _band(0.5 * (ankle_z_est + shaft_top_z) - 0.025, 0.5 * (ankle_z_est + shaft_top_z) + 0.025, 0.044, 0.052)
-        mrx = min(mrx, max(0.034, abs(mcx) - 0.005))
-        tcx, tcy, trx, try_ = _band(shaft_top_z - 0.025, shaft_top_z + 0.025, 0.048, 0.056)
-        arx = min(arx, max(0.026, trx * 0.72))
-        ary = min(ary, max(0.032, try_ * 0.78))
-        mrx = min(mrx, max(0.033, trx * 0.94))
+        acx, acy, arx, ary = _band(max(0.07, ankle_z_est - 0.025), ankle_z_est + 0.030, 0.024, 0.028)
+        arx = min(arx, max(0.024, abs(acx) - 0.006))
+        mcx, mcy, mrx, mry = _band(0.5 * (ankle_z_est + shaft_top_z) - 0.025, 0.5 * (ankle_z_est + shaft_top_z) + 0.025, 0.030, 0.036)
+        mrx = min(mrx, max(0.030, abs(mcx) - 0.005))
+        tcx, tcy, trx, try_ = _band(shaft_top_z - 0.025, shaft_top_z + 0.025, 0.038, 0.044)
+        arx = min(arx, max(0.024, trx * 0.66))
+        ary = min(ary, max(0.028, try_ * 0.72))
+        mrx = min(mrx, max(0.031, trx * 0.88))
 
         shin_z = ankle_z_est + 0.30 * (shaft_top_z - ankle_z_est)
         calf_z = ankle_z_est + 0.58 * (shaft_top_z - ankle_z_est)
@@ -1844,7 +1854,7 @@ def create_fitted_boots(
             calf_z = min(calf_z, (shaft_top_z - cuff_height) - 0.018)
             calf_z = max(ankle_z_est + 0.030, calf_z)
             shin_z = min(shin_z, 0.5 * (ankle_z_est + 0.010 + calf_z))
-        ccx, ccy, crx, cry = _band(calf_z - 0.025, calf_z + 0.025, 0.038, 0.046)
+        ccx, ccy, crx, cry = _band(calf_z - 0.025, calf_z + 0.025, 0.035, 0.042)
         crx = min(max(crx, mrx * 1.02), max(0.036, abs(ccx) - 0.005))
         calf_ry = max(cry, try_ * 1.04)
 
@@ -1864,7 +1874,7 @@ def create_fitted_boots(
             {"center": (tcx, tcy, shaft_top_z), "rx": trx + 0.004, "ry": try_ + 0.004},
         ]
         if integrated_cuff:
-            # Continuous annular bevel on the same rings as the shaft. Respect the inner-leg gap.
+            # Continuous outward-flaring fold-over cuff on the same rings as the shaft. Respect inner-leg gap.
             z = shaft_top_z - cuff_height
             z_below = max(calf_z + 0.006, min(z + 0.01 * cuff_height, z - 0.008))
             shaft_rx = min(trx, abs(tcx) - .002)
@@ -1875,15 +1885,15 @@ def create_fitted_boots(
             lip_cx = side_sign * 0.5 * (abs_inner + abs_outer)
             lip_rx = 0.5 * (abs_outer - abs_inner)
             lip_ry = try_ + cuff_flare
-            shaft_rx_below = max(0.028, shaft_rx - 0.003)
-            tuck_rx = max(0.026, shaft_rx_below - 0.002)
-            tuck_ry = max(0.028, try_ - 0.002)
+            shaft_rx_below = max(0.026, shaft_rx - 0.003)
+            tuck_rx = max(0.024, shaft_rx_below - 0.002)
+            tuck_ry = max(0.026, try_ - 0.002)
             sections[-1:] = [
                 {'center': (tcx, tcy, z_below), 'rx': shaft_rx_below, 'ry': try_},
                 {'center': (tcx, tcy, z + .02 * cuff_height), 'rx': tuck_rx, 'ry': tuck_ry},
-                {'center': (lip_cx, tcy, z + .08 * cuff_height), 'rx': lip_rx, 'ry': lip_ry},
-                {'center': (lip_cx, tcy, shaft_top_z - .14 * cuff_height), 'rx': lip_rx * 1.03, 'ry': lip_ry * 1.02},
-                {'center': (lip_cx, tcy, shaft_top_z - .03 * cuff_height), 'rx': lip_rx * 0.99, 'ry': lip_ry * 0.99},
+                {'center': (lip_cx, tcy, z + .08 * cuff_height), 'rx': lip_rx * 0.92, 'ry': lip_ry * 0.94},
+                {'center': (lip_cx, tcy, shaft_top_z - .22 * cuff_height), 'rx': lip_rx * 1.02, 'ry': lip_ry * 1.01},
+                {'center': (lip_cx, tcy, shaft_top_z - .04 * cuff_height), 'rx': lip_rx * 1.08, 'ry': lip_ry * 1.05},
                 {'center': (tcx, tcy, shaft_top_z), 'rx': shaft_rx, 'ry': try_ + .002},
             ]
         bobj = bt.loft_sections(
@@ -1897,11 +1907,11 @@ def create_fitted_boots(
             collection=col,
         )
         if heel_height > 0.005 and bobj and bobj.data:
-            arch_y0 = fcy - 0.18 * fry
-            arch_y1 = heel_back_y - 0.30 * max(0.05, heel_back_y - toe_front_y)
+            arch_y0 = fcy - 0.05 * fry
+            arch_y1 = heel_back_y - 0.28 * max(0.05, heel_back_y - toe_front_y)
             arch_span = max(arch_y1 - arch_y0, 1e-4)
             arch_lift = min(sole_thickness * 1.15, heel_height * 0.90)
-            z_ceil = step_h + 0.012
+            z_ceil = step_h + 0.008
             for bv in bobj.data.vertices:
                 if bv.co.z <= z_ceil and arch_y0 <= bv.co.y <= arch_y1:
                     t_arch = (bv.co.y - arch_y0) / arch_span
@@ -2030,7 +2040,7 @@ def create_flared_skirt_from_waist(
     *,
     waist_z: float | None = None,
     hem_z: float = 0.64,
-    top_clearance: float = 0.008,
+    top_clearance: float = 0.004,
     flare_radius_add: float = 0.035,
     flare_y_scale: float = 0.45,
     front_split_deg: float = 0.0,
@@ -2097,8 +2107,8 @@ def create_flared_skirt_from_waist(
 
     top_rx = wrx + top_clearance
     top_ry = wry + top_clearance
-    hem_rx = max(top_rx + 0.006, hrx + 0.004) + float(flare_radius_add)
-    hem_ry = max(top_ry + 0.005, hry + 0.004) + float(flare_radius_add) * flare_y_scale
+    hem_rx = max(top_rx + 0.003, hrx + 0.002) + float(flare_radius_add)
+    hem_ry = max(top_ry + 0.003, hry + 0.002) + float(flare_radius_add) * flare_y_scale
 
     segments = 32
     rings: list[list[tuple[float, float, float]]] = []
@@ -2115,8 +2125,8 @@ def create_flared_skirt_from_waist(
         ry = top_ry * (1.0 - flare_t) + hem_ry * flare_t
         if r_idx >= 2 and r_idx < n_rings - 1:
             hip_w = math.sin(math.pi * t)
-            rx = max(rx, hrx + 0.008 * hip_w)
-            ry = max(ry, hry + 0.006 * flare_y_scale * hip_w)
+            rx = max(rx, hrx + 0.003 * hip_w)
+            ry = max(ry, hry + 0.002 * flare_y_scale * hip_w)
         ring: list[tuple[float, float, float]] = []
         if front_split_deg > 1.0:
             # Open circumference starting on character's front-left (+split) around back to front-right (-split)
@@ -2160,8 +2170,8 @@ def create_fitted_waist_belt(
     *,
     waist_z: float | None = None,
     belt_height: float = 0.052,
-    clearance_m: float = 0.013,
-    thickness_m: float = 0.007,
+    clearance_m: float = 0.005,
+    thickness_m: float = 0.005,
     diagonal_tilt_m: float = 0.0,
     add_buckle: bool = True,
     collection: Any | None = None,
@@ -2343,6 +2353,100 @@ def create_fitted_hip_pouch(
     return obj
 
 
+def create_fitted_hair_cap(
+    body_obj: Any,
+    name: str = "SM_Hair_Cap",
+    *,
+    crown_loft_m: float = 0.024,
+    side_loft_m: float = 0.015,
+    back_loft_m: float = 0.022,
+    collection: Any | None = None,
+) -> Any:
+    """Build a rounded ear-excluded scalp hair dome fitting the upper cranium cleanly."""
+    _require_blender()
+    if body_obj is None or body_obj.type != "MESH" or body_obj.data is None:
+        raise ValueError("Expected MESH body_obj")
+    col = collection or (body_obj.users_collection[0] if body_obj.users_collection else None)
+    bt.remove_object_if_exists(name)
+
+    verts_w, polys = _eval_mesh_world_verts(body_obj)
+    info = inspect_anatomical_regions(body_obj, assign_vertex_groups=False)
+    lm = info["landmarks"]
+    hc = Vector(lm["head_center"])
+    head_top_z = float(lm["head_top_z"])
+    neck_z = float(lm["neck"][2])
+    eye_z = 0.5 * (float(lm["eye_L"][2]) + float(lm["eye_R"][2]))
+    cranium_rx = float(lm.get("cranium_rx_m", 0.075))
+
+    scalp_faces: set[int] = set()
+    used_verts: set[int] = set()
+    for pidx, p in enumerate(polys):
+        c = p["center"]
+        if c.z < neck_z + 0.060 or c.z > head_top_z + 0.01:
+            continue
+        if abs(c.x - hc.x) > cranium_rx + 0.004 and c.z < eye_z + 0.042:
+            continue
+        is_front_hairline = c.y < hc.y - 0.02 and (
+            (c.z > eye_z + 0.058) if abs(c.x - hc.x) <= 0.052 else (c.z > eye_z + 0.036)
+        )
+        is_temple = (
+            abs(c.x - hc.x) > 0.046
+            and abs(c.x - hc.x) <= cranium_rx + 0.004
+            and c.z >= eye_z + 0.006
+            and c.y > hc.y - 0.055
+        )
+        is_back_skull = c.y >= hc.y - 0.02 and c.z >= neck_z + 0.070 and abs(c.x - hc.x) <= cranium_rx + 0.004
+        if is_front_hairline or is_temple or is_back_skull:
+            scalp_faces.add(pidx)
+            used_verts.update(p["verts"])
+    if not scalp_faces:
+        raise ValueError(f"No cranium faces matched hair cap on {body_obj.name}")
+
+    bm = bmesh.new()
+    vmap: dict[int, Any] = {}
+    verts_info: dict[Any, tuple[Vector, Vector]] = {}
+    max_loft = max(float(crown_loft_m), float(back_loft_m), float(side_loft_m)) * 1.15
+    for vi in sorted(used_verts):
+        p = verts_w[vi]
+        rad = p - hc
+        n_out = rad.normalized() if rad.length >= 1e-5 else Vector((0.0, 0.0, 1.0))
+        top_w = max(0.0, min(1.0, (p.z - (eye_z + 0.025)) / max(0.04, head_top_z - (eye_z + 0.025))))
+        back_w = max(0.0, min(1.0, (p.y - (hc.y - 0.01)) / 0.10))
+        side_w = max(0.0, min(1.0, (abs(p.x - hc.x) - 0.03) / max(0.03, cranium_rx - 0.02)))
+        loft = (
+            float(crown_loft_m) * (top_w ** 1.15)
+            + float(back_loft_m) * back_w * (0.45 + 0.55 * (1.0 - top_w * 0.4))
+            + float(side_loft_m) * side_w * (0.35 + 0.65 * top_w)
+        )
+        loft = max(0.004, min(max_loft, loft))
+        bv = bm.verts.new(p + n_out * loft)
+        vmap[vi] = bv
+        verts_info[bv] = (p, n_out)
+
+    bm.verts.ensure_lookup_table()
+    for pidx in sorted(scalp_faces):
+        try:
+            bm.faces.new([vmap[vi] for vi in polys[pidx]["verts"]])
+        except ValueError:
+            pass
+    for v in list(bm.verts):
+        if not v.link_faces:
+            bm.verts.remove(v)
+    for v in bm.verts:
+        if v.is_boundary and v in verts_info:
+            orig_p, n_out = verts_info[v]
+            v.co = orig_p + n_out * 0.003
+    all_v = list(bm.verts)
+    if all_v:
+        for _ in range(4):
+            bmesh.ops.smooth_vert(bm, verts=all_v, factor=0.25, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    cap_obj = bt._finalize_bmesh_object(name, bm, collection=col, smooth=True, subsurf=0)
+    bt.add_modifiers(cap_obj, solidify=0.004, solidify_offset=1.0, solidify_even_offset=False, subsurf=1)
+    bt.smart_uv_unwrap(cap_obj)
+    return cap_obj
+
+
 def create_fitted_crown_braid(
     body_obj: Any,
     name: str = "SM_Hair_BraidCrown",
@@ -2433,9 +2537,9 @@ def create_draped_back_hair_sheet(
     *,
     width_m: float = 0.30,
     tip_z: float | None = None,
-    tip_width_m: float = 0.045,
-    clearance_m: float = 0.024,
-    thickness_m: float = 0.024,
+    tip_width_m: float = 0.080,
+    clearance_m: float = 0.016,
+    thickness_m: float = 0.062,
     wave_amp: float = 0.003,
     tip_scallop: float = 0.05,
     collection: Any | None = None,
@@ -2495,7 +2599,7 @@ def create_draped_back_hair_sheet(
         frac = -1.0 + (2.0 * i) / 6.0
         x = frac * 0.5 * float(width_m)
         z = mid_z + 0.04 * (abs(frac) ** 1.3)
-        y = _rear_surface_y(x, z, hc.y + 0.11) + float(clearance_m) + 0.008 * (1.0 - abs(frac))
+        y = _rear_surface_y(x, z, hc.y + 0.11) + float(clearance_m) + 0.018 * (1.0 - abs(frac) ** 1.2)
         mid_curve.append((float(x), float(y), float(z)))
 
     mid_center_y = mid_curve[3][1]
@@ -2503,7 +2607,7 @@ def create_draped_back_hair_sheet(
     for i in range(5):
         frac = -1.0 + 0.5 * i
         x = frac * 0.5 * max(0.015, float(tip_width_m))
-        z = target_tip_z + 0.055 * (abs(frac) ** 1.1)
+        z = target_tip_z + 0.042 * (abs(frac) ** 1.3)
         y = max(_rear_surface_y(x, z, hc.y + 0.11) + float(clearance_m), mid_center_y - 0.015)
         tip_curve.append((float(x), float(y), float(z)))
 
@@ -2568,6 +2672,17 @@ def create_fitted_collar(
     else:
         z_bot = min(z_top - height_m, min(neck_z - 0.012, sh_z + 0.012), z_top - 0.018)
 
+    neck_core = [
+        verts_w[vi]
+        for vi in range(len(verts_w))
+        if vi not in arm_all and abs(verts_w[vi].z - neck_z) <= 0.025 and abs(verts_w[vi].x) <= 0.075
+    ]
+    if neck_core:
+        neck_rx = min(0.054, max(0.036, 0.5 * (max(v.x for v in neck_core) - min(v.x for v in neck_core))))
+        neck_ry = min(0.056, max(0.036, 0.5 * (max(v.y for v in neck_core) - min(v.y for v in neck_core))))
+    else:
+        neck_rx, neck_ry = 0.048, 0.048
+
     def _neck_ring(z_target: float) -> tuple[float, float, float, float]:
         band = [
             verts_w[vi]
@@ -2581,13 +2696,14 @@ def create_fitted_collar(
                 if vi not in arm_all and abs(verts_w[vi].z - neck_z) <= 0.040 and abs(verts_w[vi].x) <= 0.12
             ]
         if not band:
-            return 0.0, float(lm["neck"][1]), 0.048, 0.048
+            return 0.0, float(lm["neck"][1]), neck_rx, neck_ry
         xs = [v.x for v in band]
         ys = [v.y for v in band]
         cx = max(-0.02, min(0.02, 0.5 * (min(xs) + max(xs))))
         cy = 0.5 * (min(ys) + max(ys))
-        rx = max(0.036, min(0.095, 0.5 * (max(xs) - min(xs))))
-        ry = max(0.036, min(0.095, 0.5 * (max(ys) - min(ys))))
+        cap_pad = 0.008 if z_target < neck_z - 0.02 else 0.003
+        rx = min(max(0.036, 0.5 * (max(xs) - min(xs))), neck_rx + cap_pad)
+        ry = min(max(0.036, 0.5 * (max(ys) - min(ys))), neck_ry + cap_pad)
         return cx, cy, rx, ry
 
     n_rings = 5

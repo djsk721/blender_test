@@ -75,7 +75,7 @@ STEP_APIS = {
     'body': ('bt.loft_sections', 'bt.build_articulated_arm_chain', 'bt.join_objects', 'bmo.apply_semantic_stylization', 'bmo.reproportion_character_assembly'),
     'head': ('bt.build_stylized_head_base', 'bt.deform_mesh_sculpt', 'bt.sculpt_tapered_ribbon', 'bmo.style_face_features', 'bmo.reshape_base_body_ears'),
     'pose': ('bt.deform_mesh_sculpt', 'bmo.pose_arm_for_prop_hold'),
-    'hair': ('bt.taper_mesh_bands', 'bt.build_sculpted_hair_sheet', 'bt.sculpt_tapered_ribbon', 'bt.build_interwoven_braid', 'bmo.build_layered_curve_hair', 'bmo.create_fitted_crown_braid', 'bmo.create_draped_back_hair_sheet', 'bmo.reshape_base_body_ears'),
+    'hair': ('bt.taper_mesh_bands', 'bt.build_sculpted_hair_sheet', 'bt.sculpt_tapered_ribbon', 'bt.build_interwoven_braid', 'bmo.build_layered_curve_hair', 'bmo.create_fitted_hair_cap', 'bmo.create_fitted_crown_braid', 'bmo.create_draped_back_hair_sheet', 'bmo.reshape_base_body_ears'),
     'clothing': ('bt.loft_sections', 'bt.create_tube_along_curve', 'bt.sample_meter_profile', 'bt.create_beveled_panel', 'bmo.extract_garment_from_body',
                  'bmo.extract_sleeve_from_arm', 'bmo.create_fitted_collar', 'bmo.create_fitted_boots', 'bmo.create_fitted_waist_belt', 'bmo.create_flared_skirt_from_waist', 'bmo.create_fitted_hip_pouch'),
 }
@@ -89,6 +89,7 @@ API_RETURNS = {
     'bmo.create_fitted_boots': 'dict: boots and cuff are Blender objects traced from SM_BaseBody feet/calves; set shaft_top_z >= trouser_min_z + 0.025 when trouser meshes exist so there is zero leg gap; integrated_cuff=True rolls the shaft rim with cuff_front_dip_m anterior dip; cuff_flare and heel_height tune collar flare and sole arch/block heel',
     'bmo.extract_sleeve_from_arm': 'body-hugging arm shell; use start_frac=0.0, end_frac=0.52 with rim_flare for an elbow-level upper sleeve break and start_frac=0.48, end_frac=0.92 with cuff_flare/rim_flare (for flared lower sleeves) or end_taper (for tapered wrists)',
     'bmo.create_fitted_collar': 'fitted standing collar lofted around the measured neck strictly below chin clearance so it never overlaps the jaw',
+    'bmo.create_fitted_hair_cap': 'rounded ear-excluded scalp dome fitting the upper cranium and occiput cleanly',
     'bmo.create_fitted_crown_braid': 'interwoven braided crown fitted flush onto ear-excluded cranium surface points (`clearance_m=0.002`) with `arch_height_m` for domed upper contour (never floating out to ear-tip width)',
     'bmo.create_draped_back_hair_sheet': 'arm-excluded back hair sheet conforming smoothly outside torso/garment/belt surfaces; `tip_z` is the world-space Z height of the tip in metres (NOT hair length)',
     'bmo.create_fitted_hip_pouch': 'contoured hip pouch placed tangentially on arm-excluded hip surface points cleanly outside the waist belt (zero arm raycast hits)',

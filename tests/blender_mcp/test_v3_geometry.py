@@ -292,11 +292,16 @@ stock_dup.data = stock.data.copy()
 stock_dup.name = 'SM_StockDup'
 bpy.data.collections['COL_Export'].objects.link(stock_dup)
 lm_stock = bmo.inspect_anatomical_regions(stock, assign_vertex_groups=False)['landmarks']
-collar = bmo.create_fitted_collar(stock, 'SM_TestCollar')
+collar = bmo.create_fitted_collar(stock, 'SM_TestCollar', bottom_z=lm_stock['shoulder_L'][2] - 0.02)
 collar_stats = bmo.body_structure(collar)
 collar_max_z = max((collar.matrix_world @ v.co).z for v in collar.data.vertices)
+collar_max_x = max(abs((collar.matrix_world @ v.co).x) for v in collar.data.vertices)
 ear_res = bmo.reshape_base_body_ears(stock)
 stock_ear_stats = bmo.body_structure(stock)
+hair_cap = bmo.create_fitted_hair_cap(stock, 'SM_TestHairCap')
+hair_cap_stats = bmo.body_structure(hair_cap)
+hair_cap_max_z = max((hair_cap.matrix_world @ v.co).z for v in hair_cap.data.vertices)
+stock_head_top_z = lm_stock['head_top_z']
 crown_braid = bmo.create_fitted_crown_braid(stock, 'SM_TestCrownBraid')
 crown_stats = bmo.body_structure(crown_braid)
 crown_max_x = max(abs((crown_braid.matrix_world @ v.co).x) for v in crown_braid.data.vertices)
@@ -347,8 +352,10 @@ draped_stats = bmo.body_structure(draped_hair)
 draped_vs = [draped_hair.matrix_world @ v.co for v in draped_hair.data.vertices]
 draped_z_lo, draped_z_hi = min(v.z for v in draped_vs), max(v.z for v in draped_vs)
 draped_mid_xs = [v.x for v in draped_vs if abs(v.z - 0.5 * (draped_z_lo + draped_z_hi)) <= 0.06]
+draped_mid_ys = [v.y for v in draped_vs if abs(v.z - 0.5 * (draped_z_lo + draped_z_hi)) <= 0.06 and abs(v.x) <= 0.04]
 draped_tip_xs = [v.x for v in draped_vs if v.z <= draped_z_lo + 0.05]
 draped_mid_span = (max(draped_mid_xs) - min(draped_mid_xs)) if draped_mid_xs else 0.0
+draped_mid_depth_y = (max(draped_mid_ys) - min(draped_mid_ys)) if draped_mid_ys else 0.0
 draped_tip_span = (max(draped_tip_xs) - min(draped_tip_xs)) if draped_tip_xs else 999.0
 v_ribbon = bt.sculpt_tapered_ribbon(
     'SM_TestCheekLock',
@@ -382,7 +389,8 @@ skirt_z = max((skirt_rebuilt.matrix_world @ v.co).z for v in skirt_rebuilt.data.
 print('__ORCH_JSON__:' + json.dumps({
     'x_span': x_span, 'y_span': y_span, 'y_span_tapered': y_span2,
     'elbow_x': lm_stock['elbow_L'][0], 'sh_x': lm_stock['shoulder_L'][0], 'wrist_x': lm_stock['wrist_L'][0], 'hand_x': lm_stock['hand_L'][0],
-    'chin_z': lm_stock['chin'][2], 'collar_max_z': collar_max_z, 'collar_non_manifold': collar_stats['non_manifold_edges'],
+    'chin_z': lm_stock['chin'][2], 'collar_max_z': collar_max_z, 'collar_max_x': collar_max_x, 'collar_non_manifold': collar_stats['non_manifold_edges'],
+    'hair_cap_max_z': hair_cap_max_z, 'stock_head_top_z': stock_head_top_z, 'hair_cap_non_manifold': hair_cap_stats['non_manifold_edges'],
     'ear_modified': ear_res['vertices_modified'], 'stock_ear_non_manifold': stock_ear_stats['non_manifold_edges'],
     'cranium_rx_m': lm_stock['cranium_rx_m'], 'crown_max_x': crown_max_x, 'crown_non_manifold': crown_stats['non_manifold_edges'],
     'pouch_verts': len(hip_pouch.data.vertices), 'pouch_non_manifold': pouch_stats['non_manifold_edges'], 'pouch_center_x': pouch_center_x,
@@ -398,7 +406,7 @@ print('__ORCH_JSON__:' + json.dumps({
     'reprop3_heads': reprop3['heads_tall'],
     'body_depth_before': body_depth_before, 'body_depth_after': body_depth_after,
     'skirt_rebuilt_top_z': skirt_z, 'hair_verts': len(hair_sheet.data.vertices), 'hair_non_manifold': hair_stats['non_manifold_edges'], 'hair_mid_x_span': hair_mid_x_span,
-    'draped_non_manifold': draped_stats['non_manifold_edges'], 'draped_mid_span': draped_mid_span, 'draped_tip_span': draped_tip_span,
+    'draped_non_manifold': draped_stats['non_manifold_edges'], 'draped_mid_span': draped_mid_span, 'draped_mid_depth_y': draped_mid_depth_y, 'draped_tip_span': draped_tip_span,
     'v_ribbon_x_span': v_ribbon_x_span,
 }))
 ''', label='generic_v32_helpers_fixture')
@@ -406,7 +414,8 @@ print('__ORCH_JSON__:' + json.dumps({
         arm_span = ext['hand_x'] - ext['sh_x']
         assert ext['sh_x'] + 0.25 * arm_span <= ext['elbow_x'] <= ext['sh_x'] + 0.55 * arm_span
         assert ext['elbow_x'] < ext['wrist_x'] < ext['hand_x']
-        assert ext['collar_non_manifold'] == 0 and ext['collar_max_z'] <= ext['chin_z'] - 0.025
+        assert ext['collar_non_manifold'] == 0 and ext['collar_max_z'] <= ext['chin_z'] - 0.025 and ext['collar_max_x'] <= 0.072
+        assert ext['hair_cap_non_manifold'] == 0 and ext['hair_cap_max_z'] > ext['stock_head_top_z'] + 0.012
         assert ext['ear_modified'] > 0 and ext['stock_ear_non_manifold'] == 0
         assert ext['crown_non_manifold'] == 0 and ext['crown_max_x'] <= ext['cranium_rx_m'] + 0.030
         assert ext['pouch_verts'] > 0 and ext['pouch_non_manifold'] == 0 and abs(ext['pouch_center_x']) <= 0.25
@@ -425,7 +434,7 @@ print('__ORCH_JSON__:' + json.dumps({
         assert ext['reprop3_heads'] >= 6.5
         assert abs(ext['skirt_rebuilt_top_z'] - ext['reprop2_waist_z']) < 0.08
         assert ext['hair_verts'] > 0 and ext['hair_non_manifold'] == 0 and ext['hair_mid_x_span'] >= 0.27
-        assert ext['draped_non_manifold'] == 0 and ext['draped_mid_span'] >= 0.25 and ext['draped_tip_span'] < 0.12
+        assert ext['draped_non_manifold'] == 0 and ext['draped_mid_span'] >= 0.25 and ext['draped_mid_depth_y'] >= 0.045 and ext['draped_tip_span'] < 0.12
         assert ext['v_ribbon_x_span'] < 0.08
     finally:
         ex.close()
