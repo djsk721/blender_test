@@ -895,8 +895,8 @@ def _stylization_delta(
     if profile_m:
         bd = profile_m.get("bust_depth_m", 0.0)
         if abs(bd) > 1e-5 and wp.y < 0.0 and abs(wp.x) < 0.16 * h:
-            chest_z = waist_z + 0.62 * max(0.10, sh_z - waist_z)
-            w_ch = math.exp(-(((wp.z - chest_z) / (0.085 * h)) ** 2)) * max(0.0, 1.0 - (abs(wp.x) / (0.16 * h)) ** 2)
+            chest_z = waist_z + 0.65 * max(0.10, sh_z - waist_z)
+            w_ch = math.exp(-(((wp.z - chest_z) / (0.048 * h)) ** 2)) * max(0.0, 1.0 - (abs(wp.x) / (0.16 * h)) ** 2)
             delta.y -= bd * w_ch
         gd = profile_m.get("glute_depth_m", 0.0)
         if abs(gd) > 1e-5 and wp.y > 0.0 and abs(wp.x) < 0.18 * h:
@@ -907,12 +907,21 @@ def _stylization_delta(
             w_lu = math.exp(-(((wp.z - waist_z) / (0.075 * h)) ** 2)) * max(0.0, 1.0 - (abs(wp.x) / (0.16 * h)) ** 2)
             delta.y -= ld * w_lu
         wc = profile_m.get("waist_cinch_m", 0.0)
-        if abs(wc) > 1e-5 and abs(wp.z - waist_z) < 0.11 * h and abs(wp.x) < 0.22 * h:
+        torso_span = max(0.10, sh_z - waist_z)
+        if abs(wc) > 1e-5 and (waist_z - 0.11 * h) <= wp.z <= (waist_z + 0.42 * torso_span) and abs(wp.x) < 0.22 * h:
             w_wc = math.exp(-(((wp.z - waist_z) / (0.070 * h)) ** 2))
             if abs(wp.x) > 1e-4:
                 delta.x -= math.copysign(1.0, wp.x) * (wc * min(1.0, abs(wp.x) / 0.11) * w_wc)
-            if abs(wp.y) > 1e-4:
-                delta.y -= math.copysign(1.0, wp.y) * (wc * 0.65 * min(1.0, abs(wp.y) / 0.09) * w_wc)
+            if wp.y < -1e-4:
+                # Smooth plateau-bell indentation across the underbust-to-waist corset zone in front view/side view
+                corset_mid_z = waist_z + 0.14 * torso_span
+                corset_half = 0.16 * torso_span
+                z_d = max(0.0, abs(wp.z - corset_mid_z) - corset_half * 0.45)
+                w_corset = math.exp(-((z_d / max(0.035, 0.055 * h)) ** 2))
+                w_front_y = max(w_wc, w_corset)
+                delta.y += wc * 0.72 * min(1.0, abs(wp.y) / 0.09) * w_front_y
+            elif wp.y > 1e-4:
+                delta.y -= wc * 0.60 * min(1.0, abs(wp.y) / 0.09) * w_wc
         sw_m = profile_m.get("shoulder_width_delta_m", 0.0)
         if abs(sw_m) > 1e-5:
             w_torso = (
@@ -2579,9 +2588,9 @@ def create_fitted_crown_braid(
 
     z_target = eye_z + (cap_top_z - eye_z) * max(0.25, min(0.92, float(elevation_frac)))
     span = max(30.0, min(330.0, float(azimuth_span_deg)))
-    offset = max(0.0, float(clearance_m)) + max(0.002, float(radius)) * 0.45
+    offset = max(-0.004, float(clearance_m) - max(0.002, float(radius)) * 0.18)
     top_den = max(0.05, cap_top_z - hc.z)
-    crown_peak_z = min(cap_top_z - 0.006, z_target + float(arch_height_m) * 0.40)
+    crown_peak_z = min(cap_top_z - 0.010, z_target + float(arch_height_m) * 0.25)
 
     spine_pts: list[tuple[float, float, float]] = []
     for i in range(17):
@@ -2589,26 +2598,27 @@ def create_fitted_crown_braid(
         rad = math.radians(a_deg)
         dx, dy = math.sin(rad), -math.cos(rad)
         local_z = crown_peak_z - max(0.010, float(arch_height_m)) * (1.0 - max(0.0, math.cos(rad)))
-        local_z = max(eye_z + 0.025, min(cap_top_z - 0.005, local_z))
+        local_z = max(eye_z + 0.025, min(cap_top_z - 0.008, local_z))
         ell_s = math.sqrt(max(0.15, 1.0 - ((local_z - hc.z) / top_den) ** 2))
         ana = Vector((hc.x + cap_rx * ell_s * dx, hc.y + cap_ry * ell_s * dy, local_z))
         dir_xy = Vector((dx, dy))
         nbrs = [
             v for v in cranium_verts
-            if abs(v.z - local_z) <= 0.028
+            if abs(v.z - local_z) <= 0.026
             and Vector((v.x - hc.x, v.y - hc.y)).length > 1e-4
             and Vector((v.x - hc.x, v.y - hc.y)).normalized().dot(dir_xy) >= 0.85
         ]
         if nbrs:
-            outer_v = max(nbrs, key=lambda v: Vector((v.x - hc.x, v.y - hc.y)).length)
-            outer_v = outer_v.copy()
-            outer_v.x = max(hc.x - cap_rx - 0.005, min(hc.x + cap_rx + 0.005, outer_v.x))
-            outer_v.z = local_z
-            surf = outer_v.lerp(ana, 0.15)
+            mean_v = sum(nbrs, Vector((0.0, 0.0, 0.0))) / float(len(nbrs))
+            mean_v.x = max(hc.x - cap_rx, min(hc.x + cap_rx, mean_v.x))
+            mean_v.y = max(hc.y - cap_ry, min(hc.y + cap_ry, mean_v.y))
+            mean_v.z = local_z
+            surf = mean_v.lerp(ana, 0.20)
         else:
             surf = ana
         out_dir = (surf - hc).normalized() if (surf - hc).length > 1e-5 else Vector((dx, dy, 0.35)).normalized()
-        pt = surf + out_dir * offset
+        front_tuck = max(0.0, -dy) * 0.004
+        pt = surf + out_dir * (offset - front_tuck)
         spine_pts.append((float(pt.x), float(pt.y), float(pt.z)))
 
     obj = bt.build_interwoven_braid(
@@ -2682,77 +2692,124 @@ def create_draped_back_hair_sheet(
             ]
         return max((v.y for v in pts), default=fallback_y)
 
-    nape_hug = max(0.0, min(0.03, float(nape_hug_m)))
+    nape_hug = max(0.0, min(0.025, float(nape_hug_m)))
     swell = max(0.0, min(0.06, float(lower_swell_m)))
-
-    root_curve: list[tuple[float, float, float]] = []
-    for i in range(5):
-        frac = -1.0 + 0.5 * i
-        x = frac * 0.90 * cranium_rx
-        z = (hc.z + 0.02) + (head_top_z - 0.038 - (hc.z + 0.02)) * (1.0 - abs(frac) ** 1.4)
-        y = _rear_surface_y(x, z, hc.y + cranium_ry) + nape_hug
-        root_curve.append((float(x), float(y), float(z)))
-
-    mid_curve: list[tuple[float, float, float]] = []
-    for i in range(7):
-        frac = -1.0 + (2.0 * i) / 6.0
-        x = frac * 0.5 * float(width_m)
-        z = mid_z + 0.04 * (abs(frac) ** 1.3)
-        y = _rear_surface_y(x, z, hc.y + 0.11) + float(clearance_m) + swell * (1.0 - 0.55 * (abs(frac) ** 1.3))
-        mid_curve.append((float(x), float(y), float(z)))
-
-    mid_center_y = mid_curve[3][1]
-    tip_curve: list[tuple[float, float, float]] = []
-    for i in range(5):
-        frac = -1.0 + 0.5 * i
-        x = frac * 0.5 * max(0.015, float(tip_width_m))
-        z = target_tip_z + 0.028 * (abs(frac) ** 1.7)
-        surf_y = _rear_surface_y(x, z, hc.y + 0.11) + float(clearance_m)
-        y = max(surf_y + 0.20 * swell, min(mid_center_y + 0.25 * swell, surf_y + 0.55 * swell))
-        tip_curve.append((float(x), float(y), float(z)))
-
-    sheet_obj = bt.build_sculpted_hair_sheet(
-        name,
-        root_curve,
-        tip_curve,
-        mid_curve=mid_curve,
-        rows=14,
-        cols=26,
-        thickness=float(thickness_m),
-        wave_amp=float(wave_amp),
-        wave_freq=5.0,
-        tip_scallop=max(float(tip_scallop), 0.075),
-        outward_hint=(0.0, 1.0, 0.10),
-        subsurf=1,
-        collection=col,
-    )
-
+    eff_wave = min(float(wave_amp), 0.005)
+    eff_scallop = min(float(tip_scallop), 0.085)
     n_locks = max(0, min(11, int(layered_locks)))
+
+    rows = 16
+    cols = 28
+    root_center_z = hc.z + 0.02 + (head_top_z - 0.038 - (hc.z + 0.02)) * 0.85
+    half_w_mid = 0.5 * float(width_m)
+    half_w_tip = 0.5 * max(0.02, float(tip_width_m))
+    half_w_root = 0.92 * cranium_rx
+
+    center_grid: list[list[Vector]] = []
+    for ri in range(rows):
+        v_raw = ri / float(rows - 1)
+        if v_raw <= 0.42:
+            s_w = math.sin((v_raw / 0.42) * 0.5 * math.pi)
+            hw_row = half_w_root * (1.0 - s_w) + half_w_mid * s_w
+        else:
+            tip_t = (v_raw - 0.42) / 0.58
+            hw_row = half_w_mid * (1.0 - (tip_t ** 1.35)) + half_w_tip * (tip_t ** 1.35)
+        z_row_base = root_center_z * (1.0 - v_raw) + target_tip_z * v_raw
+        row_pts: list[Vector] = []
+        for ci in range(cols):
+            u = -1.0 + (2.0 * ci) / float(cols - 1)
+            lock_mod = (
+                1.0 - 0.05 * abs(math.sin(u * math.pi * max(2, n_locks))) * max(0.0, (v_raw - 0.35) / 0.65)
+                if n_locks >= 2
+                else 1.0
+            )
+            px = u * hw_row * lock_mod
+            scallop_drop = (
+                (eff_scallop * (0.5 + 0.5 * math.cos(u * math.pi * max(2, n_locks))))
+                * max(0.0, (v_raw - 0.50) / 0.50)
+                if n_locks >= 2
+                else (eff_scallop * 0.6 * (0.5 + 0.5 * math.cos(u * math.pi * 6.0)) * max(0.0, (v_raw - 0.65) / 0.35))
+            )
+            arch_z = (0.036 * (1.0 - v_raw) + 0.028 * v_raw) * (abs(u) ** 1.5)
+            pz = z_row_base + arch_z - scallop_drop
+            surf_y = _rear_surface_y(px, pz, hc.y + 0.09)
+            hug_t = max(0.0, min(1.0, (v_raw - 0.12) / 0.25))
+            base_clear = nape_hug * (1.0 - hug_t) + float(clearance_m) * hug_t
+            s_curve = (math.sin(math.pi * max(0.0, min(1.0, (v_raw - 0.16) / 0.84))) ** 1.1) if v_raw > 0.16 else 0.0
+            tip_taper = (1.0 - 0.45 * max(0.0, (v_raw - 0.80) / 0.20))
+            py = surf_y + base_clear + swell * s_curve * tip_taper * (1.0 - 0.50 * (abs(u) ** 1.3))
+            row_pts.append(Vector((float(px), float(py), float(pz))))
+        center_grid.append(row_pts)
+
+    bm = bmesh.new()
+    out_hint_v = Vector((0.0, 1.0, 0.10)).normalized()
+    front_grid: list[list[Any]] = []
+    back_grid: list[list[Any]] = []
+    for ri in range(rows):
+        v_raw = ri / float(rows - 1)
+        f_row: list[Any] = []
+        b_row: list[Any] = []
+        for ci in range(cols):
+            u_norm = ci / float(cols - 1)
+            p = center_grid[ri][ci]
+            tan_u = center_grid[ri][min(cols - 1, ci + 1)] - center_grid[ri][max(0, ci - 1)]
+            tan_v = center_grid[min(rows - 1, ri + 1)][ci] - center_grid[max(0, ri - 1)][ci]
+            nrm = tan_u.cross(tan_v)
+            if nrm.length < 1e-6:
+                nrm = out_hint_v
+            else:
+                nrm.normalize()
+                if nrm.dot(out_hint_v) < 0:
+                    nrm = -nrm
+            edge_soft = math.sin(u_norm * math.pi) ** 0.5
+            v_fade = min(1.0, v_raw * 2.5) * (1.0 - 0.40 * v_raw)
+            ridge = math.sin(u_norm * math.pi * 10.0 + 0.35 * math.sin(v_raw * math.pi)) * eff_wave * 0.55 * v_fade * edge_soft
+            lat_taper = 0.25 + 0.75 * (math.sin(u_norm * math.pi) ** 0.45)
+            root_taper = 0.35 + 0.65 * min(1.0, v_raw * 3.5)
+            v_swell = 0.30 + 0.70 * (math.sin(v_raw * math.pi) ** 0.72)
+            out_th = max(0.0025, float(thickness_m) * 0.80 * v_swell * lat_taper * root_taper)
+            in_th = min(0.008, max(0.0015, float(thickness_m) * 0.16 * (1.0 - 0.70 * v_raw) * lat_taper))
+            f_row.append(bm.verts.new(p + nrm * (out_th + ridge)))
+            b_row.append(bm.verts.new(p - nrm * in_th))
+        front_grid.append(f_row)
+        back_grid.append(b_row)
+
+    for ri in range(rows - 1):
+        for ci in range(cols - 1):
+            try:
+                bm.faces.new((front_grid[ri][ci], front_grid[ri][ci + 1], front_grid[ri + 1][ci + 1], front_grid[ri + 1][ci]))
+                bm.faces.new((back_grid[ri][ci + 1], back_grid[ri][ci], back_grid[ri + 1][ci], back_grid[ri + 1][ci + 1]))
+            except ValueError:
+                pass
+    for ci in range(cols - 1):
+        try:
+            bm.faces.new((front_grid[0][ci + 1], front_grid[0][ci], back_grid[0][ci], back_grid[0][ci + 1]))
+            bm.faces.new((front_grid[-1][ci], front_grid[-1][ci + 1], back_grid[-1][ci + 1], back_grid[-1][ci]))
+        except ValueError:
+            pass
+    for ri in range(rows - 1):
+        try:
+            bm.faces.new((front_grid[ri][0], front_grid[ri + 1][0], back_grid[ri + 1][0], back_grid[ri][0]))
+            bm.faces.new((front_grid[ri + 1][-1], front_grid[ri][-1], back_grid[ri][-1], back_grid[ri + 1][-1]))
+        except ValueError:
+            pass
+
+    sheet_obj = bt._finalize_bmesh_object(name, bm, collection=col, smooth=True, subsurf=1)
+    bt.smart_uv_unwrap(sheet_obj)
+
     if n_locks >= 2:
         parts = [sheet_obj]
-        half_w = 0.5 * float(width_m)
-        half_tip = 0.5 * max(0.02, float(tip_width_m))
-        for li in range(n_locks):
-            u = -1.0 + (2.0 * li) / (n_locks - 1)
-            x_top = u * 0.78 * cranium_rx
-            x_mid = u * 0.94 * half_w
-            x_tip = u * (0.85 * half_tip + 0.18 * half_w * abs(u))
-            z_top = (hc.z + 0.02) + (head_top_z - 0.055 - (hc.z + 0.02)) * (1.0 - abs(u) ** 1.4)
-            z_tip = target_tip_z + (0.12 * (abs(u) ** 1.4) if abs(u) > 0.35 else -0.015 * (1.0 - abs(u)))
-            z_m1 = z_top * 0.62 + z_tip * 0.38
-            z_m2 = z_top * 0.28 + z_tip * 0.72
-            y_top = _rear_surface_y(x_top, z_top, hc.y + cranium_ry) + nape_hug + 0.008
-            y_m1 = _rear_surface_y(x_mid * 0.75, z_m1, hc.y + 0.11) + float(clearance_m) + 0.75 * swell + 0.014
-            y_m2 = _rear_surface_y(x_mid, z_m2, hc.y + 0.11) + float(clearance_m) + 0.95 * swell + 0.016
-            y_tip = _rear_surface_y(x_tip, z_tip, hc.y + 0.11) + float(clearance_m) + 0.35 * swell
-            w_base = max(0.032, float(width_m) / max(n_locks - 1, 2) * 1.15)
-            th_base = max(0.014, float(thickness_m) * 0.32)
+        for side_sign, tag in ((1.0, "L"), (-1.0, "R")):
+            pts_side = []
+            for ri in (1, 5, 10, 14):
+                p_ref = center_grid[ri][cols - 3 if side_sign > 0 else 2]
+                pts_side.append((float(p_ref.x + side_sign * 0.008), float(p_ref.y + 0.006), float(p_ref.z)))
             lock_obj = bt.sculpt_tapered_ribbon(
-                f"{name}_Lock_{li}",
-                [(x_top, y_top, z_top), (x_mid * 0.78, y_m1, z_m1), (x_mid, y_m2, z_m2), (x_tip, y_tip, z_tip)],
-                [w_base * 0.85, w_base, w_base * 0.75, max(0.006, w_base * 0.18)],
-                [th_base * 0.8, th_base, th_base * 0.75, max(0.003, th_base * 0.25)],
-                arch=0.32,
+                f"{name}_SideLayer_{tag}",
+                pts_side,
+                [0.030, 0.042, 0.032, 0.008],
+                [0.012, 0.016, 0.012, 0.004],
+                arch=0.35,
                 up_hint=(0.0, 1.0, 0.0),
                 smooth=True,
                 subsurf=1,
@@ -3060,8 +3117,12 @@ def extract_sleeve_from_arm(
         if start_frac <= 0.05 and u < 0.08:
             prox_w = max(0.0, min(1.0, (u + 0.03) / 0.11))
             base_off = min(surface_offset_m, 0.003 + max(0.0, surface_offset_m - 0.003) * prox_w)
+        elif start_frac > 0.15 and flare_t < 0.16:
+            prox_w = max(0.0, min(1.0, flare_t / 0.16))
+            base_off = min(surface_offset_m, 0.0035 + max(0.0, surface_offset_m - 0.0035) * prox_w)
         if bell_cinch_frac > 0.01:
             u_peak = max(0.35, 1.0 - bell_cinch_frac)
+            eff_bell_flare = min(float(cuff_flare), 0.024)
             if flare_t <= u_peak:
                 bell_w = (flare_t / u_peak) ** 1.6
             else:
@@ -3069,7 +3130,7 @@ def extract_sleeve_from_arm(
                 bell_w = max(0.0, math.cos(0.5 * math.pi * cinch_t))
             lip = rim_flare * max(0.0, 1.0 - abs(flare_t - u_peak) / max(0.20, bell_cinch_frac))
             tuck = end_taper * max(0.0, (flare_t - u_peak) / max(1.0 - u_peak, 1e-4))
-            eff_off = max(0.0015, base_off + bell_w * cuff_flare + lip - tuck)
+            eff_off = max(0.0015, base_off + bell_w * eff_bell_flare + lip - tuck)
         else:
             lip = rim_flare * max(0.0, (flare_t - 0.82) / 0.18) if flare_t >= 0.82 else 0.0
             tuck = end_taper * max(0.0, (flare_t - 0.78) / 0.22) if flare_t >= 0.78 else 0.0
