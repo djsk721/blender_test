@@ -117,3 +117,20 @@ Committed fresh `BASE_MESH` regional-repair support at `7bd3f9a` (`44 passed, 1 
   2. **`KDTree` API misuse in `04/hair` and `04/waist`**: Qwen exhausted 4 retries with `insert() missing required argument 'index' (pos 2)` (`04/hair`) and `'KDTree' object has no attribute 'find_nearest'` (`04/waist`).
   3. **Remaining hair/peplum/boot geometry**: `SM_Hair_BackMass` remains too narrow and short (`z=[1.021, 1.597]`) with a narrow crown ridge and missing cheek sidelocks; waist peplum (`SM_Belt_WaistWrap` / `SM_Bottom_SkirtPanels`) projects as a stiff horizontal ledge; knee boot cuffs flare outward like wide cones.
 
+## Seeded `BASE_MESH` Regional Repair (`v32-r2`, Gemini `agy/gemini-4-neon-medium`)
+
+Committed generic `create_fitted_collar`, `reshape_base_body_ears`, `KDTree` contract, `target_heads_tall` precedence, and `collar`/`ears`/`boots`/`sleeves`/`waist` regional routing fixes at `3876073` (`45 passed, 1 skipped` unit tests; `V3_LIVE_MCP=1` `test_live_exact_mesh_selection` passed in `36.28s`), and launched a seeded repair run from `v32` `ckpt_026` (`output/zelda-v32-r2-gemini-20261127-084036/`, port `19904`, `--max-stage-corrections 4`). *(An earlier launch `zelda-v32-r2-gemini-20261127-074642` was interrupted at `01/hair/producer_2` by an external `[Errno 5] Input/output error` after passing `01/collar`, `01/ears`, `01/sleeves`, and `01/waist`, and was relaunched cleanly with `stdin=DEVNULL`.)*
+
+- **Score progression**: **`46.0 -> 54.0 -> 64.0 -> 60.0 -> 59.0` (`EXHAUSTED`, threshold `75.0`)**.
+- **Best reviewed checkpoint**: [017_silhouette_candidate_02.blend](../../output/zelda-v32-r2-gemini-20261127-084036/checkpoints/017_silhouette_candidate_02.blend) (`ckpt_017`, SHA-256 `cdf695ae163f5c56dbf163f0094b38d3ae0e59a248dd5b85a38f82c4e29ffa46`, `score=64.0, critical_defects=1`, **`silhouette_anatomy=13.0, geometry_quality=11.0, costume=9.0, hair=7.0`**) — highest verified silhouette score in the project to date.
+- **Validated gains retained in `ckpt_017`**:
+  - `01/collar` & `01/ears` (`IMPROVED`): cleared jawline/chin obstruction and reshaped attached `SM_BaseBody` ears cleanly.
+  - `01/sleeves`, `02/sleeves`, `03/sleeves`, `04/sleeves` (`IMPROVED`): removed detached wrist rings and slimmed sleeves monotonically.
+  - `02/waist` (`IMPROVED`): replaced stiff horizontal hip shelf with split hip panels, fitted diagonal belt wrap, and rear-left hip pouch.
+  - `02/hair` (`IMPROVED`): eliminated the floating crown ridge, added front bangs/sidelocks, and extended rear hair to waist height (`z=0.939..1.646`).
+- **Remaining root causes blocking `64.0 -> >=75.0`**:
+  1. **`D1 CRITICAL` rear hair lateral span & crown/sidelocks**: `SM_Hair_BackMass` in `ckpt_017` measures `x=[-0.111, 0.111]` (`0.222 m` wide) rather than `0.30–0.34 m` across the upper back; `03/hair` introduced corrugated curtain pleats and `04/hair` detached the crown ring, rolling back to `ckpt_017`.
+  2. **Boot cuff dichotomy (`02..04/boots` all `REGRESSED`)**: Oversized upper-shin cones live in `SM_Bottom_TrouserCuffs` (`0.368 m` span across calves); removing them without keeping compact `integrated_cuff=True` flare on `SM_Boot_Pair` left an un-cuffed trouser-to-boot gap rejected by regional QA.
+  3. **Proportion oscillation (`7.16 -> 6.41 -> 6.88` heads)** and **hidden standing collar**: `02/proportions` enlarged the head after `01/review` called it slightly narrow; `SM_Collar_Undershirt` (`z=[1.342, 1.420]`) sits flush/buried under `SM_Top_Bolero` (`z=[1.233, 1.410]`) without standing neck height.
+
+
