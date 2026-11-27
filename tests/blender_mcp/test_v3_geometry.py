@@ -311,6 +311,10 @@ boot_strap_stats = bmo.body_structure(boot_strap)
 boot_strap_min_y = min((boot_strap.matrix_world @ v.co).y for v in boot_strap.data.vertices)
 boot_cuff_max_x = max(((boot_strap.matrix_world @ v.co).x for v in boot_strap.data.vertices if 0.39 <= (boot_strap.matrix_world @ v.co).z <= 0.44), default=0.0)
 boot_mid_max_x = max(((boot_strap.matrix_world @ v.co).x for v in boot_strap.data.vertices if 0.22 <= (boot_strap.matrix_world @ v.co).z <= 0.30), default=0.0)
+boot_ank_ys = [(boot_strap.matrix_world @ v.co).y for v in boot_strap.data.vertices if (boot_strap.matrix_world @ v.co).x > 0 and 0.09 <= (boot_strap.matrix_world @ v.co).z <= 0.16]
+boot_calf_ys = [(boot_strap.matrix_world @ v.co).y for v in boot_strap.data.vertices if (boot_strap.matrix_world @ v.co).x > 0 and 0.26 <= (boot_strap.matrix_world @ v.co).z <= 0.36]
+boot_ankle_span_y = (max(boot_ank_ys) - min(boot_ank_ys)) if boot_ank_ys else 999.0
+boot_calf_span_y = (max(boot_calf_ys) - min(boot_calf_ys)) if boot_calf_ys else 0.0
 boot_min_y = min((boots_wide.matrix_world @ v.co).y for v in boots_wide.data.vertices)
 sleeve = bmo.extract_sleeve_from_arm(stock, 'SM_TestSleeve', side='L', start_frac=0.04, end_frac=0.82, rim_flare=0.02, end_taper=0.004)
 belt = bmo.create_fitted_waist_belt(stock, 'SM_TestBelt', diagonal_tilt_m=0.025, add_buckle=False)['belt']
@@ -364,6 +368,7 @@ print('__ORCH_JSON__:' + json.dumps({
     'boot_components': boot_stats['components'], 'boot_non_manifold': boot_stats['non_manifold_edges'],
     'boot_strap_components': boot_strap_stats['components'], 'boot_strap_non_manifold': boot_strap_stats['non_manifold_edges'], 'boot_strap_min_y': boot_strap_min_y,
     'boot_cuff_max_x': boot_cuff_max_x, 'boot_mid_max_x': boot_mid_max_x,
+    'boot_ankle_span_y': boot_ankle_span_y, 'boot_calf_span_y': boot_calf_span_y,
     'boot_min_y': boot_min_y, 'body_foot_min_y': body_foot_min_y,
     'sleeve_verts': len(sleeve.data.vertices), 'belt_verts': len(belt.data.vertices), 'skirt_verts': len(skirt.data.vertices),
     'reprop_height': reprop['after_height_m'], 'reprop_heads': reprop['heads_tall'], 'reprop_companions': len(reprop['companions_updated']),
@@ -385,6 +390,7 @@ print('__ORCH_JSON__:' + json.dumps({
         assert ext['boot_min_y'] <= ext['body_foot_min_y']
         assert ext['boot_strap_components'] == 4 and ext['boot_strap_non_manifold'] == 0 and ext['boot_strap_min_y'] <= ext['body_foot_min_y']
         assert ext['boot_cuff_max_x'] > ext['boot_mid_max_x'] + 0.006
+        assert ext['boot_ankle_span_y'] < ext['boot_calf_span_y'] - 0.006
         assert ext['sleeve_verts'] > 0 and ext['belt_verts'] > 0 and ext['skirt_verts'] > 0
         assert ext['reprop_height'] == pytest.approx(1.70, abs=0.02)
         assert ext['reprop_heads'] >= 6.5 and ext['reprop_companions'] == 4

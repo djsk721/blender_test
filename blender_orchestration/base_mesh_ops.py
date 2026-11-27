@@ -1827,18 +1827,29 @@ def create_fitted_boots(
         sole_cy, sole_ry = _cover_foot_y(fcy + 0.001, fry * 1.04, need_front=True, need_back=True)
         fore_cy, fore_ry = _cover_foot_y(fcy + 0.001, fry * 0.98, need_front=True, need_back=True)
         upper_cy, upper_ry = _cover_foot_y(fcy + 0.001, fry * 0.92, need_front=True, need_back=True)
-        acx, acy, arx, ary = _band(max(0.07, ankle_z_est - 0.025), ankle_z_est + 0.030, 0.042, 0.052)
-        arx = min(arx, max(0.030, abs(acx) - 0.006))
+        acx, acy, arx, ary = _band(max(0.07, ankle_z_est - 0.025), ankle_z_est + 0.030, 0.026, 0.032)
+        arx = min(arx, max(0.026, abs(acx) - 0.006))
         mcx, mcy, mrx, mry = _band(0.5 * (ankle_z_est + shaft_top_z) - 0.025, 0.5 * (ankle_z_est + shaft_top_z) + 0.025, 0.044, 0.052)
         mrx = min(mrx, max(0.034, abs(mcx) - 0.005))
         tcx, tcy, trx, try_ = _band(shaft_top_z - 0.025, shaft_top_z + 0.025, 0.048, 0.056)
-        arx = min(arx, max(0.028, trx * 0.78))
-        mrx = min(mrx, max(0.032, trx * 0.92))
+        arx = min(arx, max(0.026, trx * 0.72))
+        ary = min(ary, max(0.032, try_ * 0.78))
+        mrx = min(mrx, max(0.033, trx * 0.94))
+
+        shin_z = ankle_z_est + 0.30 * (shaft_top_z - ankle_z_est)
+        calf_z = ankle_z_est + 0.58 * (shaft_top_z - ankle_z_est)
+        if integrated_cuff:
+            calf_z = min(calf_z, (shaft_top_z - cuff_height) - 0.018)
+            calf_z = max(ankle_z_est + 0.030, calf_z)
+            shin_z = min(shin_z, 0.5 * (ankle_z_est + 0.010 + calf_z))
+        ccx, ccy, crx, cry = _band(calf_z - 0.025, calf_z + 0.025, 0.038, 0.046)
+        crx = min(max(crx, mrx * 1.02), max(0.036, abs(ccx) - 0.005))
+        calf_ry = max(cry, try_ * 1.04)
 
         step_h = max(sole_thickness, sole_thickness * 0.65 + heel_height * 0.5)
         instep_z = max(step_h + 0.016, ankle_z_est * 0.58)
         inst_cy, inst_ry = _cover_foot_y(0.45 * fcy + 0.55 * acy + 0.004, max(ary * 1.08, fry * 0.72), need_front=False, need_back=True)
-        ank_cy, ank_ry = _cover_foot_y(acy + 0.003, ary + 0.003, need_front=False, need_back=True)
+        ank_cy, ank_ry = acy + 0.002, ary + 0.002
         sections = [
             {"center": (fcx, sole_cy, 0.000), "rx": sole_rx, "ry": sole_ry, "squash_front": 1.00, "squash_back": 1.06},
             {"center": (fcx, sole_cy, max(0.004, sole_thickness * 0.85)), "rx": sole_rx, "ry": sole_ry, "squash_front": 1.00, "squash_back": 1.06},
@@ -1846,12 +1857,14 @@ def create_fitted_boots(
             {"center": (fcx, upper_cy, step_h + 0.005), "rx": fore_rx * 0.96, "ry": upper_ry, "squash_front": 1.02, "squash_back": 1.06},
             {"center": (0.45 * fcx + 0.55 * acx, inst_cy, instep_z), "rx": min(fore_rx * 0.92, arx * 1.12), "ry": inst_ry, "squash_front": 1.02, "squash_back": 1.06},
             {"center": (acx, ank_cy, ankle_z_est + 0.010), "rx": arx, "ry": ank_ry, "squash_front": 1.0, "squash_back": 1.06},
-            {"center": (mcx, mcy, 0.5 * (ankle_z_est + shaft_top_z)), "rx": mrx, "ry": mry},
+            {"center": (mcx, mcy, shin_z), "rx": mrx, "ry": mry},
+            {"center": (ccx, ccy + 0.004, calf_z), "rx": crx, "ry": calf_ry},
             {"center": (tcx, tcy, shaft_top_z), "rx": trx + 0.004, "ry": try_ + 0.004},
         ]
         if integrated_cuff:
             # Continuous annular bevel on the same rings as the shaft. Respect the inner-leg gap.
             z = shaft_top_z - cuff_height
+            z_below = max(calf_z + 0.006, min(z + 0.01 * cuff_height, z - 0.008))
             shaft_rx = min(trx, abs(tcx) - .002)
             if shaft_rx <= .008:
                 raise ValueError('No separated shaft opening at the chosen cuff height')
@@ -1864,7 +1877,7 @@ def create_fitted_boots(
             tuck_rx = max(0.026, shaft_rx_below - 0.002)
             tuck_ry = max(0.028, try_ - 0.002)
             sections[-1:] = [
-                {'center': (tcx, tcy, z - 0.008), 'rx': shaft_rx_below, 'ry': try_},
+                {'center': (tcx, tcy, z_below), 'rx': shaft_rx_below, 'ry': try_},
                 {'center': (tcx, tcy, z + .02 * cuff_height), 'rx': tuck_rx, 'ry': tuck_ry},
                 {'center': (lip_cx, tcy, z + .08 * cuff_height), 'rx': lip_rx, 'ry': lip_ry},
                 {'center': (lip_cx, tcy, shaft_top_z - .14 * cuff_height), 'rx': lip_rx * 1.03, 'ry': lip_ry * 1.02},
@@ -1885,7 +1898,7 @@ def create_fitted_boots(
             arch_y0 = fcy - 0.10 * fry
             arch_y1 = fcy + 0.35 * fry
             arch_span = max(arch_y1 - arch_y0, 1e-4)
-            arch_lift = min(sole_thickness * 0.85, heel_height * 0.65)
+            arch_lift = min(sole_thickness * 0.95, heel_height * 0.85)
             z_ceil = step_h
             for bv in bobj.data.vertices:
                 if bv.co.z <= z_ceil and arch_y0 <= bv.co.y <= arch_y1:
@@ -2639,8 +2652,9 @@ def extract_sleeve_from_arm(
             prox_w = max(0.0, min(1.0, (u + 0.03) / 0.11))
             base_off = min(surface_offset_m, 0.003 + max(0.0, surface_offset_m - 0.003) * prox_w)
         lip = rim_flare * max(0.0, (flare_t - 0.82) / 0.18) if flare_t >= 0.82 else 0.0
-        tuck = end_taper * max(0.0, (flare_t - 0.90) / 0.10) if flare_t >= 0.90 else 0.0
-        disp = vnorm[vi] * (base_off + (flare_t ** 2.2) * cuff_flare + lip - tuck)
+        tuck = end_taper * max(0.0, (flare_t - 0.78) / 0.22) if flare_t >= 0.78 else 0.0
+        eff_off = max(0.0015, base_off + (flare_t ** 2.2) * cuff_flare + lip - tuck)
+        disp = vnorm[vi] * eff_off
         vmap[vi] = bm.verts.new(wp + disp)
 
     bm.verts.ensure_lookup_table()

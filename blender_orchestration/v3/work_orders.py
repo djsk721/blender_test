@@ -87,7 +87,7 @@ API_RETURNS = {
     'bt.sculpt_tapered_ribbon': 'crescent-section strip spanning X width and Y thickness along vertical spines when up_hint=(0,0,1) or (0,-1,0)',
     'bmo.apply_semantic_stylization': 'dict: landmarks_after = world coordinate mapping; edits the input object',
     'bmo.create_fitted_boots': 'dict: boots and cuff are Blender objects traced from SM_BaseBody feet/calves so shaft, enclosed toe box, sole/heel arch, and optional ankle_strap=True stay clean without manual wedges; integrated_cuff=True rolls the shaft rim; cuff_flare and heel_height tune collar flare and sole arch/block heel (avoid oversized manual torus cuff rings)',
-    'bmo.extract_sleeve_from_arm': 'body-hugging arm shell; use start_frac=0.0, end_frac=0.52 with rim_flare for an elbow-level upper sleeve break and start_frac=0.48, end_frac=0.92 for a tapered forearm sleeve (never spherical cap blobs at shoulders)',
+    'bmo.extract_sleeve_from_arm': 'body-hugging arm shell; use start_frac=0.0, end_frac=0.52 with rim_flare=0.014 for an elbow-level upper sleeve flare and start_frac=0.48, end_frac=0.92 with cuff_flare=0.0, end_taper=0.008 for a tapered forearm wrist sleeve (never spherical cap blobs at shoulders)',
     'bmo.create_fitted_collar': 'fitted standing collar lofted around the measured neck strictly below chin clearance so it never overlaps the jaw',
     'bmo.create_fitted_crown_braid': 'interwoven braided crown fitted directly onto ear-excluded cranium surface points (never floating out to ear-tip width)',
     'bmo.create_fitted_hip_pouch': 'contoured hip pouch placed tangentially on arm-excluded hip surface points cleanly outside the waist belt (zero arm raycast hits)',

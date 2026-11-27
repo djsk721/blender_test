@@ -1523,7 +1523,8 @@ def build_sculpted_hair_sheet(
             edge_soft = math.sin(u * math.pi) ** 0.5
             v_fade = min(1.0, v_raw * 2.5) * (1.0 - 0.45 * v_raw)
             ridge = math.sin(u * math.pi * wave_freq * 2.0 + 0.35 * math.sin(v_raw * math.pi)) * eff_wave * 0.55 * v_fade * edge_soft
-            bow = 0.012 * math.sin(u * math.pi) * math.sin(v_raw * math.pi)
+            bow_amp = 0.004 if (mid_curve and len(mid_curve) >= 2) else 0.012
+            bow = bow_amp * math.sin(u * math.pi) * math.sin(v_raw * math.pi)
             lat_taper = 0.25 + 0.75 * (math.sin(u * math.pi) ** 0.45)
             root_taper = 0.35 + 0.65 * min(1.0, v_raw * 3.5)
             half_th = max(0.0018, float(thickness) * 0.5 * (1.0 - 0.82 * (v_raw ** 1.6)) * lat_taper * root_taper)
