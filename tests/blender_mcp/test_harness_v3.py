@@ -196,6 +196,46 @@ def test_agy_isolated_invocation_quota_and_errors(tmp_path, monkeypatch):
     assert qres['quota_blocked'] and qres['quota_blocked']['quota_exceeded']
     assert detect_gemini_quota_error(['RESOURCE_EXHAUSTED'], '')['quota_exceeded']
 
+    sleeps = []
+    calls = {'n': 0}
+
+    def fake_short_quota_then_ok(cmd, **kwargs):
+        calls['n'] += 1
+        if calls['n'] == 1:
+            return subprocess.CompletedProcess(
+                cmd,
+                1,
+                stdout='{"conversation_id":"x","status":"ERROR","error":"Individual quota reached. Resets in 18s."}',
+                stderr='',
+            )
+        return subprocess.CompletedProcess(
+            cmd,
+            0,
+            stdout='{"conversation_id":"gem-retry","status":"SUCCESS","response":"{\\"passed\\": true}","usage":{}}',
+            stderr='',
+        )
+
+    monkeypatch.setattr('blender_orchestration.v3.agents.time.sleep', sleeps.append)
+    monkeypatch.setattr(subprocess, 'run', fake_short_quota_then_ok)
+    rres = invoke_isolated('agy/gemini-4-neon-medium', 'review', files=[img], timeout_sec=30, lock_path=tmp_path / 'lock')
+    assert calls['n'] == 2 and sleeps == [22] and rres['returncode'] == 0 and rres['session_id'] == 'gem-retry'
+
+    long_calls = {'n': 0}
+
+    def fake_long_quota(cmd, **kwargs):
+        long_calls['n'] += 1
+        return subprocess.CompletedProcess(
+            cmd,
+            1,
+            stdout='{"conversation_id":"x","status":"ERROR","error":"Individual quota reached. Resets in 2h."}',
+            stderr='',
+        )
+
+    sleeps.clear()
+    monkeypatch.setattr(subprocess, 'run', fake_long_quota)
+    lres = invoke_isolated('agy/gemini-4-neon-medium', 'review', files=[img], timeout_sec=30, lock_path=tmp_path / 'lock')
+    assert long_calls['n'] == 1 and sleeps == [] and lres['quota_blocked']
+
     def fake_timeout(cmd, **kwargs):
         raise subprocess.TimeoutExpired(cmd, 5, output=b'')
 

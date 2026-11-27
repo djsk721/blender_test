@@ -131,6 +131,30 @@ def _rewrite_prompt_for_agy_attachments(prompt: str, staged_pairs: list[tuple[st
     return preamble + body
 
 
+_SHORT_QUOTA_RESET_RE = re.compile(
+    r"resets\s+in\s+(?:(\d+)\s*h)?\s*(?:(\d+)\s*m)?\s*(?:(\d+)\s*s)?",
+    re.IGNORECASE,
+)
+
+
+def _parse_short_quota_reset_seconds(
+    errors: list[str] | None,
+    stderr: str = "",
+    *,
+    max_wait_sec: int = 240,
+) -> int | None:
+    """Return reset wait in seconds only for brief transient agy cooldowns."""
+    for item in [*(errors or []), stderr]:
+        text = str(item or "")
+        match = _SHORT_QUOTA_RESET_RE.search(text)
+        if not match or not any(match.groups()):
+            continue
+        total = int(match.group(1) or 0) * 3600 + int(match.group(2) or 0) * 60 + int(match.group(3) or 0)
+        if 1 <= total <= max_wait_sec:
+            return total
+    return None
+
+
 def invoke_agy_isolated(
     model_id: str,
     prompt: str,
@@ -150,108 +174,119 @@ def invoke_agy_isolated(
         attached.append(str(rp))
 
     leaf_model = _agy_leaf_model(model_id)
-    t0 = time.monotonic()
     lock_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(lock_path, "a") as lock:
-        deadline = t0 + timeout_sec
-        while True:
+    result: dict[str, Any] = {}
+    for attempt in range(2):
+        t0 = time.monotonic()
+        with open(lock_path, "a") as lock:
+            deadline = t0 + timeout_sec
+            while True:
+                try:
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    if time.monotonic() >= deadline:
+                        raise TimeoutError("Timed out waiting for the isolated model request lock")
+                    time.sleep(0.15)
+            waited = round(time.monotonic() - t0, 3)
             try:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                break
-            except BlockingIOError:
-                if time.monotonic() >= deadline:
-                    raise TimeoutError("Timed out waiting for the isolated model request lock")
-                time.sleep(0.15)
-        waited = round(time.monotonic() - t0, 3)
+                with tempfile.TemporaryDirectory(prefix="agy_v3_") as tmpdir:
+                    attach_dir = Path(tmpdir) / "attachments"
+                    attach_dir.mkdir(parents=True, exist_ok=True)
+                    staged_pairs: list[tuple[str, str]] = []
+                    for idx, src in enumerate(attached, 1):
+                        src_p = Path(src)
+                        dst_name = f"{idx:02d}_{src_p.name}"
+                        shutil.copy2(src_p, attach_dir / dst_name)
+                        staged_pairs.append((f"attachments/{dst_name}", src_p.name))
+                    full_prompt = _rewrite_prompt_for_agy_attachments(prompt, staged_pairs)
+                    cmd = [
+                        "agy",
+                        "--model",
+                        leaf_model,
+                        "--mode",
+                        "plan",
+                        "--output-format",
+                        "json",
+                        "--print-timeout",
+                        f"{int(timeout_sec)}s",
+                        "--print",
+                        full_prompt,
+                    ]
+                    res = subprocess.run(
+                        cmd,
+                        cwd=tmpdir,
+                        capture_output=True,
+                        text=True,
+                        timeout=timeout_sec + 15,
+                        check=False,
+                    )
+                stdout, rc, timed_out, stderr = res.stdout or "", res.returncode, False, res.stderr or ""
+            except subprocess.TimeoutExpired as exc:
+                stdout = exc.stdout.decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+                stderr = exc.stderr.decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
+                rc, timed_out = 124, True
+            finally:
+                fcntl.flock(lock, fcntl.LOCK_UN)
+
+        payload: dict[str, Any] | None = None
         try:
-            with tempfile.TemporaryDirectory(prefix="agy_v3_") as tmpdir:
-                attach_dir = Path(tmpdir) / "attachments"
-                attach_dir.mkdir(parents=True, exist_ok=True)
-                staged_pairs: list[tuple[str, str]] = []
-                for idx, src in enumerate(attached, 1):
-                    src_p = Path(src)
-                    dst_name = f"{idx:02d}_{src_p.name}"
-                    shutil.copy2(src_p, attach_dir / dst_name)
-                    staged_pairs.append((f"attachments/{dst_name}", src_p.name))
-                full_prompt = _rewrite_prompt_for_agy_attachments(prompt, staged_pairs)
-                cmd = [
-                    "agy",
-                    "--model",
-                    leaf_model,
-                    "--mode",
-                    "plan",
-                    "--output-format",
-                    "json",
-                    "--print-timeout",
-                    f"{int(timeout_sec)}s",
-                    "--print",
-                    full_prompt,
-                ]
-                res = subprocess.run(
-                    cmd,
-                    cwd=tmpdir,
-                    capture_output=True,
-                    text=True,
-                    timeout=timeout_sec + 15,
-                    check=False,
-                )
-            stdout, rc, timed_out, stderr = res.stdout or "", res.returncode, False, res.stderr or ""
-        except subprocess.TimeoutExpired as exc:
-            stdout = exc.stdout.decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
-            stderr = exc.stderr.decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
-            rc, timed_out = 124, True
-        finally:
-            fcntl.flock(lock, fcntl.LOCK_UN)
+            loaded = json.loads(stdout)
+            if isinstance(loaded, dict):
+                payload = loaded
+        except json.JSONDecodeError:
+            payload = _extract_json_object(stdout)
 
-    payload: dict[str, Any] | None = None
-    try:
-        loaded = json.loads(stdout)
-        if isinstance(loaded, dict):
-            payload = loaded
-    except json.JSONDecodeError:
-        payload = _extract_json_object(stdout)
+        session_id = str((payload or {}).get("conversation_id") or "")
+        status = str((payload or {}).get("status") or "")
+        text = str((payload or {}).get("response") or "")
+        usage = (payload or {}).get("usage") if isinstance((payload or {}).get("usage"), dict) else {}
+        tokens = {
+            "input": int(usage.get("input_tokens") or 0),
+            "output": int(usage.get("output_tokens") or 0),
+            "reasoning": int(usage.get("thinking_tokens") or 0),
+            "cache": {"read": int(usage.get("cache_read_tokens") or 0), "write": 0},
+        }
+        errors: list[str] = []
+        if timed_out:
+            errors.append(f"Timed out after {timeout_sec}s")
+        if payload is None:
+            errors.append("Invalid or empty agy JSON output")
+        else:
+            if payload.get("error"):
+                errors.append(str(payload["error"]))
+            if status and status != "SUCCESS":
+                errors.append(f"agy status={status}")
+            if not session_id:
+                errors.append("agy response missing conversation_id")
+        if rc != 0 and not errors:
+            errors.append(f"agy exited with rc={rc}")
 
-    session_id = str((payload or {}).get("conversation_id") or "")
-    status = str((payload or {}).get("status") or "")
-    text = str((payload or {}).get("response") or "")
-    usage = (payload or {}).get("usage") if isinstance((payload or {}).get("usage"), dict) else {}
-    tokens = {
-        "input": int(usage.get("input_tokens") or 0),
-        "output": int(usage.get("output_tokens") or 0),
-        "reasoning": int(usage.get("thinking_tokens") or 0),
-        "cache": {"read": int(usage.get("cache_read_tokens") or 0), "write": 0},
-    }
-    errors: list[str] = []
-    if timed_out:
-        errors.append(f"Timed out after {timeout_sec}s")
-    if payload is None:
-        errors.append("Invalid or empty agy JSON output")
-    else:
-        if payload.get("error"):
-            errors.append(str(payload["error"]))
-        if status and status != "SUCCESS":
-            errors.append(f"agy status={status}")
-        if not session_id:
-            errors.append("agy response missing conversation_id")
-    if rc != 0 and not errors:
-        errors.append(f"agy exited with rc={rc}")
+        quota_blocked = detect_gemini_quota_error(errors, stderr)
+        result = {
+            "returncode": rc,
+            "duration_sec": round(time.monotonic() - t0, 3),
+            "lock_wait_sec": waited,
+            "session_id": session_id,
+            "text": text,
+            "tokens": tokens,
+            "compactions": 0,
+            "errors": errors,
+            "quota_blocked": quota_blocked,
+            "stderr": stderr[-400:],
+            "timed_out": timed_out,
+            "attached_files": attached,
+            "model_id": model_id,
+            "transport": "agy",
+        }
+        if attempt == 0 and quota_blocked:
+            wait_sec = _parse_short_quota_reset_seconds(errors, stderr)
+            if wait_sec is not None:
+                time.sleep(wait_sec + 4)
+                continue
+        break
 
-    return {
-        "returncode": rc,
-        "duration_sec": round(time.monotonic() - t0, 3),
-        "lock_wait_sec": waited,
-        "session_id": session_id,
-        "text": text,
-        "tokens": tokens,
-        "compactions": 0,
-        "errors": errors,
-        "quota_blocked": detect_gemini_quota_error(errors, stderr),
-        "stderr": stderr[-400:],
-        "timed_out": timed_out,
-        "attached_files": attached,
-        "model_id": model_id,
-        "transport": "agy",
-    }
+    return result
 
 
 def invoke_isolated(model_id: str, prompt: str, *, files: list[Path] | None = None, timeout_sec: int = 600,

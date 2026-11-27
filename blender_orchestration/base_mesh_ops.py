@@ -1989,6 +1989,41 @@ def create_fitted_boots(
     }
 
 
+def _collect_torso_surface_points(
+    body_obj: Any,
+    col: Any | None,
+    *,
+    arm_all: set[int] | None = None,
+    prefixes: tuple[str, ...] = ("SM_Top_", "SM_Bottom_Trouser"),
+    exclude_names: tuple[str, ...] = (),
+) -> list[Vector]:
+    """Collect arm-excluded body vertices plus outer vertices from underlying garment meshes."""
+    body_verts_w, _ = _eval_mesh_world_verts(body_obj)
+    excluded_arm = (
+        arm_all
+        if arm_all is not None
+        else (_get_arm_vertex_indices(body_obj)["arm_L"] | _get_arm_vertex_indices(body_obj)["arm_R"])
+    )
+    pts: list[Vector] = [body_verts_w[vi] for vi in range(len(body_verts_w)) if vi not in excluded_arm]
+    if col is None:
+        return pts
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    excluded = set(exclude_names) | {body_obj.name}
+    for obj in getattr(col, "objects", ()):
+        if getattr(obj, "type", None) != "MESH" or obj.data is None:
+            continue
+        if obj.name in excluded or not obj.name.startswith(prefixes):
+            continue
+        eo = obj.evaluated_get(depsgraph)
+        mw = eo.matrix_world
+        me_eval = eo.to_mesh()
+        try:
+            pts.extend(mw @ v.co for v in me_eval.vertices)
+        finally:
+            eo.to_mesh_clear()
+    return pts
+
+
 def create_flared_skirt_from_waist(
     body_obj: Any,
     name: str = "SM_Tunic_Skirt",
@@ -2013,9 +2048,9 @@ def create_flared_skirt_from_waist(
     col = collection or (body_obj.users_collection[0] if body_obj.users_collection else None)
     bt.remove_object_if_exists(name)
 
-    verts_w, _ = _eval_mesh_world_verts(body_obj)
     arm_info = _get_arm_vertex_indices(body_obj)
     arm_all = arm_info["arm_L"] | arm_info["arm_R"]
+    surface_pts = _collect_torso_surface_points(body_obj, col, arm_all=arm_all, exclude_names=(name,))
     info = inspect_anatomical_regions(body_obj, assign_vertex_groups=False)
     lm = info["landmarks"]
     wz = float(waist_z if waist_z is not None else lm["waist"][2])
@@ -2024,20 +2059,17 @@ def create_flared_skirt_from_waist(
     hem_z_val = min(float(hem_z), wz - 0.04)
 
     torso_band_all = [
-        verts_w[vi]
-        for vi in range(len(verts_w))
-        if vi not in arm_all and abs(verts_w[vi].z - wz) <= 0.05 and abs(verts_w[vi].x) <= 0.20
+        p for p in surface_pts
+        if abs(p.z - wz) <= 0.05 and abs(p.x) <= 0.20
     ]
     torso_cy = (sum(v.y for v in torso_band_all) / len(torso_band_all)) if torso_band_all else 0.0
 
     def _torso_ring(z_target: float, fb_rx: float, fb_ry: float) -> tuple[float, float, float, float]:
         band = [
-            verts_w[vi]
-            for vi in range(len(verts_w))
-            if vi not in arm_all
-            and abs(verts_w[vi].z - z_target) <= 0.035
-            and abs(verts_w[vi].x) <= 0.22
-            and abs(verts_w[vi].y - torso_cy) <= 0.16
+            p for p in surface_pts
+            if abs(p.z - z_target) <= 0.035
+            and abs(p.x) <= 0.22
+            and abs(p.y - torso_cy) <= 0.16
         ]
         if not band:
             return 0.0, torso_cy, fb_rx, fb_ry
@@ -2143,27 +2175,29 @@ def create_fitted_waist_belt(
     bt.remove_object_if_exists(name)
     bt.remove_object_if_exists(f"{name}_Buckle")
 
-    verts_w, _ = _eval_mesh_world_verts(body_obj)
     arm_info = _get_arm_vertex_indices(body_obj)
     arm_all = arm_info["arm_L"] | arm_info["arm_R"]
+    surface_pts = _collect_torso_surface_points(
+        body_obj,
+        col,
+        arm_all=arm_all,
+        exclude_names=(name, f"{name}_Buckle"),
+    )
     info = inspect_anatomical_regions(body_obj, assign_vertex_groups=False)
     wz = float(waist_z if waist_z is not None else info["landmarks"]["waist"][2])
 
     waist_pts = [
-        verts_w[vi]
-        for vi in range(len(verts_w))
-        if vi not in arm_all and abs(verts_w[vi].z - wz) <= 0.05 and abs(verts_w[vi].x) <= 0.20
+        p for p in surface_pts
+        if abs(p.z - wz) <= 0.05 and abs(p.x) <= 0.20
     ]
     torso_cy = (sum(v.y for v in waist_pts) / len(waist_pts)) if waist_pts else 0.0
 
     def _ring(z_target: float) -> tuple[float, float, float, float]:
         band = [
-            verts_w[vi]
-            for vi in range(len(verts_w))
-            if vi not in arm_all
-            and abs(verts_w[vi].z - z_target) <= 0.030
-            and abs(verts_w[vi].x) <= 0.20
-            and abs(verts_w[vi].y - torso_cy) <= 0.16
+            p for p in surface_pts
+            if abs(p.z - z_target) <= 0.030
+            and abs(p.x) <= 0.22
+            and abs(p.y - torso_cy) <= 0.16
         ]
         if not band:
             return 0.0, torso_cy, 0.115, 0.088
@@ -2171,8 +2205,8 @@ def create_fitted_waist_belt(
         ys = [v.y for v in band]
         cx = max(-0.03, min(0.03, 0.5 * (min(xs) + max(xs))))
         cy = 0.5 * (min(ys) + max(ys))
-        rx = max(0.085, min(0.155, 0.5 * (max(xs) - min(xs))))
-        ry = max(0.065, min(0.120, 0.5 * (max(ys) - min(ys))))
+        rx = max(0.085, min(0.185, 0.5 * (max(xs) - min(xs))))
+        ry = max(0.065, min(0.145, 0.5 * (max(ys) - min(ys))))
         return cx, cy, rx, ry
 
     half_h = max(0.015, float(belt_height) * 0.5)
@@ -2315,9 +2349,9 @@ def create_fitted_crown_braid(
     *,
     radius: float = 0.013,
     elevation_frac: float = 0.68,
-    azimuth_span_deg: float = 210.0,
+    azimuth_span_deg: float = 225.0,
     arch_height_m: float = 0.020,
-    clearance_m: float = 0.004,
+    clearance_m: float = 0.002,
     twists: float = 8.0,
     collection: Any | None = None,
 ) -> Any:
@@ -2349,15 +2383,17 @@ def create_fitted_crown_braid(
 
     z_target = eye_z + (head_top_z - eye_z) * max(0.25, min(0.92, float(elevation_frac)))
     span = max(30.0, min(330.0, float(azimuth_span_deg)))
-    offset = max(0.001, float(clearance_m)) + max(0.004, float(radius)) * 0.45
+    offset = max(0.0, float(clearance_m)) + max(0.002, float(radius)) * 0.12
     top_den = max(0.05, head_top_z - hc.z)
+    crown_peak_z = min(head_top_z - 0.012, z_target + float(arch_height_m) * 0.35)
 
     spine_pts: list[tuple[float, float, float]] = []
     for i in range(17):
         a_deg = -0.5 * span + span * (i / 16.0)
         rad = math.radians(a_deg)
         dx, dy = math.sin(rad), -math.cos(rad)
-        local_z = min(head_top_z - 0.004, z_target + float(arch_height_m) * (max(0.0, math.cos(rad)) ** 1.1))
+        local_z = crown_peak_z - max(0.010, float(arch_height_m)) * (1.0 - max(0.0, math.cos(rad)))
+        local_z = max(eye_z + 0.025, min(head_top_z - 0.008, local_z))
         ell_s = math.sqrt(max(0.15, 1.0 - ((local_z - hc.z) / top_den) ** 2))
         ana = Vector((hc.x + cranium_rx * ell_s * dx, hc.y + cranium_ry * ell_s * dy, local_z))
         dir_xy = Vector((dx, dy))
@@ -2396,25 +2432,32 @@ def create_draped_back_hair_sheet(
     name: str = "SM_Hair_Back",
     *,
     width_m: float = 0.30,
-    length_z: float | None = None,
+    tip_z: float | None = None,
     tip_width_m: float = 0.045,
-    clearance_m: float = 0.022,
+    clearance_m: float = 0.024,
     thickness_m: float = 0.024,
     wave_amp: float = 0.003,
     tip_scallop: float = 0.05,
     collection: Any | None = None,
 ) -> Any:
-    """Build a broad back hair sheet conforming smoothly along arm-excluded rear torso points."""
+    """Build a broad back hair sheet conforming smoothly outside rear body and garment points."""
     _require_blender()
     if body_obj is None or body_obj.type != "MESH" or body_obj.data is None:
         raise ValueError("Expected MESH body_obj")
     col = collection or (body_obj.users_collection[0] if body_obj.users_collection else None)
     bt.remove_object_if_exists(name)
 
-    verts_w, _ = _eval_mesh_world_verts(body_obj)
     arm_info = _get_arm_vertex_indices(body_obj)
     arm_all = arm_info["arm_L"] | arm_info["arm_R"]
-    lm = inspect_anatomical_regions(body_obj, assign_vertex_groups=False)["landmarks"]
+    surface_pts = _collect_torso_surface_points(
+        body_obj,
+        col,
+        arm_all=arm_all,
+        prefixes=("SM_Top_", "SM_Bottom_Trouser", "SM_Belt_"),
+        exclude_names=(name,),
+    )
+    info = inspect_anatomical_regions(body_obj, assign_vertex_groups=False)
+    lm = info["landmarks"]
 
     hc = Vector(lm["head_center"])
     head_top_z = float(lm["head_top_z"])
@@ -2424,20 +2467,18 @@ def create_draped_back_hair_sheet(
     waist_z = float(lm["waist"][2])
     hips_z = float(lm["hips"][2])
 
-    tip_z = float(length_z) if length_z is not None else max(hips_z + 0.04, waist_z - 0.08)
-    mid_z = neck_z * 0.48 + tip_z * 0.52
+    target_tip_z = float(tip_z) if tip_z is not None else max(hips_z + 0.04, waist_z - 0.06)
+    mid_z = neck_z * 0.52 + target_tip_z * 0.48
 
     def _rear_surface_y(x_q: float, z_q: float, fallback_y: float) -> float:
         pts = [
-            verts_w[vi]
-            for vi in range(len(verts_w))
-            if vi not in arm_all and abs(verts_w[vi].z - z_q) <= 0.055 and abs(verts_w[vi].x - x_q) <= 0.065
+            p for p in surface_pts
+            if abs(p.z - z_q) <= 0.055 and abs(p.x - x_q) <= 0.065
         ]
         if not pts:
             pts = [
-                verts_w[vi]
-                for vi in range(len(verts_w))
-                if vi not in arm_all and abs(verts_w[vi].z - z_q) <= 0.070 and abs(verts_w[vi].x - x_q) <= 0.12
+                p for p in surface_pts
+                if abs(p.z - z_q) <= 0.070 and abs(p.x - x_q) <= 0.12
             ]
         return max((v.y for v in pts), default=fallback_y)
 
@@ -2446,7 +2487,7 @@ def create_draped_back_hair_sheet(
         frac = -1.0 + 0.5 * i
         x = frac * 0.90 * cranium_rx
         z = (hc.z + 0.02) + (head_top_z - 0.038 - (hc.z + 0.02)) * (1.0 - abs(frac) ** 1.4)
-        y = _rear_surface_y(x, z, hc.y + cranium_ry) + 0.006
+        y = _rear_surface_y(x, z, hc.y + cranium_ry) + 0.008
         root_curve.append((float(x), float(y), float(z)))
 
     mid_curve: list[tuple[float, float, float]] = []
@@ -2462,7 +2503,7 @@ def create_draped_back_hair_sheet(
     for i in range(5):
         frac = -1.0 + 0.5 * i
         x = frac * 0.5 * max(0.015, float(tip_width_m))
-        z = tip_z + 0.055 * (abs(frac) ** 1.1)
+        z = target_tip_z + 0.055 * (abs(frac) ** 1.1)
         y = max(_rear_surface_y(x, z, hc.y + 0.11) + float(clearance_m), mid_center_y - 0.015)
         tip_curve.append((float(x), float(y), float(z)))
 

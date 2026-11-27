@@ -317,7 +317,10 @@ boot_ankle_span_y = (max(boot_ank_ys) - min(boot_ank_ys)) if boot_ank_ys else 99
 boot_calf_span_y = (max(boot_calf_ys) - min(boot_calf_ys)) if boot_calf_ys else 0.0
 boot_min_y = min((boots_wide.matrix_world @ v.co).y for v in boots_wide.data.vertices)
 sleeve = bmo.extract_sleeve_from_arm(stock, 'SM_TestSleeve', side='L', start_frac=0.04, end_frac=0.82, rim_flare=0.02, end_taper=0.004)
-belt = bmo.create_fitted_waist_belt(stock, 'SM_TestBelt', diagonal_tilt_m=0.025, add_buckle=False)['belt']
+bodice_garment = bmo.extract_garment_from_body(stock, 'SM_Top_TestBodice', z_min=lm_stock['waist'][2] - 0.03, z_max=lm_stock['shoulder_L'][2], surface_offset_m=0.012, thickness_m=0.005, collection=bpy.data.collections['COL_Export'])
+garment_waist_max_x = max(((bodice_garment.matrix_world @ v.co).x for v in bodice_garment.data.vertices if abs((bodice_garment.matrix_world @ v.co).z - lm_stock['waist'][2]) <= 0.03), default=0.0)
+belt = bmo.create_fitted_waist_belt(stock, 'SM_TestBelt', clearance_m=0.010, diagonal_tilt_m=0.025, add_buckle=False)['belt']
+belt_max_x = max((belt.matrix_world @ v.co).x for v in belt.data.vertices)
 skirt = bmo.create_flared_skirt_from_waist(stock, 'SM_TestSkirt', flare_y_scale=0.5, front_split_deg=30.0)
 body_depth_before = max((stock.matrix_world @ v.co).y for v in stock.data.vertices if 0.78 <= (stock.matrix_world @ v.co).z <= 1.36) - min((stock.matrix_world @ v.co).y for v in stock.data.vertices if 0.78 <= (stock.matrix_world @ v.co).z <= 1.36)
 reprop = bmo.reproportion_character_assembly(
@@ -339,7 +342,7 @@ hair_sheet = bt.build_sculpted_hair_sheet(
     mid_curve=[(-0.15, 0.16, 1.20), (0.15, 0.16, 1.20)],
     collection=bpy.data.collections['COL_Export'],
 )
-draped_hair = bmo.create_draped_back_hair_sheet(stock, 'SM_TestDrapedBackHair', width_m=0.30, tip_width_m=0.045, collection=bpy.data.collections['COL_Export'])
+draped_hair = bmo.create_draped_back_hair_sheet(stock, 'SM_TestDrapedBackHair', width_m=0.30, tip_z=lm_stock['waist'][2] - 0.06, tip_width_m=0.045, collection=bpy.data.collections['COL_Export'])
 draped_stats = bmo.body_structure(draped_hair)
 draped_vs = [draped_hair.matrix_world @ v.co for v in draped_hair.data.vertices]
 draped_z_lo, draped_z_hi = min(v.z for v in draped_vs), max(v.z for v in draped_vs)
@@ -389,6 +392,7 @@ print('__ORCH_JSON__:' + json.dumps({
     'boot_ankle_span_y': boot_ankle_span_y, 'boot_calf_span_y': boot_calf_span_y,
     'boot_min_y': boot_min_y, 'body_foot_min_y': body_foot_min_y,
     'sleeve_verts': len(sleeve.data.vertices), 'belt_verts': len(belt.data.vertices), 'skirt_verts': len(skirt.data.vertices),
+    'garment_waist_max_x': garment_waist_max_x, 'belt_max_x': belt_max_x,
     'reprop_height': reprop['after_height_m'], 'reprop_heads': reprop['heads_tall'], 'reprop_companions': len(reprop['companions_updated']),
     'reprop2_height': reprop2['after_height_m'], 'reprop2_heads': reprop2['heads_tall'], 'reprop2_waist_z': reprop2['landmarks_after']['waist'][2],
     'reprop3_heads': reprop3['heads_tall'],
@@ -412,6 +416,7 @@ print('__ORCH_JSON__:' + json.dumps({
         assert ext['boot_cuff_max_x'] > ext['boot_mid_max_x'] + 0.006
         assert ext['boot_ankle_span_y'] < ext['boot_calf_span_y'] - 0.006
         assert ext['sleeve_verts'] > 0 and ext['belt_verts'] > 0 and ext['skirt_verts'] > 0
+        assert ext['belt_max_x'] > ext['garment_waist_max_x'] + 0.004
         assert ext['reprop_height'] == pytest.approx(1.70, abs=0.02)
         assert ext['reprop_heads'] >= 6.5 and ext['reprop_companions'] == 4
         assert ext['body_depth_after'] > ext['body_depth_before'] + 0.025
