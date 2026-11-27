@@ -2698,7 +2698,7 @@ def create_draped_back_hair_sheet(
     nape_hug = max(0.0, min(0.025, float(nape_hug_m)))
     swell = max(0.0, min(0.06, float(lower_swell_m)))
     eff_wave = min(float(wave_amp), 0.005)
-    eff_scallop = min(float(tip_scallop), 0.085)
+    eff_scallop = min(float(tip_scallop), 0.055)
     n_locks = max(0, min(11, int(layered_locks)))
 
     rows = 16
@@ -2740,7 +2740,7 @@ def create_draped_back_hair_sheet(
             base_clear = nape_hug * (1.0 - hug_t) + float(clearance_m) * hug_t
             s_curve = (math.sin(math.pi * max(0.0, min(1.0, (v_raw - 0.16) / 0.84))) ** 1.1) if v_raw > 0.16 else 0.0
             tip_taper = (1.0 - 0.45 * max(0.0, (v_raw - 0.80) / 0.20))
-            py = surf_y + base_clear + swell * s_curve * tip_taper * (1.0 - 0.50 * (abs(u) ** 1.3))
+            py = surf_y + base_clear + swell * 0.72 * s_curve * tip_taper * (1.0 - 0.50 * (abs(u) ** 1.3))
             row_pts.append(Vector((float(px), float(py), float(pz))))
         center_grid.append(row_pts)
 
