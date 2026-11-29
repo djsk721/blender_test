@@ -7,6 +7,7 @@ with zero asset-specific hardcoding so any character, creature, prop, or environ
 
 from __future__ import annotations
 
+from bisect import bisect_right
 import json
 import math
 import os
@@ -556,6 +557,43 @@ def taper_mesh_bands(obj, bands, *, center_x=0.0, center_y=None):
             p.x = center_x + (p.x - center_x) * sx
             p.y = cy + (p.y - cy) * sy + dy
             point.co = inv @ p
+    mesh.update()
+
+
+def remap_mesh_heights(obj, anchors):
+    """Interpolate between world-space (source_z, target_z) anchors on every shape key.
+
+    Fixed endpoint heights keep the rest of the mesh in place. X, Y, topology and
+    the object transform remain unchanged.
+    """
+    _require_blender()
+    if obj.type != 'MESH' or obj.data is None:
+        raise ValueError('Expected a mesh')
+    rows = sorted(tuple(row) for row in anchors)
+    if len(rows) < 2 or any(len(row) != 2 or not all(map(math.isfinite, row)) for row in rows):
+        raise ValueError('Expected two or more finite (source_z, target_z) anchors')
+    source, target = zip(*rows)
+    if any(b - a < 1e-6 for heights in (source, target) for a, b in zip(heights, heights[1:])):
+        raise ValueError('Source and target heights must strictly increase')
+    if source[0] != target[0] or source[-1] != target[-1]:
+        raise ValueError('Endpoint anchors must have matching source and target heights')
+
+    bpy.context.view_layer.update()
+    matrix = obj.matrix_world.copy()
+    inverse = matrix.inverted()
+    mesh = obj.data
+    point_sets = [key.data for key in mesh.shape_keys.key_blocks] if mesh.shape_keys else [mesh.vertices]
+    for points in point_sets:
+        for point in points:
+            world = matrix @ point.co
+            if not source[0] < world.z < source[-1]:
+                continue
+            index = bisect_right(source, world.z) - 1
+            fraction = (world.z - source[index]) / (source[index + 1] - source[index])
+            new_z = target[index] + fraction * (target[index + 1] - target[index])
+            if new_z != world.z:
+                world.z = new_z
+                point.co = inverse @ world
     mesh.update()
 
 

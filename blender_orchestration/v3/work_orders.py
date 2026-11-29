@@ -88,11 +88,16 @@ FOCUSED_APIS = {
                'bt.create_beveled_panel', 'bmo.create_fitted_collar', 'bmo.extract_garment_from_body'),
     'sleeves': ('bt.deform_mesh_sculpt', 'bt.taper_mesh_bands', 'bt.build_kdtree', 'bt.create_tube_along_curve',
                 'bt.loft_sections', 'bmo.extract_sleeve_from_arm'),
-    'waist': ('bt.deform_mesh_sculpt', 'bt.taper_mesh_bands', 'bt.create_beveled_panel',
+    'waist': ('bt.deform_mesh_sculpt', 'bt.taper_mesh_bands', 'bt.remap_mesh_heights', 'bt.create_beveled_panel',
               'bt.create_tube_along_curve', 'bt.loft_sections', 'bmo.extract_garment_from_body',
               'bmo.create_fitted_waist_belt', 'bmo.create_flared_skirt_from_waist'),
 }
 API_RETURNS = {
+    'bt.remap_mesh_heights': (
+        'Apply world-space (source_z, target_z) anchors to each shape key or the unkeyed mesh. '
+        'Both heights must increase, and the first and last anchors must have matching source and target heights. '
+        'Reuse the same anchors on layers that share a seam. Leaves world X/Y and connectivity intact.'
+    ),
     'bt.build_kdtree': (
         'Balanced Blender KDTree with one slot per point yielded by points, in insertion order. '
         'Pass a nonempty iterable of XYZ coordinates from all support meshes in the same space. '

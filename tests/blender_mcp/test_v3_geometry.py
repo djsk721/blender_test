@@ -745,11 +745,15 @@ before = points()
 before_faces = [tuple(poly.vertices) for poly in mesh.polygons]
 bt.taper_mesh_bands(obj, [(.31, 1, 0), (.50, 1.25, .04, 1.25), (.69, 1, 0)], center_x=.45)
 after = points()
+bt.remap_mesh_heights(obj, anchors=[(.31, .31), (.50, .53), (.69, .69)])
+remapped = points()
 print('__ORCH_JSON__:' + json.dumps({
     'mid_motion': list(after[4] - before[4]),
     'root_and_tip_motion': max((after[i] - before[i]).length for i in (0, 1, 2, 3, 8, 9, 10, 11)),
     'shape_value': pose.value,
     'shape_delta_y': pose.data[4].co.y - basis.data[4].co.y,
+    'mid_remap': list(remapped[4] - after[4]),
+    'remap_fixed_movement': max((remapped[i] - after[i]).length for i in (0, 1, 2, 3, 8, 9, 10, 11)),
     'faces_preserved': before_faces == [tuple(poly.vertices) for poly in mesh.polygons],
 }))
 ''', label='shape_key_bands_fixture')
@@ -757,6 +761,8 @@ print('__ORCH_JSON__:' + json.dumps({
         assert bands['root_and_tip_motion'] == 0.0 and bands['faces_preserved']
         assert bands['shape_value'] == .5
         assert bands['shape_delta_y'] == pytest.approx(.03125, abs=1e-6)
+        assert bands['mid_remap'] == pytest.approx([0.0, 0.0, .03], abs=1e-6)
+        assert bands['remap_fixed_movement'] == 0.0
         join = ex.util(ex._scene_expr() + '''
 def surface(name, quads):
     mesh = bpy.data.meshes.new(name)
