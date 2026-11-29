@@ -21,8 +21,10 @@ from .regional_review import REGIONS, region_sheet, review_region
 from .reviewer import compose_sheet
 from .script_validator import extract_python_block
 from .status import StageLedger, StageStatus
+from .visual_guidance import load_profile, measure_views, prompt_metrics
 from .work_orders import (SILHOUETTE_STEPS, build_correction_work_order, build_phase_work_order,
-                          build_retry_work_order, plan_work_order, reference_analysis_prompt, silhouette_step_order)
+                          build_retry_work_order, plan_work_order, reference_analysis_prompt, silhouette_api_signatures,
+                          silhouette_step_order)
 
 STAGES = ['plan', 'silhouette', 'face', 'hair', 'costume', 'modeling_gate', 'materials', 'rigging', 'animation', 'final']
 PREREQUISITES = {stage: [previous] for previous, stage in zip(STAGES, STAGES[1:])}
@@ -66,7 +68,7 @@ class Production:
     def __init__(self, *, run, root, goal, manifest, roles, mode, invoke, budget,
                  timeout, samples, resume=None, asset='Character', port=None, geometry_strategy='FROM_SCRATCH',
                  base_mesh_manifest=None, base_mesh_name=None, silhouette_repair_region=None,
-                 anchor_proportion_repair=False):
+                 anchor_proportion_repair=False, silhouette_guide=None, silhouette_hypothesis=None):
         self.run, self.root, self.goal, self.roles = run, root, goal, roles
         if not goal.strip():
             raise ValueError('Empty production goal')
@@ -82,6 +84,10 @@ class Production:
             raise ValueError('Anchored proportion repair requires BASE_MESH and silhouette repair region proportions')
         self.silhouette_repair_region = silhouette_repair_region
         self.anchor_proportion_repair = anchor_proportion_repair
+        if bool(silhouette_guide) != bool(silhouette_hypothesis) or (silhouette_guide and silhouette_repair_region):
+            raise ValueError('Integrated silhouette repair requires a guidance profile and hypothesis without a region selector')
+        self.hypothesis = silhouette_hypothesis
+        self.guidance = load_profile(silhouette_guide, manifest) if silhouette_guide else None
         self.identity = {'goal_sha256': sha256_text(goal), 'models': roles.to_dict(),
                          'references': manifest.to_dict(), 'animation_mode': mode, 'asset': asset,
                          **self.geometry, 'reference_mode': 'REFERENCE_GUIDED',
@@ -90,6 +96,8 @@ class Production:
             self.identity['silhouette_repair_region'] = silhouette_repair_region
         if anchor_proportion_repair:
             self.identity['anchor_proportion_repair'] = True
+        if silhouette_guide:
+            self.identity.update(silhouette_guide_sha256=sha256_file(silhouette_guide), silhouette_hypothesis=silhouette_hypothesis)
         if resume is None and run.exists() and any(run.iterdir()):
             raise ValueError('Fresh production requires an empty run directory')
         self.manager = CheckpointManager(run)
@@ -157,7 +165,8 @@ class Production:
             raise ValueError('Seed must be a blocked or interrupted run at silhouette')
         prior_reviewer = (state['identity'].get('models') or {}).get('reviewer')
         for k, v in self.identity.items():
-            if k in {'blender_port', 'correction_budget', 'silhouette_repair_region', 'anchor_proportion_repair'}:
+            if k in {'blender_port', 'correction_budget', 'silhouette_repair_region', 'anchor_proportion_repair',
+                     'silhouette_guide_sha256', 'silhouette_hypothesis'}:
                 continue
             if k == 'models' and allow_reviewer_change:
                 src_models = state['identity'].get('models') or {}
@@ -193,7 +202,7 @@ class Production:
         })
         accepted_reviewers = {self.roles.reviewer} | ({prior_reviewer} if allow_reviewer_change and prior_reviewer else set())
         handoff = {}
-        for region in ('proportions', 'collar', 'ears', 'boots', 'sleeves', 'waist', 'hair'):
+        for region in ('proportions', 'collar', 'ears', 'boots', 'sleeves', 'waist', 'hair', 'integrated'):
             paths = sorted(source.glob(f'candidates/silhouette/*/{region}/regional_qa/review.json'), reverse=True)
             for review_path in paths:
                 review = json.loads(review_path.read_text())
@@ -281,7 +290,8 @@ class Production:
         return plan
 
     def edit(self, ex, stage, prompt, files, parent, rollback, *, step=None, protect_body=None):
-        original = ('Keep the complete Python response under 140 lines. Use reusable functions and compact data; '
+        line_limit = 240 if step == 'assembly' else 140
+        original = (f'Keep the complete Python response under {line_limit} lines. Use reusable functions and compact data; '
                     'omit explanatory comments. Finish the closing code fence. Deliver the scoped stage, not later stages.\n\n'
                     'Use explicit keyword arguments and named dictionary fields for toolkit data. Avoid variable-length '
                     'positional tuple encodings for sections; check every call against its callee signature.\n\n'
@@ -421,7 +431,7 @@ class Production:
                 prompt = build_phase_work_order(phase=stage, goal=self.goal, plan=plan, inventory=inventory,
                     reference_lines=self.lines, automated_findings=findings)
             self._last_retained_regions = 0
-            segmented_repair = stage == 'silhouette' and decision is not None and (seeded or self.base_source)
+            segmented_repair = stage == 'silhouette' and decision is not None and (seeded or self.base_source or self.guidance)
             if decision or (edit and stage != 'modeling_gate' and not (seeded and index == 0)):
                 prompt += self.base_context
                 images = [Path(work_review['sheet'])] if work_review and work_review.get('sheet') else (
@@ -429,6 +439,8 @@ class Production:
                 try:
                     if stage == 'silhouette' and not decision and not work_checkpoint_id:
                         new_code = self.build_silhouette(ex, plan, d)
+                    elif stage == 'silhouette' and decision is not None and self.guidance:
+                        new_code = self.repair_integrated_silhouette(ex, plan, d, work_checkpoint_id, work_review or best)
                     elif segmented_repair:
                         # Split apparel and hair/head repairs to prevent one large script from damaging both.
                         new_code = self.repair_seeded_silhouette(
@@ -448,6 +460,8 @@ class Production:
             write_json_atomic(d / 'measurement.json', measurement)
             if stage in {'rigging', 'animation'}:
                 renders = ex.render_motion(d / 'renders', animation=stage == 'animation', samples=self.samples)
+            elif stage == 'silhouette' and self.guidance:
+                renders = self.comparison_renders(ex, d / 'renders', measurement)
             else:
                 renders = ex.render(d / 'renders', stage, mode='lookdev' if stage == 'materials' else 'clay',
                     res=(480, 600), samples=self.samples, face=stage != 'silhouette')['render']['renders']
@@ -633,6 +647,86 @@ class Production:
                 ex.load_checkpoint(checkpoint)
         self._last_retained_regions = retained_count
         return code
+
+    def comparison_renders(self, ex, directory, measurement):
+        frame_path = self.run / 'comparison_frame.json'
+        if frame_path.is_file():
+            frame = json.loads(frame_path.read_text())
+        else:
+            lo, hi = (measurement['audit'][key] for key in ('bbox_min', 'bbox_max'))
+            frame = {'min': lo, 'max': hi, 'center': [(a + b) / 2 for a, b in zip(lo, hi)],
+                     'size': [b - a for a, b in zip(lo, hi)]}
+            write_json_atomic(frame_path, frame)
+        renders = ex.render(directory, 'silhouette', mode='clay', res=(480, 600), samples=self.samples, face=False,
+                            comparison_bounds=frame, landmarks=measurement['anatomy'])['render']['renders']
+        evidence = [r | {'sha256': sha256_file(Path(r['path']))} for r in renders]
+        verify_render_evidence(evidence, full_body=True)
+        write_json_atomic(directory / 'evidence.json', evidence)
+        return evidence
+
+    def repair_integrated_silhouette(self, ex, plan, directory, checkpoint, best):
+        sub = directory / 'integrated'
+        sub.mkdir()
+        recorded = best['renders']
+        before = json.loads((Path(recorded[0]['path']).parent / 'evidence.json').read_text())
+        if [(r['path'], r['sha256']) for r in before] != [(r['path'], r['sha256']) for r in recorded]:
+            raise Blocked('Integrated repair requires the prior review’s verified render set')
+        try:
+            metrics, before_overlay = measure_views(*self.guidance, before, sub / 'before')
+        except (ValueError, OSError) as exc:
+            raise Blocked(f'Could not verify the integrated repair baseline: {exc}') from exc
+        before_full = compose_sheet([(r['view'], Path(r['path'])) for r in before], sub / 'before_full.png')
+        defects = [d for d in best['defects'] if d['severity'] in {'CRITICAL', 'MAJOR'}][:8]
+        feedback_path = self.run / 'silhouette_seed_feedback.json'
+        previous = json.loads(feedback_path.read_text()) if feedback_path.is_file() else {}
+        measurement = ex.measure()
+        prompt = '\n\n'.join([
+            'You are the sole designer and author for this integrated silhouette correction. Evaluate this one production '
+            'hypothesis across the body, hair and fitted layers in the attached views. Resolve coupled shape deficits as one '
+            'coherent assembly. Keep successful ground contact and garment landmarks and avoid degrading a fitted region. '
+            'Build outer volumes with continuous roots and overlaps. Keep detailed surfacing, materials and rigging outside this pass.',
+            'EXPERIMENT HYPOTHESIS\n' + self.hypothesis,
+            'APPROVED REFERENCES\n' + '\n'.join(self.lines) + '\nThe last two attachments are the current clay turnaround '
+            'and a height-aligned contour overlap. Blue marks reference only, amber marks current only.',
+            prompt_metrics(metrics),
+            'MEASURED WORLD INVENTORY\n' + regional_inventory(measurement, 'proportions'),
+            'INDEPENDENT VISUAL FINDINGS\n' + json.dumps(defects),
+            'PREVIOUS REVIEW EVIDENCE\n' + json.dumps(previous)[:3200],
+            'AUTHORED GOAL AND PLAN EXCERPT\n' + self.goal[:1400] + '\n' + json.dumps(plan)[:2400],
+            'EXACT TOOLKIT SIGNATURES\n' + silhouette_api_signatures(('proportions', 'hair', 'clothing'), base_mesh=bool(self.base_source)),
+            'Return one fenced Python block applying the selected design to the active scene. Use the supplied bpy, bt, bmo, '
+            'Vector, col_export and scene. Look up actual mesh objects and pass them to helpers by keyword. Keep the assembly linked '
+            'in COL_Export and preserve the connected anatomical source topology. The harness owns rendering, review and rollback.',
+        ])
+        try:
+            code = self.edit(ex, 'silhouette', prompt, self.files + [before_full, before_overlay], sub, checkpoint,
+                             step='assembly', protect_body=False)
+        except Blocked as exc:
+            if 'bounded technical retries exhausted' not in str(exc):
+                raise
+            write_json_atomic(sub / 'decision.json', {'retained': False, 'prior': checkpoint, 'reason': str(exc)})
+            ex.load_checkpoint(checkpoint)
+            return None
+        proposal = ex.save_checkpoint(stage='silhouette', label='integrated_repair', kind='diagnostic').checkpoint_id
+        after_measurement = ex.measure()
+        write_json_atomic(sub / 'measurement.json', after_measurement | {'checkpoint': proposal})
+        try:
+            after = self.comparison_renders(ex, sub / 'after' / 'renders', after_measurement)
+            if {r['view']: r['camera'] for r in before} != {r['view']: r['camera'] for r in after}:
+                raise ValueError('Integrated comparison camera changed')
+            _, after_overlay = measure_views(*self.guidance, after, sub / 'after')
+            after_full = compose_sheet([(r['view'], Path(r['path'])) for r in after], sub / 'after_full.png')
+            review = review_region(self, sub / 'regional_qa', 'integrated', defects, before_overlay, after_overlay, before_full, after_full)
+        except (ValueError, OSError) as exc:
+            review = {'verdict': 'NOT_VERIFIED', 'reason': str(exc)}
+        retained = review['verdict'] == 'IMPROVED'
+        write_json_atomic(sub / 'decision.json', {'retained': retained, 'prior': checkpoint, 'proposal': proposal, 'review': review})
+        print(f'Regional QA integrated: {review["verdict"]}', flush=True)
+        if retained:
+            self._last_retained_regions = 1
+            return code
+        ex.load_checkpoint(checkpoint)
+        return None
 
     def region_renders(self, ex, directory):
         renders = ex.render(directory, 'region', mode='clay', res=(480, 600), samples=self.samples, face=False)['render']['renders']

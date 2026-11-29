@@ -10,6 +10,7 @@ from .reviewer import _extract_json, verify_render_evidence
 
 # Fractions of the projected standing figure measured upward from its feet.
 REGIONS = {'proportions': (0.0, 1.0), 'collar': (0.72, 0.96), 'ears': (0.78, 1.0), 'boots': (0, .36), 'sleeves': (.47, .86), 'waist': (.40, .78), 'hair': (.47, 1.0)}
+INTEGRATED_REGIONS = ('head_hair', 'arms_sleeves', 'waist_costume', 'legs_footwear')
 
 
 def region_sheet(renders, region, path):
@@ -34,7 +35,7 @@ def region_sheet(renders, region, path):
     return path
 
 
-def regional_verdict(text):
+def regional_verdict(text, *, integrated=False):
     data = _extract_json(text)
     if not data or '```python' in text.lower() or '```py\n' in text.lower():
         return {'verdict': 'NOT_VERIFIED', 'reason': 'No valid comparison tied to rendered and reference evidence'}
@@ -48,6 +49,18 @@ def regional_verdict(text):
             or not isinstance(observed, str) or not observed.strip()
             or not isinstance(data.get('reference_match'), str) or not data['reference_match'].strip()):
         return {'verdict': 'NOT_VERIFIED', 'reason': 'No valid comparison tied to rendered and reference evidence'}
+    if integrated:
+        findings = data.get('region_findings')
+        if not isinstance(findings, dict) or any(
+                not isinstance(item := findings.get(region), dict)
+                or item.get('verdict') not in {'IMPROVED', 'UNCHANGED', 'REGRESSED'}
+                or not isinstance(item.get('observed'), str) or not item['observed'].strip()
+                for region in INTEGRATED_REGIONS):
+            return {'verdict': 'NOT_VERIFIED', 'reason': 'Missing integrated comparison evidence for one or more regions'}
+        if any(findings[region]['verdict'] == 'REGRESSED' for region in INTEGRATED_REGIONS):
+            data['verdict'] = 'REGRESSED'
+        elif data['verdict'] == 'IMPROVED' and all(findings[region]['verdict'] == 'UNCHANGED' for region in INTEGRATED_REGIONS):
+            data['verdict'] = 'UNCHANGED'
     return data | {'observed': observed}
 
 
@@ -57,8 +70,15 @@ def review_region(prod, directory, region, defects, current, candidate, current_
             raise ValueError('Reference attachment hash mismatch')
     files = [current, candidate, current_full, candidate_full, *prod.files]
     hashes = [{'path': str(p), 'sha256': sha256_file(p)} for p in files]
+    integrated = region == 'integrated'
     prompt = (f'Independently compare the current and proposed {region} on the actual Blender images. '
-              'Attachment order: current crop, proposed crop, current full turnaround, proposed full turnaround, then all references. '
+              + ('Attachment order: current and proposed normalized overlaps, current and proposed full turnarounds, then all references. '
+                 'Compare head/hair, arms/sleeves, waist/costume and legs/footwear separately across matched views. '
+                 'Name any regression in a previously resolved fit, silhouette, clearance or ground contact. '
+                 'Treat overlay discrepancies as projected evidence and the clay images as the source for fit. '
+                 if integrated else
+                 'Attachment order: current crop, proposed crop, current full turnaround, proposed full turnaround, then all references. ')
+              +
               'Retain only a measurable improvement in reference shape and fit without losing resolved contours anywhere. '
               'Reject as REGRESSED if the proposal introduces bulky/oversized volumes, detached gaps, unreferenced lumps, or crude primitives, even if one prior defect improved. '
               + ('Compare actual footwear height, cuff or collar, shaft shape, heel and toe envelope in side and three-quarter views. '
@@ -71,7 +91,10 @@ def review_region(prod, directory, region, defects, current, candidate, current_
                  if region == 'ears' else '') +
               'Do not expect finished color or facial details. No code, no score, no full-character approval. '
               'Return JSON with verdict IMPROVED, UNCHANGED, or REGRESSED; observed (one text string naming views and changes); '
-              'reference_match (cite the specific reference cue); and next_correction (one short instruction).\n'
+              'reference_match (cite the specific reference cue); and next_correction (one short instruction). '
+              + ('Include region_findings with an object containing verdict and observed for each of '
+                 + ', '.join(INTEGRATED_REGIONS) + '. Compare changes from the current asset when choosing each verdict.\n'
+                 if integrated else '\n')
               + '\n'.join(prod.lines) + '\nDefects: ' + json.dumps(defects)[:2600])
     directory.mkdir(exist_ok=False)
     (directory / 'prompt.txt').write_text(prompt)
@@ -82,7 +105,7 @@ def review_region(prod, directory, region, defects, current, candidate, current_
     if failure or raw.get('session_id') in prod.sessions or any(sha256_file(Path(p['path'])) != p['sha256'] for p in hashes):
         result = {'verdict': 'NOT_VERIFIED', 'reason': failure or 'Non-independent session or altered image evidence'}
     else:
-        result = regional_verdict(raw.get('text') or '')
+        result = regional_verdict(raw.get('text') or '', integrated=integrated)
     write_json_atomic(directory / 'review.json', result | {'evidence': hashes, 'region': region,
                       'reviewer_model_id': prod.roles.reviewer, 'reviewer_session_id': raw.get('session_id')})
     return result

@@ -310,14 +310,16 @@ class BlenderExecutor:
             label="measure")
 
     def render(self, out_dir: Path, prefix: str, *, mode: str, res: tuple[int, int], samples: int,
-               face: bool = True, body_views: tuple[str, ...] = ("front", "three_quarter", "side", "rear")) -> dict[str, Any]:
+               face: bool = True, body_views: tuple[str, ...] = ("front", "three_quarter", "side", "rear"),
+               comparison_bounds: dict[str, Any] | None = None, landmarks: dict[str, Any] | None = None) -> dict[str, Any]:
         out_dir.mkdir(parents=True, exist_ok=True)
         views = list(body_views) + (["face_front", "face_three_quarter", "face_side"] if face else [])
         return self.util(
             self._scene_expr()
             + "fb = bc.face_focus_boxes(scene)\n"
             f"r = bt.render_standard_views(scene, {str(out_dir)!r}, {prefix!r}, views={views!r}, mode={mode!r},\n"
-            f"    res={list(res)!r}, samples={int(samples)}, focus_boxes=fb, use_gpu=True, verify_framing=True)\n"
+            f"    res={list(res)!r}, samples={int(samples)}, focus_boxes=fb, use_gpu=True, verify_framing=True,\n"
+            f"    comparison_bounds={comparison_bounds!r}, landmarks={landmarks!r})\n"
             "print('__ORCH_JSON__:' + json.dumps({'render': r}, default=str))\n",
             label=f"render_{prefix}")
 

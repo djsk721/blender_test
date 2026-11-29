@@ -43,6 +43,8 @@ def main():
                         help='Restrict segmented silhouette repairs to one region for a controlled comparison')
     parser.add_argument('--anchor-proportion-repair', action='store_true',
                         help='Hold lower landmarks fixed during a BASE_MESH proportions-only silhouette repair')
+    parser.add_argument('--silhouette-guide', type=Path, help='Approved reference panels and image landmarks for integrated repair')
+    parser.add_argument('--silhouette-hypothesis', help='One structural hypothesis to test across the whole silhouette')
     parser.add_argument('--stage-timeout', type=int, default=240)
     parser.add_argument('--samples', type=int, choices=range(1, 33), default=8, metavar='1..32')
     default_dev = os.environ.get('BLENDER_RENDER_DEVICE', 'GPU').strip().upper()
@@ -82,7 +84,8 @@ def main():
                                 asset=args.asset_name, port=args.blender_port, geometry_strategy=args.geometry_strategy,
                                 base_mesh_manifest=args.base_mesh_manifest, base_mesh_name=args.base_mesh_name,
                                 silhouette_repair_region=args.silhouette_repair_region,
-                                anchor_proportion_repair=args.anchor_proportion_repair)
+                                anchor_proportion_repair=args.anchor_proportion_repair,
+                                silhouette_guide=args.silhouette_guide, silhouette_hypothesis=args.silhouette_hypothesis)
         if args.silhouette_seed_run:
             production.import_silhouette_seed(
                 args.silhouette_seed_run.resolve(),

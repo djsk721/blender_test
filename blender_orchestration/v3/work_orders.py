@@ -110,11 +110,11 @@ API_RETURNS = {
 }
 
 
-def silhouette_step_order(step, goal, plan, inventory, reference_lines, *, base_mesh, repair=False):
+def silhouette_api_signatures(steps, *, base_mesh):
     from .. import base_mesh_ops, blender_toolkit
 
     signatures = []
-    for api in STEP_APIS[step]:
+    for api in dict.fromkeys(api for step in steps for api in STEP_APIS[step]):
         ns, name = api.split('.')
         if ns == 'bmo' and not base_mesh:
             continue
@@ -122,6 +122,10 @@ def silhouette_step_order(step, goal, plan, inventory, reference_lines, *, base_
         args = [p.replace(annotation=inspect.Parameter.empty) for p in sig.parameters.values()]
         line = f'{api}{sig.replace(parameters=args, return_annotation=inspect.Signature.empty)}'
         signatures.append(line + (' -> ' + API_RETURNS[api] if api in API_RETURNS else ''))
+    return '\n'.join(signatures)
+
+
+def silhouette_step_order(step, goal, plan, inventory, reference_lines, *, base_mesh, repair=False):
     keys = {'proportions': ['target_proportions', 'structural_geometry'],
             'body': ['structural_geometry'], 'head': ['face_landmarks'], 'pose': [],
             'hair': ['hair_masses'], 'clothing': ['costume_layers', 'accessories']}[step]
@@ -131,7 +135,7 @@ def silhouette_step_order(step, goal, plan, inventory, reference_lines, *, base_
          'Retain the approved-looking anatomy, pose, and other resolved volumes; replace the broken outlines instead of covering them with extra shells.' if repair else ''),
         'GOAL:\n' + goal.strip()[:1600], 'YOUR REFERENCE-DERIVED PLAN:\n' + _plan_excerpt(plan, keys, 2200),
         'REFERENCE ATTACHMENTS:\n' + '\n'.join(reference_lines), 'MEASURED SCENE:\n' + inventory[:3000],
-        EXECUTION_CONTRACT, 'Stage APIs (exact signatures):\n' + '\n'.join(signatures),
+        EXECUTION_CONTRACT, 'Stage APIs (exact signatures):\n' + silhouette_api_signatures([step], base_mesh=base_mesh),
         ('Return `LANDMARKS` with your measured world-space anchors used by later passes. Prefer a compact '
          'shoulder_L/R, elbow_L/R, wrist_L/R, hip_L/R, knee_L/R, ankle_L/R and crown/chin mapping.' if step in {'body', 'head', 'pose'} else ''),
         'For lofts use sections=[{"center": (x,y,z), "rx": r, "ry": r}, ...]. All generated meshes go in col_export. '

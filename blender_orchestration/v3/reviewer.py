@@ -70,6 +70,8 @@ def compose_sheet(images: list[tuple[str, Path]], out_path: Path, *, tile: int =
     draw = ImageDraw.Draw(sheet)
     for i, (label, path) in enumerate(items):
         with Image.open(path) as im:
+            if "A" in im.getbands():
+                im = Image.alpha_composite(Image.new("RGBA", im.size, (103, 110, 123, 255)), im.convert("RGBA"))
             im = im.convert("RGB")
             im.thumbnail((tile, tile))
             x, y = (i % cols) * tile, (i // cols) * (tile + 22)

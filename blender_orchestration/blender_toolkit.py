@@ -2705,6 +2705,8 @@ def render_standard_views(
     focus_boxes: dict[str, dict[str, Any]] | None = None,
     use_gpu: bool = True,
     verify_framing: bool = False,
+    comparison_bounds: dict[str, Any] | None = None,
+    landmarks: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Render standardized studio multi-view + closeup PNGs cleanly in clay or full lookdev mode."""
     _require_blender()
@@ -2714,14 +2716,15 @@ def render_standard_views(
     _ensure_export_meshes_renderable(scene, export_collection=export_collection, studio_collection=studio_collection)
     bounds = _compute_collection_bounds(scene, export_collection, include_outliers=verify_framing)
     engine_device = _configure_render_engine(scene, res=res, samples=samples, use_gpu=use_gpu)
-    _setup_studio_lights_and_world(scene, bounds, mode=mode, studio_collection=studio_collection)
+    frame = comparison_bounds or bounds
+    _setup_studio_lights_and_world(scene, frame, mode=mode, studio_collection=studio_collection)
 
     col = get_or_create_collection(scene, studio_collection)
-    ctr = Vector(bounds["center"])
+    ctr = Vector(frame["center"])
     mn = Vector(bounds["min"])
     mx = Vector(bounds["max"])
-    h = max(bounds["size"][2], 0.2)
-    w_xy = max(bounds["size"][0], bounds["size"][1], 0.2)
+    h = max(frame["size"][2], 0.2)
+    w_xy = max(frame["size"][0], frame["size"][1], 0.2)
     full_span = max(h, w_xy * 1.15)
     dist_full = full_span * 1.72
 
@@ -2777,16 +2780,28 @@ def render_standard_views(
     cam_obj = bpy.data.objects.new("CAM_Studio_Render", cam_data)
     col.objects.link(cam_obj)
     scene.camera = cam_obj
+    original_color_mode = scene.render.image_settings.color_mode
+    shadow = next((o for o in col.objects if o.type == 'MESH' and o.is_shadow_catcher), None)
+    if comparison_bounds is not None:
+        cam_data.type = 'ORTHO'
+        cam_data.ortho_scale = full_span * 1.20 * max(1.0, res[0] / res[1])
+        scene.render.film_transparent = True
+        scene.render.image_settings.color_mode = 'RGBA'
+        if shadow:
+            shadow.hide_render = True
 
     try:
         for vname in default_views:
             if vname not in cam_specs:
                 continue
             pos, tgt, lens = cam_specs[vname]
+            if comparison_bounds is not None:
+                pos.z = tgt.z
             cam_data.lens = lens
             cam_obj.location = pos
             cam_obj.rotation_euler = (tgt - pos).to_track_quat("-Z", "Y").to_euler()
             framing = None
+            comparison = {}
             if verify_framing and vname in {'front', 'three_quarter', 'side', 'rear'}:
                 from bpy_extras.object_utils import world_to_camera_view
 
@@ -2798,6 +2813,17 @@ def render_standard_views(
                 framing = {'rect': [x0, y0, x1, y1], 'valid': bool(
                     min(v.z for v in projected) > 0 and -.02 <= x0 < x1 <= 1.02
                     and -.02 <= y0 < y1 <= 1.02 and y1 - y0 >= .39)}
+                if comparison_bounds is not None:
+                    comparison = {
+                        'camera': {'type': cam_data.type, 'ortho_scale': cam_data.ortho_scale,
+                                   'location': list(cam_obj.location), 'rotation': list(cam_obj.rotation_euler)},
+                        'projected_landmarks': {
+                            key: [point.x, 1.0 - point.y]
+                            for key, coords in (landmarks or {}).items()
+                            if isinstance(coords, (tuple, list)) and len(coords) == 3
+                            for point in [world_to_camera_view(scene, cam_obj, Vector(coords))]
+                        },
+                    }
             fpath = out_path / f"{prefix}_{vname}.png"
             scene.render.filepath = str(fpath)
             try:
@@ -2817,9 +2843,15 @@ def render_standard_views(
                     "bytes": fpath.stat().st_size if fpath.is_file() else 0,
                     "resolution": list(res),
                     **({'framing': framing} if framing is not None else {}),
+                    **comparison,
                 }
             )
     finally:
+        if comparison_bounds is not None:
+            scene.render.film_transparent = False
+            scene.render.image_settings.color_mode = original_color_mode
+            if shadow:
+                shadow.hide_render = False
         scene.view_layers[0].material_override = prev_override
         bpy.data.objects.remove(cam_obj, do_unlink=True)
         bpy.data.cameras.remove(cam_data)
