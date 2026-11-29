@@ -749,8 +749,6 @@ print('__ORCH_JSON__:' + json.dumps({
         assert bands['shape_value'] == .5
         assert bands['shape_delta_y'] == pytest.approx(.03125, abs=1e-6)
         join = ex.util(ex._scene_expr() + '''
-from mathutils.kdtree import KDTree
-
 def surface(name, quads):
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata([point for quad in quads for point in quad], [],
@@ -794,10 +792,8 @@ bm.verts.index_update()
 indices_after = [v.index for v in vertices]
 validity = [v.is_valid for v in vertices]
 bm.free()
-tree = KDTree(2)
-tree.insert(Vector((0, 0, 0)), 0)
-tree.insert(Vector((1, 0, 0)), 1)
-tree.balance()
+supports = (((0, 0, 0),), ((1, 0, 0), (.4, 0, 0)))
+tree = bt.build_kdtree(points=(point for support in supports for point in support))
 neighbors = [i for co, i, distance in tree.find_n(Vector((.9, 0, 0)), 2)]
 print('__ORCH_JSON__:' + json.dumps({'report': original, 'fit': fit, 'lift': lift,
     'shrinkwrap_rna': list(props), 'indices_before': indices_before,
@@ -808,7 +804,7 @@ print('__ORCH_JSON__:' + json.dumps({'report': original, 'fit': fit, 'lift': lif
         assert not {'wrap_target', 'factor', 'shrinkwrap_factor'} & set(join['shrinkwrap_rna'])
         assert join['indices_before'] == [-1, -1] and join['indices_after'] == [0, 1]
         assert join['validity'] == [True, True]
-        assert join['neighbors'] == [1, 0] and join['mesh_vertices'] == join['key_points'] == 20
+        assert join['neighbors'] == [1, 2] and join['mesh_vertices'] == join['key_points'] == 20
         attachment = join['report']
         attached, detached, buried, crossing, outside = attachment['islands']
         assert attachment['status'] == 'MEASURED'

@@ -463,6 +463,21 @@ def sample_meter_profile(samples, z):
             return tuple(a[i] + t * (b[i] - a[i]) for i in (1, 2, 3))
 
 
+def build_kdtree(points):
+    """Index finite 3D points in input order, with a single coordinate space for points and queries."""
+    _require_blender()
+    from mathutils.kdtree import KDTree
+
+    coordinates = [Vector(point) for point in points]
+    if not coordinates or any(len(point) != 3 or not all(map(math.isfinite, point)) for point in coordinates):
+        raise ValueError('KDTree requires a nonempty sequence of finite XYZ points')
+    tree = KDTree(len(coordinates))
+    for index, point in enumerate(coordinates):
+        tree.insert(point, index)
+    tree.balance()
+    return tree
+
+
 def scale_about_world_anchor(obj, anchor, scale_xyz):
     """Apply a bounded positive world scale while keeping the supplied point fixed."""
     _require_blender()
