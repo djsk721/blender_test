@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections import deque
 from pathlib import Path
 import json
+import math
 from statistics import median
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
@@ -38,6 +39,53 @@ def load_profile(path, manifest):
             if not (x0 <= x < x1 and y0 <= y < y1 and 0 <= radius < y1 - y0):
                 raise ValueError('Invalid visual guidance landmark')
     return profile, source.path
+
+
+def load_attachment_profile(path):
+    profile = json.loads(Path(path).read_text())
+    if not isinstance(profile, dict) or not isinstance(profile.get('pairs'), list) or not profile['pairs']:
+        raise ValueError('Attachment guidance requires a nonempty list of pairs')
+
+    def finite(value):
+        return type(value) in (int, float) and math.isfinite(value)
+
+    pairs = []
+    for pair in profile['pairs']:
+        if not isinstance(pair, dict) or any(
+            not isinstance(pair.get(key), str) or not pair[key].strip() for key in ('subject', 'support')
+        ) or pair['subject'] == pair['support']:
+            raise ValueError('Attachment guidance requires distinct subject and support surfaces')
+        if any(not finite(pair.get(key)) or pair[key] < 0 for key in ('clearance_m', 'penetration_m')):
+            raise ValueError('Attachment guidance requires finite nonnegative tolerances in metres')
+        bounds = pair.get('bounds')
+        if bounds is not None and (
+            not isinstance(bounds, list) or len(bounds) != 2
+            or any(not isinstance(pt, list) or len(pt) != 3 or not all(map(finite, pt)) for pt in bounds)
+            or any(lo >= hi for lo, hi in zip(*bounds))
+        ):
+            raise ValueError('Attachment guidance requires ordered 3D world bounds')
+        pairs.append({k: pair[k] for k in ('subject', 'support', 'clearance_m', 'penetration_m')} | {'bounds': bounds})
+    return {'focus': profile.get('focus'), 'pairs': pairs}
+
+
+def attachment_prompt(reports):
+    lines = []
+    for report in reports:
+        label = f"{report['subject']} to {report['support']}"
+        summary = [f"{label}: {report['status']}"]
+        for i, island in enumerate(report.get('islands', []), 1):
+            n = island['samples']
+            if n:
+                summary.append(f"island {i}: {island['within_tolerance']}/{n} within tolerance, "
+                               f"max outside {island['max_gap_m']:.3f} m, inside {island['max_penetration_m']:.3f} m"
+                               + (', unattached' if island['unattached'] else ''))
+        summary.append(f"join limits +{report['clearance_m']:.3f}/-{report['penetration_m']:.3f} m")
+        if report.get('bounds'):
+            summary.append(f"world bounds {report['bounds']}")
+        if 'intersecting_triangle_pairs' in report:
+            summary.append(f"{report['intersecting_triangle_pairs']} intersecting triangle pairs")
+        lines.append('. '.join(summary))
+    return '\n'.join(lines)
 
 
 def _largest_component(mask):

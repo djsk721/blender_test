@@ -76,8 +76,8 @@ STEP_APIS = {
     'body': ('bt.loft_sections', 'bt.build_articulated_arm_chain', 'bt.join_objects', 'bmo.apply_semantic_stylization', 'bmo.reproportion_character_assembly'),
     'head': ('bt.build_stylized_head_base', 'bt.deform_mesh_sculpt', 'bt.sculpt_tapered_ribbon', 'bmo.style_face_features', 'bmo.reshape_base_body_ears'),
     'pose': ('bt.deform_mesh_sculpt', 'bmo.pose_arm_for_prop_hold'),
-    'hair': ('bt.taper_mesh_bands', 'bt.build_sculpted_hair_sheet', 'bt.sculpt_tapered_ribbon', 'bt.build_interwoven_braid', 'bmo.build_layered_curve_hair', 'bmo.create_fitted_hair_cap', 'bmo.create_fitted_crown_braid', 'bmo.create_draped_back_hair_sheet', 'bmo.reshape_base_body_ears'),
-    'clothing': ('bt.loft_sections', 'bt.create_tube_along_curve', 'bt.sample_meter_profile', 'bt.create_beveled_panel', 'bmo.extract_garment_from_body',
+    'hair': ('bt.deform_mesh_sculpt', 'bt.taper_mesh_bands', 'bt.build_sculpted_hair_sheet', 'bt.sculpt_tapered_ribbon', 'bt.build_interwoven_braid', 'bmo.build_layered_curve_hair', 'bmo.create_fitted_hair_cap', 'bmo.create_fitted_crown_braid', 'bmo.create_draped_back_hair_sheet', 'bmo.reshape_base_body_ears'),
+    'clothing': ('bt.deform_mesh_sculpt', 'bt.loft_sections', 'bt.create_tube_along_curve', 'bt.sample_meter_profile', 'bt.create_beveled_panel', 'bmo.extract_garment_from_body',
                  'bmo.extract_sleeve_from_arm', 'bmo.create_fitted_collar', 'bmo.create_fitted_boots', 'bmo.create_fitted_waist_belt', 'bmo.create_flared_skirt_from_waist', 'bmo.create_fitted_hip_pouch'),
 }
 API_RETURNS = {

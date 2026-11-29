@@ -89,6 +89,56 @@ def _dotted(node: ast.AST) -> str:
         return ""
 
 
+class _BlenderContract(ast.NodeVisitor):
+    """Check API mismatches where the script declares the Blender type directly."""
+
+    def __init__(self):
+        self.shrinkwrap = set()
+        self.errors = []
+
+    def visit_FunctionDef(self, node):
+        outer, self.shrinkwrap = self.shrinkwrap, set()
+        self.generic_visit(node)
+        self.shrinkwrap = outer
+
+    visit_AsyncFunctionDef = visit_FunctionDef
+    visit_ClassDef = visit_FunctionDef
+
+    def visit_Assign(self, node):
+        self.generic_visit(node)
+        value = node.value
+        is_shrinkwrap = False
+        if isinstance(value, ast.Call) and _dotted(value.func).endswith('.modifiers.new'):
+            modifier_type = next((k.value for k in value.keywords if k.arg == 'type'),
+                                 value.args[1] if len(value.args) > 1 else None)
+            is_shrinkwrap = isinstance(modifier_type, ast.Constant) and modifier_type.value == 'SHRINKWRAP'
+        for target in node.targets:
+            if isinstance(target, ast.Name):
+                self.shrinkwrap.discard(target.id)
+                if is_shrinkwrap:
+                    self.shrinkwrap.add(target.id)
+
+    def visit_Attribute(self, node):
+        if (isinstance(node.value, ast.Name) and node.value.id in self.shrinkwrap
+                and node.attr in {'wrap_target', 'factor', 'shrinkwrap_factor', 'nearest_mode', 'use_relative_offset'}):
+            self.errors.append(f'line {node.lineno}: ShrinkwrapModifier has no .{node.attr}. '
+                               'Use target, wrap_method, offset and vertex_group with source vertex weights.')
+        self.generic_visit(node)
+
+    def visit_ListComp(self, node):
+        mesh_vertices = {
+            g.target.id for g in node.generators
+            if isinstance(g.target, ast.Name) and _dotted(g.iter).endswith('.data.vertices')
+        }
+        for item in ast.walk(node.elt):
+            if (isinstance(item, ast.Call) and _dotted(item.func) in {'Vector', 'mathutils.Vector'}
+                    and len(item.args) == 1 and isinstance(item.args[0], ast.Name)
+                    and item.args[0].id in mesh_vertices):
+                self.errors.append(f'line {item.lineno}: Vector requires coordinates, not a MeshVertex. '
+                                   'Use vertex.co (already a Vector) and the evaluated world matrix.')
+        self.generic_visit(node)
+
+
 def validate_blender_script(code: str, *, max_lines: int = MAX_SCRIPT_LINES_DEFAULT) -> ValidationResult:
     errors: list[str] = []
     warnings: list[str] = []
@@ -103,6 +153,9 @@ def validate_blender_script(code: str, *, max_lines: int = MAX_SCRIPT_LINES_DEFA
     except SyntaxError as exc:
         return ValidationResult(False, code, [f"SyntaxError line {exc.lineno}: {exc.msg}"])
 
+    contract = _BlenderContract()
+    contract.visit(tree)
+    errors.extend(contract.errors)
     for node in ast.walk(tree):
         if isinstance(node, (ast.Import, ast.ImportFrom)):
             mods = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""]

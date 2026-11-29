@@ -57,6 +57,112 @@ def _bvh(obj: Any) -> Any:
         ev.to_mesh_clear()
 
 
+def _evaluated_surface(obj, depsgraph):
+    evaluated = obj.evaluated_get(depsgraph)
+    mesh = evaluated.to_mesh()
+    try:
+        mesh.calc_loop_triangles()
+        return (
+            [evaluated.matrix_world @ vertex.co for vertex in mesh.vertices],
+            [tuple(edge.vertices) for edge in mesh.edges],
+            [tuple(triangle.vertices) for triangle in mesh.loop_triangles],
+        )
+    finally:
+        evaluated.to_mesh_clear()
+
+
+def _attachment_samples(vertices, edges, triangles):
+    """Label connected islands and sample vertices, edge midpoints and face interiors."""
+    parents = list(range(len(vertices)))
+
+    def root(index):
+        while parents[index] != index:
+            parents[index] = parents[parents[index]]
+            index = parents[index]
+        return index
+
+    for a, b in edges:
+        parents[root(b)] = root(a)
+    for index, point in enumerate(vertices):
+        yield root(index), point
+    for a, b in edges:
+        yield root(a), (vertices[a] + vertices[b]) / 2
+    for a, b, c in triangles:
+        yield root(a), (vertices[a] + vertices[b] + vertices[c]) / 3
+
+
+def attachment_report(scene, pairs):
+    """Measure declared joins on evaluated world surfaces inside optional world-space bounds.
+
+    Only islands with samples inside the declared join are expected to attach there.
+    Support normals define local inside/outside. Penetration allowance can accommodate
+    a buried seam. Triangle intersections are evidence for inspection, regardless of allowance.
+    """
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    surfaces = {}
+    result = []
+    for pair in pairs:
+        subject, support = (scene.objects.get(pair[key]) for key in ('subject', 'support'))
+        report = dict(pair)
+        if any(obj is None or obj.type != 'MESH' for obj in (subject, support)):
+            result.append(report | {'status': 'MISSING_SURFACE'})
+            continue
+        for obj in (subject, support):
+            if obj.name not in surfaces:
+                vertices, edges, triangles = _evaluated_surface(obj, depsgraph)
+                tree = BVHTree.FromPolygons(vertices, triangles, all_triangles=True) if triangles else None
+                surfaces[obj.name] = vertices, edges, triangles, tree
+        vertices, edges, triangles, subject_tree = surfaces[subject.name]
+        support_tree = surfaces[support.name][-1]
+        if subject_tree is None or support_tree is None:
+            result.append(report | {'status': 'EMPTY_SURFACE'})
+            continue
+        bounds = pair.get('bounds')
+
+        def in_scope(point):
+            return bounds is None or all(lo <= value <= hi for value, lo, hi in zip(point, *bounds))
+
+        components = {}
+        for island, point in _attachment_samples(vertices, edges, triangles):
+            distances = components.setdefault(island, [])
+            if not in_scope(point):
+                continue
+            nearest, normal, _, distance = support_tree.find_nearest(point)
+            signed_distance = distance if (point - nearest).dot(normal) >= 0 else -distance
+            distances.append(signed_distance)
+
+        clearance = pair['clearance_m']
+        penetration = pair['penetration_m']
+        islands = []
+        for distances in components.values():
+            if not distances:
+                islands.append({'status': 'OUTSIDE_JOIN', 'samples': 0})
+                continue
+            gap = max(distances)
+            depth = max(0.0, -min(distances))
+            contacts = sum(-penetration <= d <= clearance for d in distances)
+            islands.append({
+                'status': 'SAMPLED',
+                'samples': len(distances),
+                'within_tolerance': contacts,
+                'unattached': contacts == 0 and min(distances) > clearance,
+                'gap_samples': sum(d > clearance for d in distances),
+                'penetration_samples': sum(d < -penetration for d in distances),
+                'max_gap_m': round(max(0.0, gap), 6),
+                'max_penetration_m': round(depth, 6),
+            })
+        triangle_pairs = sum(
+            in_scope(sum((vertices[i] for i in triangles[index]), Vector((0, 0, 0))) / 3)
+            for index, _ in subject_tree.overlap(support_tree)
+        )
+        result.append(report | {
+            'status': 'MEASURED' if any(i['samples'] for i in islands) else 'NO_JOIN_SAMPLES',
+            'islands': islands,
+            'intersecting_triangle_pairs': triangle_pairs,
+        })
+    return result
+
+
 def snapshot(scene: Any) -> dict[str, Any]:
     meshes = _export_meshes(scene)
     tris = 0

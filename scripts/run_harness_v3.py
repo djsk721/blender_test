@@ -44,6 +44,8 @@ def main():
     parser.add_argument('--anchor-proportion-repair', action='store_true',
                         help='Hold lower landmarks fixed during a BASE_MESH proportions-only silhouette repair')
     parser.add_argument('--silhouette-guide', type=Path, help='Approved reference panels and image landmarks for integrated repair')
+    parser.add_argument('--silhouette-attachments', type=Path,
+                        help='Join surfaces, world measurement bounds and focus region for integrated repair')
     parser.add_argument('--silhouette-hypothesis', help='One structural hypothesis to test across the whole silhouette')
     parser.add_argument('--preserve-silhouette-mesh', action='append', default=[], metavar='NAME',
                         help='Preserve a named mesh during integrated repair. Repeat for each fitted layer.')
@@ -58,9 +60,13 @@ def main():
     source.add_argument('--resume-checkpoint', type=Path)
     source.add_argument('--silhouette-seed-run', type=Path,
                         help='Start a fresh review round from the best failed silhouette of a completed matching run')
+    parser.add_argument('--silhouette-diagnostic-checkpoint', metavar='ID',
+                        help='Use this archived diagnostic proposal from --silhouette-seed-run for the next correction')
     parser.add_argument('--allow-reviewer-change', action='store_true',
                         help='Allow --silhouette-seed-run from a run with a different reviewer model ID (preserves producer, goal, references, and geometry checks)')
     args = parser.parse_args()
+    if args.silhouette_diagnostic_checkpoint and not args.silhouette_seed_run:
+        parser.error('--silhouette-diagnostic-checkpoint requires --silhouette-seed-run')
     if not re.fullmatch(r'[A-Za-z0-9_-]+', args.asset_name) or not 1024 <= args.blender_port <= 65535:
         parser.error('Invalid asset name or Blender port')
     if not 10 <= args.stage_timeout <= 900:
@@ -88,11 +94,13 @@ def main():
                                 silhouette_repair_region=args.silhouette_repair_region,
                                 anchor_proportion_repair=args.anchor_proportion_repair,
                                 silhouette_guide=args.silhouette_guide, silhouette_hypothesis=args.silhouette_hypothesis,
-                                preserve_silhouette_meshes=args.preserve_silhouette_mesh)
+                                preserve_silhouette_meshes=args.preserve_silhouette_mesh,
+                                silhouette_attachments=args.silhouette_attachments)
         if args.silhouette_seed_run:
             production.import_silhouette_seed(
                 args.silhouette_seed_run.resolve(),
                 allow_reviewer_change=args.allow_reviewer_change,
+                diagnostic_checkpoint=args.silhouette_diagnostic_checkpoint,
             )
         all_models = set(roles.to_dict().values())
         agy_models = {m for m in all_models if is_agy_model(m)}

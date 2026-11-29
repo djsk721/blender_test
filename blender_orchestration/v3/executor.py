@@ -334,6 +334,14 @@ class BlenderExecutor:
             "      'face': bc.face_report(scene), 'head': bc.head_region(scene), 'anatomy': anatomy, 'proportions': bc.proportion_report(scene)}, default=str))\n",
             label="measure")
 
+    def measure_attachments(self, pairs) -> list[dict[str, Any]]:
+        result = self.util(
+            self._scene_expr()
+            + f"report = bc.attachment_report(scene, {pairs!r})\n"
+            + "print('__ORCH_JSON__:' + json.dumps({'attachments': report}))\n",
+            label="measure_attachments")
+        return result['attachments']
+
     def render(self, out_dir: Path, prefix: str, *, mode: str, res: tuple[int, int], samples: int,
                face: bool = True, body_views: tuple[str, ...] = ("front", "three_quarter", "side", "rear"),
                comparison_bounds: dict[str, Any] | None = None, landmarks: dict[str, Any] | None = None) -> dict[str, Any]:

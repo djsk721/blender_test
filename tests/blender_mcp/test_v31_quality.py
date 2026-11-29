@@ -78,6 +78,19 @@ def test_seed_fork_preserves_failure_and_rejects_tamper(tmp_path):
     assert local.sha256 == entry.sha256 and local.path != entry.path
     assert target.approved is None and not target.manager.best_reviewed and local.score is None
     assert target.ledger.status('silhouette') == StageStatus.NOT_STARTED
+    diagnostic_blend = source.manager.new_path('silhouette', 'archived')
+    diagnostic_blend.write_bytes(b'BLENDER' + b'd' * 4096)
+    diagnostic = source.manager.register(diagnostic_blend, stage='silhouette', label='archived',
+                                         kind='diagnostic', extra=source.geometry)
+    diagnostic_target = Production(run=tmp_path / 'diagnostic_target', port=19897, **options)
+    with pytest.raises(ValueError, match='archived diagnostic'):
+        diagnostic_target.import_silhouette_seed(source.run, diagnostic_checkpoint=entry.checkpoint_id)
+    diagnostic_target.import_silhouette_seed(source.run, diagnostic_checkpoint=diagnostic.checkpoint_id)
+    copied = diagnostic_target.manager.verify(diagnostic_target.seed_checkpoint)
+    assert copied.sha256 == diagnostic.sha256 and copied.kind == 'diagnostic' and copied.score is None
+    assert diagnostic_target.approved is None and not diagnostic_target.manager.best_reviewed
+    assert json.loads(diagnostic_target.state_path.read_text())['diagnostic_silhouette_seed']
+    assert source.manager.best_reviewed_entry('silhouette').checkpoint_id == entry.checkpoint_id
     mismatched = Production(run=tmp_path / 'other', port=19894, **(options | {'roles': replace(options['roles'], reviewer='other/no')}))
     with pytest.raises(ValueError, match='identity mismatch'):
         mismatched.import_silhouette_seed(source.run)
@@ -129,6 +142,53 @@ def test_seed_fork_preserves_failure_and_rejects_tamper(tmp_path):
     source.plan_path.write_text('{}')
     with pytest.raises(ValueError, match='plan hash mismatch'):
         target.import_silhouette_seed(source.run)
+
+
+def test_mesh_vertex_and_shrinkwrap_contracts():
+    invalid = validate_blender_script(
+        'coords = [ev.matrix_world @ Vector(v) for v in ev.data.vertices]\n'
+        'm = mesh.modifiers.new("Seat", type="SHRINKWRAP")\n'
+        'm.wrap_target = support\nm.factor = .35\nm.shrinkwrap_factor = .5\nm.nearest_mode = "SURFACE"'
+    )
+    assert not invalid.ok and len(invalid.errors) == 5
+    assert 'vertex.co' in invalid.errors[0]
+    assert all('vertex_group' in problem for problem in invalid.errors[1:])
+    assert validate_blender_script(
+        'coords = [ev.matrix_world @ v.co for v in ev.data.vertices]\n'
+        'm = mesh.modifiers.new("Seat", "SHRINKWRAP")\n'
+        'm.target = support\nm.wrap_method = "NEAREST_SURFACEPOINT"\nm.offset = .003\nm.vertex_group = "Root"\n'
+        'def other():\n    m.factor = .5\n'
+        'm = mesh.modifiers.new("Smooth", "SMOOTH")\nm.factor = .35'
+    ).ok
+
+
+def test_unedited_diagnostic_seed_cannot_pass_gate(tmp_path):
+    ref = tmp_path / 'ref.png'
+    Image.new('RGB', (16, 16)).save(ref)
+    prod = Production(run=tmp_path / 'seed_attempt', root=tmp_path, goal='goal', mode='animated',
+                      budget=0, timeout=30, samples=4, invoke=Mock(),
+                      roles=ModelRoles(REQUIRED_PRODUCER_MODEL_ID, DEFAULT_REVIEWER_MODEL_ID),
+                      manifest=build_manifest_with_primary(tmp_path, ref.name))
+    prod.diagnostic_seed = True
+    blend = prod.manager.new_path('silhouette', 'seed')
+    blend.write_bytes(b'BLENDER' + b's' * 4096)
+    entry = prod.manager.register(blend, stage='silhouette', label='seed', kind='diagnostic')
+    prod.seed_checkpoint = entry.checkpoint_id
+    prod.ledger.start('plan')
+    prod.ledger.record_execution('plan', 'verified seed plan')
+    prod.ledger.finish('plan', StageStatus.PASS)
+    prod.ledger.start('silhouette')
+    ex = Mock()
+    ex.measure.return_value = {}
+    ex.save_checkpoint.return_value = entry
+    ex.render.return_value = {'render': {'renders': []}}
+    prod.review_candidate = Mock(return_value={'passed': True, 'score': 80, 'defects': [], 'verdict': 'PASS'})
+    prod.consider_pending_promotion = Mock(return_value={'promoted': True})
+    with pytest.raises(Blocked, match='mandatory review gate'):
+        prod.candidate(ex, 'silhouette', {})
+    assert prod.ledger.status('silhouette') == StageStatus.FAIL and prod.approved is None
+    correction = json.loads((prod.run / 'candidates/silhouette/00/correction.json').read_text())
+    assert correction['diagnostic_baseline']
 
 
 def test_toolkit_arguments_and_scope_checked():

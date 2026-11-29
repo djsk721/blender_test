@@ -6,7 +6,24 @@ from PIL import Image, ImageDraw
 from blender_orchestration.reference_manifest import build_manifest_with_primary
 from blender_orchestration.v3.checkpoints import sha256_file
 from blender_orchestration.v3.regional_review import INTEGRATED_REGIONS, regional_verdict
-from blender_orchestration.v3.visual_guidance import load_profile, measure_views
+from blender_orchestration.v3.visual_guidance import load_attachment_profile, load_profile, measure_views
+
+
+def test_attachment_profile_requires_declared_surfaces_and_world_limits(tmp_path):
+    path = tmp_path / 'fit.json'
+    pair = {'subject': 'A', 'support': 'B', 'clearance_m': .01, 'penetration_m': .004,
+            'bounds': [[-.1, -.15, .72], [.1, .15, .96]]}
+    path.write_text(json.dumps({'focus': 'collar', 'pairs': [pair]}))
+    assert load_attachment_profile(path) == {'focus': 'collar', 'pairs': [pair]}
+    for invalid in [
+        {'support': 'A'},
+        {'clearance_m': float('nan')},
+        {'penetration_m': -.01},
+        {'bounds': [[0, 0, 3], [1, 2, 1]]},
+    ]:
+        path.write_text(json.dumps({'focus': 'collar', 'pairs': [pair | invalid]}))
+        with pytest.raises(ValueError, match='Attachment guidance requires'):
+            load_attachment_profile(path)
 
 
 def test_guidance_measures_scale_independent_shape_and_bound_landmarks(tmp_path):

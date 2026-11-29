@@ -650,6 +650,47 @@ print('__ORCH_JSON__:' + json.dumps({
         assert sculpt['inactive_value'] == 0.0
         assert sculpt['inactive_motion_x'] == pytest.approx(.03 * math.exp(-(.025 / .1) ** 2), abs=1e-6)
         assert sculpt['keyed_report']['vertices_moved'] == sculpt['companion_report']['vertices_moved'] == 1
+        join = ex.util(ex._scene_expr() + '''
+def surface(name, quads):
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata([point for quad in quads for point in quad], [],
+                     [tuple(range(i, i + 4)) for i in range(0, 4 * len(quads), 4)])
+    mesh.update()
+    obj = bpy.data.objects.new(name, mesh)
+    scene.collection.objects.link(obj)
+    obj.location.z = .40
+    return obj
+
+def quad(x, z, other_z=None):
+    end = z if other_z is None else other_z
+    return [(x, 0, z), (x + .15, 0, z), (x + .15, .15, end), (x, .15, end)]
+
+support = surface('FixturePlane', [[(-1, -1, 0), (2, -1, 0), (2, 1, 0), (-1, 1, 0)]])
+patch = surface('FixtureIslands', [quad(0, .04), quad(.25, .05), quad(.50, -.04),
+                                 quad(.75, -.025, .025), quad(3, .05)])
+patch.shape_key_add(name='Basis')
+pose = patch.shape_key_add(name='SurfaceContact')
+for vertex in list(pose.data)[:4]:
+    vertex.co.z = .002
+pose.value = 1.0
+bpy.context.view_layer.update()
+pair = dict(subject=patch.name, support=support.name, clearance_m=.008, penetration_m=.008,
+            bounds=[[-.1, -.1, .30], [1, .20, .50]])
+props = bpy.types.ShrinkwrapModifier.bl_rna.properties.keys()
+print('__ORCH_JSON__:' + json.dumps({'report': bc.attachment_report(scene, [pair])[0],
+    'shrinkwrap_rna': list(props)}))
+''', label='attachment_and_rna_fixture')
+        assert {'target', 'wrap_method', 'offset', 'vertex_group'} <= set(join['shrinkwrap_rna'])
+        assert not {'wrap_target', 'factor', 'shrinkwrap_factor'} & set(join['shrinkwrap_rna'])
+        attachment = join['report']
+        attached, detached, buried, crossing, outside = attachment['islands']
+        assert attachment['status'] == 'MEASURED'
+        assert attached['max_gap_m'] == pytest.approx(.002) and attached['within_tolerance'] == attached['samples']
+        assert detached['unattached'] and detached['max_gap_m'] == pytest.approx(.05)
+        assert buried['penetration_samples'] == buried['samples'] and not buried['unattached']
+        assert crossing['gap_samples'] and crossing['penetration_samples'] and crossing['within_tolerance']
+        assert attachment['intersecting_triangle_pairs'] > 0
+        assert outside == {'status': 'OUTSIDE_JOIN', 'samples': 0}
     finally:
         ex.close()
         BlenderSessionResetter(project_root=ROOT, runtime_dir=runtime, blender_port=port).reset_for_next_model(

@@ -21,7 +21,7 @@ from .regional_review import REGIONS, region_sheet, review_region
 from .reviewer import compose_sheet
 from .script_validator import extract_python_block
 from .status import StageLedger, StageStatus
-from .visual_guidance import load_profile, measure_views, prompt_metrics
+from .visual_guidance import attachment_prompt, load_attachment_profile, load_profile, measure_views, prompt_metrics
 from .work_orders import (SILHOUETTE_STEPS, build_correction_work_order, build_phase_work_order,
                           build_retry_work_order, plan_work_order, reference_analysis_prompt, silhouette_api_signatures,
                           silhouette_step_order)
@@ -69,7 +69,7 @@ class Production:
                  timeout, samples, resume=None, asset='Character', port=None, geometry_strategy='FROM_SCRATCH',
                  base_mesh_manifest=None, base_mesh_name=None, silhouette_repair_region=None,
                  anchor_proportion_repair=False, silhouette_guide=None, silhouette_hypothesis=None,
-                 preserve_silhouette_meshes=()):
+                 preserve_silhouette_meshes=(), silhouette_attachments=None):
         self.run, self.root, self.goal, self.roles = run, root, goal, roles
         if not goal.strip():
             raise ValueError('Empty production goal')
@@ -89,6 +89,11 @@ class Production:
             raise ValueError('Integrated silhouette repair requires a guidance profile and hypothesis without a region selector')
         self.hypothesis = silhouette_hypothesis
         self.guidance = load_profile(silhouette_guide, manifest) if silhouette_guide else None
+        self.attachment_guidance = load_attachment_profile(silhouette_attachments) if silhouette_attachments else None
+        if self.attachment_guidance and (
+            not self.guidance or self.attachment_guidance['focus'] not in tuple(REGIONS)
+        ):
+            raise ValueError('Attachment guidance requires integrated visual guidance and a valid focus region')
         if preserve_silhouette_meshes and not self.guidance:
             raise ValueError('Preserved silhouette meshes require integrated visual guidance')
         self.preserve_silhouette_meshes = tuple(sorted(set(preserve_silhouette_meshes)))
@@ -102,6 +107,8 @@ class Production:
             self.identity['anchor_proportion_repair'] = True
         if silhouette_guide:
             self.identity.update(silhouette_guide_sha256=sha256_file(silhouette_guide), silhouette_hypothesis=silhouette_hypothesis)
+        if silhouette_attachments:
+            self.identity['silhouette_attachments_sha256'] = sha256_file(silhouette_attachments)
         if self.preserve_silhouette_meshes:
             self.identity['preserve_silhouette_meshes'] = list(self.preserve_silhouette_meshes)
         if resume is None and run.exists() and any(run.iterdir()):
@@ -114,6 +121,7 @@ class Production:
         self.approved = None
         self.pending = None
         self.seed_checkpoint = None
+        self.diagnostic_seed = False
         self.phase = None
         self.sessions = set()
         self.attempts = {}
@@ -144,6 +152,7 @@ class Production:
             self.attempts = state['attempts']
             self.sessions = set(state.get('producer_sessions', []))
             self.seed_checkpoint = state.get('silhouette_seed_checkpoint')
+            self.diagnostic_seed = state.get('diagnostic_silhouette_seed', False)
         else:
             (run / 'goal.txt').write_text(goal, encoding='utf-8')
             if len({e.path.name for e in manifest.entries}) != len(manifest.entries):
@@ -160,7 +169,7 @@ class Production:
         self.reviewer = IndependentReviewer(roles.reviewer, invoke, timeout_sec=timeout)
         self.persist()
 
-    def import_silhouette_seed(self, source, *, allow_reviewer_change: bool = False):
+    def import_silhouette_seed(self, source, *, allow_reviewer_change: bool = False, diagnostic_checkpoint=None):
         """Copy a failed/interrupted diagnostic silhouette into a new run; copy no visual approval."""
         state = json.loads((source / 'production_state.json').read_text())
         report = json.loads((source / 'iteration_report.json').read_text())
@@ -172,7 +181,8 @@ class Production:
         prior_reviewer = (state['identity'].get('models') or {}).get('reviewer')
         for k, v in self.identity.items():
             if k in {'blender_port', 'correction_budget', 'silhouette_repair_region', 'anchor_proportion_repair',
-                     'silhouette_guide_sha256', 'silhouette_hypothesis', 'preserve_silhouette_meshes'}:
+                     'silhouette_guide_sha256', 'silhouette_hypothesis', 'preserve_silhouette_meshes',
+                     'silhouette_attachments_sha256'}:
                 continue
             if k == 'models' and allow_reviewer_change:
                 src_models = state['identity'].get('models') or {}
@@ -186,6 +196,12 @@ class Production:
         if (not entry or entry.extra != self.geometry or state['best_reviewed'].get('silhouette') != entry.checkpoint_id
                 or state['checkpoint_hashes'].get(entry.checkpoint_id) != entry.sha256):
             raise ValueError('Seed checkpoint identity mismatch')
+        if diagnostic_checkpoint:
+            entry = manager.verify(diagnostic_checkpoint)
+            if (entry.stage != 'silhouette' or entry.kind != 'diagnostic' or entry.extra != self.geometry
+                    or entry.checkpoint_id == state.get('approved_checkpoint_id')
+                    or entry.checkpoint_id == state.get('silhouette_seed_checkpoint')):
+                raise ValueError('Explicit seed must be an archived diagnostic silhouette proposal')
         plan = source / 'handoffs' / 'plan.json'
         if state['plan_sha256'] != sha256_file(plan):
             raise ValueError('Seed plan hash mismatch')
@@ -195,6 +211,7 @@ class Production:
             raise ValueError('Seed copy hash mismatch')
         self.seed_checkpoint = self.manager.register(path, stage='silhouette', label='seed', kind='diagnostic',
                                                      extra=self.geometry).checkpoint_id
+        self.diagnostic_seed = bool(diagnostic_checkpoint)
         self.plan_path.parent.mkdir(exist_ok=True)
         copyfile(plan, self.plan_path)
         self.sessions.update(state.get('producer_sessions', []))
@@ -205,6 +222,7 @@ class Production:
             'previous_reviewer_model_id': prior_reviewer,
             'reviewer_model_id': self.roles.reviewer,
             'reviewer_changed': bool(allow_reviewer_change and prior_reviewer != self.roles.reviewer),
+            'diagnostic_proposal': self.diagnostic_seed,
         })
         accepted_reviewers = {self.roles.reviewer} | ({prior_reviewer} if allow_reviewer_change and prior_reviewer else set())
         handoff = {}
@@ -244,6 +262,7 @@ class Production:
             'resume_checkpoint_id': resume_id, 'approved_checkpoint_id': self.approved,
             'pending_review': self.pending, 'best_reviewed': pointers,
             'silhouette_seed_checkpoint': self.seed_checkpoint,
+            'diagnostic_silhouette_seed': self.diagnostic_seed,
             'checkpoint_hashes': {cid: self.manager.verify(cid).sha256 for cid in ids},
             'plan_sha256': sha256_file(self.plan_path) if self.plan_path.is_file() else None,
             'attempts': self.attempts, 'producer_sessions': sorted(self.sessions),
@@ -406,7 +425,7 @@ class Production:
             review_dir = d / ('resume_review_' + str(len(list(d.glob('resume_review_*'))) + 1))
             review = self.review_candidate(stage, plan, pending['renders'], review_dir, None, candidate)
             promotion = self.consider_pending_promotion(stage)
-            if review['passed'] and promotion['promoted']:
+            if review['passed'] and promotion['promoted'] and not pending.get('diagnostic_seed'):
                 self.pending = None
                 return checkpoint_id, review['score']
             old = self.manager.best_reviewed_entry(stage)
@@ -475,6 +494,9 @@ class Production:
             self.pending = {'stage': stage, 'index': index, 'checkpoint': candidate.checkpoint_id,
                             'renders': [r | {'sha256': sha256_file(Path(r['path']))} for r in renders],
                             'measurement': measurement}
+            diagnostic_baseline = seeded and self.diagnostic_seed and index == 0
+            if diagnostic_baseline:
+                self.pending['diagnostic_seed'] = True
             retained_n = self._last_retained_regions
             if segmented_repair:
                 self.pending['retained_regions'] = retained_n
@@ -497,11 +519,13 @@ class Production:
             else:
                 work_checkpoint_id, work_review = checkpoint_id, best
                 consecutive_unpromoted = 0
-            gate.observe_review(score=review['score'], passed=review['passed'], defects=review['defects'],
+            eligible_pass = review['passed'] and not diagnostic_baseline
+            gate.observe_review(score=review['score'], passed=eligible_pass, defects=review['defects'],
                                 accepted=(promotion['promoted'] or kept_working_base))
-            decision = gate.decide(passed=bool(promotion['promoted'] and review['passed']), defects=(work_review or review)['defects'])
+            decision = gate.decide(passed=bool(promotion['promoted'] and eligible_pass), defects=(work_review or review)['defects'])
             write_json_atomic(d / 'correction.json', gate.to_dict() | {
-                'promotion': promotion, 'retained_regions': retained_n, 'kept_working_base': kept_working_base})
+                'promotion': promotion, 'retained_regions': retained_n, 'kept_working_base': kept_working_base,
+                'diagnostic_baseline': diagnostic_baseline})
             print(f"{stage} {index}: {review['score']}/100 {review['verdict']}; {decision.action}", flush=True)
             self.persist()
             ex.load_checkpoint(work_checkpoint_id if decision.action == 'CORRECT' else checkpoint_id)
@@ -689,6 +713,19 @@ class Production:
         measurement = ex.measure()
         if missing := set(self.preserve_silhouette_meshes) - {m['name'] for m in measurement['audit']['meshes']}:
             raise Blocked('Protected silhouette meshes missing from the measured baseline: ' + ', '.join(sorted(missing)))
+        focus, attachment_context, closeups = 'proportions', '', []
+        api_regions = ('proportions', 'hair', 'clothing')
+        if self.attachment_guidance:
+            focus = self.attachment_guidance['focus']
+            pairs = self.attachment_guidance['pairs']
+            attachments = ex.measure_attachments(pairs)
+            write_json_atomic(sub / 'before' / 'attachments.json', attachments)
+            attachment_context = 'EVALUATED FIT IN DECLARED JOIN REGIONS\n' + attachment_prompt(attachments)
+            closeups.append(region_sheet(before, focus, sub / 'before' / 'focus.png'))
+            if focus in {'hair', 'ears'}:
+                api_regions = ('hair', 'clothing')
+            elif focus != 'proportions':
+                api_regions = ('clothing',)
         prompt = '\n\n'.join([
             'You are the sole designer and author for this integrated silhouette correction. Evaluate this one production '
             'hypothesis across the body, hair and fitted layers in the attached views. Resolve coupled shape deficits as one '
@@ -701,14 +738,17 @@ class Production:
             'APPROVED REFERENCES\n' + '\n'.join(self.lines) + '\nThe last two attachments are the current clay turnaround '
             'and a height-aligned contour overlap. Blue marks reference only, amber marks current only.',
             prompt_metrics(metrics),
-            'MEASURED WORLD INVENTORY\n' + regional_inventory(measurement, 'proportions'),
+            attachment_context,
+            'MEASURED WORLD INVENTORY\n' + regional_inventory(measurement, focus),
             'INDEPENDENT VISUAL FINDINGS\n' + json.dumps(defects),
             'PREVIOUS REVIEW EVIDENCE\n' + json.dumps(previous)[:3200],
             'AUTHORED GOAL AND PLAN EXCERPT\n' + self.goal[:1400] + '\n' + json.dumps(plan)[:2400],
-            'EXACT TOOLKIT SIGNATURES\n' + silhouette_api_signatures(('proportions', 'hair', 'clothing'), base_mesh=bool(self.base_source)),
+            'EXACT TOOLKIT SIGNATURES\n' + silhouette_api_signatures(api_regions, base_mesh=bool(self.base_source)),
             'BLENDER MESH API\nRead evaluated MeshVertex positions from vertex.co. For ShrinkwrapModifier use target, '
             'wrap_method, offset and vertex_group. Set local influence with source vertex-group weights. '
-            'Avoid wrap_target, factor and shrinkwrap_factor. The harness measures the evaluated result.',
+            'For a surface sample, use hit, location, normal, face_index = evaluated.closest_point_on_mesh(origin). '
+            'Set origin = evaluated.matrix_world.inverted() @ world_point, and transform the hit back to world space. '
+            'The harness measures the evaluated result.',
             'Return one fenced Python block applying the selected design to the active scene. Use the supplied bpy, bt, bmo, '
             'Vector, col_export and scene. Units are metres. -Y is front, +Z is up. Look up actual mesh objects and pass them '
             'to helpers by keyword. Check active shape keys before deforming a body. Direct edits to raw mesh vertices can '
@@ -717,7 +757,7 @@ class Production:
             'in COL_Export and preserve the connected anatomical source topology. The harness owns rendering, review and rollback.',
         ])
         try:
-            code = self.edit(ex, 'silhouette', prompt, self.files + [before_full, before_overlay], sub, checkpoint,
+            code = self.edit(ex, 'silhouette', prompt, self.files + closeups + [before_full, before_overlay], sub, checkpoint,
                              step='assembly', protect_body=False)
         except Blocked as exc:
             if 'bounded technical retries exhausted' not in str(exc):
@@ -728,6 +768,8 @@ class Production:
         proposal = ex.save_checkpoint(stage='silhouette', label='integrated_repair', kind='diagnostic').checkpoint_id
         after_measurement = ex.measure()
         write_json_atomic(sub / 'measurement.json', after_measurement | {'checkpoint': proposal})
+        if self.attachment_guidance:
+            write_json_atomic(sub / 'after' / 'attachments.json', ex.measure_attachments(self.attachment_guidance['pairs']))
         try:
             after = self.comparison_renders(ex, sub / 'after' / 'renders', after_measurement)
             if {r['view']: r['camera'] for r in before} != {r['view']: r['camera'] for r in after}:
