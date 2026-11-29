@@ -22,6 +22,8 @@ from .visual_qa import (
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ZELDA_REF_DIR = PROJECT_ROOT / "output" / "zelda_reference"
+# Recorded in 2c9f916:output/zelda_reference/inputs.sha256.
+ZELDA_REFERENCE_SHA256 = "00f0dadea0650f456e99db8a18eb8891119bca0fbad132d675fa4953dd32683e"
 
 
 class BenchmarkIsolationError(PermissionError):
@@ -100,7 +102,7 @@ def load_zelda_regression_snapshot(zelda_dir: Path | None = None) -> dict[str, A
         export_val = json.loads((root / "export_validation.json").read_text(encoding="utf-8"))
         preflight_meta = json.loads((root / "preflight.json").read_text(encoding="utf-8"))
         qa_report = (root / "QA_report.md").read_text(encoding="utf-8")
-        file_hashes = {name: hash_file_sha256(root / name) for name in required_files}
+        file_hashes = {name: hash_file_sha256(root / name) for name in text_files}
         source = "disk"
     else:
         # Read-only fallback to historical baseline commit 2c9f916 after f74d861 gitignored output/
@@ -120,15 +122,15 @@ def load_zelda_regression_snapshot(zelda_dir: Path | None = None) -> dict[str, A
             name: hashlib.sha256(str(hist_texts[name]).encode("utf-8")).hexdigest()
             for name in text_files
         }
-        for bname in binary_files:
-            file_hashes[bname] = hashlib.sha256(f"2c9f916:output/zelda_reference/{bname}".encode("utf-8")).hexdigest()
         source = "git_history_2c9f916"
 
-    ref_img = PROJECT_ROOT / "images.jpg"
-    if not ref_img.is_file():
-        ref_img = root.parent.parent / "images.jpg"
-    if ref_img.is_file():
-        file_hashes["images.jpg"] = hash_file_sha256(ref_img)
+    file_hashes.update({name: hash_file_sha256(root / name) for name in binary_files if (root / name).is_file()})
+    ref_img = None
+    for candidate in (PROJECT_ROOT / "images.jpg", root.parent.parent / "images.jpg"):
+        if candidate.is_file() and hash_file_sha256(candidate) == ZELDA_REFERENCE_SHA256:
+            ref_img = candidate
+            file_hashes["images.jpg"] = ZELDA_REFERENCE_SHA256
+            break
 
     return {
         "root": str(root),
@@ -138,7 +140,7 @@ def load_zelda_regression_snapshot(zelda_dir: Path | None = None) -> dict[str, A
         "export_validation": export_val,
         "preflight_meta": preflight_meta,
         "file_hashes": file_hashes,
-        "reference_image_path": str(ref_img) if ref_img.is_file() else None,
+        "reference_image_path": str(ref_img) if ref_img else None,
     }
 
 
@@ -267,7 +269,7 @@ def evaluate_zelda_regression_case(zelda_dir: Path | None = None) -> dict[str, A
         max_fragment_objects=60,
     )
 
-    # 2. Structured visual defects + verifiable evidence bound to real PNG & .blend hashes
+    # 2. Archived defect observations with file digests where artifact bytes are available.
     defects = build_zelda_regression_defects(root)
     fix_actions = plan_blender_fixes_for_defects(defects)
 
@@ -277,7 +279,7 @@ def evaluate_zelda_regression_case(zelda_dir: Path | None = None) -> dict[str, A
     observations = [
         ImageObservation(
             image_path=str(root / "comparison.png"),
-            image_sha256=snap["file_hashes"]["comparison.png"],
+            image_sha256=snap["file_hashes"].get("comparison.png", ""),
             view_angle="reference_matched",
             observations=[
                 "Reference match 7/10; upper sleeves overly bulky and shoulders/knees stiff.",
@@ -288,7 +290,7 @@ def evaluate_zelda_regression_case(zelda_dir: Path | None = None) -> dict[str, A
         ),
         ImageObservation(
             image_path=str(root / "detail.png"),
-            image_sha256=snap["file_hashes"]["detail.png"],
+            image_sha256=snap["file_hashes"].get("detail.png", ""),
             view_angle="face_closeup",
             observations=[
                 "Round doll-like eyes with heavy outlines and flat nose/cheek planes.",
@@ -300,7 +302,7 @@ def evaluate_zelda_regression_case(zelda_dir: Path | None = None) -> dict[str, A
         ),
         ImageObservation(
             image_path=str(root / "three_quarter.png"),
-            image_sha256=snap["file_hashes"]["three_quarter.png"],
+            image_sha256=snap["file_hashes"].get("three_quarter.png", ""),
             view_angle="three_quarter",
             observations=[
                 "Hair locks appear rope-like and uniform.",
@@ -328,7 +330,7 @@ def evaluate_zelda_regression_case(zelda_dir: Path | None = None) -> dict[str, A
         producer_context_id="zelda_reference_producer_gpt",
         reviewed_at="2026-11-24T23:18:00+09:00",
         target_asset_path=str(root / "zelda_reference.blend"),
-        target_asset_sha256=snap["file_hashes"]["zelda_reference.blend"],
+        target_asset_sha256=snap["file_hashes"].get("zelda_reference.blend", ""),
         profile_id=AssetQAProfileType.HUMANOID_CHARACTER,
         reference_mode="REFERENCE_GUIDED",
         image_observations=observations,
@@ -368,6 +370,6 @@ def evaluate_zelda_regression_case(zelda_dir: Path | None = None) -> dict[str, A
             },
             "visual_evidence": evidence.to_dict(),
             "expected_policy_digest": policy_digest,
-            "verify_files_on_disk": snap["source"] == "disk",
+            "verify_files_on_disk": True,
         },
     }

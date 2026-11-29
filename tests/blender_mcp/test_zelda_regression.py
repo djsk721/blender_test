@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
@@ -14,6 +15,7 @@ if str(PROJECT_ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 
 import benchmark_preflight as bp  # noqa: E402
+from blender_orchestration import regression_fixtures  # noqa: E402
 from blender_orchestration import (  # noqa: E402
     BenchmarkIsolationError,
     BenchmarkIsolationGuard,
@@ -132,6 +134,29 @@ class TestZeldaReferenceRegression(unittest.TestCase):
             # Explicit REGRESSION_REPLAY run is allowed to read Zelda baseline
             reg_guard = BenchmarkIsolationGuard(run_kind="REGRESSION_REPLAY", workspace_dir=ws_gpt, regression_dir=ZELDA_DIR)
             self.assertEqual(reg_guard.validate_read_path(ZELDA_DIR / "QA_report.md"), (ZELDA_DIR / "QA_report.md").resolve())
+
+    def test_04_historical_evidence_requires_original_reference_and_artifact_bytes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reference = root / "images.jpg"
+            archive = root / "output" / "zelda_reference"
+            reference.write_bytes(b"recorded reference fixture")
+            reference_hash = hash_file_sha256(reference)
+
+            with patch.object(regression_fixtures, "ZELDA_REFERENCE_SHA256", reference_hash):
+                case = evaluate_zelda_regression_case(archive)
+                self.assertEqual(case["snapshot"]["reference_image_path"], str(reference))
+                self.assertEqual(case["snapshot"]["file_hashes"]["images.jpg"], reference_hash)
+                self.assertNotIn("comparison.png", case["snapshot"]["file_hashes"])
+                self.assertNotIn("zelda_reference.blend", case["snapshot"]["file_hashes"])
+                check = verify_visual_review_evidence(case["review_evidence"], verify_files_on_disk=False)
+                self.assertFalse(check["valid"], check)
+                self.assertEqual(check["status_if_invalid"], "NOT_VERIFIED")
+
+                reference.write_bytes(b"unrelated substitute")
+                snapshot = load_zelda_regression_snapshot(archive)
+                self.assertIsNone(snapshot["reference_image_path"])
+                self.assertNotIn("images.jpg", snapshot["file_hashes"])
 
 
 if __name__ == "__main__":
