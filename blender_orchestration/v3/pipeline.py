@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
+import re
 from shutil import copyfile
 
 from ..autonomous_harness import _format_compact_scene_inventory
@@ -16,7 +17,7 @@ from .correction import CorrectionController
 from .geometry import BASE_BRIEF, BASE_BODY_EDIT, resolve_geometry
 from .provenance import ProvenanceLedger, sha256_text
 from .reviewer import IndependentReviewer, _extract_json, verify_render_evidence
-from .regional_review import region_sheet, review_region
+from .regional_review import REGIONS, region_sheet, review_region
 from .reviewer import compose_sheet
 from .script_validator import extract_python_block
 from .status import StageLedger, StageStatus
@@ -33,6 +34,23 @@ SKILLS = {
     'final': ['rendering', 'export-pipeline', 'qa-review'],
 }
 MAX_TECHNICAL_ATTEMPTS = 4
+SILHOUETTE_REPAIR_GUIDANCE = {
+    'proportions': ('Adjust the connected base and its fitted companions coherently. Use world measurements and reference '
+                    'ratios to select signed deltas for bmo.reproportion_character_assembly where suitable. Preserve '
+                    'ground contact, joint placement and garment fit. Keep component construction outside this pass.'),
+    'collar': ('Fit the referenced neckline to the measured neck and shoulder contours. Keep clearance around the chin '
+               'and remove intersecting or detached shells. Preserve the base body.'),
+    'ears': ('Match the ear outline, placement and projection visible in the reference using the existing attachment '
+             'to the head. Preserve every other part of the base body and avoid duplicate ear shells.'),
+    'boots': ('Fit the visible footwear envelope around measured feet and ankles. Derive the shaft or collar height, '
+              'toe, heel, sole and any fastening from the reference. Preserve trouser overlap and the base body.'),
+    'sleeves': ('Trace the existing shoulder, elbow and wrist to match sleeve coverage and transitions in the reference. '
+                'Keep connected shell fit and any visible cuff or roll profile. Preserve the base body.'),
+    'waist': ('Fit only the reference garment layers and transitions implicated by the findings. Derive hem, sash or '
+              'other waist features from the reference. Use arm-excluded torso fit and preserve the base body.'),
+    'hair': ('Match the visible scalp coverage and front, side and rear volumes. Derive length, mass and layered '
+             'details from the reference. Use the measured cranium and preserve the base body.'),
+}
 
 
 class Blocked(RuntimeError):
@@ -42,7 +60,7 @@ class Blocked(RuntimeError):
 class Production:
     def __init__(self, *, run, root, goal, manifest, roles, mode, invoke, budget,
                  timeout, samples, resume=None, asset='Character', port=None, geometry_strategy='FROM_SCRATCH',
-                 base_mesh_manifest=None, base_mesh_name=None):
+                 base_mesh_manifest=None, base_mesh_name=None, silhouette_repair_region=None):
         self.run, self.root, self.goal, self.roles = run, root, goal, roles
         if not goal.strip():
             raise ValueError('Empty production goal')
@@ -52,10 +70,15 @@ class Production:
         self.base_source = self.geometry.get('base_mesh')
         self.base_context = ''
         self.target_height = None
+        if silhouette_repair_region is not None and silhouette_repair_region not in REGIONS:
+            raise ValueError(f'Unknown silhouette repair region: {silhouette_repair_region}')
+        self.silhouette_repair_region = silhouette_repair_region
         self.identity = {'goal_sha256': sha256_text(goal), 'models': roles.to_dict(),
                          'references': manifest.to_dict(), 'animation_mode': mode, 'asset': asset,
                          **self.geometry, 'reference_mode': 'REFERENCE_GUIDED',
                          'correction_budget': budget, 'blender_port': port}
+        if silhouette_repair_region is not None:
+            self.identity['silhouette_repair_region'] = silhouette_repair_region
         if resume is None and run.exists() and any(run.iterdir()):
             raise ValueError('Fresh production requires an empty run directory')
         self.manager = CheckpointManager(run)
@@ -123,7 +146,7 @@ class Production:
             raise ValueError('Seed must be a blocked or interrupted run at silhouette')
         prior_reviewer = (state['identity'].get('models') or {}).get('reviewer')
         for k, v in self.identity.items():
-            if k in {'blender_port', 'correction_budget'}:
+            if k in {'blender_port', 'correction_budget', 'silhouette_repair_region'}:
                 continue
             if k == 'models' and allow_reviewer_change:
                 src_models = state['identity'].get('models') or {}
@@ -476,9 +499,7 @@ class Production:
                 'no visible neck', 'turtleneck', 'wing-like flap', 'wing tab', 'bolero'))
             if key == 'waist' and has_collar:
                 batches['collar'].append(defect)
-            has_ear = (any(w in cue for w in ('hylian ear', 'ear_silhouette', 'ear silhouette', 'missing-hylian-ears',
-                                             'missing-ear', 'undersized-hylian-ears', 'undersized_tucked_hylian_ears', 'pointed ear'))
-                       or (region == 'head' and 'ear' in cue))
+            has_ear = re.search(r'(?<![a-z])ears?(?![a-z])', cue) is not None
             has_hair = any(w in cue for w in ('hair', 'braid', 'lock', 'bang', 'scalp', 'crown', 'bun', 'occiput'))
             if not key:
                 if has_collar and region not in {'proportions', 'proportion', 'scale'}:
@@ -514,6 +535,9 @@ class Production:
                 batches['ears'].append(defect)
             if key:
                 batches[key].append(defect)
+        if self.silhouette_repair_region is not None:
+            region = self.silhouette_repair_region
+            batches = {region: batches[region]}
         if not any(batches.values()):
             raise Blocked('No actionable major silhouette defect for targeted repair')
         code = None
@@ -530,24 +554,9 @@ class Production:
             before_crop = region_sheet(current, region, sub / 'before_region.png')
             before_full = compose_sheet([(p['view'], Path(p['path'])) for p in current], sub / 'before_full.png', tile=320)
             prompt = silhouette_step_order(step, self.goal, plan, inventory, self.lines, base_mesh=bool(self.base_source), repair=True)
-            scope_note = (
-                'ONLY call bmo.reproportion_character_assembly(body, companions, ...) to rescale SM_BaseBody and fitted meshes coherently using direct signed metre delta kwargs (shoulder_width_delta_m positive to widen shoulders, hip_width_delta_m negative only if hips are wider than shoulders — otherwise target balanced feminine hip/thigh curvature without over-slimming thighs into narrow tubular shapes with a wide inner-thigh gap, bust_depth_m <= 0.0 unless chest is visibly flat in side view, waist_cinch_m=0.018..0.028 for a clean underbust-to-waist corset break, lumbar_depth_m, glute_depth_m — NEVER pass target widths in metres like 0.33 into fractional shoulder_width/hip_width!) while keeping target_heads_tall on target (~6.7-6.9 heads tall, matching the reference turnout rather than elongating past 7.1) and preserving the A-pose and alignment. Do NOT rebuild or modify collars, sleeves, belts, boots, garments, or hair in this pass. '
-                if region == 'proportions' else
-                'Remove or replace oversized SM_Collar_* meshes and protruding upper-chest tabs (SM_Top_Bolero, SM_Top_Straps), build a fitted neck-base collar directly via bmo.create_fitted_collar(body, ..., clearance_m=0.004, top_flare_m=0.001, height_m=0.042..0.050, chin_clearance_m=0.025) WITHOUT adding wide manual outer collar rings past the neck, and do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
-                if region == 'collar' else
-                'Reshape existing SM_BaseBody ears directly via bmo.reshape_base_body_ears(body, ...) and delete any separate duplicate SM_Ear_* shells so ears are never doubled or forked. Do NOT modify the rest of SM_BaseBody, pose, hair, or clothing. '
-                if region == 'ears' else
-                'Remove obsolete SM_Boot_* and overlapping lower-leg cuff shells (SM_Bottom_TrouserCuffs, SM_Bottom_TrouserCuff_*, etc.) first and NEVER create separate manual torus/donut cuff rings on top of bmo.create_fitted_boots; check Existing mesh bounds strictly for SM_Bottom_Trousers bbox_min[2] (NEVER SM_Bottom_Peplum!) and call bmo.create_fitted_boots(body, ..., shaft_top_z >= max(knee_z + 0.015, trouser_min_z + 0.025), integrated_cuff=True, cuff_height=0.048..0.060, cuff_flare=0.014..0.019, cuff_front_dip_m=0.015..0.020, heel_height=0.028..0.035, ankle_strap=True) directly WITHOUT post-hoc vertex-pinching loops that distort toes or soles. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
-                if region == 'boots' else
-                'Remove any detached floating wrist rings (SM_Acc_CuffTrim_*) and rebuild continuous two-stage sleeve shells via bmo.extract_sleeve_from_arm(...) without shoulder or elbow gaps: use a slim upper sleeve (start_frac=0.0, end_frac=0.52, surface_offset_m=0.006..0.008, rim_flare=0.010..0.014, cuff_angle_m=0.025..0.038) and an open gently-flaring lower forearm sleeve (start_frac=0.45, end_frac=0.94, surface_offset_m=0.005..0.007, cuff_flare=0.012..0.018, cuff_angle_m=0.015..0.025, bell_cinch_frac=0.0, end_taper=0.0) so it flares gracefully over the wrist without ballooning. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
-                if region == 'sleeves' else
-                'Preserve existing clean SM_Collar_Standing and SM_Top_Corset meshes when already present (do NOT delete or cut seams into them); remove only obsolete protruding or segmented panels (SM_Bottom_SkirtPanels*, SM_Bottom_SkirtTrim*, SM_Top_Bolero, SM_Top_ChestBand), rebuild SM_Top_Corset ONLY if missing or clearly broken via bmo.extract_garment_from_body(body, "SM_Top_Corset", z_min=waist_z-0.02, z_max=shoulder_z+0.03, ...), ensure a flush standing collar via bmo.create_fitted_collar(body, ..., clearance_m=0.004, height_m=0.042..0.050, chin_clearance_m=0.025) if missing, and rebuild ONE short tailored upper-hip peplum via bmo.create_flared_skirt_from_waist(body, ..., hem_z=waist_z-0.11..0.14, top_clearance=0.003, flare_radius_add=0.005..0.009, front_split_deg=12.0..16.0, hem_point_m=0.014, thickness_m=0.0025) (tucked cleanly beneath the belt, never swallowing it), ONE snug diagonal belt/sash via bmo.create_fitted_waist_belt(body, ..., belt_height=0.080..0.095, clearance_m=0.005..0.007, thickness_m=0.004..0.005, diagonal_tilt_m=<positive raises character-left/viewer-right and lowers character-right/viewer-left; negative reverses — match the reference>, add_buckle=False unless the reference shows a central buckle), and ONE flush hip pouch via bmo.create_fitted_hip_pouch — NEVER use manual body.ray_cast loops that hit the A-pose arms. Do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass; body proportion/profile changes happen only in the proportions pass). '
-                if region == 'waist' else
-                'Rebuild a plush rounded scalp dome via bmo.create_fitted_hair_cap(body, "SM_Hair_Cap", crown_loft_m=0.022, side_loft_m=0.015, back_loft_m=0.020), build back hair with full curved side-view volume and layered locks via bmo.create_draped_back_hair_sheet(body, ..., width_m=0.34..0.38, tip_z=<world_z_near_waist>, tip_width_m=0.10..0.14, nape_hug_m=0.008, lower_swell_m=0.026..0.036, layered_locks=5, thickness_m=0.062..0.076) (pass a world-space Z coordinate near the waist for tip_z, NEVER length in metres, and do NOT crush or scale +Y inward afterward!), build any braided crown via bmo.create_fitted_crown_braid(body, ..., radius=0.018..0.022, arch_height_m=0.020, clearance_m=0.003) AFTER create_fitted_hair_cap so it sits proud on top of the cap, and build slender tapered cheek-framing SM_Hair_SideLock_L/R ribbons (widths ~ 0.015..0.004, thicknesses ~ 0.009..0.003) forward of the ears/cheeks past the jawline via bt.sculpt_tapered_ribbon(..., up_hint=(0.0, -1.0, 0.0)). Remove obsolete overlapping pieces and do NOT modify SM_BaseBody vertices or transforms (SM_BaseBody is locked in this pass). '
-            )
             prompt += (f'\nSole target: {region}. Correction strategy: {decision.strategy.value}. '
                        'The two last images show the current crop and current full turnaround. Inspect them before selecting any dimensions. '
-                       + scope_note +
+                       + SILHOUETTE_REPAIR_GUIDANCE[region] + ' ' +
                        'Return the smallest complete edit. Use the supplied helpers, not invented BMesh or VertexGroup APIs.')
             prompt += '\nIndependently verified defects to correct without regressing other parts:\n' + json.dumps(defects[:4])[:5200]
             prior = sorted(directory.parent.glob(f'*/{region}/regional_qa/review.json'))

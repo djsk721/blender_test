@@ -61,11 +61,11 @@ def review_region(prod, directory, region, defects, current, candidate, current_
               'Attachment order: current crop, proposed crop, current full turnaround, proposed full turnaround, then all references. '
               'Retain only a measurable improvement in reference shape and fit without losing resolved contours anywhere. '
               'Reject as REGRESSED if the proposal introduces bulky/oversized volumes, detached gaps, unreferenced lumps, or crude primitives, even if one prior defect improved. '
-              + ('Distinguish knee cuffs from lower rings and verify continuous shafts and fully enclosed toes in side and three-quarter views. '
+              + ('Compare actual footwear height, cuff or collar, shaft shape, heel and toe envelope in side and three-quarter views. '
                  if region == 'boots' else
                  'Verify overall head-to-body ratio, leg-to-torso length balance, and aligned costume/hair fit after proportion adjustment. '
                  if region == 'proportions' else
-                 'Verify clean separation between the jawline/chin and standing collar, an unobstructed slender neck, and flush shoulder/upper-chest neckline fit with no chin overlap or floating chest tabs. '
+                 'Compare the visible neckline and neck silhouette to the reference and verify coherent clearance from the head and chest. '
                  if region == 'collar' else
                  'Verify ear size, projection past the hair silhouette, angle, and clean attachment to the head in front, three-quarter, and rear views. '
                  if region == 'ears' else '') +

@@ -23,9 +23,9 @@ def resolve_geometry(strategy, manifest=None, name=None):
 BASE_BRIEF = """
 The selected base is a generic starting structure, not the character. Match reference landmarks
 (crown/chin, shoulders, chest/waist/hips, elbows/wrists, knees/ankles, feet and weight distribution).
-Build a coherent stylized female silhouette and preserve joint loops and connected surfaces.
-Fit costume to the modified body; use the references for face, pointed ears, scalp/hair/ braid,
-garment construction and accessories, not the generic source anatomy. Check -Y front and Z up.
+Build a coherent reference-derived silhouette and preserve joint loops and connected surfaces.
+Keep the target's face, ear shape, hair, garment construction and accessories grounded in the
+references. Fit clothing to the modified body. Check -Y front and Z up.
 Preserve the continuous body named SM_BaseBody across stages. Its head is part of the same mesh:
 do not add a second SM_Head or detach the head to satisfy the generic naming instructions.
 Never include SM_BaseBody in deletion, rebuild, or join lists; Blender invalidates references on deletion.
@@ -52,9 +52,11 @@ so the body is clothed and the four renders read as the target, not a bare gener
 BASE_BODY_EDIT = """
 Call `loaded = load_approved_body()` once. `body = loaded['object']` is already linked and grounded.
 Read `loaded['landmarks']['landmarks']` and apply your reference-derived changes to the body now.
+Use the supplied mesh helpers directly and preserve the loaded topology and modifier stack in this substep.
 Use bmo.apply_semantic_stylization(body, controls, strict=True); exact keys include head_scale,
 shoulder_width, waist_taper, hip_width, torso_length, limb_slenderness, jaw_width, ear_pointedness,
 neck_length. Values are signed fractions near zero (ear_pointedness is 0..1). No ad-hoc piecewise
-warps or whole-object scaling. Companion eye names are in loaded['companion_eyes']; preserve them
-and verify they remain near the sockets. Do not add anything unrelated in this substep.
+warps or whole-object scaling. Companion eye names are in loaded['companion_eyes']. Resolve names to
+Blender objects before passing target_objects to bmo.reproportion_character_assembly. Verify the eyes
+remain near the sockets. Do not add anything unrelated in this substep.
 """

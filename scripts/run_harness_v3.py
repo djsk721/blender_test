@@ -19,6 +19,7 @@ from blender_orchestration.v3.geometry import STRATEGIES
 from blender_orchestration.v3.pipeline import Production
 from blender_orchestration.v3.provenance import (DEFAULT_REVIEWER_MODEL_ID, REQUIRED_PRODUCER_MODEL_ID,
                                                   is_agy_model, validate_model_roles)
+from blender_orchestration.v3.regional_review import REGIONS
 from run_autonomous_harness import verify_registered_models
 
 
@@ -37,6 +38,8 @@ def main():
                         help='Registered non-Qwen vision model; defaults to BLENDER_V3_REVIEWER_MODEL_ID or %(default)s')
     parser.add_argument('--blender-port', type=int, required=True)
     parser.add_argument('--max-stage-corrections', type=int, choices=range(7), default=3)
+    parser.add_argument('--silhouette-repair-region', choices=REGIONS,
+                        help='Restrict segmented silhouette repairs to one region for a controlled comparison')
     parser.add_argument('--stage-timeout', type=int, default=240)
     parser.add_argument('--samples', type=int, choices=range(1, 33), default=8, metavar='1..32')
     default_dev = os.environ.get('BLENDER_RENDER_DEVICE', 'GPU').strip().upper()
@@ -74,7 +77,8 @@ def main():
                                 mode=args.animation_mode, invoke=invoke_isolated, budget=args.max_stage_corrections,
                                 timeout=args.stage_timeout, samples=args.samples, resume=args.resume_checkpoint,
                                 asset=args.asset_name, port=args.blender_port, geometry_strategy=args.geometry_strategy,
-                                 base_mesh_manifest=args.base_mesh_manifest, base_mesh_name=args.base_mesh_name)
+                                base_mesh_manifest=args.base_mesh_manifest, base_mesh_name=args.base_mesh_name,
+                                silhouette_repair_region=args.silhouette_repair_region)
         if args.silhouette_seed_run:
             production.import_silhouette_seed(
                 args.silhouette_seed_run.resolve(),

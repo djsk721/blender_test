@@ -229,6 +229,9 @@ def test_repair_seeded_silhouette_keyword_routing(tmp_path):
 
     def fake_edit(ex, stage, prompt, files, sub, checkpoint, step=None, protect_body=None):
         seen_regions.append((sub.name, protect_body))
+        if sub.name == 'boots':
+            assert 'Derive the shaft or collar height' in prompt
+            assert 'knee_z + 0.015' not in prompt
         raise __import__('blender_orchestration.v3.pipeline', fromlist=['Blocked']).Blocked('bounded technical retries exhausted: simulated')
 
     prod.edit = fake_edit
@@ -245,6 +248,13 @@ def test_repair_seeded_silhouette_keyword_routing(tmp_path):
     d.mkdir()
     prod.repair_seeded_silhouette(FakeEx(), {'target_proportions': {'height_m': 1.7}}, d, 'ckpt_001', Mock(strategy=Mock(value='REMODEL')), best, [])
     assert seen_regions == [('proportions', False), ('ears', False), ('boots', True), ('sleeves', True), ('waist', True), ('hair', True)]
+    seen_regions.clear()
+    prod.silhouette_repair_region = 'boots'
+    restricted = tmp_path / 'restricted' / 'cand_01'
+    restricted.mkdir(parents=True)
+    prod.repair_seeded_silhouette(FakeEx(), {'target_proportions': {'height_m': 1.7}}, restricted, 'ckpt_001',
+                                 Mock(strategy=Mock(value='REMODEL')), best, [])
+    assert seen_regions == [('boots', True)]
     for reg_name in ('proportions', 'ears', 'collar'):
         reg_sheet = region_sheet(
             [{'view': v, 'path': str(d / 'before' / f'{v}.png'), 'resolution': [120, 150],
