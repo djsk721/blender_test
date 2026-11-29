@@ -47,3 +47,5 @@ Every cold review failed the silhouette gate. Medium assigned the unchanged `v32
 - **Bottleneck.** The strongest observed production issue is the combination of proportions and garment volumes across the whole character. Reviewer calibration independently limits interpretation of small score changes. These runs share the same producer and base mesh strategy, so they cannot establish either an intrinsic model ceiling or a base-mesh ceiling.
 
 The generic harness can use a single-variable experiment on an original humanoid fixture to isolate assembly fit. Hold the base, model IDs, render settings, views, and rubric fixed. Compare repeated reviews of the same render sheets before evaluating interventions. Use a single assembly change per paired comparison and preserve measurements and critical defect counts alongside the whole-character score.
+
+An independent GPT review of the pending checkpoint and the historical comparison set is recorded in the [V3.3 GPT review](harness-v3.3-gpt-review.md).

@@ -5,11 +5,11 @@ import subprocess
 from unittest.mock import Mock
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from blender_orchestration.reference_manifest import build_manifest_with_primary, ReferenceManifestError
 from blender_orchestration.v3.agents import detect_gemini_quota_error, invoke_isolated, verify_agy_models
-from blender_orchestration.v3.checkpoints import CheckpointManager, validate_state_against_registry
+from blender_orchestration.v3.checkpoints import CheckpointManager, sha256_file, validate_state_against_registry
 from blender_orchestration.v3.correction import CorrectionController
 from blender_orchestration.v3.executor import BlenderExecutor
 from blender_orchestration.v3.pipeline import Production
@@ -17,6 +17,7 @@ from blender_orchestration.v3.provenance import (DEFAULT_REVIEWER_MODEL_ID, REQU
     ProvenanceLedger, RoleViolationError, is_agy_model, validate_model_roles)
 from blender_orchestration.v3.reviewer import IndependentReviewer, parse_review
 from blender_orchestration.v3.status import StageLedger, StageLedgerError, StageStatus
+from scripts.review_harness_v3_checkpoints import archived_candidate
 
 
 def roles():
@@ -95,6 +96,58 @@ def test_checkpoint_preservation_and_interrupted_state(tmp_path):
     assert restored.best_reviewed_entry('face') == best
     Path(best.path).write_bytes(b'changed')
     assert validate_state_against_registry(state, restored)
+
+
+def test_state_validation_checks_seed_and_recorded_digests(tmp_path):
+    manager = CheckpointManager(tmp_path)
+    seed = manager.new_path('silhouette', 'seed')
+    seed.write_bytes(b'BLENDER' + b'x' * 2000)
+    entry = manager.register(seed, stage='silhouette', label='seed', kind='diagnostic')
+    state = {'silhouette_seed_checkpoint': entry.checkpoint_id,
+             'checkpoint_hashes': {entry.checkpoint_id: entry.sha256}, 'best_reviewed': {}}
+    assert not validate_state_against_registry(state, manager)
+    assert validate_state_against_registry(state | {'pending_review': {}}, manager)
+    assert validate_state_against_registry(state | {'checkpoint_hashes': {}}, manager)
+    seed.write_bytes(b'altered checkpoint')
+    assert any('checkpoint hash mismatch' in problem for problem in validate_state_against_registry(state, manager))
+
+
+def test_archived_pending_candidate_preserves_source_and_rejects_changed_render(tmp_path):
+    reference = tmp_path / 'reference.png'
+    Image.new('RGB', (12, 12)).save(reference)
+    production = Production(run=tmp_path / 'run', root=tmp_path, goal='A generic test object',
+                            manifest=build_manifest_with_primary(tmp_path, reference.name), roles=roles(),
+                            mode='static', invoke=Mock(), budget=1, timeout=10, samples=1)
+    production.plan_path.parent.mkdir()
+    production.plan_path.write_text('{}')
+    checkpoint = production.manager.new_path('silhouette', 'candidate_00')
+    checkpoint.write_bytes(b'BLENDER' + b'x' * 2000)
+    entry = production.manager.register(checkpoint, stage='silhouette', label='candidate_00', extra=production.geometry)
+    directory = production.run / 'candidates' / 'silhouette' / '00'
+    (directory / 'renders').mkdir(parents=True)
+    renders = []
+    for view in ('front', 'three_quarter', 'side', 'rear'):
+        image = Image.new('RGB', (480, 600), 'white')
+        ImageDraw.Draw(image).rectangle((100, 80, 380, 520), fill='black')
+        path = directory / 'renders' / f'{view}.png'
+        image.save(path)
+        renders.append({'path': str(path), 'sha256': sha256_file(path), 'view': view, 'mode': 'clay',
+                        'resolution': [480, 600], 'framing': {'valid': True}})
+    production.pending = {'stage': 'silhouette', 'index': 0, 'checkpoint': entry.checkpoint_id, 'renders': renders}
+    production.persist()
+    production.provenance.log_path.touch()
+    (directory / 'review.json').write_text(json.dumps({
+        'phase': 'silhouette', 'verdict': 'NOT_VERIFIED', 'reviewer_model_id': roles().reviewer,
+        'renders': renders, 'evidence': [],
+    }))
+    original_state = production.state_path.read_bytes()
+    reviewer = 'openai/gpt-6.2-sol'
+    archive, *_ = archived_candidate(production.run, entry.checkpoint_id, reviewer)
+    assert archive['pending_in_source'] and archive['old_reviewer_model_id'] == roles().reviewer
+    assert production.state_path.read_bytes() == original_state
+    Path(renders[0]['path']).write_bytes(b'changed')
+    with pytest.raises(ValueError, match='Render hash mismatch'):
+        archived_candidate(production.run, entry.checkpoint_id, reviewer)
 
 
 def test_full_reference_delivery_and_reviewer_isolation(tmp_path):

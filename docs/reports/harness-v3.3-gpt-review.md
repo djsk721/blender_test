@@ -1,0 +1,39 @@
+# V3.3 independent GPT silhouette review
+
+## Archived review and model change
+
+On 2026-11-29 KST, the checkout was at `0990adf` and no process was producing `v32-r10` or `v33-r4`. The `v33-r4` state still identified `ckpt_027` as its pending silhouette review. Its SHA-256 was `a57fb32aa9c6d2f55eac507887a63f2156b142add5d4722c7f1be9a417defa05`. The state, registry, four pending PNGs, approved reference originals and archived copies, goal, and plan all verified. All 29 saved `v33-r4` producer records matched their OpenCode prompt, response, session, and script digests. All 29 execution authorization records matched the corresponding Qwen scripts. [Gemini run state](../../output/zelda-v33-r4-gemini-high-gpu-20261127-214515/production_state.json)
+
+The audit used `openai/gpt-6.2-sol` through fresh, isolated OpenCode CLI sessions. The generic vision preflight correctly identified the two test shapes and their positions. The comparison reviewed `ckpt_027` first, followed by six archived candidates. All seven sessions were distinct and used the same silhouette prompt digest, four approved reference JPG digests, four ordered 480 × 600 clay views, and the existing 75-point gate. Historical review records bind the raw PNG digests but omit the contemporaneous framing metadata, which is available for the pending candidate. The compared images are the archived renders, so separate render execution and noise can vary. [Vision preflight](../../output/v33-gpt-review-preflight/vision.json) · [Comparison manifest](../../output/zelda-v33-gpt-cold-review-20261129/comparison.json)
+
+The audit uses a separate output directory for requests, raw responses, and review evidence. Its records identify both reviewer IDs and the source registry, state, and provenance digests. The archived Gemini run and its pending-review pointer remain intact. The comparison is diagnostic evidence and has no authority to advance a production gate. The V3 production resume path still requires the original reviewer identity. [Archive review command](../../scripts/review_harness_v3_checkpoints.py)
+
+## Results
+
+| Archive | Checkpoint | Earlier in-run Gemini score | Cold GPT score | GPT critical defects |
+| --- | --- | ---: | ---: | ---: |
+| v33-r4 candidate 04 | `ckpt_027` | Unscored | 64 | 0 |
+| v33-r4 candidate 00 | `ckpt_002` | 54 | 66 | 0 |
+| v33-r2 candidate 04 | `ckpt_031` | 73 | 67 | 0 |
+| v32-r5 candidate 03 | `ckpt_021` | 64 | 64 | 0 |
+| v32-r9 candidate 03 | `ckpt_019` | 64 | 70 | 0 |
+| v32-r9 candidate 04 | `ckpt_025` | 65 | 67 | 0 |
+| v33-r3 candidate 04 | `ckpt_025` | 60 | 62 | 0 |
+
+Every initial GPT review failed the silhouette gate. GPT found major issues involving proportions, torso, and legs in all seven reviews. It also reported sleeve and arm issues in six, and repeatedly identified rear hair volume as a silhouette problem. The two `v33-r4` candidates had the same measured whole-body ratio of 7.20 heads and 21 meshes. The retained waist change in `ckpt_027` accounts for a visible regional difference, while its 64-point whole-view score is two points below the same-run baseline. [Pending-candidate GPT review](../../output/zelda-v33-gpt-cold-review-20261129/01/review.json) · [Baseline GPT review](../../output/zelda-v33-gpt-cold-review-20261129/02/review.json)
+
+The `v33-r4` baseline was seeded from `v33-r2/ckpt_031`. Its six recorded measurement groups are identical to the seed candidate's. The corresponding render pairs differ by less than 0.006 mean RGB levels on a 0–255 scale. GPT gave these nearly identical inputs 66 and 67. The much larger discrepancies involving earlier Gemini results combine reviewer, protocol, and run differences. Together, the evidence supports a persistent visible issue in whole-character proportions and garment fit. The current samples cannot isolate reference interpretation, base-mesh limits, or Qwen capability because the producer and base-mesh strategy were shared. The silhouette views do not establish detailed facial likeness.
+
+The two repeat reviews used identical prompt and attachment digests and new GPT sessions. The pending `ckpt_027` scored **64 then 68**. The best initial candidate, `v32-r9/ckpt_019`, scored **70 then 69** and remains the best-scoring diagnostic in the set. All four results recorded zero critical defects and failed the 75-point gate. The observed four-point spread for a fixed candidate shows why small score changes need corroborating evidence from the renders. [Repeat comparison](../../output/zelda-v33-gpt-cold-review-repeat-20261129/comparison.json)
+
+## Reliability
+
+- The previous sandbox suite reported 127 passes, 15 failures, and one skip. `uvx` logs show write-denied cache lock creation, and Xvfb logs show listener bind failures. With host access, all five failures outside the lifecycle and historical-reference groups cleared. The host non-lifecycle suite reported 131 passes, one failure, and one skip. [Host results](../../output/v33-gpt-reliability-20261129/host-suite.log)
+- Eight lifecycle cases passed in a private Blender runtime, covering process reuse, idle stop, external-process protection, wrapper recovery, and backup restoration. The opt-in V3 live MCP test also passed with a generic fixture on a separate port. [Lifecycle results](../../output/v33-gpt-reliability-20261129/lifecycle.log)
+- The two OpenCode reload cases passed against a private loopback server after correcting test-server authentication, the isolated Blender add-on settings, and explicit OpenCode config loading. The shared OpenCode service was outside those runs. The host retests cleared all 14 runtime failures across the separate invocations. [Crash and reload case](../../output/v33-gpt-reliability-20261129/reload-retry-suite.xml) · [Startup and discovery case](../../output/v33-gpt-reliability-20261129/reload-config-suite.xml)
+- The historical fixture still expects `images.jpg` with the SHA-256 recorded in `2c9f916:output/zelda_reference/inputs.sha256`. The expected original is absent on disk and was never tracked at that path. The historical test failure and evidence requirement are preserved. [Original baseline audit](../harness-v3-root-cause-analysis.md)
+- Resume validation now checks the seed checkpoint and every digest recorded in production state. A regression test proves that a changed seed is rejected. A second test proves that the archived pending-review path leaves fixture state intact and rejects a changed stored render. Focused suites passed 61 tests with the live check opt-in skipped in that invocation.
+
+## Production status
+
+The inspected artifacts remain diagnostics. The silhouette gate is 75, modeling 80, materials 86, rigging and animation 65, and final release 85. No candidate in this audit earned silhouette approval. The latest checkpoint, reviewer migration evidence, and test logs are available independently of asset production.

@@ -197,22 +197,22 @@ class CheckpointManager:
 def validate_state_against_registry(state: dict[str, Any], manager: CheckpointManager) -> list[str]:
     """Every checkpoint referenced by production state must exist with a matching hash."""
     problems: list[str] = []
-    refs: list[tuple[str, str]] = []
-    for field in ("resume_checkpoint_id", "approved_checkpoint_id"):
-        if state.get(field):
-            refs.append((field, state[field]))
+    recorded_hashes = state.get("checkpoint_hashes") or {}
+    refs = {cid: "checkpoint_hashes" for cid in recorded_hashes}
+    for field in ("resume_checkpoint_id", "approved_checkpoint_id", "silhouette_seed_checkpoint"):
+        if cid := state.get(field):
+            refs[cid] = field
     pending = state.get('pending_review')
-    if pending and pending.get('checkpoint') != state.get('resume_checkpoint_id'):
+    if pending is not None and (not pending.get('checkpoint') or pending['checkpoint'] != state.get('resume_checkpoint_id')):
         problems.append('Pending review and resume point identify different checkpoints')
     for scope, cid in (state.get("best_reviewed") or {}).items():
-        refs.append((f"best_reviewed[{scope}]", cid))
-    for label, cid in refs:
+        refs[cid] = f"best_reviewed[{scope}]"
+    for cid, label in refs.items():
         try:
             entry = manager.verify(cid)
         except CheckpointError as exc:
             problems.append(f"{label}: {exc}")
             continue
-        recorded = (state.get("checkpoint_hashes") or {}).get(cid)
-        if recorded != entry.sha256:
+        if recorded_hashes.get(cid) != entry.sha256:
             problems.append(f"{label}: state hash is missing or differs from registry")
     return problems
