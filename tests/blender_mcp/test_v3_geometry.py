@@ -651,6 +651,8 @@ print('__ORCH_JSON__:' + json.dumps({
         assert sculpt['inactive_motion_x'] == pytest.approx(.03 * math.exp(-(.025 / .1) ** 2), abs=1e-6)
         assert sculpt['keyed_report']['vertices_moved'] == sculpt['companion_report']['vertices_moved'] == 1
         join = ex.util(ex._scene_expr() + '''
+from mathutils.kdtree import KDTree
+
 def surface(name, quads):
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata([point for quad in quads for point in quad], [],
@@ -685,14 +687,21 @@ bm.verts.index_update()
 indices_after = [v.index for v in vertices]
 validity = [v.is_valid for v in vertices]
 bm.free()
+tree = KDTree(2)
+tree.insert(Vector((0, 0, 0)), 0)
+tree.insert(Vector((1, 0, 0)), 1)
+tree.balance()
+neighbors = [i for co, i, distance in tree.find_n(Vector((.9, 0, 0)), 2)]
 print('__ORCH_JSON__:' + json.dumps({'report': bc.attachment_report(scene, [pair])[0],
     'shrinkwrap_rna': list(props), 'indices_before': indices_before,
-    'indices_after': indices_after, 'validity': validity}))
+    'indices_after': indices_after, 'validity': validity, 'neighbors': neighbors,
+    'mesh_vertices': len(patch.data.vertices), 'key_points': len(pose.data)}))
 ''', label='attachment_and_rna_fixture')
         assert {'target', 'wrap_method', 'offset', 'vertex_group'} <= set(join['shrinkwrap_rna'])
         assert not {'wrap_target', 'factor', 'shrinkwrap_factor'} & set(join['shrinkwrap_rna'])
         assert join['indices_before'] == [-1, -1] and join['indices_after'] == [0, 1]
         assert join['validity'] == [True, True]
+        assert join['neighbors'] == [1, 0] and join['mesh_vertices'] == join['key_points'] == 20
         attachment = join['report']
         attached, detached, buried, crossing, outside = attachment['islands']
         assert attachment['status'] == 'MEASURED'

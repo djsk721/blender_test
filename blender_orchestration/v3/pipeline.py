@@ -715,6 +715,9 @@ class Production:
             raise Blocked('Protected silhouette meshes missing from the measured baseline: ' + ', '.join(sorted(missing)))
         focus, attachment_context, closeups = 'proportions', '', []
         api_regions = ('proportions', 'hair', 'clothing')
+        findings = json.dumps(defects)
+        history = json.dumps(previous)[:3200]
+        plan_excerpt = json.dumps(plan)[:2400]
         if self.attachment_guidance:
             focus = self.attachment_guidance['focus']
             pairs = self.attachment_guidance['pairs']
@@ -722,10 +725,17 @@ class Production:
             write_json_atomic(sub / 'before' / 'attachments.json', attachments)
             attachment_context = 'EVALUATED FIT IN DECLARED JOIN REGIONS\n' + attachment_prompt(attachments)
             closeups.append(region_sheet(before, focus, sub / 'before' / 'focus.png'))
+            findings = '\n'.join(f"{d['region']} ({d['severity']}) {d['observed'][:290]}" for d in defects[:5])
+            history = '\n'.join(f"{region} ({note.get('verdict', 'REVIEWED')}) "
+                                f"{note.get('next_correction', note.get('observed', ''))[:380]}"
+                                for region, note in previous.items())
             if focus in {'hair', 'ears'}:
                 api_regions = ('hair', 'clothing')
             elif focus != 'proportions':
                 api_regions = ('clothing',)
+            keys = (('hair_masses', 'costume_layers') if focus in {'hair', 'ears'}
+                    else ('target_proportions', 'costume_layers'))
+            plan_excerpt = json.dumps({key: plan.get(key) for key in keys})[:1500]
         prompt = '\n\n'.join([
             'You are the sole designer and author for this integrated silhouette correction. Evaluate this one production '
             'hypothesis across the body, hair and fitted layers in the attached views. Resolve coupled shape deficits as one '
@@ -740,14 +750,18 @@ class Production:
             prompt_metrics(metrics, vertical_range=REGIONS[focus]),
             attachment_context,
             'MEASURED WORLD INVENTORY\n' + regional_inventory(measurement, focus),
-            'INDEPENDENT VISUAL FINDINGS\n' + json.dumps(defects),
-            'PREVIOUS REVIEW EVIDENCE\n' + json.dumps(previous)[:3200],
-            'AUTHORED GOAL AND PLAN EXCERPT\n' + self.goal[:1400] + '\n' + json.dumps(plan)[:2400],
+            'INDEPENDENT VISUAL FINDINGS\n' + findings,
+            'PREVIOUS REVIEW EVIDENCE\n' + history,
+            'AUTHORED GOAL AND PLAN EXCERPT\n' + self.goal[:1400] + '\n' + plan_excerpt,
             'EXACT TOOLKIT SIGNATURES\n' + silhouette_api_signatures(api_regions, base_mesh=bool(self.base_source)),
             'BLENDER MESH API\nRead evaluated MeshVertex positions from vertex.co. For ShrinkwrapModifier use target, '
             'wrap_method, offset and vertex_group. Set local influence with source vertex-group weights. '
+            'Use Mesh.vertices for unkeyed mesh coordinates and KeyBlock.data for shape keys. '
+            'Blender RNA collections do not support slice strides. Iterate or convert to a Python list first. '
             'For a surface sample, use hit, location, normal, face_index = evaluated.closest_point_on_mesh(origin). '
             'Set origin = evaluated.matrix_world.inverted() @ world_point. Transform location back to world space. '
+            'If using mathutils.kdtree.KDTree, find(point) returns (co, index, distance). '
+            'find_n(point, count) returns a list of those tuples. '
             'For BMesh elements use is_valid. Use element identity or refresh indices with index_update() before using '
             'new vertex indices as keys. Keep the outer and inner layers of a closed shell separate when fitting. '
             'The harness measures the evaluated result.',
