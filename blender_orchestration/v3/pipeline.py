@@ -576,6 +576,13 @@ class Production:
             before_crop = region_sheet(current, region, sub / 'before_region.png')
             before_full = compose_sheet([(p['view'], Path(p['path'])) for p in current], sub / 'before_full.png', tile=320)
             prompt = silhouette_step_order(step, self.goal, plan, inventory, self.lines, base_mesh=bool(self.base_source), repair=True)
+            if region == self.silhouette_repair_region == 'proportions' and self.base_source:
+                prompt = ('Scope for this targeted run: correct the head and shoulder proportions while keeping the '
+                          'waist, apron hem and lower body at their measured world positions. Call '
+                          'bmo.reproportion_character_assembly with anchor_below_z set to the measured waist or '
+                          'upper garment edge. Pass the affected fitted meshes as target_objects. Leave target_height_m '
+                          'unset and leg_length and torso_length at zero. This scope takes priority over broader '
+                          'proportion goals in the plan and review. Report the helper result after the edit.\n\n' + prompt)
             prompt += (f'\nSole target: {region}. Correction strategy: {decision.strategy.value}. '
                        'The two last images show the current crop and current full turnaround. Inspect them before selecting any dimensions. '
                        + SILHOUETTE_REPAIR_GUIDANCE[region] + ' ' +
