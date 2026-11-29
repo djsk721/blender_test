@@ -181,7 +181,7 @@ class BlenderExecutor:
     # -- producer execution -------------------------------------------------
     def execute_producer_script(self, code: str, record: ProvenanceRecord, *, phase: str,
                                 rollback_checkpoint_id: str | None, target_height: float | None = None,
-                                protect_body: bool = False) -> dict[str, Any]:
+                                protect_body: bool = False, protected_meshes: tuple[str, ...] = ()) -> dict[str, Any]:
         """Validate, authorize and run producer code; on any failure restore and verify the pre-step scene."""
         self.ledger.authorize_execution(code, record)
         validation = validate_blender_script(code)
@@ -231,6 +231,7 @@ class BlenderExecutor:
             f"_CKPT = {ckpt_path!r}\n"
             f"_H = {target_height!r}\n"
             f"_protect_body = {protect_body!r}\n"
+            f"_protected_meshes = {tuple(protected_meshes)!r}\n"
             "_before = bc.snapshot(scene)\n"
             f"_user_code = {json.dumps(code)}\n"
             "_ns = {'bpy': bpy, 'bmesh': bmesh, 'bt': bt, 'math': math, 'json': json, 'Vector': Vector,\n"
@@ -240,6 +241,7 @@ class BlenderExecutor:
             + "_base_evidence = None\n_base_attempt = None\n_health = None\n"
             "_fingerprint = bc.scene_fingerprint(scene)\n"
             "_locked = bc.scene_fingerprint(scene, only={'SM_BaseBody'}) if _protect_body else None\n"
+            "_protected = bc.scene_fingerprint(scene, only=_protected_meshes) if _protected_meshes else None\n"
             "_prior = bc.world_health(scene, _H) if _H and _CKPT else {}\n"
             "_prior_topology = bc.topology_defects(scene) if _H and _CKPT else {}\n"
             "try:\n"
@@ -247,6 +249,8 @@ class BlenderExecutor:
             "    scene = bpy.data.scenes[_SN]\n"
             "    if _locked and bc.scene_fingerprint(scene, only={'SM_BaseBody'}) != _locked:\n"
             "        raise RuntimeError('Protected body mesh or pose changed during regional repair')\n"
+            "    if _protected and bc.scene_fingerprint(scene, only=_protected_meshes) != _protected:\n"
+            "        raise RuntimeError('Protected mesh source or transform changed: ' + ', '.join(_protected_meshes))\n"
             "    _moved = bc.relink_stray_meshes(scene, _before)\n"
             "    _guard = bc.geometry_guard(scene, _before)\n"
             "    if not _guard['ok']:\n"
@@ -262,7 +266,8 @@ class BlenderExecutor:
             "            raise RuntimeError('world geometry: ' + '; '.join(_health['problems']))\n"
             + base_check
             + "    print('__ORCH_JSON__:' + json.dumps({'ok': True, 'base_mesh': _base_evidence, 'audit': bt.get_scene_audit(scene), 'guard': _guard,\n"
-            "          'world_health': _health, 'relinked': _moved, 'landmarks': _ns.get('LANDMARKS') if isinstance(_ns.get('LANDMARKS'), dict) else None}, default=str))\n"
+            "          'world_health': _health, 'relinked': _moved, 'protected_meshes': list(_protected_meshes),\n"
+            "          'landmarks': _ns.get('LANDMARKS') if isinstance(_ns.get('LANDMARKS'), dict) else None}, default=str))\n"
             "except Exception as _exc:\n"
             "    if globals().get('_base', {}).get('loaded'):\n"
             "        _base_attempt = {'source': _source, 'loaded': True, 'before': _base['before']}\n"

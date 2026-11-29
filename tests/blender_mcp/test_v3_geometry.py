@@ -230,6 +230,11 @@ print('__ORCH_JSON__:' + json.dumps({'fingerprint': bc.scene_fingerprint(scene)}
         assert not result['ok'] and 'out of world bounds' in result['error']
         assert result['scene_unchanged'] and not result['needs_recovery']
         assert result['rollback_fingerprint']['before'] == result['rollback_fingerprint']['restored']
+        result = ex.execute_producer_script('scene.objects["SM_Calibration"].location.z += .01', record,
+                                            phase='test', target_height=1.7, protected_meshes=('SM_Calibration',),
+                                            rollback_checkpoint_id=saved.checkpoint_id)
+        assert not result['ok'] and 'Protected mesh source or transform changed' in result['error']
+        assert result['scene_unchanged'] and not result['needs_recovery']
         ex.util(ex._scene_expr() + '''
 scene.objects['SM_Calibration'].name = 'SM_BaseBody'
 print('__ORCH_JSON__:' + json.dumps({'ok': True}))

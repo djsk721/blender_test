@@ -68,7 +68,8 @@ class Production:
     def __init__(self, *, run, root, goal, manifest, roles, mode, invoke, budget,
                  timeout, samples, resume=None, asset='Character', port=None, geometry_strategy='FROM_SCRATCH',
                  base_mesh_manifest=None, base_mesh_name=None, silhouette_repair_region=None,
-                 anchor_proportion_repair=False, silhouette_guide=None, silhouette_hypothesis=None):
+                 anchor_proportion_repair=False, silhouette_guide=None, silhouette_hypothesis=None,
+                 preserve_silhouette_meshes=()):
         self.run, self.root, self.goal, self.roles = run, root, goal, roles
         if not goal.strip():
             raise ValueError('Empty production goal')
@@ -88,6 +89,9 @@ class Production:
             raise ValueError('Integrated silhouette repair requires a guidance profile and hypothesis without a region selector')
         self.hypothesis = silhouette_hypothesis
         self.guidance = load_profile(silhouette_guide, manifest) if silhouette_guide else None
+        if preserve_silhouette_meshes and not self.guidance:
+            raise ValueError('Preserved silhouette meshes require integrated visual guidance')
+        self.preserve_silhouette_meshes = tuple(sorted(set(preserve_silhouette_meshes)))
         self.identity = {'goal_sha256': sha256_text(goal), 'models': roles.to_dict(),
                          'references': manifest.to_dict(), 'animation_mode': mode, 'asset': asset,
                          **self.geometry, 'reference_mode': 'REFERENCE_GUIDED',
@@ -98,6 +102,8 @@ class Production:
             self.identity['anchor_proportion_repair'] = True
         if silhouette_guide:
             self.identity.update(silhouette_guide_sha256=sha256_file(silhouette_guide), silhouette_hypothesis=silhouette_hypothesis)
+        if self.preserve_silhouette_meshes:
+            self.identity['preserve_silhouette_meshes'] = list(self.preserve_silhouette_meshes)
         if resume is None and run.exists() and any(run.iterdir()):
             raise ValueError('Fresh production requires an empty run directory')
         self.manager = CheckpointManager(run)
@@ -166,7 +172,7 @@ class Production:
         prior_reviewer = (state['identity'].get('models') or {}).get('reviewer')
         for k, v in self.identity.items():
             if k in {'blender_port', 'correction_budget', 'silhouette_repair_region', 'anchor_proportion_repair',
-                     'silhouette_guide_sha256', 'silhouette_hypothesis'}:
+                     'silhouette_guide_sha256', 'silhouette_hypothesis', 'preserve_silhouette_meshes'}:
                 continue
             if k == 'models' and allow_reviewer_change:
                 src_models = state['identity'].get('models') or {}
@@ -210,7 +216,7 @@ class Production:
                     continue
                 if any(sha256_file(Path(r['path'])) != r['sha256'] for r in review['evidence']):
                     raise ValueError(f'Seed regional review evidence hash mismatch: {review_path}')
-                note = {k: review[k] for k in ('verdict', 'observed', 'next_correction') if review.get(k)}
+                note = {k: review[k] for k in ('verdict', 'observed', 'next_correction', 'region_findings') if review.get(k)}
                 if len(note) > 1:
                     handoff[region] = note | {
                         'source_review': str(review_path),
@@ -307,7 +313,8 @@ class Production:
                 record = self.provenance.register_producer_output(model_id=self.roles.producer, session_id=r['session_id'],
                     work_order_id=str(directory.relative_to(self.run)), prompt=prompt, response_text=r['text'], code=code)
                 (directory / 'asset.py').write_text(code, encoding='utf-8')
-                result = ex.execute_producer_script(code, record, phase=f'{stage}_{step}' if step else stage,
+                protected = {'protected_meshes': self.preserve_silhouette_meshes} if step == 'assembly' and self.preserve_silhouette_meshes else {}
+                result = ex.execute_producer_script(code, record, phase=f'{stage}_{step}' if step else stage, **protected,
                     rollback_checkpoint_id=rollback, target_height=self.target_height,
                     protect_body=(bool(self.seed_checkpoint and self.base_source and step) if protect_body is None else protect_body))
                 write_json_atomic(directory / 'mcp.json', result | {'provenance': record.to_dict()})
@@ -680,12 +687,16 @@ class Production:
         feedback_path = self.run / 'silhouette_seed_feedback.json'
         previous = json.loads(feedback_path.read_text()) if feedback_path.is_file() else {}
         measurement = ex.measure()
+        if missing := set(self.preserve_silhouette_meshes) - {m['name'] for m in measurement['audit']['meshes']}:
+            raise Blocked('Protected silhouette meshes missing from the measured baseline: ' + ', '.join(sorted(missing)))
         prompt = '\n\n'.join([
             'You are the sole designer and author for this integrated silhouette correction. Evaluate this one production '
             'hypothesis across the body, hair and fitted layers in the attached views. Resolve coupled shape deficits as one '
             'coherent assembly. Keep successful ground contact and garment landmarks and avoid degrading a fitted region. '
             'Build outer volumes with continuous roots and overlaps. Keep detailed surfacing, materials and rigging outside this pass.',
             'EXPERIMENT HYPOTHESIS\n' + self.hypothesis,
+            ('PROTECTED FIT\nKeep these mesh vertices, morphs and transforms fixed. Fit neighboring layers to them: '
+             + ', '.join(self.preserve_silhouette_meshes) if self.preserve_silhouette_meshes else ''),
             'APPROVED REFERENCES\n' + '\n'.join(self.lines) + '\nThe last two attachments are the current clay turnaround '
             'and a height-aligned contour overlap. Blue marks reference only, amber marks current only.',
             prompt_metrics(metrics),
@@ -695,7 +706,8 @@ class Production:
             'AUTHORED GOAL AND PLAN EXCERPT\n' + self.goal[:1400] + '\n' + json.dumps(plan)[:2400],
             'EXACT TOOLKIT SIGNATURES\n' + silhouette_api_signatures(('proportions', 'hair', 'clothing'), base_mesh=bool(self.base_source)),
             'Return one fenced Python block applying the selected design to the active scene. Use the supplied bpy, bt, bmo, '
-            'Vector, col_export and scene. Look up actual mesh objects and pass them to helpers by keyword. Keep the assembly linked '
+            'Vector, col_export and scene. Units are metres. -Y is front, +Z is up. Look up actual mesh objects and pass them '
+            'to helpers by keyword. Keep the assembly linked '
             'in COL_Export and preserve the connected anatomical source topology. The harness owns rendering, review and rollback.',
         ])
         try:

@@ -45,6 +45,8 @@ def main():
                         help='Hold lower landmarks fixed during a BASE_MESH proportions-only silhouette repair')
     parser.add_argument('--silhouette-guide', type=Path, help='Approved reference panels and image landmarks for integrated repair')
     parser.add_argument('--silhouette-hypothesis', help='One structural hypothesis to test across the whole silhouette')
+    parser.add_argument('--preserve-silhouette-mesh', action='append', default=[], metavar='NAME',
+                        help='Preserve a named mesh during integrated repair. Repeat for each fitted layer.')
     parser.add_argument('--stage-timeout', type=int, default=240)
     parser.add_argument('--samples', type=int, choices=range(1, 33), default=8, metavar='1..32')
     default_dev = os.environ.get('BLENDER_RENDER_DEVICE', 'GPU').strip().upper()
@@ -85,7 +87,8 @@ def main():
                                 base_mesh_manifest=args.base_mesh_manifest, base_mesh_name=args.base_mesh_name,
                                 silhouette_repair_region=args.silhouette_repair_region,
                                 anchor_proportion_repair=args.anchor_proportion_repair,
-                                silhouette_guide=args.silhouette_guide, silhouette_hypothesis=args.silhouette_hypothesis)
+                                silhouette_guide=args.silhouette_guide, silhouette_hypothesis=args.silhouette_hypothesis,
+                                preserve_silhouette_meshes=args.preserve_silhouette_mesh)
         if args.silhouette_seed_run:
             production.import_silhouette_seed(
                 args.silhouette_seed_run.resolve(),
