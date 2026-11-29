@@ -796,7 +796,10 @@ class Production:
                 raise ValueError('Integrated comparison camera changed')
             _, after_overlay = measure_views(*self.guidance, after, sub / 'after')
             after_full = compose_sheet([(r['view'], Path(r['path'])) for r in after], sub / 'after_full.png')
-            review = review_region(self, sub / 'regional_qa', 'integrated', defects, before_overlay, after_overlay, before_full, after_full)
+            if closeups:
+                closeups.append(region_sheet(after, focus, sub / 'after' / 'focus.png'))
+            review = review_region(self, sub / 'regional_qa', 'integrated', defects, before_overlay, after_overlay,
+                                   before_full, after_full, focus_crops=closeups)
         except (ValueError, OSError) as exc:
             review = {'verdict': 'NOT_VERIFIED', 'reason': str(exc)}
         retained = review['verdict'] == 'IMPROVED' and all(check['passed'] for check in bound_checks)

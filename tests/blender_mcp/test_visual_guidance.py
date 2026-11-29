@@ -89,6 +89,8 @@ def test_integrated_proposal_retained_only_within_declared_bounds(tmp_path, monk
     assert 'Keep both evaluated subject bounds' in producer.call_args.args[2]
     assert 'KDTree(size), insert(co, index) for each point, then balance()' in producer.call_args.args[2]
     assert reviewer.call_count == 2
+    assert [crop.parent.name for crop in reviewer.call_args.kwargs['focus_crops']] == ['before', 'after']
+    assert all(crop.is_file() for crop in reviewer.call_args.kwargs['focus_crops'])
 
 
 def test_guidance_measures_scale_independent_shape_and_bound_landmarks(tmp_path):

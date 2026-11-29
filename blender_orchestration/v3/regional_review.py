@@ -64,15 +64,17 @@ def regional_verdict(text, *, integrated=False):
     return data | {'observed': observed}
 
 
-def review_region(prod, directory, region, defects, current, candidate, current_full, candidate_full):
+def review_region(prod, directory, region, defects, current, candidate, current_full, candidate_full, *, focus_crops=()):
     for ref in prod.copies:
         if sha256_file(Path(ref['review_copy'])) != ref['copy_sha256']:
             raise ValueError('Reference attachment hash mismatch')
-    files = [current, candidate, current_full, candidate_full, *prod.files]
+    files = [current, candidate, current_full, candidate_full, *focus_crops, *prod.files]
     hashes = [{'path': str(p), 'sha256': sha256_file(p)} for p in files]
     integrated = region == 'integrated'
     prompt = (f'Independently compare the current and proposed {region} on the actual Blender images. '
-              + ('Attachment order: current and proposed normalized overlaps, current and proposed full turnarounds, then all references. '
+              + ('Attachment order: current and proposed normalized overlaps, current and proposed full turnarounds, '
+                 + ('current and proposed close-ups of the focused region, ' if focus_crops else '')
+                 + 'then all references. '
                  'Compare head/hair, arms/sleeves, waist/costume and legs/footwear separately across matched views. '
                  'Name any regression in a previously resolved fit, silhouette, clearance or ground contact. '
                  'Treat overlay discrepancies as projected evidence and the clay images as the source for fit. '
