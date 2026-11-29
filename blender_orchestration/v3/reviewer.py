@@ -37,7 +37,7 @@ PHASE_REGIONS = {
 PHASE_CATEGORY = {"face": "facial_likeness", "hair": "hair", "costume": "costume", "silhouette": "silhouette_anatomy"}
 PHASE_FOCUS = {
     "silhouette": "Judge ONLY overall proportions: total height vs head height (head-to-body ratio), shoulder and hip width, torso/leg/arm lengths, stance, and the outer costume/hair silhouette. Ignore face detail, colour and texture.",
-    "face": "Judge the head and face: skull shape, facial silhouette in front and profile, eye socket depth, eye size/shape/spacing/placement, nose, mouth, jaw and chin, Hylian ear size/angle/position, and whether facial parts float or are buried.",
+    "face": "Judge the head and face: skull shape, facial silhouette in front and profile, eye socket depth, eye size/shape/spacing/placement, nose, mouth, jaw and chin, ear shape/size/angle/position against the reference, and whether facial parts float or are buried.",
     "hair": "Judge hair: overall mass and volume, front fringe/bangs, side locks, crown braid(s), back length and silhouette, layering versus rope/tube look, scalp coverage, and intersection with face/ears.",
     "costume": "Judge costume construction: tunic/bodice, sleeves, collar/neckline, corset/undershirt, belt and pouch, trousers, boots, gloves and accessories; layer depth, intersections, disconnected parts, and scale of accessories and hands.",
     "modeling_gate": "Judge the whole clay model against the references in the goal's priority order: facial likeness, silhouette/anatomy, hair, costume, hands/boots/accessories, geometry quality. This is the mandatory modeling gate.",
