@@ -492,6 +492,50 @@ print('__ORCH_JSON__:' + json.dumps({
         assert ext['draped_non_manifold'] == 0 and ext['draped_mid_span'] >= 0.25 and ext['draped_mid_depth_y'] >= 0.045 and ext['draped_tip_span'] < 0.14
         assert ext['draped_nape_y'] <= ext['body_upper_back_y'] + 0.040
         assert ext['v_ribbon_x_span'] < 0.08
+        anchored = ex.util(ex._scene_expr() + '''
+from blender_orchestration import base_mesh_ops as bmo
+
+body = bpy.data.objects['SM_StockFixture']
+body.location.z += .10
+bpy.context.view_layer.update()
+landmarks = bmo.inspect_anatomical_regions(body, assign_vertex_groups=False)['landmarks']
+anchor_z = landmarks['waist'][2]
+shoulder_z = landmarks['shoulder_L'][2]
+bpy.ops.mesh.primitive_cube_add(size=shoulder_z - anchor_z, location=(.12, 0, anchor_z))
+companion = bpy.context.object
+companion.shape_key_add(name='Basis')
+pose = companion.shape_key_add(name='FixturePose')
+for point in pose.data:
+    point.co.z += .005
+
+def world_points(obj, points):
+    return [obj.matrix_world @ point.co for point in points]
+
+def max_motion(before, after, *, anchored):
+    return max((b - a).length for a, b in zip(before, after) if (a.z <= anchor_z) == anchored)
+
+body_before = world_points(body, body.data.vertices)
+pose_before = world_points(companion, pose.data)
+result = bmo.reproportion_character_assembly(
+    body, [companion], anchor_below_z=anchor_z, target_heads_tall=8.0, shoulder_width_delta_m=.03,
+)
+body_after = world_points(body, body.data.vertices)
+pose_after = world_points(companion, pose.data)
+print('__ORCH_JSON__:' + json.dumps({
+    'body_below_motion': max_motion(body_before, body_after, anchored=True),
+    'pose_below_motion': max_motion(pose_before, pose_after, anchored=True),
+    'pose_above_motion': max_motion(pose_before, pose_after, anchored=False),
+    'source_ground_z': min(p.z for p in body_before),
+    'head_top_drop': landmarks['head_top_z'] - result['landmarks_after']['head_top_z'],
+    'leg_length': result['validated_controls']['leg_length'],
+    'scale_factor': result['scale_factor'],
+}))
+''', label='anchored_proportions_fixture')
+        assert anchored['source_ground_z'] > .05
+        assert anchored['body_below_motion'] == anchored['pose_below_motion'] == 0.0
+        assert anchored['pose_above_motion'] > .001
+        assert anchored['head_top_drop'] > .01
+        assert anchored['leg_length'] == 0.0 and anchored['scale_factor'] == 1.0
     finally:
         ex.close()
         BlenderSessionResetter(project_root=ROOT, runtime_dir=runtime, blender_port=port).reset_for_next_model(

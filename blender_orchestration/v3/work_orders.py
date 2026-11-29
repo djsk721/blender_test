@@ -81,7 +81,15 @@ STEP_APIS = {
                  'bmo.extract_sleeve_from_arm', 'bmo.create_fitted_collar', 'bmo.create_fitted_boots', 'bmo.create_fitted_waist_belt', 'bmo.create_flared_skirt_from_waist', 'bmo.create_fitted_hip_pouch'),
 }
 API_RETURNS = {
-    'bmo.reproportion_character_assembly': 'dict: after_height_m, head_height_m, heads_tall, scale_factor, companions_updated; target_objects takes Blender mesh objects, not their names; shoulder_width/hip_width/waist_taper are signed fractional deltas in [-0.25,+0.25] (0.0=unchanged, NEVER target widths in metres!); prefer direct signed metre delta kwargs shoulder_width_delta_m ([-0.04,0.06]), hip_width_delta_m ([-0.06,0.04], negative slims lateral hips/outer thighs), bust_depth_m ([-0.03,0.06]), glute_depth_m ([-0.03,0.06]), lumbar_depth_m, waist_cinch_m along with target_heads_tall/target_height_m',
+    'bmo.reproportion_character_assembly': (
+        'dict: after_height_m, head_height_m, heads_tall, scale_factor, companions_updated. '
+        'target_objects takes Blender mesh objects. shoulder_width, hip_width and waist_taper are signed fractional deltas '
+        'in [-0.25,+0.25] with 0.0 unchanged. Signed metre deltas include shoulder_width_delta_m ([-0.04,0.06]), '
+        'hip_width_delta_m ([-0.06,0.04], negative slims hips and outer thighs), bust_depth_m and glute_depth_m '
+        '([-0.03,0.06]), lumbar_depth_m and waist_cinch_m. Optional anchor_below_z is a world Z height below the shoulders '
+        'that fixes all vertices at or below it. It blends deformation up to the shoulders, preserves ground placement '
+        'and disables automatic leg elongation from target_heads_tall. Omit target_height_m when using anchor_below_z.'
+    ),
     'bt.build_articulated_arm_chain': 'dict: objects = list of Blender object names; joints = world coordinate mapping',
     'bt.build_stylized_head_base': 'dict: head = Blender object name; objects = list of names; landmarks_world = coordinate mapping',
     'bt.build_sculpted_hair_sheet': 'Blender mesh object; continuous sheet between root_curve and tip_curve. Anchor the root inside the adjacent scalp or hair mass',

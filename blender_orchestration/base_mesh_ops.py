@@ -1090,8 +1090,14 @@ def reproportion_character_assembly(
     hip_width_delta_m: float = 0.0,
     torso_length: float = 0.0,
     limb_slenderness: float = 0.0,
+    anchor_below_z: float | None = None,
 ) -> dict[str, Any]:
-    """Incrementally reproportion body_obj and companion meshes coherently without snapping back on repeat calls."""
+    """Reproportion the body and companions in world space.
+
+    With anchor_below_z, vertices at or below that height in metres stay
+    fixed. The deformation blends in up to shoulder height. This mode
+    preserves existing ground placement and disables automatic leg elongation.
+    """
     _require_blender()
     if body_obj is None or body_obj.type != "MESH" or body_obj.data is None:
         raise ValueError("Expected MESH body_obj")
@@ -1106,13 +1112,20 @@ def reproportion_character_assembly(
 
     before_info = inspect_anatomical_regions(body_obj, assign_vertex_groups=False)
     cur_lm = before_info["landmarks"]
+    if anchor_below_z is not None:
+        anchor_below_z = float(anchor_below_z)
+        if not math.isfinite(anchor_below_z) or anchor_below_z >= cur_lm["shoulder_L"][2]:
+            raise ValueError("anchor_below_z must be finite and below the shoulder landmark")
+        if target_height_m is not None:
+            raise ValueError("anchor_below_z is incompatible with whole-assembly target_height_m")
+        anchor_span = cur_lm["shoulder_L"][2] - anchor_below_z
     cur_h = max(1e-4, float(cur_lm["height_m"]))
     raw_head_h = max(0.05, float(cur_lm["head_top_z"]) - float(cur_lm["neck"][2]))
     anat_head_h = _anat_head_height(body_obj) or 0.0
     cur_head_h = max(anat_head_h, raw_head_h)
     if target_heads_tall is not None:
         ratio = cur_h / cur_head_h
-        if abs(float(leg_length)) < 1e-6:
+        if anchor_below_z is None and abs(float(leg_length)) < 1e-6:
             leg_length = max(-0.20, min(0.25, ((target_heads_tall / ratio) - 1.0) * 0.45))
         est_body_h = cur_h + float(leg_length) * max(0.25, float(cur_lm["hips"][2])) - cur_head_h
         head_h_target = est_body_h / max(1.0, target_heads_tall - 1.0)
@@ -1177,19 +1190,18 @@ def reproportion_character_assembly(
                 continue
             mmat = mobj.matrix_world
             minv = mmat.inverted()
-            if mmesh.shape_keys:
-                for kb in mmesh.shape_keys.key_blocks:
-                    for item in kb.data:
-                        wp = mmat @ item.co
-                        delta = _stylization_delta(wp, validated, ctx, include_facial_rbf=False, profile_m=profile_m)
-                        if delta.length > 1e-6:
-                            item.co = minv @ (wp + delta)
-            else:
-                for v in mmesh.vertices:
-                    wp = mmat @ v.co
+            point_sets = [block.data for block in mmesh.shape_keys.key_blocks] if mmesh.shape_keys else [mmesh.vertices]
+            for points in point_sets:
+                for point in points:
+                    wp = mmat @ point.co
+                    if anchor_below_z is not None and wp.z <= anchor_below_z:
+                        continue
                     delta = _stylization_delta(wp, validated, ctx, include_facial_rbf=False, profile_m=profile_m)
+                    if anchor_below_z is not None:
+                        weight = min(1.0, (wp.z - anchor_below_z) / anchor_span)
+                        delta *= weight * weight * (3.0 - 2.0 * weight)
                     if delta.length > 1e-6:
-                        v.co = minv @ (wp + delta)
+                        point.co = minv @ (wp + delta)
             mmesh.update()
             if mobj != body_obj and mobj.name not in base_eyes:
                 companions_updated.append(mobj.name)
@@ -1198,9 +1210,10 @@ def reproportion_character_assembly(
 
     scale_factor = 1.0
     all_zs: list[float] = []
-    for mobj in scale_set:
-        mverts, _ = _eval_mesh_world_verts(mobj)
-        all_zs.extend(v.z for v in mverts)
+    if anchor_below_z is None:
+        for mobj in scale_set:
+            mverts, _ = _eval_mesh_world_verts(mobj)
+            all_zs.extend(v.z for v in mverts)
     if all_zs:
         z_lo, z_hi = min(all_zs), max(all_zs)
         h_all = z_hi - z_lo

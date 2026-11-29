@@ -35,10 +35,12 @@ SKILLS = {
 }
 MAX_TECHNICAL_ATTEMPTS = 4
 SILHOUETTE_REPAIR_GUIDANCE = {
-    'proportions': ('Adjust the connected base and its fitted companions coherently. Use world measurements and reference '
-                    'ratios to select signed deltas for bmo.reproportion_character_assembly where suitable. Check '
-                    'visible crown-to-chin height separately from the head vertex-group bounds. Preserve '
-                    'ground contact, joint placement and garment fit. Keep component construction outside this pass.'),
+    'proportions': ('Adjust the connected base and fitted companions together. Measure crown-to-chin separately '
+                    'from the head vertex-group bounds. For a head or shoulder correction, use '
+                    'bmo.reproportion_character_assembly with anchor_below_z at the measured waist or upper garment '
+                    'edge to protect lower landmarks. Omit target_height_m and leave leg and torso length unchanged '
+                    'unless the review calls for those corrections. Check before and after ground contact, joint placement, '
+                    'garment hem and contact between fitted hair and the body. Keep component construction outside this pass.'),
     'collar': ('Fit the referenced neckline to the measured neck and shoulder contours. Keep clearance around the chin '
                'and remove intersecting or detached shells. Preserve the base body.'),
     'ears': ('Match the ear outline, placement and projection visible in the reference using the existing attachment '
