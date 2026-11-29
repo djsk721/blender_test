@@ -492,7 +492,8 @@ class Production:
                     combined.append(d)
         for defect in combined:
             region = str(defect.get('region') or '').strip().lower()
-            cue = f"{defect.get('category', '')} {defect.get('observed', '')} {defect.get('object', '')}".lower()
+            category = str(defect.get('category') or '').lower()
+            cue = f"{category} {defect.get('observed', '')} {defect.get('object', '')}".lower()
             if defect['severity'] not in {'MAJOR', 'CRITICAL'} and region not in {'proportions', 'proportion', 'scale'}:
                 continue
             key = {'collar': 'collar', 'neck': 'collar', 'neckline': 'collar',
@@ -501,6 +502,13 @@ class Production:
                    'arms': 'sleeves', 'sleeves': 'sleeves', 'hands': 'sleeves',
                    'torso': 'waist', 'belt': 'waist', 'costume_top': 'waist', 'costume_bottom': 'waist',
                    'hair': 'hair'}.get(region)
+            # A structured proportion defect may mention the crown or clothing as measurement landmarks.
+            category = re.sub(r'[-\s]+', '_', category)
+            if region in {'proportions', 'proportion', 'scale'} and (
+                    self.silhouette_repair_region == 'proportions' or any(
+                        term in category for term in ('head_body', 'head_to_body', 'crown_to_chin',
+                                                      'head_height', 'head_scale', 'leg_to_torso', 'body_proportion'))):
+                key = 'proportions'
             if key == 'waist' and any(w in cue for w in ('flat profile', 'bust', 'lumbar', 'glute', 'side profile', 'head-to-body', 'heads tall', 'posture', 'waist cinch', 'cinched waist', 'pinch the waist', 'hourglass', 'corset')):
                 batches['proportions'].append(defect)
             has_collar = any(w in cue for w in (

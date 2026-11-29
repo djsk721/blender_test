@@ -255,6 +255,15 @@ def test_repair_seeded_silhouette_keyword_routing(tmp_path):
     prod.repair_seeded_silhouette(FakeEx(), {'target_proportions': {'height_m': 1.7}}, restricted, 'ckpt_001',
                                  Mock(strategy=Mock(value='REMODEL')), best, [])
     assert seen_regions == [('boots', True)]
+    seen_regions.clear()
+    prod.silhouette_repair_region = 'proportions'
+    ratio = tmp_path / 'ratio' / 'cand_01'
+    ratio.mkdir(parents=True)
+    body_ratio = {'defects': [{'defect_id': 'D1', 'region': 'proportions', 'category': 'head_body_ratio',
+                              'severity': 'CRITICAL', 'observed': 'The crown-to-chin span is too large.'}]}
+    prod.repair_seeded_silhouette(FakeEx(), {'target_proportions': {'height_m': 1.7}}, ratio, 'ckpt_001',
+                                 Mock(strategy=Mock(value='REMODEL')), body_ratio, [])
+    assert seen_regions == [('proportions', False)]
     for reg_name in ('proportions', 'ears', 'collar'):
         reg_sheet = region_sheet(
             [{'view': v, 'path': str(d / 'before' / f'{v}.png'), 'resolution': [120, 150],
