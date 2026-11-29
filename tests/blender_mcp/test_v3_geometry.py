@@ -1,5 +1,6 @@
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import socket
@@ -595,6 +596,60 @@ print('__ORCH_JSON__:' + json.dumps({
         assert anchored['pose_above_motion'] > .001
         assert anchored['head_top_drop'] > .01
         assert anchored['leg_length'] == 0.0 and anchored['scale_factor'] == 1.0
+        sculpt = ex.util(ex._scene_expr() + '''
+def fixture_cube(name):
+    bpy.ops.mesh.primitive_cube_add(size=.30, location=(.45, 0, .6))
+    obj = bpy.context.object
+    obj.name = name
+    return obj
+
+def evaluated_points(obj):
+    bpy.context.view_layer.update()
+    evaluated = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    mesh = evaluated.to_mesh()
+    try:
+        return [evaluated.matrix_world @ vertex.co for vertex in mesh.vertices]
+    finally:
+        evaluated.to_mesh_clear()
+
+keyed = fixture_cube('SM_KeyedSculptFixture')
+keyed.shape_key_add(name='Basis')
+pose = keyed.shape_key_add(name='FixtureSculptPose')
+pose.value = 1.0
+alternate = keyed.shape_key_add(name='FixtureInactivePose', from_mix=False)
+alternate.value = 0.0
+companion = fixture_cube('SM_SculptCompanionFixture')
+for key_point, vertex in zip(pose.data, companion.data.vertices):
+    key_point.co.z += .025
+    vertex.co.z += .025
+keyed.data.update()
+companion.data.update()
+
+before = evaluated_points(keyed)
+alternate_before = keyed.matrix_world @ alternate.data[0].co
+controls = [{'center': tuple(before[0]), 'delta': (.03, 0, 0), 'radius': .10}]
+keyed_report = bt.deform_mesh_sculpt(keyed, controls)
+companion_report = bt.deform_mesh_sculpt(companion, controls)
+after = evaluated_points(keyed)
+companion_after = evaluated_points(companion)
+print('__ORCH_JSON__:' + json.dumps({
+    'evaluated_motion_x': after[0].x - before[0].x,
+    'far_motion': (after[-1] - before[-1]).length,
+    'companion_error': max((a - b).length for a, b in zip(after, companion_after)),
+    'shape_value': pose.value,
+    'inactive_value': alternate.value,
+    'inactive_motion_x': (keyed.matrix_world @ alternate.data[0].co).x - alternate_before.x,
+    'keyed_report': keyed_report,
+    'companion_report': companion_report,
+}))
+''', label='shape_key_sculpt_fixture')
+        assert sculpt['evaluated_motion_x'] == pytest.approx(.03, abs=1e-6)
+        assert sculpt['far_motion'] == 0.0
+        assert sculpt['companion_error'] < 1e-6
+        assert sculpt['shape_value'] == 1.0
+        assert sculpt['inactive_value'] == 0.0
+        assert sculpt['inactive_motion_x'] == pytest.approx(.03 * math.exp(-(.025 / .1) ** 2), abs=1e-6)
+        assert sculpt['keyed_report']['vertices_moved'] == sculpt['companion_report']['vertices_moved'] == 1
     finally:
         ex.close()
         BlenderSessionResetter(project_root=ROOT, runtime_dir=runtime, blender_port=port).reset_for_next_model(

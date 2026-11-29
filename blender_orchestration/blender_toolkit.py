@@ -712,7 +712,10 @@ def create_quad_sphere(
 
 
 def deform_mesh_sculpt(obj: Any, control_points: list[dict[str, Any]]) -> dict[str, Any]:
-    """Apply smooth Gaussian RBF sculpting displacements to an existing mesh in place."""
+    """Apply a world-space Gaussian displacement field to a mesh and all its shape keys.
+
+    Displacement stats count each vertex once, using its largest move across key blocks.
+    """
     _require_blender()
     if obj.type != "MESH" or obj.data is None:
         raise ValueError(f"Object {obj.name} is not a mesh.")
@@ -720,31 +723,33 @@ def deform_mesh_sculpt(obj: Any, control_points: list[dict[str, Any]]) -> dict[s
     inv_mat = obj.matrix_world.inverted()
     mat = obj.matrix_world
 
-    displacements: list[float] = []
-    for v in mesh.vertices:
-        wpos = mat @ v.co
-        total_delta = Vector((0.0, 0.0, 0.0))
-        for cp in control_points:
-            c = Vector(cp["center"])
-            rad = max(1e-4, float(cp.get("radius", 0.05)))
-            d = Vector(cp["delta"])
-            dist = (wpos - c).length
-            if dist < rad * 2.5:
-                w = math.exp(-((dist / rad) ** 2))
-                total_delta += d * w
-            if cp.get("mirror_x", False) and abs(c.x) > 1e-5:
-                cm = Vector((-c.x, c.y, c.z))
-                dm = Vector((-d.x, d.y, d.z))
-                dist_m = (wpos - cm).length
-                if dist_m < rad * 2.5:
-                    wm = math.exp(-((dist_m / rad) ** 2))
-                    total_delta += dm * wm
-        if total_delta.length > 1e-7:
-            v.co = inv_mat @ (wpos + total_delta)
-            displacements.append(total_delta.length)
+    controls = []
+    for point in control_points:
+        center = Vector(point['center'])
+        radius = max(1e-4, float(point.get('radius', 0.05)))
+        delta = Vector(point['delta'])
+        controls.append((center, radius, delta))
+        if point.get('mirror_x', False) and abs(center.x) > 1e-5:
+            controls.append((Vector((-center.x, center.y, center.z)), radius, Vector((-delta.x, delta.y, delta.z))))
+
+    point_sets = [key.data for key in mesh.shape_keys.key_blocks] if mesh.shape_keys else [mesh.vertices]
+    max_by_vertex = [0.0] * len(mesh.vertices)
+    for points in point_sets:
+        for index, point in enumerate(points):
+            world = mat @ point.co
+            total_delta = Vector((0.0, 0.0, 0.0))
+            for center, radius, delta in controls:
+                distance = (world - center).length
+                if distance < radius * 2.5:
+                    total_delta += delta * math.exp(-((distance / radius) ** 2))
+            displacement = total_delta.length
+            if displacement > 1e-7:
+                point.co = inv_mat @ (world + total_delta)
+                max_by_vertex[index] = max(max_by_vertex[index], displacement)
 
     mesh.update()
     set_smooth(obj, smooth=True)
+    displacements = [distance for distance in max_by_vertex if distance > 0.0]
     mean_d = sum(displacements) / len(displacements) if displacements else 0.0
     max_d = max(displacements) if displacements else 0.0
     return {

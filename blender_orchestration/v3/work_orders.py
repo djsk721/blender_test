@@ -72,7 +72,7 @@ SILHOUETTE_STEPS = {
 }
 
 STEP_APIS = {
-    'proportions': ('bmo.reproportion_character_assembly', 'bmo.inspect_anatomical_regions'),
+    'proportions': ('bmo.reproportion_character_assembly', 'bmo.inspect_anatomical_regions', 'bt.deform_mesh_sculpt'),
     'body': ('bt.loft_sections', 'bt.build_articulated_arm_chain', 'bt.join_objects', 'bmo.apply_semantic_stylization', 'bmo.reproportion_character_assembly'),
     'head': ('bt.build_stylized_head_base', 'bt.deform_mesh_sculpt', 'bt.sculpt_tapered_ribbon', 'bmo.style_face_features', 'bmo.reshape_base_body_ears'),
     'pose': ('bt.deform_mesh_sculpt', 'bmo.pose_arm_for_prop_hold'),
@@ -91,6 +91,11 @@ API_RETURNS = {
         '([-0.03,0.06]), lumbar_depth_m and waist_cinch_m. Optional anchor_below_z is a world Z height below the shoulders '
         'that fixes all vertices at or below it. It blends deformation up to the shoulders, preserves ground placement '
         'and disables automatic leg elongation from target_heads_tall. Omit target_height_m when using anchor_below_z.'
+    ),
+    'bt.deform_mesh_sculpt': (
+        'World-space control points use center, delta and radius in metres. mirror_x=True reflects the center and delta. '
+        'Applies the field across every shape-key block or the unkeyed vertices. Reuse identical controls on fitted meshes '
+        'that should move with the body and verify their evaluated positions. Reports moved vertices once across all keys.'
     ),
     'bt.build_articulated_arm_chain': 'dict: objects = list of Blender object names; joints = world coordinate mapping',
     'bt.build_stylized_head_base': 'dict: head = Blender object name; objects = list of names; landmarks_world = coordinate mapping',
