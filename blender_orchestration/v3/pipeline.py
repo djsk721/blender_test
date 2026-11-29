@@ -707,7 +707,9 @@ class Production:
             'EXACT TOOLKIT SIGNATURES\n' + silhouette_api_signatures(('proportions', 'hair', 'clothing'), base_mesh=bool(self.base_source)),
             'Return one fenced Python block applying the selected design to the active scene. Use the supplied bpy, bt, bmo, '
             'Vector, col_export and scene. Units are metres. -Y is front, +Z is up. Look up actual mesh objects and pass them '
-            'to helpers by keyword. Keep the assembly linked '
+            'to helpers by keyword. Check active shape keys before deforming a body. Direct edits to raw mesh vertices can '
+            'leave its evaluated pose unchanged. Verify evaluated world-space landmarks and fitted contacts after edits. '
+            'Keep the assembly linked '
             'in COL_Export and preserve the connected anatomical source topology. The harness owns rendering, review and rollback.',
         ])
         try:
