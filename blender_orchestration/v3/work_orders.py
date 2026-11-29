@@ -25,6 +25,7 @@ EXECUTION CONTRACT (harness rules, not design guidance):
 - Never render, save, open or reset files, never add cameras/lights/scenes, never import or download meshes,
   never use network/subprocess. The harness renders and checkpoints after your script.
 - Blender 4.x/5.x API only (no bone.layers, no use_auto_smooth, use Matrix.decompose()).
+- Use `Vector.angle(other_vector)` for angles. `bpy.ops.object.mode_set(mode='OBJECT')` is an operator, not a Blender Object method.
 - For spatial queries use `from mathutils.kdtree import KDTree` (never `from mathutils import KDTree`): `kd = KDTree(n); kd.insert(co, idx); kd.balance(); co, idx, dist = kd.find(pt)` (never `kd.insert(co)`, `kd.build()`, or `kd.find_nearest(...)`); `Object.closest_point_on_mesh(origin, distance=...)` takes no `normal_space` kwarg and returns 4 values `(hit, loc, norm, index)`; `VertexGroup` has no `.vertices` attribute (query membership via `[v for v in mesh.vertices if any(g.group == vg.index for g in v.groups)]`); `ShrinkwrapModifier` has no `use_relative_offset` attribute (use `mod.offset` only); prefer supplied Stage API helpers.
 - No top-level return. Use normal imports, never __import__. When calling make_pbr_material,
   the color parameter is `base_color`, never `color`. A join invalidates its consumed source objects.
@@ -83,19 +84,20 @@ API_RETURNS = {
     'bmo.reproportion_character_assembly': 'dict: after_height_m, head_height_m, heads_tall, scale_factor, companions_updated; target_objects takes Blender mesh objects, not their names; shoulder_width/hip_width/waist_taper are signed fractional deltas in [-0.25,+0.25] (0.0=unchanged, NEVER target widths in metres!); prefer direct signed metre delta kwargs shoulder_width_delta_m ([-0.04,0.06]), hip_width_delta_m ([-0.06,0.04], negative slims lateral hips/outer thighs), bust_depth_m ([-0.03,0.06]), glute_depth_m ([-0.03,0.06]), lumbar_depth_m, waist_cinch_m along with target_heads_tall/target_height_m',
     'bt.build_articulated_arm_chain': 'dict: objects = list of Blender object names; joints = world coordinate mapping',
     'bt.build_stylized_head_base': 'dict: head = Blender object name; objects = list of names; landmarks_world = coordinate mapping',
-    'bt.build_sculpted_hair_sheet': 'broad continuous flowing sheet between left-to-right root_curve and tip_curve; anchor root_curve inside upper-rear scalp above ear level so it blends seamlessly with zero horizontal gap',
-    'bt.sculpt_tapered_ribbon': 'crescent-section strip spanning X width and Y thickness along vertical spines when up_hint=(0,0,1) or (0,-1,0)',
+    'bt.build_sculpted_hair_sheet': 'Blender mesh object; continuous sheet between root_curve and tip_curve. Anchor the root inside the adjacent scalp or hair mass',
+    'bt.sculpt_tapered_ribbon': 'Blender mesh object; crescent-section strip with orientation controlled by up_hint',
     'bmo.apply_semantic_stylization': 'dict: landmarks_after = world coordinate mapping; edits the input object',
     'bmo.create_fitted_boots': 'dict: boots and cuff are Blender objects traced from SM_BaseBody feet/calves; set shaft_top_z >= trouser_min_z + 0.025 when trouser meshes exist so there is zero leg gap; integrated_cuff=True rolls the shaft rim with cuff_front_dip_m anterior dip; cuff_flare and heel_height tune collar flare and sole arch/block heel',
-    'bmo.extract_sleeve_from_arm': 'body-hugging arm shell; start_frac and end_frac follow the shoulder-to-wrist chain, and cuff_angle_m and flare controls shape the garment break when visible',
-    'bmo.create_fitted_collar': 'fitted standing collar lofted around the measured neck strictly below chin clearance so it never overlaps the jaw',
-    'bmo.create_fitted_hair_cap': 'rounded ear-excluded scalp dome fitting the upper cranium and occiput cleanly',
-    'bmo.create_fitted_crown_braid': 'interwoven braided crown fitted proud onto cranium and existing SM_Hair_Cap surface points (`clearance_m=0.003`) with `arch_height_m` for domed upper contour',
-    'bmo.create_draped_back_hair_sheet': 'optional back hair sheet conforming outside torso and clothing; `tip_z` is a world-space height, `nape_hug_m` sets contact near the neck, and `layered_locks` adds tapered perimeter locks when the reference shows them',
-    'bmo.create_fitted_hip_pouch': 'contoured hip pouch placed tangentially on arm-excluded hip surface points cleanly outside the waist belt (zero arm raycast hits)',
+    'bmo.extract_garment_from_body': 'Blender mesh object; body-fitted garment shell',
+    'bmo.extract_sleeve_from_arm': 'Blender mesh object; body-hugging arm shell. start_frac and end_frac follow the shoulder-to-wrist chain',
+    'bmo.create_fitted_collar': 'Blender mesh object; standing collar lofted around the neck with clearance from the jaw',
+    'bmo.create_fitted_hair_cap': 'Blender mesh object; rounded ear-excluded scalp dome using the measured cranium',
+    'bmo.create_fitted_crown_braid': 'Blender mesh object; interwoven braided crown fitted to the cranium or the existing SM_Hair_Cap surface',
+    'bmo.create_draped_back_hair_sheet': 'Blender mesh object; optional back hair sheet conforming outside torso and clothing. tip_z is a world-space height',
+    'bmo.create_fitted_hip_pouch': 'Blender mesh object; contoured hip pouch placed tangentially on the arm-excluded hip surface',
     'bmo.reshape_base_body_ears': 'dict: object_name, vertices_modified, ear_L_after, ear_R_after; slims, tapers, and sweeps existing base-body ears upward/backward cleanly without creating duplicate ear shells',
     'bmo.create_fitted_waist_belt': 'dict: belt and buckle; wraps outside underlying garments/skirts; positive diagonal_tilt_m raises +X (character-left / viewer-right) and lowers -X (character-right / viewer-left), negative reverses while staying flush',
-    'bmo.create_flared_skirt_from_waist': 'continuous hip-hugging waist panels tucked cleanly beneath any SM_Belt_*; flare_y_scale keeps profile slim, hem_point_m angles lateral corners, front_split_deg opens a neat front notch',
+    'bmo.create_flared_skirt_from_waist': 'Blender mesh object; continuous hip-hugging waist panel fitted beneath any existing SM_Belt_*',
     'bt.taper_mesh_bands': 'edit in place using (world_z, x_width_multiplier, y_shift_metres[, y_depth_multiplier]); use identity at pinned roots',
 }
 
