@@ -64,3 +64,17 @@ Of the five measured joins, only the waist band and tunic panels differed betwee
 The dashes indicate categories omitted by the reviewer. The anatomical estimate uses the same `ANAT_Head` group in all three scenes. The later waist revision closes the largest gap by 7.3 mm compared with `ckpt_019`, while its maximum inward distance is 4.4 mm greater and tolerance coverage is lower at 68.3% against 70.9%. Its lower costume score and the mixed join results leave `ckpt_027` without a demonstrated overall advantage. `ckpt_019` remains the highest-scoring diagnostic, and `ckpt_027` documents a more compact local gap. [Independent review records](../../output/zelda-v33-archive-audit-gpt/comparison.json) · [World-space measurements](../../output/zelda-v33-archive-audit-mcp/report.json)
 
 The recheck verified all 52 checkpoint hashes in the two source registries and all 47 distinct files bound to the three candidates' diagnostic reviews. It reparsed each stored raw GPT response to reproduce the score and assessment, verified the common prompt and attachment digests, and matched all three review session IDs to successful responses separate from the producer sessions.
+
+### Fixed-camera recheck
+
+Blender MCP opened each preserved `.blend` in an isolated runtime and rendered four clay views with the same orthographic camera transforms, world scale, studio lighting, 480 × 600 resolution, and eight Cycles CPU samples. Independent GPT sessions used the same prompt and four verified reference digests. The audit rehashed all 59 input and evidence files and reproduced the published scores from the raw GPT responses. [Fixed-camera comparison and evidence](../../output/zelda-v33-archive-fixed-camera/comparison.json)
+
+| Checkpoint | Archived-render GPT / 100 | Fixed-camera GPT / 100 | Silhouette and anatomy / 20 | Hair / 15 | Costume / 15 | Hands, boots and accessories / 10 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `ckpt_019` | 72 | 70 | 14 | 11 | 9 | 5 |
+| `ckpt_002` | 67 | 72 | 14 | 10 | 10 | 7 |
+| `ckpt_027` | 71 | 67 | 13 | 10 | 9 | — |
+
+All fixed-camera reviews reported zero critical defects and failed the 75-point gate. The rank changed between the two audits. `ckpt_027` tied `ckpt_019` on costume in the fixed-camera reviews and still had a lower holistic score. GPT described a pronounced inward waist break above a shallow hip flare on `ckpt_027`. The smaller local attachment gap therefore has no demonstrated overall silhouette advantage in either audit.
+
+Under the common projection, whole-contour overlap between `ckpt_002` and `ckpt_027` was 99.1% to 99.6% across the four views, measured as the intersection divided by the union of the two opaque masks. Every changed mask pixel fell in the waist and hip height band from 0.84 m to 1.10 m. The controlled comparison reduces framing uncertainty and still combines visual changes with the variation of individual GPT judgments. [Bound contour measurements](../../output/zelda-v33-archive-fixed-camera/silhouette_delta.json)
