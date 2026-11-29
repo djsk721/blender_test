@@ -18,7 +18,7 @@ from blender_orchestration.v3.blender_checks import compare_character_export
 from blender_orchestration.v3.geometry import resolve_geometry
 from blender_orchestration.v3.checkpoints import CheckpointManager
 from blender_orchestration.v3.executor import BlenderExecutor
-from blender_orchestration.v3.pipeline import Production
+from blender_orchestration.v3.pipeline import Blocked, Production
 from blender_orchestration.v3.provenance import ProvenanceLedger
 from blender_orchestration.sequential_benchmark import BlenderSessionResetter
 from blender_orchestration.v3.reviewer import build_review_prompt, parse_review
@@ -139,6 +139,57 @@ def test_technical_retries_preserve_qwen_source_and_failures(tmp_path):
     assert 'Invalid keyword color' in invoke.call_args.args[1]
     assert 'next_bad_call()' in invoke.call_args.args[1]
     assert all((parent / f'producer_{i}' / 'mcp.json').is_file() for i in range(1, 5))
+
+
+@pytest.mark.parametrize('outcome,calls', [
+    ('recovered', 2), ('timeout', 2), ('quota', 1), ('identity', 1), ('provider', 1),
+])
+def test_edit_retries_a_local_producer_timeout_once(tmp_path, outcome, calls):
+    ref = tmp_path / 'ref.png'
+    Image.new('RGB', (12, 12)).save(ref)
+    producer = roles().producer
+    timed_out = {'model_id': producer, 'returncode': 124, 'session_id': 'interrupted',
+                 'timed_out': True, 'quota_blocked': None, 'errors': ['Timed out after 540s'],
+                 'text': '```python\nprint("discarded")\n```'}
+    reply = {'model_id': producer, 'returncode': 0, 'session_id': 'complete',
+             'text': '```python\npass\n```'}
+    responses = {
+        'recovered': [timed_out, reply],
+        'timeout': [timed_out, timed_out],
+        'quota': [timed_out | {'quota_blocked': True}],
+        'identity': [timed_out | {'model_id': roles().reviewer}],
+        'provider': [timed_out | {'errors': ['Unauthorized', *timed_out['errors']]}],
+    }
+    p = Production(run=tmp_path / 'run', root=ROOT, goal='goal', mode='static', roles=roles(),
+                   manifest=build_manifest_with_primary(tmp_path, ref.name), invoke=Mock(side_effect=responses[outcome]),
+                   budget=0, timeout=540, samples=4)
+    p.ledger.start('plan')
+    p.ledger.record_execution('plan', 'plan.json')
+    p.ledger.finish('plan', StageStatus.PASS)
+    p.ledger.start('silhouette')
+    ex = Mock()
+    parent = p.run / 'candidate'
+    if outcome == 'recovered':
+        ex.execute_producer_script.return_value = {'ok': True, 'audit': {'mesh_count': 1}}
+        assert p.edit(ex, 'silhouette', 'work', p.files, parent, 'ckpt_prior', step='assembly') == 'pass'
+        ex.execute_producer_script.assert_called_once()
+        code, record = ex.execute_producer_script.call_args.args
+        assert code == 'pass' and record.session_id == 'complete'
+        assert ex.execute_producer_script.call_args.kwargs['rollback_checkpoint_id'] == 'ckpt_prior'
+    else:
+        with pytest.raises(Blocked, match='producer call failed'):
+            p.edit(ex, 'silhouette', 'work', p.files, parent, 'ckpt_prior', step='assembly')
+        ex.execute_producer_script.assert_not_called()
+    assert p.invoke.call_count == calls
+    assert [c.kwargs['files'] for c in p.invoke.call_args_list] == [p.files] * calls
+    assert (parent / 'producer_1' / 'response.json').is_file()
+    assert not (parent / 'producer_1' / 'asset.py').exists()
+    if calls == 2:
+        retry_prompt = p.invoke.call_args.args[1]
+        assert 'timed out before Blender execution' in retry_prompt
+        assert 'discarded' not in retry_prompt
+    ex.load_checkpoint.assert_not_called()
+    ex.init_scene.assert_not_called()
 
 
 def test_checkpoint_and_execution_identity(tmp_path, bundle):

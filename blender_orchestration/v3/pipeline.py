@@ -65,6 +65,10 @@ class Blocked(RuntimeError):
     pass
 
 
+class _ProducerTimeout(Blocked):
+    pass
+
+
 class Production:
     def __init__(self, *, run, root, goal, manifest, roles, mode, invoke, budget,
                  timeout, samples, resume=None, asset='Character', port=None, geometry_strategy='FROM_SCRATCH',
@@ -284,7 +288,12 @@ class Production:
         r = self.invoke(model, prompt, files=files, timeout_sec=self.timeout, title='V3 ' + directory.name)
         write_json_atomic(directory / 'response.json', r)
         if failure := response_failure(r, model):
-            raise Blocked(f'{role} call failed: {failure}')
+            message = f'{role} call failed: {failure}'
+            if (role == 'producer' and r.get('model_id') == model and r.get('returncode') == 124
+                    and r.get('timed_out') is True and not r.get('quota_blocked')
+                    and r.get('errors') == [f'Timed out after {self.timeout}s']):
+                raise _ProducerTimeout(message)
+            raise Blocked(message)
         if role == 'producer':
             self.sessions.add(r['session_id'])
         return r
@@ -325,9 +334,19 @@ class Production:
         prompt = original
         code = None
         failures = []
+        retried_timeout = False
         for retry in range(1, MAX_TECHNICAL_ATTEMPTS + 1):
             directory = parent / f'producer_{retry}'
-            r = self.call('producer', prompt, files, directory)
+            try:
+                r = self.call('producer', prompt, files, directory)
+            except _ProducerTimeout:
+                if retried_timeout or retry == MAX_TECHNICAL_ATTEMPTS:
+                    raise
+                retried_timeout = True
+                prompt = ('The previous generation timed out before Blender execution. '
+                          'Return the smallest complete edit for this work order. '
+                          'Leave measurement and review to the harness.\n\n' + prompt)
+                continue
             code = extract_python_block(r['text'])
             if code:
                 record = self.provenance.register_producer_output(model_id=self.roles.producer, session_id=r['session_id'],
