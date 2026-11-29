@@ -113,7 +113,9 @@ API_RETURNS = {
         'Each control dictionary uses center, delta and radius in world metres. Set mirror_x=True inside each '
         'control dictionary that should reflect its center and delta across world X=0. '
         'Applies the field across every shape-key block or the unkeyed vertices. Reuse identical controls on fitted meshes '
-        'that should move with the body and verify their evaluated positions. Reports moved vertices once across all keys.'
+        'that should move with the body and verify their evaluated positions. Optional z_falloff=(fixed_z, full_z) pins '
+        'all points at or below fixed_z and blends to full strength at full_z in world metres. '
+        'Reports moved vertices once across all keys.'
     ),
     'bt.build_articulated_arm_chain': 'dict: objects = list of Blender object names; joints = world coordinate mapping',
     'bt.build_stylized_head_base': 'dict: head = Blender object name; objects = list of names; landmarks_world = coordinate mapping',

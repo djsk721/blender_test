@@ -694,13 +694,20 @@ keyed_report = bt.deform_mesh_sculpt(keyed, controls)
 companion_report = bt.deform_mesh_sculpt(companion, controls)
 after = evaluated_points(keyed)
 companion_after = evaluated_points(companion)
+inactive_motion_x = (keyed.matrix_world @ alternate.data[0].co).x - alternate_before.x
+upper_index = max(range(len(after)), key=lambda i: after[i].z)
+upper_control = [{'center': tuple(after[upper_index]), 'delta': (.02, 0, 0), 'radius': .20}]
+bt.deform_mesh_sculpt(keyed, upper_control, z_falloff=(.50, .65))
+anchored = evaluated_points(keyed)
 print('__ORCH_JSON__:' + json.dumps({
     'evaluated_motion_x': after[0].x - before[0].x,
     'far_motion': (after[-1] - before[-1]).length,
     'companion_error': max((a - b).length for a, b in zip(after, companion_after)),
     'shape_value': pose.value,
     'inactive_value': alternate.value,
-    'inactive_motion_x': (keyed.matrix_world @ alternate.data[0].co).x - alternate_before.x,
+    'inactive_motion_x': inactive_motion_x,
+    'anchored_upper_motion_x': anchored[upper_index].x - after[upper_index].x,
+    'anchored_lower_motion': max((new - old).length for old, new in zip(after, anchored) if old.z <= .5),
     'keyed_report': keyed_report,
     'companion_report': companion_report,
 }))
@@ -711,6 +718,8 @@ print('__ORCH_JSON__:' + json.dumps({
         assert sculpt['shape_value'] == 1.0
         assert sculpt['inactive_value'] == 0.0
         assert sculpt['inactive_motion_x'] == pytest.approx(.03 * math.exp(-(.025 / .1) ** 2), abs=1e-6)
+        assert sculpt['anchored_upper_motion_x'] == pytest.approx(.02, abs=1e-6)
+        assert sculpt['anchored_lower_motion'] == 0.0
         assert sculpt['keyed_report']['vertices_moved'] == sculpt['companion_report']['vertices_moved'] == 1
         bands = ex.util(ex._scene_expr() + '''
 mesh = bpy.data.meshes.new('FixtureBandMesh')

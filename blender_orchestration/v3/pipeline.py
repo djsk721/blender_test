@@ -325,7 +325,7 @@ class Production:
         return plan
 
     def edit(self, ex, stage, prompt, files, parent, rollback, *, step=None, protect_body=None):
-        line_limit = 240 if step == 'assembly' else 140
+        line_limit = 240 if step == 'assembly' and not self.attachment_guidance else 140
         original = (f'Keep the complete Python response under {line_limit} lines. Use reusable functions and compact data; '
                     'omit explanatory comments. Finish the closing code fence. Deliver the scoped stage, not later stages.\n\n'
                     'Use explicit keyword arguments and named dictionary fields for toolkit data. Avoid variable-length '
@@ -791,6 +791,10 @@ class Production:
             'Set origin = evaluated_object.matrix_world.inverted() @ world_point. Transform location back to world space. '
             'Import with from mathutils.kdtree import KDTree. Use KDTree(size), insert(co, index) for each point, then balance(). '
             'find(point) returns (co, index, distance). find_n(point, count) returns a list of those tuples. '
+            'For BMesh topology edits create bm = bmesh.new(), read with bm.from_mesh(obj.data), then write with '
+            'bm.to_mesh(obj.data), update the mesh and free bm. Call from_mesh on the BMesh. '
+            'To copy evaluated mesh data use bpy.data.meshes.new_from_object(evaluated_object). '
+            'Mesh.clear_geometry() clears geometry when replacing it. Mesh has no clear() method. '
             'For BMesh elements use is_valid. Use element identity or refresh indices with index_update() before using '
             'new vertex indices as keys. Keep the outer and inner layers of a closed shell separate when fitting. '
             'The harness measures the evaluated result.',
@@ -799,7 +803,8 @@ class Production:
             'to helpers by keyword. Check active shape keys before deforming a body. Direct edits to raw mesh vertices can '
             'leave its evaluated pose unchanged. Verify evaluated world-space landmarks and fitted contacts after edits. '
             'Keep the assembly linked '
-            'in COL_Export and preserve the connected anatomical source topology. The harness owns rendering, review and rollback.',
+            'in COL_Export and preserve the connected anatomical source topology. Use live geometry reads for construction. '
+            'The harness owns the comparison measurements, rendering, review and rollback.',
         ]))
         try:
             code = self.edit(ex, 'silhouette', prompt, self.files + closeups + [before_full, before_overlay], sub, checkpoint,

@@ -739,14 +739,22 @@ def create_quad_sphere(
     return _finalize_bmesh_object(name, bm, collection=collection, smooth=smooth, subsurf=0)
 
 
-def deform_mesh_sculpt(obj: Any, control_points: list[dict[str, Any]]) -> dict[str, Any]:
+def deform_mesh_sculpt(
+    obj: Any, control_points: list[dict[str, Any]], *, z_falloff: tuple[float, float] | None = None,
+) -> dict[str, Any]:
     """Apply a world-space Gaussian displacement field to a mesh and all its shape keys.
 
     Displacement stats count each vertex once, using its largest move across key blocks.
+    Optional ``z_falloff`` fixes points at or below its first height and blends to full
+    influence by its second height, both in world metres.
     """
     _require_blender()
     if obj.type != "MESH" or obj.data is None:
         raise ValueError(f"Object {obj.name} is not a mesh.")
+    if z_falloff is not None:
+        fixed_z, full_z = z_falloff
+        if not (math.isfinite(fixed_z) and math.isfinite(full_z) and fixed_z < full_z):
+            raise ValueError('z_falloff requires finite increasing world heights')
     mesh = obj.data
     inv_mat = obj.matrix_world.inverted()
     mat = obj.matrix_world
@@ -765,11 +773,19 @@ def deform_mesh_sculpt(obj: Any, control_points: list[dict[str, Any]]) -> dict[s
     for points in point_sets:
         for index, point in enumerate(points):
             world = mat @ point.co
+            weight = 1.0
+            if z_falloff is not None:
+                fraction = (world.z - fixed_z) / (full_z - fixed_z)
+                if fraction <= 0.0:
+                    continue
+                if fraction < 1.0:
+                    weight = fraction * fraction * (3.0 - 2.0 * fraction)
             total_delta = Vector((0.0, 0.0, 0.0))
             for center, radius, delta in controls:
                 distance = (world - center).length
                 if distance < radius * 2.5:
                     total_delta += delta * math.exp(-((distance / radius) ** 2))
+            total_delta *= weight
             displacement = total_delta.length
             if displacement > 1e-7:
                 point.co = inv_mat @ (world + total_delta)
