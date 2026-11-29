@@ -39,8 +39,10 @@ SILHOUETTE_REPAIR_GUIDANCE = {
                     'from the head vertex-group bounds. For a head or shoulder correction, use '
                     'bmo.reproportion_character_assembly with anchor_below_z at the measured waist or upper garment '
                     'edge to protect lower landmarks. Omit target_height_m and leave leg and torso length unchanged '
-                    'unless the review calls for those corrections. Check before and after ground contact, joint placement, '
-                    'garment hem and contact between fitted hair and the body. Keep component construction outside this pass.'),
+                    'unless the review calls for those corrections. Apply the edit and report the helper output or '
+                    'evaluated world-space landmarks. The harness measures ground contact, joint placement, garment bounds '
+                    'and the silhouette after execution. Leave reference-derived ratio tolerances to the visual review '
+                    'instead of aborting the edit on a numerical estimate. Keep component construction outside this pass.'),
     'collar': ('Fit the referenced neckline to the measured neck and shoulder contours. Keep clearance around the chin '
                'and remove intersecting or detached shells. Preserve the base body.'),
     'ears': ('Match the ear outline, placement and projection visible in the reference using the existing attachment '
