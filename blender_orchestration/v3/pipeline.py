@@ -782,7 +782,9 @@ class Production:
                                                                   focus=focus if self.attachment_guidance else None),
             'BLENDER MESH API\nRead evaluated MeshVertex positions from vertex.co. For ShrinkwrapModifier use target, '
             'wrap_method, offset and vertex_group. Set local influence with source vertex-group weights. '
-            'Use Mesh.vertices for unkeyed mesh coordinates and KeyBlock.data for shape keys. '
+            'Use Mesh.vertices for unkeyed mesh coordinates. For a keyed mesh, iterate '
+            'mesh.shape_keys.key_blocks and edit each KeyBlock.data. The Key datablock itself is not iterable. '
+            'Read active_shape_key_index from the Blender Object. '
             'Blender RNA collections do not support slice strides. Iterate or convert to a Python list first. '
             'For a surface sample, keep the evaluated Object from object.evaluated_get(depsgraph). '
             'Call hit, location, normal, face_index = evaluated_object.closest_point_on_mesh(origin). '
