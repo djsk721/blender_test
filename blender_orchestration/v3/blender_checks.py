@@ -66,9 +66,20 @@ def snapshot(scene: Any) -> dict[str, Any]:
             "export_triangles_base": tris}
 
 
-def scene_fingerprint(scene: Any, only=None) -> str:
-    """Hash source mesh connectivity, transforms, and morph state, not transient camera/studio state."""
+def _hash_mesh_geometry(digest, mesh: Any) -> None:
+    digest.update(struct.pack('<III', len(mesh.vertices), len(mesh.edges), len(mesh.polygons)))
+    for vertex in mesh.vertices:
+        digest.update(struct.pack('<3f', *vertex.co))
+    for edge in mesh.edges:
+        digest.update(struct.pack('<2I', *edge.vertices))
+    for face in mesh.polygons:
+        digest.update(struct.pack(f'<{len(face.vertices) + 1}I', len(face.vertices), *face.vertices))
+
+
+def scene_fingerprint(scene: Any, only=None, *, include_evaluated: bool = False) -> str:
+    """Hash source mesh state and optionally the active dependency graph's evaluated geometry."""
     bpy.context.view_layer.update()
+    depsgraph = bpy.context.evaluated_depsgraph_get() if include_evaluated else None
     digest = hashlib.sha256()
     for obj in sorted(scene.objects, key=lambda o: o.name):
         if only is not None and obj.name not in only:
@@ -81,18 +92,20 @@ def scene_fingerprint(scene: Any, only=None) -> str:
         if obj.type != 'MESH':
             continue
         mesh = obj.data
-        digest.update(struct.pack('<III', len(mesh.vertices), len(mesh.edges), len(mesh.polygons)))
-        for v in mesh.vertices:
-            digest.update(struct.pack('<3f', *v.co))
-        for edge in mesh.edges:
-            digest.update(struct.pack('<2I', *edge.vertices))
-        for face in mesh.polygons:
-            digest.update(struct.pack(f'<{len(face.vertices) + 1}I', len(face.vertices), *face.vertices))
+        _hash_mesh_geometry(digest, mesh)
         if mesh.shape_keys:
             for key in mesh.shape_keys.key_blocks:
                 digest.update(repr((key.name, round(key.value, 7))).encode())
                 for v in key.data:
                     digest.update(struct.pack('<3f', *v.co))
+        if depsgraph is not None:
+            evaluated = obj.evaluated_get(depsgraph)
+            evaluated_mesh = evaluated.to_mesh()
+            try:
+                digest.update(repr([round(x, 7) for row in evaluated.matrix_world for x in row]).encode())
+                _hash_mesh_geometry(digest, evaluated_mesh)
+            finally:
+                evaluated.to_mesh_clear()
     return digest.hexdigest()
 
 

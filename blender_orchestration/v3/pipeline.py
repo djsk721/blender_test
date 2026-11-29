@@ -695,7 +695,8 @@ class Production:
             'coherent assembly. Keep successful ground contact and garment landmarks and avoid degrading a fitted region. '
             'Build outer volumes with continuous roots and overlaps. Keep detailed surfacing, materials and rigging outside this pass.',
             'EXPERIMENT HYPOTHESIS\n' + self.hypothesis,
-            ('PROTECTED FIT\nKeep these mesh vertices, morphs and transforms fixed. Fit neighboring layers to them: '
+            ('PROTECTED FIT\nKeep the source and evaluated geometry, morphs and transforms of these meshes fixed. '
+             'Fit neighboring layers to them: '
              + ', '.join(self.preserve_silhouette_meshes) if self.preserve_silhouette_meshes else ''),
             'APPROVED REFERENCES\n' + '\n'.join(self.lines) + '\nThe last two attachments are the current clay turnaround '
             'and a height-aligned contour overlap. Blue marks reference only, amber marks current only.',

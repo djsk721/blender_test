@@ -214,12 +214,14 @@ def test_live_exact_mesh_selection(tmp_path, monkeypatch):
             ex.inspect_base_mesh(source | {'object_name': 'stylized_body_female'})
         assert ex.init_scene()['audit']['mesh_count'] == 0
         # Generic validator fixture only: mutate an anonymous calibration cube, never production geometry.
-        ex.util(ex._scene_expr() + '''
+        calibration = ex.util(ex._scene_expr() + '''
 bpy.ops.mesh.primitive_cube_add(size=1.7, location=(0, 0, .85))
 cube = bpy.context.object
 cube.name = 'SM_Calibration'
 bt.link_to_collection(cube, bpy.data.collections['COL_Export'])
-print('__ORCH_JSON__:' + json.dumps({'fingerprint': bc.scene_fingerprint(scene)}))
+print('__ORCH_JSON__:' + json.dumps({
+    'geometry_sha256': bc.scene_fingerprint(scene, only={'SM_Calibration'}, include_evaluated=True),
+}))
 ''', label='calibration_fixture')
         saved = ex.save_checkpoint(stage='test', label='rollback')
         record = Mock(record_id='generic-fixture')
@@ -233,8 +235,27 @@ print('__ORCH_JSON__:' + json.dumps({'fingerprint': bc.scene_fingerprint(scene)}
         result = ex.execute_producer_script('scene.objects["SM_Calibration"].location.z += .01', record,
                                             phase='test', target_height=1.7, protected_meshes=('SM_Calibration',),
                                             rollback_checkpoint_id=saved.checkpoint_id)
-        assert not result['ok'] and 'Protected mesh source or transform changed' in result['error']
+        assert not result['ok'] and 'Protected mesh source, transform or evaluated geometry changed' in result['error']
         assert result['scene_unchanged'] and not result['needs_recovery']
+        result = ex.execute_producer_script(
+            'obj = scene.objects["SM_Calibration"]\n'
+            'mod = obj.modifiers.new(name="FixtureSmooth", type="SMOOTH")\n'
+            'mod.factor = .1',
+            record, phase='test', protected_meshes=('SM_Calibration',),
+            rollback_checkpoint_id=saved.checkpoint_id,
+        )
+        assert not result['ok'] and 'Protected mesh' in result['error']
+        assert result['scene_unchanged'] and not result['needs_recovery']
+        assert result['rollback_fingerprint']['before'] == result['rollback_fingerprint']['restored']
+        restored = ex.util(ex._scene_expr() + '''
+obj = scene.objects['SM_Calibration']
+print('__ORCH_JSON__:' + json.dumps({
+    'modifier_count': len(obj.modifiers),
+    'geometry_sha256': bc.scene_fingerprint(scene, only={'SM_Calibration'}, include_evaluated=True),
+}))
+''', label='evaluated_lock_restored')
+        assert restored['modifier_count'] == 0
+        assert restored['geometry_sha256'] == calibration['geometry_sha256']
         ex.util(ex._scene_expr() + '''
 scene.objects['SM_Calibration'].name = 'SM_BaseBody'
 print('__ORCH_JSON__:' + json.dumps({'ok': True}))
