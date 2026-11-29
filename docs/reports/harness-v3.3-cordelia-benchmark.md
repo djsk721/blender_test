@@ -259,3 +259,30 @@ The first draft queried a Mesh rather than the evaluated Object and rolled back 
 ### Round 17 · Rear strap visibility
 
 At X ±0.068 m, the measured apron-back occultation was 0.75–3.62 mm in depth. The work order used the actual visible outer panel and retained the verified belt endpoints. Four Qwen scripts failed before review on KDTree capacity, a Mesh data access, BMesh-style edge access on a MeshVertex, and a missing variable. Each script restored the exact scene fingerprint. The restored four views matched the input and both scored 53. The round 16 diagnostic remained the source for the next edit. [Technical execution and rollback](../../output/cordelia-v33-integrated-r17/verification.json)
+
+### Round 18 · Bounded sleeve-root contact
+
+The first draft indexed the original mesh with generated evaluated indices and rolled back. The next draft kept both cuffs, preserved the front fit and left skin intersection counts at 490 on the left and 488 on the right. The scoped rear samples over 12 mm from both support surfaces decreased only from 187 to 185 per side. Independent regional review rated the change `UNCHANGED` on the matched sleeve close-ups and full turnarounds. The separate blind score was 58. The proposal was archived and the round 16 diagnostic was restored for the final round. [Focused review](../../output/cordelia-v33-integrated-r18/candidates/silhouette/01/integrated/regional_qa/review.json) · [Support and skin intersection audit](../../output/cordelia-v33-integrated-r18/sleeve_root_audit/review.json) · [Rollback verification](../../output/cordelia-v33-integrated-r18/verification.json)
+
+### Round 19 · Footwear envelope
+
+The last work order targeted the largest remaining projected discrepancy while protecting the body and prior local improvements. It asked for a coherent boot shaft, fuller grounded sole and closed trouser transition with the existing ankle positions and inner boot gap. The reviewer scored the untouched round 16 seed 60. The isolated Qwen call timed out after 540 seconds before returning an asset script. Blender executed no producer edit in this round. [Run log](../../output/cordelia-v33-integrated-r19.log) · [Checkpoint and review verification](../../output/cordelia-v33-integrated-r19/verification.json)
+
+### Campaign result
+
+| Round | Seed score | Candidate score | Observed disposition |
+| --- | ---: | ---: | --- |
+| 10 | 56 | 57 paired | Visible closure fit improved and carried forward |
+| 11 | 58 | — | KDTree API errors restored |
+| 12 | 48 | 61 blind | Rear straps reached the belt and introduced separation and new skin intersections |
+| 13 | 55 | 49 blind | Sleeve gap and skin crossings increased |
+| 14 | 54 | 55 paired | Braid silhouette improved and new skin intersections prevented continuation from this candidate |
+| 15 | 54 | 54 blind | Continuous, skin-clear belt attachment carried forward diagnostically. The back panel still obscures much of the run |
+| 16 | 48 | 49 paired, 57 blind | Braid fit improved with zero skin intersections and carried forward |
+| 17 | 53 | — | Four strap visibility scripts failed and restored |
+| 18 | 56 | 58 blind | Rear sleeve separation barely changed and the prior fit was restored |
+| 19 | 60 | — | Qwen timed out before producing a script |
+
+The selected diagnostic checkpoint is round 16 `ckpt_003`. A fresh blind review using the same prompt and reference attachment as the original diagnostic scored it 57, up from 54. It combines the fitted placket, continuous waistband attachments and the skin-clear braid improvement. The posterior sleeve fit and visible strap run remain incomplete. The verified knee, ankle and foot landmarks, ground contact and normalized front boot gap of 0.071 match the original diagnostic. [Selected diagnostic checkpoint](../../output/cordelia-v33-integrated-r16/checkpoints/003_silhouette_integrated_repair.blend) · [Selected blind review](../../output/cordelia-v33-integrated-r16/diagnostic_independent_review/review.json)
+
+All ten authorized rounds are accounted for. Blender MCP received 20 Qwen scripts. Seven produced reviewable geometry, and 13 technical attempts restored identical scene fingerprints. References, camera evidence, selected anchors and checkpoint lineage were verified. The mandatory 75-point silhouette gate remained unpassed, with no approved checkpoint or downstream export. The final host suite recorded 142 passes, one opt-in skip and the existing historical Zelda evidence failure. [Ten-round integrity and score audit](../../output/cordelia-v33-diagnostic-recovery/ten_round_campaign_audit.json) · [Host regression log](../../output/cordelia-v33-ten-round-final-host-suite.log)
