@@ -169,7 +169,6 @@ Committed ear-excluded cranium radii (`cranium_rx_m`/`cranium_ry_m`), `create_fi
   - `03/hair` (`IMPROVED`): widened rear hair (`build_sculpted_hair_sheet`) and fitted the crown braid cleanly onto the cranium (`create_fitted_crown_braid`) with zero floating temple halo.
 - **Remaining non-critical polish items (`64.0 -> >=75.0`)**: stronger calf-to-ankle boot taper and defined heel step; closer side-view hair drape tapering cleanly to a pointed V-tip + forward cheek sidelocks and plumper crown braid; wider diagonal waist sash over continuous peplum + wrapped wrist cuff beneath elbow sleeve flare.
 
+## V3.3 benchmark follow-up
 
-
-
-
+Later cold reviews scored `v32-r5/03` at **52/100 with one critical defect** and the strongest `v33-r2` candidate at **62/100 on Neon Medium** and **48/100 on Neon High**. `v33-r4` retained a hash-verified diagnostic checkpoint awaiting full-view review after the reviewer quota was exhausted. The follow-up records both comparison protocols and the outstanding evidence. [V3.3 silhouette benchmark audit](harness-v3.3-strategic-review.md)
