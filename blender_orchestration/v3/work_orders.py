@@ -107,7 +107,9 @@ API_RETURNS = {
     'bmo.extract_sleeve_from_arm': 'Blender mesh object; body-hugging arm shell. start_frac and end_frac follow the shoulder-to-wrist chain',
     'bmo.create_fitted_collar': 'Blender mesh object; standing collar lofted around the neck with clearance from the jaw',
     'bmo.create_fitted_hair_cap': 'Blender mesh object; rounded ear-excluded scalp dome using the measured cranium',
-    'bmo.create_fitted_crown_braid': 'Blender mesh object; interwoven braided crown fitted to the cranium or the existing SM_Hair_Cap surface',
+    'bmo.create_fitted_crown_braid': ('Blender mesh object; fitted arc centred on the front (-Y) of the cranium or cap. '
+                                      'For a different placement, bt.build_interwoven_braid accepts an explicit surface-following spine.'),
+    'bt.build_interwoven_braid': 'Blender mesh object; spine_pts are a world-space path. Place that path along the intended supporting surface.',
     'bmo.create_draped_back_hair_sheet': 'Blender mesh object; optional back hair sheet conforming outside torso and clothing. tip_z is a world-space height',
     'bmo.create_fitted_hip_pouch': 'Blender mesh object; contoured hip pouch placed tangentially on the arm-excluded hip surface',
     'bmo.reshape_base_body_ears': 'dict: object_name, vertices_modified, ear_L_after, ear_R_after; slims, tapers, and sweeps existing base-body ears upward/backward cleanly without creating duplicate ear shells',
