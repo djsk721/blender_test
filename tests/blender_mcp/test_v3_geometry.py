@@ -24,6 +24,7 @@ from blender_orchestration.sequential_benchmark import BlenderSessionResetter
 from blender_orchestration.v3.reviewer import build_review_prompt, parse_review
 from blender_orchestration.v3.script_validator import validate_blender_script
 from blender_orchestration.v3.status import StageStatus
+from blender_orchestration.v3.visual_guidance import compare_attachment_bounds
 from tests.blender_mcp.test_harness_v3 import roles
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -677,7 +678,15 @@ for vertex in list(pose.data)[:4]:
 pose.value = 1.0
 bpy.context.view_layer.update()
 pair = dict(subject=patch.name, support=support.name, clearance_m=.008, penetration_m=.008,
-            bounds=[[-.1, -.1, .30], [1, .20, .50]])
+            bounds=[[-.1, -.1, .30], [1, .20, .50]], max_bound_shift_m={'x': .003, 'z': .005})
+original = bc.attachment_report(scene, [pair])[0]
+patch.location.y += .030
+bpy.context.view_layer.update()
+fit = bc.attachment_report(scene, [pair])[0]
+patch.location.y -= .030
+patch.location.z += .065
+bpy.context.view_layer.update()
+lift = bc.attachment_report(scene, [pair])[0]
 props = bpy.types.ShrinkwrapModifier.bl_rna.properties.keys()
 bm = bmesh.new()
 vertices = [bm.verts.new(p) for p in ((0, 0, 0), (.1, 0, 0))]
@@ -692,7 +701,7 @@ tree.insert(Vector((0, 0, 0)), 0)
 tree.insert(Vector((1, 0, 0)), 1)
 tree.balance()
 neighbors = [i for co, i, distance in tree.find_n(Vector((.9, 0, 0)), 2)]
-print('__ORCH_JSON__:' + json.dumps({'report': bc.attachment_report(scene, [pair])[0],
+print('__ORCH_JSON__:' + json.dumps({'report': original, 'fit': fit, 'lift': lift,
     'shrinkwrap_rna': list(props), 'indices_before': indices_before,
     'indices_after': indices_after, 'validity': validity, 'neighbors': neighbors,
     'mesh_vertices': len(patch.data.vertices), 'key_points': len(pose.data)}))
@@ -711,6 +720,10 @@ print('__ORCH_JSON__:' + json.dumps({'report': bc.attachment_report(scene, [pair
         assert crossing['gap_samples'] and crossing['penetration_samples'] and crossing['within_tolerance']
         assert attachment['intersecting_triangle_pairs'] > 0
         assert outside == {'status': 'OUTSIDE_JOIN', 'samples': 0}
+        assert all(check['passed'] for check in compare_attachment_bounds([attachment], [join['fit']]))
+        x_check, z_check = compare_attachment_bounds([attachment], [join['lift']])
+        assert x_check['passed'] and z_check['status'] == 'EXCEEDED'
+        assert z_check['min_bound_delta_m'] == pytest.approx(.065)
     finally:
         ex.close()
         BlenderSessionResetter(project_root=ROOT, runtime_dir=runtime, blender_port=port).reset_for_next_model(

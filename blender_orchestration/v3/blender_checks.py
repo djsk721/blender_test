@@ -157,6 +157,7 @@ def attachment_report(scene, pairs):
         )
         result.append(report | {
             'status': 'MEASURED' if any(i['samples'] for i in islands) else 'NO_JOIN_SAMPLES',
+            'subject_world_bounds': _bbox(vertices),
             'islands': islands,
             'intersecting_triangle_pairs': triangle_pairs,
         })

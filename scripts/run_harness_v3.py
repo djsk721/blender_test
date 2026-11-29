@@ -45,7 +45,7 @@ def main():
                         help='Hold lower landmarks fixed during a BASE_MESH proportions-only silhouette repair')
     parser.add_argument('--silhouette-guide', type=Path, help='Approved reference panels and image landmarks for integrated repair')
     parser.add_argument('--silhouette-attachments', type=Path,
-                        help='Join surfaces, world measurement bounds and focus region for integrated repair')
+                        help='Join surfaces, measurement bounds, focus, and optional world-axis bounds limits for integrated repair')
     parser.add_argument('--silhouette-hypothesis', help='One structural hypothesis to test across the whole silhouette')
     parser.add_argument('--preserve-silhouette-mesh', action='append', default=[], metavar='NAME',
                         help='Preserve a named mesh during integrated repair. Repeat for each fitted layer.')

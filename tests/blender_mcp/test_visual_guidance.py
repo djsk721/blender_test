@@ -1,10 +1,13 @@
 import json
+from unittest.mock import Mock
 
 import pytest
 from PIL import Image, ImageDraw
 
 from blender_orchestration.reference_manifest import build_manifest_with_primary
 from blender_orchestration.v3.checkpoints import sha256_file
+from blender_orchestration.v3.pipeline import Production
+from blender_orchestration.v3.provenance import DEFAULT_REVIEWER_MODEL_ID, REQUIRED_PRODUCER_MODEL_ID, ModelRoles
 from blender_orchestration.v3.regional_review import INTEGRATED_REGIONS, regional_verdict
 from blender_orchestration.v3.visual_guidance import load_attachment_profile, load_profile, measure_views
 
@@ -15,15 +18,76 @@ def test_attachment_profile_requires_declared_surfaces_and_world_limits(tmp_path
             'bounds': [[-.1, -.15, .72], [.1, .15, .96]]}
     path.write_text(json.dumps({'focus': 'collar', 'pairs': [pair]}))
     assert load_attachment_profile(path) == {'focus': 'collar', 'pairs': [pair]}
+    limited = pair | {'max_bound_shift_m': {'x': 0, 'z': .005}}
+    path.write_text(json.dumps({'focus': 'collar', 'pairs': [limited]}))
+    assert load_attachment_profile(path) == {'focus': 'collar', 'pairs': [limited]}
     for invalid in [
         {'support': 'A'},
         {'clearance_m': float('nan')},
         {'penetration_m': -.01},
         {'bounds': [[0, 0, 3], [1, 2, 1]]},
+        {'max_bound_shift_m': {'width': .005}},
+        {'max_bound_shift_m': {'z': -.005}},
+        {'max_bound_shift_m': {'z': True}},
     ]:
         path.write_text(json.dumps({'focus': 'collar', 'pairs': [pair | invalid]}))
         with pytest.raises(ValueError, match='Attachment guidance requires'):
             load_attachment_profile(path)
+
+
+def test_integrated_proposal_retained_only_within_declared_bounds(tmp_path, monkeypatch):
+    ref = tmp_path / 'reference.png'
+    panel = Image.new('RGB', (160, 160), '#7d7d7d')
+    ImageDraw.Draw(panel).rectangle((60, 20, 99, 139), fill='#252322')
+    panel.save(ref)
+    guide = tmp_path / 'guide.json'
+    guide.write_text(json.dumps({'reference_sha256': sha256_file(ref), 'views': {'front': {'crop_px': [0, 0, 160, 160]}}}))
+    pair = {'subject': 'A', 'support': 'B', 'clearance_m': .01, 'penetration_m': .004,
+            'max_bound_shift_m': {'z': .005}}
+    profile = tmp_path / 'joins.json'
+    profile.write_text(json.dumps({'focus': 'collar', 'pairs': [pair]}))
+    prod = Production(run=tmp_path / 'run', root=tmp_path, goal='goal', mode='static',
+                      budget=1, timeout=30, samples=4, invoke=Mock(),
+                      roles=ModelRoles(REQUIRED_PRODUCER_MODEL_ID, DEFAULT_REVIEWER_MODEL_ID),
+                      manifest=build_manifest_with_primary(tmp_path, ref.name),
+                      silhouette_guide=guide, silhouette_hypothesis='Fit front depth', silhouette_attachments=profile)
+    render = tmp_path / 'render.png'
+    cutout = Image.new('RGBA', (160, 160))
+    ImageDraw.Draw(cutout).rectangle((60, 20, 99, 139), fill='#d0d0ce')
+    cutout.save(render)
+    renders = [{'view': view, 'path': str(render), 'sha256': sha256_file(render), 'resolution': [160, 160],
+                'camera': {'id': view}, 'framing': {'valid': True, 'rect': [.2, .1, .8, .9]}}
+               for view in ('front', 'three_quarter', 'side', 'rear')]
+    (tmp_path / 'evidence.json').write_text(json.dumps(renders))
+    report = pair | {'status': 'MEASURED', 'subject_world_bounds': [[0, 0, .8], [.1, .1, .9]]}
+    producer = Mock(return_value='producer script')
+    prod.edit = producer
+    prod.comparison_renders = Mock(return_value=renders)
+    reviewer = Mock(return_value={'verdict': 'IMPROVED'})
+    monkeypatch.setattr('blender_orchestration.v3.pipeline.review_region', reviewer)
+
+    for name, shift in [('fit', 0), ('lift', .08)]:
+        ex = Mock()
+        ex.measure.return_value = {'audit': {'meshes': []}}
+        ex.save_checkpoint.return_value.checkpoint_id = 'proposal'
+        ex.measure_attachments.side_effect = [
+            [report], [report | {'subject_world_bounds': [[0, .02, .8 + shift], [.1, .12, .9 + shift]]}]
+        ]
+        folder = prod.run / name
+        folder.mkdir()
+        result = prod.repair_integrated_silhouette(ex, {}, folder, 'prior', {'renders': renders, 'defects': []})
+        decision = json.loads((folder / 'integrated' / 'decision.json').read_text())
+        assert decision['review']['verdict'] == 'IMPROVED' and decision['proposal'] == 'proposal'
+        assert decision['retained'] is (shift == 0)
+        assert decision['attachment_bound_checks'][0]['max_bound_delta_m'] == pytest.approx(shift)
+        if shift:
+            assert result is None
+            ex.load_checkpoint.assert_called_once_with('prior')
+        else:
+            assert result == 'producer script'
+            ex.load_checkpoint.assert_not_called()
+    assert 'Keep both evaluated subject bounds' in producer.call_args.args[2]
+    assert reviewer.call_count == 2
 
 
 def test_guidance_measures_scale_independent_shape_and_bound_landmarks(tmp_path):

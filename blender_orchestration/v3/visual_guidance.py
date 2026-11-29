@@ -64,8 +64,38 @@ def load_attachment_profile(path):
             or any(lo >= hi for lo, hi in zip(*bounds))
         ):
             raise ValueError('Attachment guidance requires ordered 3D world bounds')
-        pairs.append({k: pair[k] for k in ('subject', 'support', 'clearance_m', 'penetration_m')} | {'bounds': bounds})
+        normalized = {k: pair[k] for k in ('subject', 'support', 'clearance_m', 'penetration_m')} | {'bounds': bounds}
+        if 'max_bound_shift_m' in pair:
+            limits = pair['max_bound_shift_m']
+            if not isinstance(limits, dict) or not limits or any(
+                axis not in ('x', 'y', 'z') or not finite(limit) or limit < 0 for axis, limit in limits.items()
+            ):
+                raise ValueError('Attachment guidance requires finite nonnegative world-axis limits in metres')
+            normalized['max_bound_shift_m'] = limits
+        pairs.append(normalized)
     return {'focus': profile.get('focus'), 'pairs': pairs}
+
+
+def compare_attachment_bounds(before, after):
+    """Check the declared limits on evaluated whole-subject bounds, independent of the join crop."""
+    checks = []
+    for prior, proposal in zip(before, after, strict=True):
+        for axis, limit in prior.get('max_bound_shift_m', {}).items():
+            initial = prior.get('subject_world_bounds')
+            final = proposal.get('subject_world_bounds')
+            check = {'subject': prior['subject'], 'support': prior['support'], 'axis': axis, 'limit_m': limit}
+            if initial is None or final is None:
+                checks.append(check | {'passed': False, 'status': 'NOT_MEASURED'})
+                continue
+            i = 'xyz'.index(axis)
+            low_shift = final[0][i] - initial[0][i]
+            high_shift = final[1][i] - initial[1][i]
+            passed = max(abs(low_shift), abs(high_shift)) <= limit + 1e-6
+            checks.append(check | {
+                'passed': passed, 'status': 'WITHIN_LIMIT' if passed else 'EXCEEDED',
+                'min_bound_delta_m': round(low_shift, 6), 'max_bound_delta_m': round(high_shift, 6),
+            })
+    return checks
 
 
 def attachment_prompt(reports):
@@ -87,6 +117,9 @@ def attachment_prompt(reports):
         summary.append(f"join limits +{report['clearance_m']:.3f}/-{report['penetration_m']:.3f} m")
         if report.get('bounds'):
             summary.append(f"world bounds {report['bounds']}")
+        if limits := report.get('max_bound_shift_m'):
+            summary.append('Keep both evaluated subject bounds within these world-axis shifts: '
+                           + ', '.join(f"{axis.upper()} {limit:g} m" for axis, limit in limits.items()))
         if 'intersecting_triangle_pairs' in report:
             summary.append(f"{report['intersecting_triangle_pairs']} intersecting triangle pairs")
         lines.append('. '.join(summary))

@@ -21,7 +21,8 @@ from .regional_review import REGIONS, region_sheet, review_region
 from .reviewer import compose_sheet
 from .script_validator import extract_python_block
 from .status import StageLedger, StageStatus
-from .visual_guidance import attachment_prompt, load_attachment_profile, load_profile, measure_views, prompt_metrics
+from .visual_guidance import (attachment_prompt, compare_attachment_bounds, load_attachment_profile,
+                              load_profile, measure_views, prompt_metrics)
 from .work_orders import (SILHOUETTE_STEPS, build_correction_work_order, build_phase_work_order,
                           build_retry_work_order, plan_work_order, reference_analysis_prompt, silhouette_api_signatures,
                           silhouette_step_order)
@@ -784,8 +785,11 @@ class Production:
         proposal = ex.save_checkpoint(stage='silhouette', label='integrated_repair', kind='diagnostic').checkpoint_id
         after_measurement = ex.measure()
         write_json_atomic(sub / 'measurement.json', after_measurement | {'checkpoint': proposal})
+        bound_checks = []
         if self.attachment_guidance:
-            write_json_atomic(sub / 'after' / 'attachments.json', ex.measure_attachments(self.attachment_guidance['pairs']))
+            after_attachments = ex.measure_attachments(pairs)
+            write_json_atomic(sub / 'after' / 'attachments.json', after_attachments)
+            bound_checks = compare_attachment_bounds(attachments, after_attachments)
         try:
             after = self.comparison_renders(ex, sub / 'after' / 'renders', after_measurement)
             if {r['view']: r['camera'] for r in before} != {r['view']: r['camera'] for r in after}:
@@ -795,9 +799,14 @@ class Production:
             review = review_region(self, sub / 'regional_qa', 'integrated', defects, before_overlay, after_overlay, before_full, after_full)
         except (ValueError, OSError) as exc:
             review = {'verdict': 'NOT_VERIFIED', 'reason': str(exc)}
-        retained = review['verdict'] == 'IMPROVED'
-        write_json_atomic(sub / 'decision.json', {'retained': retained, 'prior': checkpoint, 'proposal': proposal, 'review': review})
+        retained = review['verdict'] == 'IMPROVED' and all(check['passed'] for check in bound_checks)
+        decision = {'retained': retained, 'prior': checkpoint, 'proposal': proposal, 'review': review}
+        if bound_checks:
+            decision['attachment_bound_checks'] = bound_checks
+        write_json_atomic(sub / 'decision.json', decision)
         print(f'Regional QA integrated: {review["verdict"]}', flush=True)
+        if any(not check['passed'] for check in bound_checks):
+            print('Integrated proposal exceeded or could not verify declared attachment bounds', flush=True)
         if retained:
             self._last_retained_regions = 1
             return code
