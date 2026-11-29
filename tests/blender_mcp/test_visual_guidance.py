@@ -95,6 +95,7 @@ def test_integrated_proposal_retained_only_within_declared_bounds(tmp_path, monk
     assert 'Limit intersecting triangle pairs to 0' in producer.call_args.args[2]
     assert 'KDTree(size), insert(co, index) for each point, then balance()' in producer.call_args.args[2]
     assert 'from mathutils.kdtree import KDTree' in producer.call_args.args[2]
+    assert 'evaluated_object.closest_point_on_mesh(origin)' in producer.call_args.args[2]
     assert reviewer.call_count == 4
     assert [crop.parent.name for crop in reviewer.call_args.kwargs['focus_crops']] == ['before', 'after']
     assert all(crop.is_file() for crop in reviewer.call_args.kwargs['focus_crops'])
