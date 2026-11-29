@@ -557,9 +557,9 @@ class Production:
                            score=best['score'] if best else None)
         raise Blocked(f'{stage}: mandatory review gate did not pass')
 
-    def repair_seeded_silhouette(self, ex, plan, directory, checkpoint, decision, best, images, *, latest_defects=()):
+    def silhouette_defect_batches(self, defects, *, latest_defects=()):
         batches = {'proportions': [], 'collar': [], 'ears': [], 'boots': [], 'sleeves': [], 'waist': [], 'hair': []}
-        combined = list(best['defects'])
+        combined = list(defects)
         seen_prop_best = any(str(d.get('region') or '').strip().lower() in {'proportions', 'proportion', 'scale'} for d in combined)
         if not seen_prop_best:
             for d in latest_defects:
@@ -628,6 +628,10 @@ class Production:
                 batches['ears'].append(defect)
             if key:
                 batches[key].append(defect)
+        return batches
+
+    def repair_seeded_silhouette(self, ex, plan, directory, checkpoint, decision, best, images, *, latest_defects=()):
+        batches = self.silhouette_defect_batches(best['defects'], latest_defects=latest_defects)
         if self.silhouette_repair_region is not None:
             region = self.silhouette_repair_region
             batches = {region: batches[region]}
@@ -737,7 +741,9 @@ class Production:
         api_regions = ('proportions', 'hair', 'clothing')
         findings = json.dumps(defects)
         history = json.dumps(previous)[:3200]
-        plan_excerpt = json.dumps(plan)[:2400]
+        brief = 'AUTHORED GOAL AND PLAN EXCERPT\n' + self.goal[:1400] + '\n' + json.dumps(plan)[:2400]
+        scope = ('Evaluate this one production hypothesis across the body, hair and fitted layers in the attached views. '
+                 'Resolve coupled shape deficits as one coherent assembly.')
         if self.attachment_guidance:
             focus = self.attachment_guidance['focus']
             pairs = self.attachment_guidance['pairs']
@@ -745,21 +751,20 @@ class Production:
             write_json_atomic(sub / 'before' / 'attachments.json', attachments)
             attachment_context = 'EVALUATED FIT IN DECLARED JOIN REGIONS\n' + attachment_prompt(attachments)
             closeups.append(region_sheet(before, focus, sub / 'before' / 'focus.png'))
-            findings = '\n'.join(f"{d['region']} ({d['severity']}) {d['observed'][:290]}" for d in defects[:5])
-            history = '\n'.join(f"{region} ({note.get('verdict', 'REVIEWED')}) "
-                                f"{note.get('next_correction', note.get('observed', ''))[:380]}"
-                                for region, note in previous.items())
+            findings = '\n'.join(f"{d['region']} ({d['severity']}) {d['observed'][:290]}"
+                                 for d in self.silhouette_defect_batches(best['defects'])[focus][:5])
+            history = focused_silhouette_feedback(previous, focus)
             if focus in {'hair', 'ears'}:
                 api_regions = ('hair', 'clothing')
             elif focus != 'proportions':
                 api_regions = ('clothing',)
-            keys = (('hair_masses', 'costume_layers') if focus in {'hair', 'ears'}
-                    else ('target_proportions', 'costume_layers'))
-            plan_excerpt = json.dumps({key: plan.get(key) for key in keys})[:1500]
-        prompt = '\n\n'.join([
-            'You are the sole designer and author for this integrated silhouette correction. Evaluate this one production '
-            'hypothesis across the body, hair and fitted layers in the attached views. Resolve coupled shape deficits as one '
-            'coherent assembly. Keep successful ground contact and garment landmarks and avoid degrading a fitted region. '
+            if focus != 'proportions':
+                brief = ''
+                scope = (f'Evaluate the {focus} hypothesis and declared surface relationships in the measured region. '
+                         'Use the full turnaround to confirm continuity with neighboring shapes.')
+        prompt = '\n\n'.join(filter(None, [
+            'You are the sole designer and author for this integrated silhouette correction. ' + scope +
+            ' Keep successful ground contact and garment landmarks and avoid degrading a fitted region. '
             'Build outer volumes with continuous roots and overlaps. Keep detailed surfacing, materials and rigging outside this pass.',
             'EXPERIMENT HYPOTHESIS\n' + self.hypothesis,
             ('PROTECTED FIT\nKeep the source and evaluated geometry, morphs and transforms of these meshes fixed. '
@@ -770,10 +775,11 @@ class Production:
             prompt_metrics(metrics, vertical_range=REGIONS[focus]),
             attachment_context,
             'MEASURED WORLD INVENTORY\n' + regional_inventory(measurement, focus),
-            'INDEPENDENT VISUAL FINDINGS\n' + findings,
-            'PREVIOUS REVIEW EVIDENCE\n' + history,
-            'AUTHORED GOAL AND PLAN EXCERPT\n' + self.goal[:1400] + '\n' + plan_excerpt,
-            'EXACT TOOLKIT SIGNATURES\n' + silhouette_api_signatures(api_regions, base_mesh=bool(self.base_source)),
+            'INDEPENDENT VISUAL FINDINGS\n' + findings if findings else '',
+            'PREVIOUS REVIEW EVIDENCE\n' + history if history else '',
+            brief,
+            'EXACT TOOLKIT SIGNATURES\n' + silhouette_api_signatures(api_regions, base_mesh=bool(self.base_source),
+                                                                  focus=focus if self.attachment_guidance else None),
             'BLENDER MESH API\nRead evaluated MeshVertex positions from vertex.co. For ShrinkwrapModifier use target, '
             'wrap_method, offset and vertex_group. Set local influence with source vertex-group weights. '
             'Use Mesh.vertices for unkeyed mesh coordinates and KeyBlock.data for shape keys. '
@@ -792,7 +798,7 @@ class Production:
             'leave its evaluated pose unchanged. Verify evaluated world-space landmarks and fitted contacts after edits. '
             'Keep the assembly linked '
             'in COL_Export and preserve the connected anatomical source topology. The harness owns rendering, review and rollback.',
-        ])
+        ]))
         try:
             code = self.edit(ex, 'silhouette', prompt, self.files + closeups + [before_full, before_overlay], sub, checkpoint,
                              step='assembly', protect_body=False)
@@ -969,6 +975,19 @@ def production_height(plan):
     if isinstance(height, bool) or not isinstance(height, (int, float)) or not math.isfinite(height) or not .3 <= height <= 4:
         raise Blocked('Producer plan must specify finite target_proportions.height_m in metres')
     return float(height)
+
+
+def focused_silhouette_feedback(previous, focus):
+    if focus == 'proportions':
+        notes = previous
+    else:
+        group = {'boots': 'legs_footwear', 'hair': 'head_hair', 'ears': 'head_hair',
+                 'collar': 'waist_costume', 'waist': 'waist_costume', 'sleeves': 'arms_sleeves'}[focus]
+        integrated = previous.get('integrated', {}).get('region_findings', {})
+        notes = {focus: previous.get(focus, {}), group: integrated.get(group, {})}
+    return '\n'.join(f"{region} ({note.get('verdict', 'REVIEWED')}) "
+                     f"{note.get('next_correction', note.get('observed', ''))[:380]}"
+                     for region, note in notes.items() if note.get('next_correction') or note.get('observed'))
 
 
 def regional_inventory(measurement, region):

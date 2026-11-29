@@ -80,6 +80,16 @@ STEP_APIS = {
     'clothing': ('bt.deform_mesh_sculpt', 'bt.taper_mesh_bands', 'bt.loft_sections', 'bt.create_tube_along_curve', 'bt.sample_meter_profile', 'bt.create_beveled_panel', 'bmo.extract_garment_from_body',
                  'bmo.extract_sleeve_from_arm', 'bmo.create_fitted_collar', 'bmo.create_fitted_boots', 'bmo.create_fitted_waist_belt', 'bmo.create_flared_skirt_from_waist', 'bmo.create_fitted_hip_pouch'),
 }
+FOCUSED_APIS = {
+    'boots': ('bt.deform_mesh_sculpt', 'bt.taper_mesh_bands', 'bt.loft_sections', 'bmo.create_fitted_boots'),
+    'collar': ('bt.deform_mesh_sculpt', 'bt.taper_mesh_bands', 'bt.loft_sections',
+               'bt.create_beveled_panel', 'bmo.create_fitted_collar', 'bmo.extract_garment_from_body'),
+    'sleeves': ('bt.deform_mesh_sculpt', 'bt.taper_mesh_bands', 'bt.create_tube_along_curve',
+                'bt.loft_sections', 'bmo.extract_sleeve_from_arm'),
+    'waist': ('bt.deform_mesh_sculpt', 'bt.taper_mesh_bands', 'bt.create_beveled_panel',
+              'bt.create_tube_along_curve', 'bt.loft_sections', 'bmo.extract_garment_from_body',
+              'bmo.create_fitted_waist_belt', 'bmo.create_flared_skirt_from_waist'),
+}
 API_RETURNS = {
     'bmo.reproportion_character_assembly': (
         'dict: after_height_m, head_height_m, heads_tall, scale_factor, companions_updated. '
@@ -123,11 +133,12 @@ API_RETURNS = {
 }
 
 
-def silhouette_api_signatures(steps, *, base_mesh):
+def silhouette_api_signatures(steps, *, base_mesh, focus=None):
     from .. import base_mesh_ops, blender_toolkit
 
     signatures = []
-    for api in dict.fromkeys(api for step in steps for api in STEP_APIS[step]):
+    names = FOCUSED_APIS.get(focus) or dict.fromkeys(api for step in steps for api in STEP_APIS[step])
+    for api in names:
         ns, name = api.split('.')
         if ns == 'bmo' and not base_mesh:
             continue

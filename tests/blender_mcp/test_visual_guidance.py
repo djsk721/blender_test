@@ -67,6 +67,14 @@ def test_integrated_proposal_retained_only_within_declared_bounds(tmp_path, monk
     prod.comparison_renders = Mock(return_value=renders)
     reviewer = Mock(return_value={'verdict': 'IMPROVED'})
     monkeypatch.setattr('blender_orchestration.v3.pipeline.review_region', reviewer)
+    defects = [
+        {'region': 'legs', 'severity': 'CRITICAL', 'observed': 'Toe outline too narrow'},
+        {'region': 'torso', 'severity': 'MAJOR', 'observed': 'Collar visibly protrudes'},
+    ]
+    (prod.run / 'silhouette_seed_feedback.json').write_text(json.dumps({'integrated': {'region_findings': {
+        'waist_costume': {'verdict': 'REGRESSED', 'observed': 'Previous front closure protrudes'},
+        'legs_footwear': {'verdict': 'UNCHANGED', 'observed': 'Previous toe outline'},
+    }}}))
 
     for name, shift, crossings in [('fit', 0, 0), ('lift', .08, 0), ('cross', 0, 4), ('missing', 0, None)]:
         ex = Mock()
@@ -78,7 +86,8 @@ def test_integrated_proposal_retained_only_within_declared_bounds(tmp_path, monk
         ex.measure_attachments.side_effect = [[report], [proposed]]
         folder = prod.run / name
         folder.mkdir()
-        result = prod.repair_integrated_silhouette(ex, {}, folder, 'prior', {'renders': renders, 'defects': []})
+        result = prod.repair_integrated_silhouette(ex, {'costume_layers': ['Unrelated garment plan']}, folder, 'prior',
+                                                   {'renders': renders, 'defects': defects})
         decision = json.loads((folder / 'integrated' / 'decision.json').read_text())
         assert decision['review']['verdict'] == 'IMPROVED' and decision['proposal'] == 'proposal'
         retained = shift == 0 and crossings == 0
@@ -96,7 +105,12 @@ def test_integrated_proposal_retained_only_within_declared_bounds(tmp_path, monk
     assert 'KDTree(size), insert(co, index) for each point, then balance()' in producer.call_args.args[2]
     assert 'from mathutils.kdtree import KDTree' in producer.call_args.args[2]
     assert 'evaluated_object.closest_point_on_mesh(origin)' in producer.call_args.args[2]
+    assert 'Collar visibly protrudes' in producer.call_args.args[2]
+    assert 'Previous front closure protrudes' in producer.call_args.args[2]
+    for unrelated in ('Toe outline too narrow', 'Previous toe outline', 'Unrelated garment plan'):
+        assert unrelated not in producer.call_args.args[2]
     assert reviewer.call_count == 4
+    assert reviewer.call_args.args[3] == defects
     assert [crop.parent.name for crop in reviewer.call_args.kwargs['focus_crops']] == ['before', 'after']
     assert all(crop.is_file() for crop in reviewer.call_args.kwargs['focus_crops'])
 
