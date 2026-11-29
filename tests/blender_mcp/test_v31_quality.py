@@ -232,6 +232,12 @@ def test_repair_seeded_silhouette_keyword_routing(tmp_path):
         if sub.name == 'boots':
             assert 'Derive the shaft or collar height' in prompt
             assert 'knee_z + 0.015' not in prompt
+        if sub.name == 'proportions' and prod.anchor_proportion_repair:
+            scope, _, order = prompt.partition('\n\n')
+            assert 'anchor_below_z' in scope and 'target_height_m' in scope
+            assert 'YOUR REFERENCE-DERIVED PLAN' in order
+        else:
+            assert not prompt.startswith('Scope for this targeted run')
         raise __import__('blender_orchestration.v3.pipeline', fromlist=['Blocked']).Blocked('bounded technical retries exhausted: simulated')
 
     prod.edit = fake_edit
@@ -257,6 +263,8 @@ def test_repair_seeded_silhouette_keyword_routing(tmp_path):
     assert seen_regions == [('boots', True)]
     seen_regions.clear()
     prod.silhouette_repair_region = 'proportions'
+    prod.base_source = {'object_name': 'Fixture'}
+    prod.anchor_proportion_repair = True
     ratio = tmp_path / 'ratio' / 'cand_01'
     ratio.mkdir(parents=True)
     body_ratio = {'defects': [{'defect_id': 'D1', 'region': 'proportions', 'category': 'head_body_ratio',

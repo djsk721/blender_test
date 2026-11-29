@@ -65,7 +65,8 @@ class Blocked(RuntimeError):
 class Production:
     def __init__(self, *, run, root, goal, manifest, roles, mode, invoke, budget,
                  timeout, samples, resume=None, asset='Character', port=None, geometry_strategy='FROM_SCRATCH',
-                 base_mesh_manifest=None, base_mesh_name=None, silhouette_repair_region=None):
+                 base_mesh_manifest=None, base_mesh_name=None, silhouette_repair_region=None,
+                 anchor_proportion_repair=False):
         self.run, self.root, self.goal, self.roles = run, root, goal, roles
         if not goal.strip():
             raise ValueError('Empty production goal')
@@ -77,13 +78,18 @@ class Production:
         self.target_height = None
         if silhouette_repair_region is not None and silhouette_repair_region not in REGIONS:
             raise ValueError(f'Unknown silhouette repair region: {silhouette_repair_region}')
+        if anchor_proportion_repair and (silhouette_repair_region != 'proportions' or not self.base_source):
+            raise ValueError('Anchored proportion repair requires BASE_MESH and silhouette repair region proportions')
         self.silhouette_repair_region = silhouette_repair_region
+        self.anchor_proportion_repair = anchor_proportion_repair
         self.identity = {'goal_sha256': sha256_text(goal), 'models': roles.to_dict(),
                          'references': manifest.to_dict(), 'animation_mode': mode, 'asset': asset,
                          **self.geometry, 'reference_mode': 'REFERENCE_GUIDED',
                          'correction_budget': budget, 'blender_port': port}
         if silhouette_repair_region is not None:
             self.identity['silhouette_repair_region'] = silhouette_repair_region
+        if anchor_proportion_repair:
+            self.identity['anchor_proportion_repair'] = True
         if resume is None and run.exists() and any(run.iterdir()):
             raise ValueError('Fresh production requires an empty run directory')
         self.manager = CheckpointManager(run)
@@ -151,7 +157,7 @@ class Production:
             raise ValueError('Seed must be a blocked or interrupted run at silhouette')
         prior_reviewer = (state['identity'].get('models') or {}).get('reviewer')
         for k, v in self.identity.items():
-            if k in {'blender_port', 'correction_budget', 'silhouette_repair_region'}:
+            if k in {'blender_port', 'correction_budget', 'silhouette_repair_region', 'anchor_proportion_repair'}:
                 continue
             if k == 'models' and allow_reviewer_change:
                 src_models = state['identity'].get('models') or {}
@@ -576,7 +582,7 @@ class Production:
             before_crop = region_sheet(current, region, sub / 'before_region.png')
             before_full = compose_sheet([(p['view'], Path(p['path'])) for p in current], sub / 'before_full.png', tile=320)
             prompt = silhouette_step_order(step, self.goal, plan, inventory, self.lines, base_mesh=bool(self.base_source), repair=True)
-            if region == self.silhouette_repair_region == 'proportions' and self.base_source:
+            if region == 'proportions' and self.anchor_proportion_repair:
                 prompt = ('Scope for this targeted run: correct the head and shoulder proportions while keeping the '
                           'waist, apron hem and lower body at their measured world positions. Call '
                           'bmo.reproportion_character_assembly with anchor_below_z set to the measured waist or '

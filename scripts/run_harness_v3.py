@@ -41,6 +41,8 @@ def main():
     parser.add_argument('--max-stage-corrections', type=int, choices=range(7), default=3)
     parser.add_argument('--silhouette-repair-region', choices=REGIONS,
                         help='Restrict segmented silhouette repairs to one region for a controlled comparison')
+    parser.add_argument('--anchor-proportion-repair', action='store_true',
+                        help='Hold lower landmarks fixed during a BASE_MESH proportions-only silhouette repair')
     parser.add_argument('--stage-timeout', type=int, default=240)
     parser.add_argument('--samples', type=int, choices=range(1, 33), default=8, metavar='1..32')
     default_dev = os.environ.get('BLENDER_RENDER_DEVICE', 'GPU').strip().upper()
@@ -79,7 +81,8 @@ def main():
                                 timeout=args.stage_timeout, samples=args.samples, resume=args.resume_checkpoint,
                                 asset=args.asset_name, port=args.blender_port, geometry_strategy=args.geometry_strategy,
                                 base_mesh_manifest=args.base_mesh_manifest, base_mesh_name=args.base_mesh_name,
-                                silhouette_repair_region=args.silhouette_repair_region)
+                                silhouette_repair_region=args.silhouette_repair_region,
+                                anchor_proportion_repair=args.anchor_proportion_repair)
         if args.silhouette_seed_run:
             production.import_silhouette_seed(
                 args.silhouette_seed_run.resolve(),

@@ -48,7 +48,7 @@ def bundle(tmp_path):
 def test_strategy_cli_and_missing_inputs(tmp_path):
     result = subprocess.run([sys.executable, str(ROOT / 'scripts/run_harness_v3.py'), '--help'],
                             capture_output=True, text=True, check=True)
-    for option in ('{FROM_SCRATCH,BASE_MESH}', '--base-mesh-manifest', '--base-mesh-name'):
+    for option in ('{FROM_SCRATCH,BASE_MESH}', '--base-mesh-manifest', '--base-mesh-name', '--anchor-proportion-repair'):
         assert option in result.stdout
     assert resolve_geometry('FROM_SCRATCH') == {'geometry_strategy': 'FROM_SCRATCH'}
     with pytest.raises(ValueError, match='requires --base-mesh-manifest'):
