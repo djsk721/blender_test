@@ -1,8 +1,8 @@
 """Isolated, bounded, single-flight agent invocation.
 
-Every call is a fresh OpenCode session (no context carried between tasks), with no MCP servers
-and all built-in tools denied, so the model can only answer. Two resource fixes over the legacy
-invocation:
+The producer uses a fresh OpenCode session with no MCP servers and built-in tools denied.
+Reviewers can also use a fresh, read-only Codex session with tool activity rejected. Two resource
+fixes over the legacy OpenCode invocation:
 
 * The global config routes the ``title`` and ``compaction`` agents to the local Qwen model,
   which Strata serves with a single slot. The isolated config reroutes both to the session's own
@@ -289,6 +289,43 @@ def invoke_agy_isolated(
     return result
 
 
+def is_codex_model(model_id: str) -> bool:
+    return model_id.startswith('codex/')
+
+
+def _parse_codex_review_events(stdout: str) -> dict[str, Any]:
+    session_id = ''
+    messages = []
+    errors = []
+    tokens = {}
+    completed = False
+    for line in stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(event, dict):
+            continue
+        event_type = event.get('type')
+        if event_type == 'thread.started':
+            session_id = event.get('thread_id', '')
+        elif event_type == 'turn.completed':
+            completed = True
+            tokens = event.get('usage', {})
+        elif event_type in {'error', 'turn.failed'}:
+            errors.append(line)
+        elif event_type in {'item.started', 'item.updated', 'item.completed'}:
+            item = event.get('item') or {}
+            kind = item.get('type')
+            if kind == 'agent_message' and event_type == 'item.completed' and item.get('text'):
+                messages.append(item['text'])
+            elif kind not in {'agent_message', 'reasoning'}:
+                errors.append(f'Codex reviewer emitted an unexpected {kind} item')
+    if not completed or not messages:
+        errors.append('Codex reviewer did not complete a textual response')
+    return {'session_id': session_id, 'text': '\n'.join(messages), 'errors': errors, 'tokens': tokens, 'compactions': 0}
+
+
 def invoke_isolated(model_id: str, prompt: str, *, files: list[Path] | None = None, timeout_sec: int = 600,
                     title: str = "Harness V3", lock_path: Path = LOCK_PATH) -> dict[str, Any]:
     if is_agy_model(model_id):
@@ -300,15 +337,21 @@ def invoke_isolated(model_id: str, prompt: str, *, files: list[Path] | None = No
             title=title,
             lock_path=lock_path,
         )
-    cmd = ["opencode", "run", "--standalone", "--archived", "--format", "json", "-m", model_id, "--title", title]
+    codex = is_codex_model(model_id)
+    if codex:
+        cmd = ['codex', 'exec', '--ignore-user-config', '--ephemeral', '--json', '--sandbox', 'read-only',
+               '--skip-git-repo-check', '--model', model_id.removeprefix('codex/'), '-c', 'approval_policy="never"']
+    else:
+        cmd = ["opencode", "run", "--standalone", "--archived", "--format", "json", "-m", model_id, "--title", title]
     attached: list[str] = []
     for fp in files or []:
         rp = Path(fp).resolve()
         if not rp.is_file():
             raise ValueError(f"Missing model attachment: {rp}")
-        cmd.extend(["--file", str(rp)])
+        cmd.extend(['--image' if codex else '--file', str(rp)])
         attached.append(str(rp))
-    cmd.append(prompt)
+    if not codex:
+        cmd.append(prompt)
     t0 = time.monotonic()
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     with open(lock_path, "a") as lock:
@@ -324,21 +367,25 @@ def invoke_isolated(model_id: str, prompt: str, *, files: list[Path] | None = No
         waited = round(time.monotonic() - t0, 3)
         try:
             with tempfile.TemporaryDirectory(prefix="oc_v3_") as tmpdir:
-                env = build_isolated_opencode_env(tmpdir)
-                cfg_path = Path(env["XDG_CONFIG_HOME"]) / "opencode" / "opencode.json"
-                cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
-                cfg.update(isolated_config_overrides(model_id))
-                cfg_path.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
-                (Path(tmpdir) / "opencode.json").write_text(json.dumps(ISOLATED_NO_MCP_OPENCODE_CONFIG), encoding="utf-8")
-                res = subprocess.run(cmd, cwd=tmpdir, env=env, capture_output=True, text=True,
-                                     timeout=timeout_sec, check=False)
+                if codex:
+                    res = subprocess.run(cmd, cwd=tmpdir, input=prompt, capture_output=True, text=True,
+                                         timeout=timeout_sec, check=False)
+                else:
+                    env = build_isolated_opencode_env(tmpdir)
+                    cfg_path = Path(env["XDG_CONFIG_HOME"]) / "opencode" / "opencode.json"
+                    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+                    cfg.update(isolated_config_overrides(model_id))
+                    cfg_path.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+                    (Path(tmpdir) / "opencode.json").write_text(json.dumps(ISOLATED_NO_MCP_OPENCODE_CONFIG), encoding="utf-8")
+                    res = subprocess.run(cmd, cwd=tmpdir, env=env, capture_output=True, text=True,
+                                         timeout=timeout_sec, check=False)
             stdout, rc, timed_out, stderr = res.stdout, res.returncode, False, res.stderr or ""
         except subprocess.TimeoutExpired as exc:
             stdout = exc.stdout.decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
             rc, timed_out, stderr = 124, True, ""
         finally:
             fcntl.flock(lock, fcntl.LOCK_UN)
-    parsed = parse_opencode_json_events(stdout)
+    parsed = _parse_codex_review_events(stdout) if codex else parse_opencode_json_events(stdout)
     errors = list(parsed["errors"]) + ([f"Timed out after {timeout_sec}s"] if timed_out else [])
     return {
         "returncode": rc, "duration_sec": round(time.monotonic() - t0, 3), "lock_wait_sec": waited,

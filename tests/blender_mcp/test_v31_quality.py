@@ -367,7 +367,8 @@ def test_collar_and_sleeve_inventory_routing_and_kdtree_contract(tmp_path):
     assert seen == [('collar', True), ('waist', True)]
 
 
-def test_seed_budget_and_working_base_accumulation(tmp_path):
+@pytest.mark.parametrize('all_repairs_rejected', [False, True])
+def test_seed_budget_and_working_base_accumulation(tmp_path, all_repairs_rejected):
     ref = tmp_path / 'ref.png'
     Image.new('RGB', (16, 16)).save(ref)
     options = dict(root=tmp_path, goal='goal', mode='animated', timeout=30, samples=4, invoke=Mock(),
@@ -389,7 +390,7 @@ def test_seed_budget_and_working_base_accumulation(tmp_path):
     source.persist()
     (source.run / 'iteration_report.json').write_text(json.dumps({'status': 'BLOCKED', 'export_approved': False}))
 
-    target = Production(run=tmp_path / 'tgt_b', port=19891, budget=5, **options)
+    target = Production(run=tmp_path / 'tgt_b', port=19891, budget=1 if all_repairs_rejected else 5, **options)
     target.import_silhouette_seed(source.run)
     assert target.seed_checkpoint
 
@@ -420,13 +421,16 @@ def test_seed_budget_and_working_base_accumulation(tmp_path):
                 renders.append({'view': v, 'path': str(p), 'resolution': [120, 150], 'framing': {'valid': True, 'rect': [.2, .08, .8, .94]}})
             return {'render': {'renders': renders}}
 
-    reviews = iter([
-        {'verdict': 'FAIL', 'passed': False, 'score': 54.0, 'critical_defects': 0, 'defects': [{'defect_id': 'D1', 'region': 'hair', 'severity': 'MAJOR'}], 'sheet': None},
+    baseline = {'verdict': 'FAIL', 'passed': False, 'score': 54.0, 'critical_defects': 0,
+                'defects': [{'defect_id': 'D1', 'region': 'hair', 'severity': 'MAJOR'}], 'sheet': None}
+    working_base_reviews = [
         {'verdict': 'FAIL', 'passed': False, 'score': 53.0, 'critical_defects': 1, 'defects': [{'defect_id': 'D1', 'region': 'hair', 'severity': 'CRITICAL'}], 'sheet': None},
         {'verdict': 'FAIL', 'passed': False, 'score': 52.0, 'critical_defects': 1, 'defects': [{'defect_id': 'D1', 'region': 'hair', 'severity': 'CRITICAL'}], 'sheet': None},
         {'verdict': 'PASS', 'passed': True, 'score': 78.0, 'critical_defects': 0, 'defects': [], 'sheet': None},
-    ])
-    retained_seq = iter([3, 1, 2])
+    ]
+    no_op_review = {'verdict': 'PASS', 'passed': True, 'score': 81.0, 'critical_defects': 0, 'defects': [], 'sheet': None}
+    reviews = iter([baseline, no_op_review] if all_repairs_rejected else [baseline, *working_base_reviews])
+    retained_seq = iter([0] if all_repairs_rejected else [3, 1, 2])
 
     def fake_review(stage, plan, renders, directory, best, candidate):
         r = next(reviews)
@@ -441,10 +445,17 @@ def test_seed_budget_and_working_base_accumulation(tmp_path):
 
     target.repair_seeded_silhouette = fake_repair
     target.ledger.start('silhouette')
+    if all_repairs_rejected:
+        with pytest.raises(Blocked, match='mandatory review gate'):
+            target.candidate(FakeEx(), 'silhouette', {'target_proportions': {'height_m': 1.7}})
+        unchanged = json.loads((target.run / 'candidates/silhouette/01/correction.json').read_text())
+        assert not unchanged['promotion']['promoted']
+        assert unchanged['promotion']['reason'] == 'No regional repair was retained'
+        assert loaded[-1] == target.manager.best_reviewed['silhouette'] == 'ckpt_002'
+        return
+
     best_cid, best_sc = target.candidate(FakeEx(), 'silhouette', {'target_proportions': {'height_m': 1.7}})
     assert best_sc == 78.0
-    # loaded[0] = seed (ckpt_001), loaded[1] = cand 00 (ckpt_002), loaded[2] = cand 01 (ckpt_003) kept as working base,
-    # loaded[3] = rolled back to best_reviewed (ckpt_002) after cand 02 had only 1 retained region.
     assert loaded[2] == 'ckpt_003'
     assert json.loads((target.run / 'candidates/silhouette/01/correction.json').read_text())['kept_working_base'] is True
     assert json.loads((target.run / 'candidates/silhouette/02/correction.json').read_text())['kept_working_base'] is False

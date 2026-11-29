@@ -345,6 +345,12 @@ class Production:
             write_json_atomic(d / 'measurement.json', ex.measure() | {'checkpoint': checkpoint})
         return code
 
+    def consider_pending_promotion(self, stage):
+        if self.pending.get('retained_regions') == 0:
+            return {'promoted': False, 'reason': 'No regional repair was retained', 'delta': None,
+                    'previous_best': self.manager.best_reviewed.get(stage)}
+        return self.manager.consider_promotion(stage, self.pending['checkpoint'])
+
     def candidate(self, ex, stage, plan, edit=True):
         seeded = stage == 'silhouette' and bool(self.seed_checkpoint)
         gate = CorrectionController(stage, max_attempts=self.budget, max_defects_per_order=4 if (seeded or (stage == 'silhouette' and self.base_source)) else 3)
@@ -372,7 +378,7 @@ class Production:
             d = Path(candidate.path).parent.parent / 'candidates' / stage / f"{pending['index']:02d}"
             review_dir = d / ('resume_review_' + str(len(list(d.glob('resume_review_*'))) + 1))
             review = self.review_candidate(stage, plan, pending['renders'], review_dir, None, candidate)
-            promotion = self.manager.consider_promotion(stage, checkpoint_id)
+            promotion = self.consider_pending_promotion(stage)
             if review['passed'] and promotion['promoted']:
                 self.pending = None
                 return checkpoint_id, review['score']
@@ -405,6 +411,7 @@ class Production:
                 prompt = build_phase_work_order(phase=stage, goal=self.goal, plan=plan, inventory=inventory,
                     reference_lines=self.lines, automated_findings=findings)
             self._last_retained_regions = 0
+            segmented_repair = stage == 'silhouette' and decision is not None and (seeded or self.base_source)
             if decision or (edit and stage != 'modeling_gate' and not (seeded and index == 0)):
                 prompt += self.base_context
                 images = [Path(work_review['sheet'])] if work_review and work_review.get('sheet') else (
@@ -412,7 +419,7 @@ class Production:
                 try:
                     if stage == 'silhouette' and not decision and not work_checkpoint_id:
                         new_code = self.build_silhouette(ex, plan, d)
-                    elif stage == 'silhouette' and decision and (seeded or self.base_source):
+                    elif segmented_repair:
                         # Split apparel and hair/head repairs to prevent one large script from damaging both.
                         new_code = self.repair_seeded_silhouette(
                             ex, plan, d, work_checkpoint_id, decision, work_review or best, images,
@@ -437,12 +444,14 @@ class Production:
             self.pending = {'stage': stage, 'index': index, 'checkpoint': candidate.checkpoint_id,
                             'renders': [r | {'sha256': sha256_file(Path(r['path']))} for r in renders],
                             'measurement': measurement}
+            retained_n = self._last_retained_regions
+            if segmented_repair:
+                self.pending['retained_regions'] = retained_n
             self.persist()
             review = self.review_candidate(stage, plan, renders, d, work_review or best, candidate)
+            promotion = self.consider_pending_promotion(stage)
             self.pending = None
             last_review = review
-            promotion = self.manager.consider_promotion(stage, candidate.checkpoint_id)
-            retained_n = int(getattr(self, '_last_retained_regions', 0) or 0)
             kept_working_base = False
             if promotion['promoted']:
                 best, last_code, checkpoint_id = review, new_code, candidate.checkpoint_id

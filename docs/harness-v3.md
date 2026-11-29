@@ -26,6 +26,8 @@ Qwen analyzes the references, then owns the locked design and scripts. Independe
 
 For a controlled regional experiment, use `--silhouette-seed-run` with a completed matching diagnostic run, a fresh directory and port, and `--silhouette-repair-region` to select one implicated region. The new run independently reviews the seed and limits each segmented correction to the chosen region. The experimental region is recorded in the new run identity and must match on resume.
 
+Use `--reviewer-model-id codex/gpt-6.2-sol` to select an authenticated Codex CLI as the reviewer. It uses an isolated read-only session, and any tool activity invalidates the review. When moving a diagnostic between reviewer transports, use a fresh seed run with `--allow-reviewer-change`. The harness records both reviewer identities and performs a fresh review before it applies corrections.
+
 For recovery, inspect `production_state.json` and `checkpoints/registry.json`. With the same goal, models, reference manifest, geometry strategy, exact approved base source (if applicable), port, mode, asset and budget, repeat the command with the recorded `--resume-checkpoint` path; the stage is derived from the ledger. Restore the files matching the recorded hashes; do not modify manifest metadata to make a different source pass. If review was interrupted after a checkpoint and renders were recorded, the pending evidence is rehashed and reviewed rather than promoted automatically. There is no checkpoint-based resume before any candidate has been saved. Do not copy an arbitrary `.blend` into the registry or resume a historical diagnostic run as an A/B arm.
 
 The root causes and baseline test failures are tracked in [the V3 audit](harness-v3-root-cause-analysis.md).

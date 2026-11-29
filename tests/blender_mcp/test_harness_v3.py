@@ -8,7 +8,7 @@ import pytest
 from PIL import Image, ImageDraw
 
 from blender_orchestration.reference_manifest import build_manifest_with_primary, ReferenceManifestError
-from blender_orchestration.v3.agents import detect_gemini_quota_error, invoke_isolated, verify_agy_models
+from blender_orchestration.v3.agents import detect_gemini_quota_error, invoke_isolated, response_failure, verify_agy_models
 from blender_orchestration.v3.checkpoints import CheckpointManager, sha256_file, validate_state_against_registry
 from blender_orchestration.v3.correction import CorrectionController
 from blender_orchestration.v3.executor import BlenderExecutor
@@ -22,6 +22,33 @@ from scripts.review_harness_v3_checkpoints import archived_candidate
 
 def roles():
     return validate_model_roles(REQUIRED_PRODUCER_MODEL_ID, DEFAULT_REVIEWER_MODEL_ID)
+
+
+def test_codex_reviewer_uses_ephemeral_read_only_session_and_rejects_tool_items(tmp_path, monkeypatch):
+    image = tmp_path / 'figure.png'
+    Image.new('RGB', (4, 4)).save(image)
+    events = [
+        {'type': 'thread.started', 'thread_id': 'review-session'},
+        {'type': 'item.completed', 'item': {'type': 'agent_message', 'text': 'Visual observations.'}},
+        {'type': 'turn.completed', 'usage': {'input_tokens': 100}},
+    ]
+    invocations = []
+
+    def run(cmd, **kwargs):
+        invocations.append((cmd, kwargs))
+        return subprocess.CompletedProcess(cmd, 0, '\n'.join(json.dumps(event) for event in events), '')
+
+    monkeypatch.setattr(subprocess, 'run', run)
+    reviewer = 'codex/gpt-6.2-sol'
+    result = invoke_isolated(reviewer, 'Review.', files=[image], lock_path=tmp_path / 'lock')
+    cmd, kwargs = invocations[0]
+    assert cmd[:2] == ['codex', 'exec'] and '--ephemeral' in cmd and '--ignore-user-config' in cmd
+    assert cmd[cmd.index('--sandbox') + 1] == 'read-only' and cmd[cmd.index('--model') + 1] == 'gpt-6.2-sol'
+    assert cmd[cmd.index('--image') + 1] == str(image) and kwargs['input'] == 'Review.'
+    assert not response_failure(result, reviewer) and result['session_id'] == 'review-session'
+    events.insert(1, {'type': 'item.started', 'item': {'type': 'command_execution'}})
+    result = invoke_isolated(reviewer, 'Review.', files=[image], lock_path=tmp_path / 'lock')
+    assert 'command_execution' in response_failure(result, reviewer)
 
 
 def test_only_qwen_source_dispatched(tmp_path):

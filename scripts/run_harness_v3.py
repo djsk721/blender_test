@@ -5,6 +5,7 @@ import fcntl
 import os
 from pathlib import Path
 import re
+import shutil
 import socket
 import sys
 import tempfile
@@ -13,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from blender_orchestration.reference_manifest import load_reference_manifest
 from blender_orchestration.sequential_benchmark import BlenderSessionResetter
-from blender_orchestration.v3.agents import invoke_isolated, verify_agy_models
+from blender_orchestration.v3.agents import invoke_isolated, is_codex_model, verify_agy_models
 from blender_orchestration.v3.executor import BlenderExecutor
 from blender_orchestration.v3.geometry import STRATEGIES
 from blender_orchestration.v3.pipeline import Production
@@ -86,7 +87,10 @@ def main():
             )
         all_models = set(roles.to_dict().values())
         agy_models = {m for m in all_models if is_agy_model(m)}
-        oc_models = all_models - agy_models
+        codex_models = {m for m in all_models if is_codex_model(m)}
+        if codex_models and not shutil.which('codex'):
+            raise ValueError('Codex CLI is required for the selected reviewer')
+        oc_models = all_models - agy_models - codex_models
         verify_agy_models(agy_models)
         if oc_models:
             verify_registered_models(oc_models)
