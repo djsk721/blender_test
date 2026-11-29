@@ -118,8 +118,18 @@ def _band_metrics(ref, render, low, high):
         render_row.append(b.crop((0, y, WIDTH, y + 1)).histogram()[255])
     center = len(ref_row) // 2
     sample_range = slice(max(0, center - 3), center + 4)
+    spans, gaps = [], []
+    for mask in (a, b):
+        row_shapes = []
+        for y in range(*sample_range.indices(mask.height)):
+            xs = [x for x, visible in enumerate(mask.crop((0, y, WIDTH, y + 1)).tobytes()) if visible]
+            if xs:
+                row_shapes.append((xs[-1] - xs[0] + 1, max((r - l - 1 for l, r in zip(xs, xs[1:])), default=0)))
+        spans.append(round(median([span for span, _ in row_shapes]) / HEIGHT, 3) if row_shapes else 0.0)
+        gaps.append(round(median([gap for _, gap in row_shapes]) / HEIGHT, 3) if row_shapes else 0.0)
     return {'iou': round(intersection / union, 3) if union else None,
             'mean_occupied_width_delta_per_height': round((sum(render_row) - sum(ref_row)) / (HEIGHT * len(ref_row)), 3),
+            'midband_outer_span_per_height': spans, 'midband_inner_gap_per_height': gaps,
             'midband_occupied_width_per_height': [round(median(rows[sample_range]) / HEIGHT, 3) for rows in (ref_row, render_row)]}
 
 
@@ -192,7 +202,11 @@ def prompt_metrics(result):
         lines.append(f'{view} (mirrored reference={values["mirrored_reference"]}, silhouette IoU={values["iou"]}):')
         for name, v in values['bands'].items():
             a, b = v['midband_occupied_width_per_height']
-            lines.append(f'  {name} IoU {v["iou"]}; mid-band occupied width reference {a:.3f}, render {b:.3f}.')
+            line = f'  {name} IoU {v["iou"]}; mid-band occupied width reference {a:.3f}, render {b:.3f}.'
+            if name in {'legs', 'feet'} and view in {'front', 'rear'}:
+                line += (f' Reference/render outer span {v["midband_outer_span_per_height"]}; '
+                         f'inner gap {v["midband_inner_gap_per_height"]}.')
+            lines.append(line)
         for name, v in values['landmarks'].items():
             lines.append(f'  {name}: reference XY {v["target"]} ±{v["radius"]:.3f}; render {v["render"]}.')
     return '\n'.join(lines)

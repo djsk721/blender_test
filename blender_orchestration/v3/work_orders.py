@@ -83,7 +83,9 @@ STEP_APIS = {
 API_RETURNS = {
     'bmo.reproportion_character_assembly': (
         'dict: after_height_m, head_height_m, heads_tall, scale_factor, companions_updated. '
-        'target_objects takes Blender mesh objects. shoulder_width, hip_width and waist_taper are signed fractional deltas '
+        'target_objects=None automatically selects companion meshes from the body collection. Pass an explicit list '
+        'of Blender mesh objects to exclude protected layers. An empty list edits the body and its named companion eyes. '
+        'shoulder_width, hip_width and waist_taper are signed fractional deltas '
         'in [-0.25,+0.25] with 0.0 unchanged. Signed metre deltas include shoulder_width_delta_m ([-0.04,0.06]), '
         'hip_width_delta_m ([-0.06,0.04], negative slims hips and outer thighs), bust_depth_m and glute_depth_m '
         '([-0.03,0.06]), lumbar_depth_m and waist_cinch_m. Optional anchor_below_z is a world Z height below the shoulders '

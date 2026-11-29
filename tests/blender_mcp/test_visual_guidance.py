@@ -34,6 +34,8 @@ def test_guidance_measures_scale_independent_shape_and_bound_landmarks(tmp_path)
     result, overlay = measure_views(profile, source, renders, tmp_path / 'comparison')
     frontal = result['views']['front']
     assert frontal['iou'] == 1.0
+    assert frontal['bands']['feet']['midband_inner_gap_per_height'] == [0., 0.]
+    assert frontal['bands']['feet']['midband_outer_span_per_height'] == [.333, .333]
     assert frontal['landmarks']['chin'] == {'target': [0.0, .75], 'render': [0.0, .75], 'radius': .05}
     assert result['overlay_sha256'] == sha256_file(overlay)
     reference.write_bytes(b'changed')
