@@ -18,7 +18,7 @@ def test_attachment_profile_requires_declared_surfaces_and_world_limits(tmp_path
             'bounds': [[-.1, -.15, .72], [.1, .15, .96]]}
     path.write_text(json.dumps({'focus': 'collar', 'pairs': [pair]}))
     assert load_attachment_profile(path) == {'focus': 'collar', 'pairs': [pair]}
-    limited = pair | {'max_bound_shift_m': {'x': 0, 'z': .005}}
+    limited = pair | {'max_bound_shift_m': {'x': 0, 'z': .005}, 'max_intersecting_triangle_pairs': 0}
     path.write_text(json.dumps({'focus': 'collar', 'pairs': [limited]}))
     assert load_attachment_profile(path) == {'focus': 'collar', 'pairs': [limited]}
     for invalid in [
@@ -29,6 +29,8 @@ def test_attachment_profile_requires_declared_surfaces_and_world_limits(tmp_path
         {'max_bound_shift_m': {'width': .005}},
         {'max_bound_shift_m': {'z': -.005}},
         {'max_bound_shift_m': {'z': True}},
+        {'max_intersecting_triangle_pairs': -1},
+        {'max_intersecting_triangle_pairs': True},
     ]:
         path.write_text(json.dumps({'focus': 'collar', 'pairs': [pair | invalid]}))
         with pytest.raises(ValueError, match='Attachment guidance requires'):
@@ -43,7 +45,7 @@ def test_integrated_proposal_retained_only_within_declared_bounds(tmp_path, monk
     guide = tmp_path / 'guide.json'
     guide.write_text(json.dumps({'reference_sha256': sha256_file(ref), 'views': {'front': {'crop_px': [0, 0, 160, 160]}}}))
     pair = {'subject': 'A', 'support': 'B', 'clearance_m': .01, 'penetration_m': .004,
-            'max_bound_shift_m': {'z': .005}}
+            'max_bound_shift_m': {'z': .005}, 'max_intersecting_triangle_pairs': 0}
     profile = tmp_path / 'joins.json'
     profile.write_text(json.dumps({'focus': 'collar', 'pairs': [pair]}))
     prod = Production(run=tmp_path / 'run', root=tmp_path, goal='goal', mode='static',
@@ -66,30 +68,34 @@ def test_integrated_proposal_retained_only_within_declared_bounds(tmp_path, monk
     reviewer = Mock(return_value={'verdict': 'IMPROVED'})
     monkeypatch.setattr('blender_orchestration.v3.pipeline.review_region', reviewer)
 
-    for name, shift in [('fit', 0), ('lift', .08)]:
+    for name, shift, crossings in [('fit', 0, 0), ('lift', .08, 0), ('cross', 0, 4), ('missing', 0, None)]:
         ex = Mock()
         ex.measure.return_value = {'audit': {'meshes': []}}
         ex.save_checkpoint.return_value.checkpoint_id = 'proposal'
-        ex.measure_attachments.side_effect = [
-            [report], [report | {'subject_world_bounds': [[0, .02, .8 + shift], [.1, .12, .9 + shift]]}]
-        ]
+        proposed = report | {'subject_world_bounds': [[0, .02, .8 + shift], [.1, .12, .9 + shift]]}
+        if crossings is not None:
+            proposed['intersecting_triangle_pairs'] = crossings
+        ex.measure_attachments.side_effect = [[report], [proposed]]
         folder = prod.run / name
         folder.mkdir()
         result = prod.repair_integrated_silhouette(ex, {}, folder, 'prior', {'renders': renders, 'defects': []})
         decision = json.loads((folder / 'integrated' / 'decision.json').read_text())
         assert decision['review']['verdict'] == 'IMPROVED' and decision['proposal'] == 'proposal'
-        assert decision['retained'] is (shift == 0)
+        retained = shift == 0 and crossings == 0
+        assert decision['retained'] is retained
         assert decision['attachment_bound_checks'][0]['max_bound_delta_m'] == pytest.approx(shift)
-        if shift:
+        assert decision['attachment_intersection_checks'][0]['observed'] == crossings
+        if not retained:
             assert result is None
             ex.load_checkpoint.assert_called_once_with('prior')
         else:
             assert result == 'producer script'
             ex.load_checkpoint.assert_not_called()
     assert 'Keep both evaluated subject bounds' in producer.call_args.args[2]
+    assert 'Limit intersecting triangle pairs to 0' in producer.call_args.args[2]
     assert 'KDTree(size), insert(co, index) for each point, then balance()' in producer.call_args.args[2]
     assert 'from mathutils.kdtree import KDTree' in producer.call_args.args[2]
-    assert reviewer.call_count == 2
+    assert reviewer.call_count == 4
     assert [crop.parent.name for crop in reviewer.call_args.kwargs['focus_crops']] == ['before', 'after']
     assert all(crop.is_file() for crop in reviewer.call_args.kwargs['focus_crops'])
 

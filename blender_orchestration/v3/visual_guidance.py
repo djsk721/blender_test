@@ -72,6 +72,11 @@ def load_attachment_profile(path):
             ):
                 raise ValueError('Attachment guidance requires finite nonnegative world-axis limits in metres')
             normalized['max_bound_shift_m'] = limits
+        if 'max_intersecting_triangle_pairs' in pair:
+            limit = pair['max_intersecting_triangle_pairs']
+            if type(limit) is not int or limit < 0:
+                raise ValueError('Attachment guidance requires a nonnegative integer intersection limit')
+            normalized['max_intersecting_triangle_pairs'] = limit
         pairs.append(normalized)
     return {'focus': profile.get('focus'), 'pairs': pairs}
 
@@ -95,6 +100,22 @@ def compare_attachment_bounds(before, after):
                 'passed': passed, 'status': 'WITHIN_LIMIT' if passed else 'EXCEEDED',
                 'min_bound_delta_m': round(low_shift, 6), 'max_bound_delta_m': round(high_shift, 6),
             })
+    return checks
+
+
+def check_attachment_intersections(reports):
+    checks = []
+    for report in reports:
+        if 'max_intersecting_triangle_pairs' not in report:
+            continue
+        limit = report['max_intersecting_triangle_pairs']
+        count = report.get('intersecting_triangle_pairs')
+        passed = count is not None and count <= limit
+        checks.append({
+            'subject': report['subject'], 'support': report['support'], 'limit': limit, 'observed': count,
+            'passed': passed,
+            'status': 'NOT_MEASURED' if count is None else ('WITHIN_LIMIT' if passed else 'EXCEEDED'),
+        })
     return checks
 
 
@@ -122,6 +143,8 @@ def attachment_prompt(reports):
                            + ', '.join(f"{axis.upper()} {limit:g} m" for axis, limit in limits.items()))
         if 'intersecting_triangle_pairs' in report:
             summary.append(f"{report['intersecting_triangle_pairs']} intersecting triangle pairs")
+        if 'max_intersecting_triangle_pairs' in report:
+            summary.append(f"Limit intersecting triangle pairs to {report['max_intersecting_triangle_pairs']}")
         lines.append('. '.join(summary))
     return '\n'.join(lines)
 

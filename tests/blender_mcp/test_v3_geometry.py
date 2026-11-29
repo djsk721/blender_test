@@ -24,7 +24,7 @@ from blender_orchestration.sequential_benchmark import BlenderSessionResetter
 from blender_orchestration.v3.reviewer import build_review_prompt, parse_review
 from blender_orchestration.v3.script_validator import validate_blender_script
 from blender_orchestration.v3.status import StageStatus
-from blender_orchestration.v3.visual_guidance import compare_attachment_bounds
+from blender_orchestration.v3.visual_guidance import check_attachment_intersections, compare_attachment_bounds
 from tests.blender_mcp.test_harness_v3 import roles
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -678,7 +678,8 @@ for vertex in list(pose.data)[:4]:
 pose.value = 1.0
 bpy.context.view_layer.update()
 pair = dict(subject=patch.name, support=support.name, clearance_m=.008, penetration_m=.008,
-            bounds=[[-.1, -.1, .30], [1, .20, .50]], max_bound_shift_m={'x': .003, 'z': .005})
+            bounds=[[-.1, -.1, .30], [1, .20, .50]], max_bound_shift_m={'x': .003, 'z': .005},
+            max_intersecting_triangle_pairs=0)
 original = bc.attachment_report(scene, [pair])[0]
 patch.location.y += .030
 bpy.context.view_layer.update()
@@ -719,6 +720,8 @@ print('__ORCH_JSON__:' + json.dumps({'report': original, 'fit': fit, 'lift': lif
         assert buried['penetration_samples'] == buried['samples'] and not buried['unattached']
         assert crossing['gap_samples'] and crossing['penetration_samples'] and crossing['within_tolerance']
         assert attachment['intersecting_triangle_pairs'] > 0
+        assert check_attachment_intersections([attachment])[0]['status'] == 'EXCEEDED'
+        assert check_attachment_intersections([join['lift']])[0]['status'] == 'WITHIN_LIMIT'
         assert outside == {'status': 'OUTSIDE_JOIN', 'samples': 0}
         assert all(check['passed'] for check in compare_attachment_bounds([attachment], [join['fit']]))
         x_check, z_check = compare_attachment_bounds([attachment], [join['lift']])
