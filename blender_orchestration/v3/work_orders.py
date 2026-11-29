@@ -82,7 +82,7 @@ STEP_APIS = {
 }
 FOCUSED_APIS = {
     'proportions': ('bmo.reproportion_character_assembly', 'bmo.inspect_anatomical_regions',
-                    'bt.deform_mesh_sculpt', 'bt.taper_mesh_bands', 'bmo.extract_sleeve_from_arm'),
+                    'bt.deform_mesh_sculpt', 'bt.taper_mesh_bands', 'bt.remap_mesh_heights', 'bmo.extract_sleeve_from_arm'),
     'boots': ('bt.deform_mesh_sculpt', 'bt.taper_mesh_bands', 'bt.loft_sections', 'bmo.create_fitted_boots'),
     'collar': ('bt.deform_mesh_sculpt', 'bt.taper_mesh_bands', 'bt.loft_sections',
                'bt.create_beveled_panel', 'bmo.create_fitted_collar', 'bmo.extract_garment_from_body'),
@@ -148,6 +148,7 @@ API_RETURNS = {
     'bt.taper_mesh_bands': (
         'Edits each shape key or the unkeyed mesh in place using '
         '(world_z, x_width_multiplier, y_shift_metres[, y_depth_multiplier]). '
+        'Width multiplier .15–1.5, Y shift −.15 to .15 m, and depth multiplier .20–1.5. '
         'Use (z, 1, 0, 1) bands at pinned roots and outside the intended height range. Verify the evaluated mesh.'
     ),
 }
