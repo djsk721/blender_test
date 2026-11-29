@@ -758,10 +758,10 @@ class Production:
                 api_regions = ('hair', 'clothing')
             elif focus != 'proportions':
                 api_regions = ('clothing',)
-            if focus != 'proportions':
-                brief = ''
-                scope = (f'Evaluate the {focus} hypothesis and declared surface relationships in the measured region. '
-                         'Use the full turnaround to confirm continuity with neighboring shapes.')
+            brief = ('AUTHORED PROPORTION PLAN\n' + json.dumps(plan.get('target_proportions', {}))[:1500]
+                     if focus == 'proportions' else '')
+            scope = (f'Evaluate the {focus} hypothesis and declared surface relationships in the measured region. '
+                     'Use the full turnaround to confirm continuity with neighboring shapes.')
         prompt = '\n\n'.join(filter(None, [
             'You are the sole designer and author for this integrated silhouette correction. ' + scope +
             ' Keep successful ground contact and garment landmarks and avoid degrading a fitted region. '

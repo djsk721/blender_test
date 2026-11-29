@@ -81,6 +81,8 @@ STEP_APIS = {
                  'bmo.extract_sleeve_from_arm', 'bmo.create_fitted_collar', 'bmo.create_fitted_boots', 'bmo.create_fitted_waist_belt', 'bmo.create_flared_skirt_from_waist', 'bmo.create_fitted_hip_pouch'),
 }
 FOCUSED_APIS = {
+    'proportions': ('bmo.reproportion_character_assembly', 'bmo.inspect_anatomical_regions',
+                    'bt.deform_mesh_sculpt', 'bt.taper_mesh_bands', 'bmo.extract_sleeve_from_arm'),
     'boots': ('bt.deform_mesh_sculpt', 'bt.taper_mesh_bands', 'bt.loft_sections', 'bmo.create_fitted_boots'),
     'collar': ('bt.deform_mesh_sculpt', 'bt.taper_mesh_bands', 'bt.loft_sections',
                'bt.create_beveled_panel', 'bmo.create_fitted_collar', 'bmo.extract_garment_from_body'),
@@ -103,7 +105,8 @@ API_RETURNS = {
         'and disables automatic leg elongation from target_heads_tall. Omit target_height_m when using anchor_below_z.'
     ),
     'bt.deform_mesh_sculpt': (
-        'World-space control points use center, delta and radius in metres. mirror_x=True reflects the center and delta. '
+        'Each control dictionary uses center, delta and radius in world metres. Set mirror_x=True inside each '
+        'control dictionary that should reflect its center and delta across world X=0. '
         'Applies the field across every shape-key block or the unkeyed vertices. Reuse identical controls on fitted meshes '
         'that should move with the body and verify their evaluated positions. Reports moved vertices once across all keys.'
     ),
@@ -112,7 +115,12 @@ API_RETURNS = {
     'bt.build_sculpted_hair_sheet': 'Blender mesh object; continuous sheet between root_curve and tip_curve. Anchor the root inside the adjacent scalp or hair mass',
     'bt.sculpt_tapered_ribbon': 'Blender mesh object; crescent-section strip with orientation controlled by up_hint',
     'bmo.apply_semantic_stylization': 'dict: landmarks_after = world coordinate mapping; edits the input object',
-    'bmo.create_fitted_boots': 'dict: boots and cuff are Blender objects traced from SM_BaseBody feet/calves; set shaft_top_z >= trouser_min_z + 0.025 when trouser meshes exist so there is zero leg gap; integrated_cuff=True rolls the shaft rim with cuff_front_dip_m anterior dip; cuff_flare and heel_height tune collar flare and sole arch/block heel',
+    'bmo.create_fitted_boots': (
+        'Replaces any existing object named name or name + "_Cuff". Use result["boots"] for the new object '
+        'and result["cuff"] for the separate cuff, which is None with integrated_cuff=True. '
+        'Pass the posed body and measured shaft_top_z. With trousers, allow the shaft to overlap the actual opening. '
+        'cuff_front_dip_m, cuff_flare, and heel_height tune the integrated rim and sole profile.'
+    ),
     'bmo.extract_garment_from_body': 'Blender mesh object; body-fitted garment shell',
     'bmo.extract_sleeve_from_arm': 'Blender mesh object; body-hugging arm shell. start_frac and end_frac follow the shoulder-to-wrist chain',
     'bmo.create_fitted_collar': 'Blender mesh object; standing collar lofted around the neck with clearance from the jaw',
