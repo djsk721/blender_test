@@ -677,11 +677,22 @@ bpy.context.view_layer.update()
 pair = dict(subject=patch.name, support=support.name, clearance_m=.008, penetration_m=.008,
             bounds=[[-.1, -.1, .30], [1, .20, .50]])
 props = bpy.types.ShrinkwrapModifier.bl_rna.properties.keys()
+bm = bmesh.new()
+vertices = [bm.verts.new(p) for p in ((0, 0, 0), (.1, 0, 0))]
+bm.verts.ensure_lookup_table()
+indices_before = [v.index for v in vertices]
+bm.verts.index_update()
+indices_after = [v.index for v in vertices]
+validity = [v.is_valid for v in vertices]
+bm.free()
 print('__ORCH_JSON__:' + json.dumps({'report': bc.attachment_report(scene, [pair])[0],
-    'shrinkwrap_rna': list(props)}))
+    'shrinkwrap_rna': list(props), 'indices_before': indices_before,
+    'indices_after': indices_after, 'validity': validity}))
 ''', label='attachment_and_rna_fixture')
         assert {'target', 'wrap_method', 'offset', 'vertex_group'} <= set(join['shrinkwrap_rna'])
         assert not {'wrap_target', 'factor', 'shrinkwrap_factor'} & set(join['shrinkwrap_rna'])
+        assert join['indices_before'] == [-1, -1] and join['indices_after'] == [0, 1]
+        assert join['validity'] == [True, True]
         attachment = join['report']
         attached, detached, buried, crossing, outside = attachment['islands']
         assert attachment['status'] == 'MEASURED'

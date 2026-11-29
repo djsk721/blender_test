@@ -73,10 +73,15 @@ def attachment_prompt(reports):
     for report in reports:
         label = f"{report['subject']} to {report['support']}"
         summary = [f"{label}: {report['status']}"]
-        for i, island in enumerate(report.get('islands', []), 1):
+        islands = report.get('islands', [])
+        samples = sum(i['samples'] for i in islands)
+        if samples:
+            contacts = sum(i.get('within_tolerance', 0) for i in islands)
+            summary.append(f"{contacts}/{samples} samples within tolerance")
+        for i, island in enumerate(islands, 1):
             n = island['samples']
-            if n:
-                summary.append(f"island {i}: {island['within_tolerance']}/{n} within tolerance, "
+            if n and island['within_tolerance'] < n:
+                summary.append(f"island {i}: {n - island['within_tolerance']}/{n} outside tolerance, "
                                f"max outside {island['max_gap_m']:.3f} m, inside {island['max_penetration_m']:.3f} m"
                                + (', unattached' if island['unattached'] else ''))
         summary.append(f"join limits +{report['clearance_m']:.3f}/-{report['penetration_m']:.3f} m")
@@ -240,15 +245,19 @@ def measure_views(profile, source, renders, directory):
     return result, sheet
 
 
-def prompt_metrics(result):
+def prompt_metrics(result, *, vertical_range=(0., 1.)):
     """Keep numeric context tied to observable views and explicit landmark tolerance."""
     lines = ['Projected differences. Y is height above soles, normalized by the visible figure height. '
              'X is relative to the silhouette midpoint in the same units. Values reflect poses, projection and contours. '
              'For each point, reference radius is the reading tolerance. Render points are anatomical estimates where available. '
              'A mirrored profile compares envelope only. Check the original images for asymmetric details.']
+    bottom, top = vertical_range
     for view, values in result['views'].items():
         lines.append(f'{view} (mirrored reference={values["mirrored_reference"]}, silhouette IoU={values["iou"]}):')
         for name, v in values['bands'].items():
+            band_bottom, band_top = BANDS[name]
+            if band_top <= bottom or band_bottom >= top:
+                continue
             a, b = v['midband_occupied_width_per_height']
             line = f'  {name} IoU {v["iou"]}; mid-band occupied width reference {a:.3f}, render {b:.3f}.'
             if name in {'legs', 'feet'} and view in {'front', 'rear'}:
@@ -256,5 +265,6 @@ def prompt_metrics(result):
                          f'inner gap {v["midband_inner_gap_per_height"]}.')
             lines.append(line)
         for name, v in values['landmarks'].items():
-            lines.append(f'  {name}: reference XY {v["target"]} ±{v["radius"]:.3f}; render {v["render"]}.')
+            if bottom <= v['target'][1] <= top:
+                lines.append(f'  {name}: reference XY {v["target"]} ±{v["radius"]:.3f}; render {v["render"]}.')
     return '\n'.join(lines)

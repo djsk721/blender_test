@@ -737,7 +737,7 @@ class Production:
              + ', '.join(self.preserve_silhouette_meshes) if self.preserve_silhouette_meshes else ''),
             'APPROVED REFERENCES\n' + '\n'.join(self.lines) + '\nThe last two attachments are the current clay turnaround '
             'and a height-aligned contour overlap. Blue marks reference only, amber marks current only.',
-            prompt_metrics(metrics),
+            prompt_metrics(metrics, vertical_range=REGIONS[focus]),
             attachment_context,
             'MEASURED WORLD INVENTORY\n' + regional_inventory(measurement, focus),
             'INDEPENDENT VISUAL FINDINGS\n' + json.dumps(defects),
@@ -747,7 +747,9 @@ class Production:
             'BLENDER MESH API\nRead evaluated MeshVertex positions from vertex.co. For ShrinkwrapModifier use target, '
             'wrap_method, offset and vertex_group. Set local influence with source vertex-group weights. '
             'For a surface sample, use hit, location, normal, face_index = evaluated.closest_point_on_mesh(origin). '
-            'Set origin = evaluated.matrix_world.inverted() @ world_point, and transform the hit back to world space. '
+            'Set origin = evaluated.matrix_world.inverted() @ world_point. Transform location back to world space. '
+            'For BMesh elements use is_valid. Use element identity or refresh indices with index_update() before using '
+            'new vertex indices as keys. Keep the outer and inner layers of a closed shell separate when fitting. '
             'The harness measures the evaluated result.',
             'Return one fenced Python block applying the selected design to the active scene. Use the supplied bpy, bt, bmo, '
             'Vector, col_export and scene. Units are metres. -Y is front, +Z is up. Look up actual mesh objects and pass them '
