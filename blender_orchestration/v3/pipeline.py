@@ -706,6 +706,9 @@ class Production:
             'PREVIOUS REVIEW EVIDENCE\n' + json.dumps(previous)[:3200],
             'AUTHORED GOAL AND PLAN EXCERPT\n' + self.goal[:1400] + '\n' + json.dumps(plan)[:2400],
             'EXACT TOOLKIT SIGNATURES\n' + silhouette_api_signatures(('proportions', 'hair', 'clothing'), base_mesh=bool(self.base_source)),
+            'BLENDER MESH API\nRead evaluated MeshVertex positions from vertex.co. For ShrinkwrapModifier use target, '
+            'wrap_method, offset and vertex_group. Set local influence with source vertex-group weights. '
+            'Avoid wrap_target, factor and shrinkwrap_factor. The harness measures the evaluated result.',
             'Return one fenced Python block applying the selected design to the active scene. Use the supplied bpy, bt, bmo, '
             'Vector, col_export and scene. Units are metres. -Y is front, +Z is up. Look up actual mesh objects and pass them '
             'to helpers by keyword. Check active shape keys before deforming a body. Direct edits to raw mesh vertices can '
