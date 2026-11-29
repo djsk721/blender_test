@@ -633,12 +633,20 @@ result = bmo.reproportion_character_assembly(
 )
 body_after = world_points(body, body.data.vertices)
 pose_after = world_points(companion, pose.data)
+enlarged = bmo.reproportion_character_assembly(
+    body, [companion], anchor_below_z=anchor_z, target_heads_tall=5.5,
+)
+body_enlarged = world_points(body, body.data.vertices)
 print('__ORCH_JSON__:' + json.dumps({
     'body_below_motion': max_motion(body_before, body_after, anchored=True),
     'pose_below_motion': max_motion(pose_before, pose_after, anchored=True),
     'pose_above_motion': max_motion(pose_before, pose_after, anchored=False),
     'source_ground_z': min(p.z for p in body_before),
     'head_top_drop': landmarks['head_top_z'] - result['landmarks_after']['head_top_z'],
+    'head_top_gain': enlarged['landmarks_after']['head_top_z'] - result['landmarks_after']['head_top_z'],
+    'enlarged_below_motion': max_motion(body_after, body_enlarged, anchored=True),
+    'heads_tall': result['heads_tall'],
+    'enlarged_heads_tall': enlarged['heads_tall'],
     'leg_length': result['validated_controls']['leg_length'],
     'scale_factor': result['scale_factor'],
 }))
@@ -647,6 +655,8 @@ print('__ORCH_JSON__:' + json.dumps({
         assert anchored['body_below_motion'] == anchored['pose_below_motion'] == 0.0
         assert anchored['pose_above_motion'] > .001
         assert anchored['head_top_drop'] > .01
+        assert anchored['head_top_gain'] > .01 and anchored['enlarged_below_motion'] == 0.0
+        assert anchored['enlarged_heads_tall'] < anchored['heads_tall']
         assert anchored['leg_length'] == 0.0 and anchored['scale_factor'] == 1.0
         sculpt = ex.util(ex._scene_expr() + '''
 def fixture_cube(name):
@@ -702,6 +712,42 @@ print('__ORCH_JSON__:' + json.dumps({
         assert sculpt['inactive_value'] == 0.0
         assert sculpt['inactive_motion_x'] == pytest.approx(.03 * math.exp(-(.025 / .1) ** 2), abs=1e-6)
         assert sculpt['keyed_report']['vertices_moved'] == sculpt['companion_report']['vertices_moved'] == 1
+        bands = ex.util(ex._scene_expr() + '''
+mesh = bpy.data.meshes.new('FixtureBandMesh')
+rings = [(x, y, z) for z in (.2, .4, .6) for x, y in ((.1, .1), (-.1, .1), (-.1, -.1), (.1, -.1))]
+faces = [(i, j, j + 4, i + 4) for ring in (0, 4)
+         for i, j in ((ring + p, ring + (p + 1) % 4) for p in range(4))]
+mesh.from_pydata(rings, [], faces)
+obj = bpy.data.objects.new('FixtureBandObject', mesh)
+scene.collection.objects.link(obj)
+obj.location = (.45, .2, .1)
+basis = obj.shape_key_add(name='Basis')
+pose = obj.shape_key_add(name='FixtureBandPose')
+for point in list(pose.data)[4:8]:
+    point.co.y += .025
+pose.value = .5
+
+def points():
+    bpy.context.view_layer.update()
+    evaluated = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    return [evaluated.matrix_world @ v.co for v in evaluated.data.vertices]
+
+before = points()
+before_faces = [tuple(poly.vertices) for poly in mesh.polygons]
+bt.taper_mesh_bands(obj, [(.31, 1, 0), (.50, 1.25, .04, 1.25), (.69, 1, 0)], center_x=.45)
+after = points()
+print('__ORCH_JSON__:' + json.dumps({
+    'mid_motion': list(after[4] - before[4]),
+    'root_and_tip_motion': max((after[i] - before[i]).length for i in (0, 1, 2, 3, 8, 9, 10, 11)),
+    'shape_value': pose.value,
+    'shape_delta_y': pose.data[4].co.y - basis.data[4].co.y,
+    'faces_preserved': before_faces == [tuple(poly.vertices) for poly in mesh.polygons],
+}))
+''', label='shape_key_bands_fixture')
+        assert bands['mid_motion'] == pytest.approx([.025, .068125, 0.0], abs=1e-6)
+        assert bands['root_and_tip_motion'] == 0.0 and bands['faces_preserved']
+        assert bands['shape_value'] == .5
+        assert bands['shape_delta_y'] == pytest.approx(.03125, abs=1e-6)
         join = ex.util(ex._scene_expr() + '''
 from mathutils.kdtree import KDTree
 

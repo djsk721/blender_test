@@ -38,3 +38,29 @@ The two repeat reviews used identical prompt and attachment digests and new GPT 
 ## Production status
 
 The inspected artifacts remain diagnostics. The silhouette gate is 75, modeling 80, materials 86, rigging and animation 65, and final release 85. No candidate in this audit earned silhouette approval. The latest checkpoint, reviewer migration evidence, and test logs are available independently of asset production.
+
+## Archived silhouette and attachment review
+
+Blender MCP opened three preserved `.blend` checkpoints and measured five joins on the evaluated scene. `codex/gpt-6.2-sol` reviewed the four archived views per candidate with the same prompt and reference files in sessions separate from Qwen's production sessions. The file digests for the source checkpoints, renders, references, and production records matched after the audit. The historical reviewed candidates have raw render digests, and only the pending candidate has archived framing metadata. [GPT comparison](../../output/zelda-v33-archive-audit-gpt/comparison.json) · [Blender MCP measurements](../../output/zelda-v33-archive-audit-mcp/report.json)
+
+| Archive | Checkpoint | GPT score | Critical defects | Silhouette gate (75) |
+| --- | --- | ---: | ---: | --- |
+| v32-r9, highest score in prior GPT reviews | `ckpt_019` | 72 | 0 | Fail |
+| v33-r4, baseline | `ckpt_002` | 67 | 0 | Fail |
+| v33-r4, pending candidate | `ckpt_027` | 71 | 0 | Fail |
+
+All three visual reviews found a small head relative to body height, insufficient rear hair volume, and a weak waist-to-hip transition. The four-point increase between the v33-r4 candidates equals the spread previously observed when reviewing the same archived candidate twice. [Prior repeat reviews](../../output/zelda-v33-gpt-cold-review-repeat-20261129/comparison.json)
+
+Of the five measured joins, only the waist band and tunic panels differed between `ckpt_002` and `ckpt_027`. The maximum outward gap fell from 50.6 mm to 36.8 mm and the maximum inward distance fell from 49.8 mm to 37.0 mm. The share of samples within the diagnostic tolerance rose from 63.9% to 68.3%, and intersecting triangle pairs increased from 212 to 316. The two sleeve joins still had a 38.4 mm maximum outward gap, the boot-to-trouser join 44.8 mm, and the rear-hair-to-cap join 69.3 mm. These values are limited to the sampled regions and depend on the sampled surfaces. The 12 mm outward and 10 mm inward allowances apply to the attachment diagnostic. Intersections can occur at intentional garment overlaps. [Join bounds, sample counts, and intersections](../../output/zelda-v33-archive-audit-mcp/report.json)
+
+### Candidate comparison by category
+
+| Checkpoint | Silhouette and anatomy / 20 | Hair / 15 | Costume / 15 | Hands, boots and accessories / 10 | Estimated heads tall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `ckpt_019` | 15 | 10 | 10 | — | 6.98 |
+| `ckpt_002` | 14 | 9 | 8 | 5 | 7.20 |
+| `ckpt_027` | 14 | 10 | 9 | — | 7.20 |
+
+The dashes indicate categories omitted by the reviewer. The anatomical estimate uses the same `ANAT_Head` group in all three scenes. The later waist revision closes the largest gap by 7.3 mm compared with `ckpt_019`, while its maximum inward distance is 4.4 mm greater and tolerance coverage is lower at 68.3% against 70.9%. Its lower costume score and the mixed join results leave `ckpt_027` without a demonstrated overall advantage. `ckpt_019` remains the highest-scoring diagnostic, and `ckpt_027` documents a more compact local gap. [Independent review records](../../output/zelda-v33-archive-audit-gpt/comparison.json) · [World-space measurements](../../output/zelda-v33-archive-audit-mcp/report.json)
+
+The recheck verified all 52 checkpoint hashes in the two source registries and all 47 distinct files bound to the three candidates' diagnostic reviews. It reparsed each stored raw GPT response to reproduce the score and assessment, verified the common prompt and attachment digests, and matched all three review session IDs to successful responses separate from the producer sessions.

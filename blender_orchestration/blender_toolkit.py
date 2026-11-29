@@ -478,11 +478,13 @@ def taper_mesh_bands(obj, bands, *, center_x=0.0, center_y=None):
 
     Each band may be ``(z, width_mult, y_shift)`` or ``(z, width_mult, y_shift, depth_mult)``.
     Linear interpolation between sorted bands; the first and last values extend beyond the
-    table. Use identity bands at pinned roots. Connectivity and vertical placement are unchanged.
+    table. The field is applied to every shape key, using the reference key to infer
+    the same depth center for all keys. Use identity bands at pinned roots.
+    Connectivity and vertical placement are unchanged.
     """
     _require_blender()
-    if obj.type != 'MESH' or obj.data.shape_keys or not math.isfinite(center_x):
-        raise ValueError('Expected mesh without shape keys and a finite world X anchor')
+    if obj.type != 'MESH' or not math.isfinite(center_x):
+        raise ValueError('Expected a mesh and a finite world X anchor')
     if center_y is not None and not math.isfinite(center_y):
         raise ValueError('center_y must be finite when provided')
     norm_rows = []
@@ -506,29 +508,40 @@ def taper_mesh_bands(obj, bands, *, center_x=0.0, center_y=None):
     bpy.context.view_layer.update()
     matrix = obj.matrix_world.copy()
     inv = matrix.inverted()
-    world_pts = [matrix @ vertex.co for vertex in obj.data.vertices]
+    mesh = obj.data
+    keys = mesh.shape_keys
     if center_y is not None:
         cy = float(center_y)
-    elif any(abs(r[3] - 1.0) > 1e-6 for r in rows) and world_pts:
+    elif any(abs(r[3] - 1.0) > 1e-6 for r in rows) and mesh.vertices:
+        reference_points = keys.reference_key.data if keys else mesh.vertices
+        world_points = [matrix @ point.co for point in reference_points]
         top_z = rows[-1][0]
-        near_top = [p.y for p in world_pts if abs(p.z - top_z) <= 0.08]
-        ys = near_top or [p.y for p in world_pts]
+        near_top = [p.y for p in world_points if abs(p.z - top_z) <= 0.08]
+        ys = near_top or [p.y for p in world_points]
         cy = sum(ys) / len(ys)
     else:
         cy = 0.0
-    for vertex, p in zip(obj.data.vertices, world_pts):
-        if p.z <= rows[0][0]:
-            sx, dy, sy = rows[0][1:]
-        elif p.z >= rows[-1][0]:
-            sx, dy, sy = rows[-1][1:]
-        else:
-            a, b = next((a, b) for a, b in zip(rows, rows[1:]) if a[0] <= p.z <= b[0])
-            f = (p.z - a[0]) / (b[0] - a[0])
-            sx, dy, sy = (a[i] + f * (b[i] - a[i]) for i in (1, 2, 3))
-        p.x = center_x + (p.x - center_x) * sx
-        p.y = cy + (p.y - cy) * sy + dy
-        vertex.co = inv @ p
-    obj.data.update()
+
+    def controls_at_height(z):
+        if z <= rows[0][0]:
+            return rows[0][1:]
+        if z >= rows[-1][0]:
+            return rows[-1][1:]
+        a, b = next((a, b) for a, b in zip(rows, rows[1:]) if a[0] <= z <= b[0])
+        fraction = (z - a[0]) / (b[0] - a[0])
+        return tuple(a[i] + fraction * (b[i] - a[i]) for i in (1, 2, 3))
+
+    point_sets = [key.data for key in keys.key_blocks] if keys else [mesh.vertices]
+    for points in point_sets:
+        for point in points:
+            p = matrix @ point.co
+            sx, dy, sy = controls_at_height(p.z)
+            if (sx, dy, sy) == (1.0, 0.0, 1.0):
+                continue
+            p.x = center_x + (p.x - center_x) * sx
+            p.y = cy + (p.y - cy) * sy + dy
+            point.co = inv @ p
+    mesh.update()
 
 
 def create_tube_along_curve(

@@ -77,7 +77,7 @@ STEP_APIS = {
     'head': ('bt.build_stylized_head_base', 'bt.deform_mesh_sculpt', 'bt.sculpt_tapered_ribbon', 'bmo.style_face_features', 'bmo.reshape_base_body_ears'),
     'pose': ('bt.deform_mesh_sculpt', 'bmo.pose_arm_for_prop_hold'),
     'hair': ('bt.deform_mesh_sculpt', 'bt.taper_mesh_bands', 'bt.build_sculpted_hair_sheet', 'bt.sculpt_tapered_ribbon', 'bt.build_interwoven_braid', 'bmo.build_layered_curve_hair', 'bmo.create_fitted_hair_cap', 'bmo.create_fitted_crown_braid', 'bmo.create_draped_back_hair_sheet', 'bmo.reshape_base_body_ears'),
-    'clothing': ('bt.deform_mesh_sculpt', 'bt.loft_sections', 'bt.create_tube_along_curve', 'bt.sample_meter_profile', 'bt.create_beveled_panel', 'bmo.extract_garment_from_body',
+    'clothing': ('bt.deform_mesh_sculpt', 'bt.taper_mesh_bands', 'bt.loft_sections', 'bt.create_tube_along_curve', 'bt.sample_meter_profile', 'bt.create_beveled_panel', 'bmo.extract_garment_from_body',
                  'bmo.extract_sleeve_from_arm', 'bmo.create_fitted_collar', 'bmo.create_fitted_boots', 'bmo.create_fitted_waist_belt', 'bmo.create_flared_skirt_from_waist', 'bmo.create_fitted_hip_pouch'),
 }
 API_RETURNS = {
@@ -115,7 +115,11 @@ API_RETURNS = {
     'bmo.reshape_base_body_ears': 'dict: object_name, vertices_modified, ear_L_after, ear_R_after; slims, tapers, and sweeps existing base-body ears upward/backward cleanly without creating duplicate ear shells',
     'bmo.create_fitted_waist_belt': 'dict: belt and buckle; wraps outside underlying garments/skirts; positive diagonal_tilt_m raises +X (character-left / viewer-right) and lowers -X (character-right / viewer-left), negative reverses while staying flush',
     'bmo.create_flared_skirt_from_waist': 'Blender mesh object; continuous hip-hugging waist panel fitted beneath any existing SM_Belt_*',
-    'bt.taper_mesh_bands': 'edit in place using (world_z, x_width_multiplier, y_shift_metres[, y_depth_multiplier]); use identity at pinned roots',
+    'bt.taper_mesh_bands': (
+        'Edits each shape key or the unkeyed mesh in place using '
+        '(world_z, x_width_multiplier, y_shift_metres[, y_depth_multiplier]). '
+        'Use (z, 1, 0, 1) bands at pinned roots and outside the intended height range. Verify the evaluated mesh.'
+    ),
 }
 
 
