@@ -36,7 +36,8 @@ SKILLS = {
 MAX_TECHNICAL_ATTEMPTS = 4
 SILHOUETTE_REPAIR_GUIDANCE = {
     'proportions': ('Adjust the connected base and its fitted companions coherently. Use world measurements and reference '
-                    'ratios to select signed deltas for bmo.reproportion_character_assembly where suitable. Preserve '
+                    'ratios to select signed deltas for bmo.reproportion_character_assembly where suitable. Check '
+                    'visible crown-to-chin height separately from the head vertex-group bounds. Preserve '
                     'ground contact, joint placement and garment fit. Keep component construction outside this pass.'),
     'collar': ('Fit the referenced neckline to the measured neck and shoulder contours. Keep clearance around the chin '
                'and remove intersecting or detached shells. Preserve the base body.'),
