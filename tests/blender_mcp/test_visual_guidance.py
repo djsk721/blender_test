@@ -87,6 +87,7 @@ def test_integrated_proposal_retained_only_within_declared_bounds(tmp_path, monk
             assert result == 'producer script'
             ex.load_checkpoint.assert_not_called()
     assert 'Keep both evaluated subject bounds' in producer.call_args.args[2]
+    assert 'KDTree(size), insert(co, index) for each point, then balance()' in producer.call_args.args[2]
     assert reviewer.call_count == 2
 
 

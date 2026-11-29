@@ -761,8 +761,8 @@ class Production:
             'Blender RNA collections do not support slice strides. Iterate or convert to a Python list first. '
             'For a surface sample, use hit, location, normal, face_index = evaluated.closest_point_on_mesh(origin). '
             'Set origin = evaluated.matrix_world.inverted() @ world_point. Transform location back to world space. '
-            'If using mathutils.kdtree.KDTree, find(point) returns (co, index, distance). '
-            'find_n(point, count) returns a list of those tuples. '
+            'For mathutils.kdtree use KDTree(size), insert(co, index) for each point, then balance(). '
+            'find(point) returns (co, index, distance). find_n(point, count) returns a list of those tuples. '
             'For BMesh elements use is_valid. Use element identity or refresh indices with index_update() before using '
             'new vertex indices as keys. Keep the outer and inner layers of a closed shell separate when fitting. '
             'The harness measures the evaluated result.',
