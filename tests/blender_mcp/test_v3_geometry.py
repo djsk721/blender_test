@@ -265,6 +265,39 @@ print('__ORCH_JSON__:' + json.dumps({'ok': True}))
                                             phase='test', target_height=1.7, protect_body=True,
                                             rollback_checkpoint_id=locked.checkpoint_id)
         assert not result['ok'] and 'Protected body' in result['error'] and result['scene_unchanged']
+        ex.util(ex._scene_expr() + '''
+body = scene.objects['SM_BaseBody']
+body.shape_key_add(name='Basis')
+key = body.shape_key_add(name='FixturePose')
+key.value = 1.0
+bpy.ops.mesh.primitive_cube_add(size=.15, location=(.9, 0, .1))
+companion = bpy.context.object
+companion.name = 'SM_CalibrationCompanion'
+bt.link_to_collection(companion, bpy.data.collections['COL_Export'])
+print('__ORCH_JSON__:' + json.dumps({'ok': True}))
+''', label='raw_pose_fixture')
+        pose = ex.save_checkpoint(stage='test', label='raw_pose')
+        ex.ledger = Mock(geometry=geometry)
+        result = ex.execute_producer_script('scene.objects["SM_BaseBody"].data.vertices[0].co.x += .01', record,
+                                            phase='silhouette_assembly', rollback_checkpoint_id=pose.checkpoint_id)
+        assert not result['ok'] and 'evaluated body geometry did not change' in result['error']
+        assert result['scene_unchanged'] and not result['needs_recovery']
+        evidence = result['base_mesh_attempt']
+        assert evidence['changed'] and not evidence['evaluated_geometry']['changed']
+        result = ex.execute_producer_script('scene.objects["SM_CalibrationCompanion"].location.x += .01', record,
+                                            phase='silhouette_assembly', rollback_checkpoint_id=pose.checkpoint_id)
+        assert result['ok'] and not result['base_mesh']['changed']
+        assert not result['base_mesh']['evaluated_geometry']['changed']
+        ex.load_checkpoint(pose.checkpoint_id)
+        result = ex.execute_producer_script(
+            'body = scene.objects["SM_BaseBody"]\n'
+            'body.data.shape_keys.key_blocks["FixturePose"].data[0].co.x += .01',
+            record, phase='silhouette_assembly', rollback_checkpoint_id=pose.checkpoint_id,
+        )
+        assert result['ok'] and result['base_mesh']['changed']
+        assert result['base_mesh']['evaluated_geometry']['changed']
+        ex.load_checkpoint(locked.checkpoint_id)
+        ex.ledger = Mock(geometry={})
         fixture = ex.util(ex._scene_expr() + f'''
 from blender_orchestration import base_mesh_ops as bmo
 fixture = bmo.verify_and_load_base_mesh(scene, {source['manifest_path']!r}, {source['object_name']!r}, new_name='SM_StockFixture')

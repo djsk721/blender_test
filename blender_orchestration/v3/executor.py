@@ -197,6 +197,8 @@ class BlenderExecutor:
             f'_source = {source!r}\n'
             '_body = col_export.all_objects.get("SM_BaseBody")\n'
             '_base = {"object": _body, "before": bmo.body_structure(_body)} if _body else {}\n'
+            'if _body is not None and PHASE == "silhouette_assembly":\n'
+            '    _base["evaluated_before"] = bc.evaluated_mesh_fingerprint(_body)\n'
             'def load_approved_body():\n'
             '    if _base or PHASE not in ("silhouette", "silhouette_body") or _CKPT:\n'
             '        raise RuntimeError("Approved body can only be loaded once in the initial silhouette edit")\n'
@@ -221,6 +223,15 @@ class BlenderExecutor:
             '        raise RuntimeError("Base body topology regressed: " + str({"before": _old, "after": _new}))\n'
             '    _base_evidence = {"source": _source, "object": _body.name, "loaded": bool(_base.get("loaded")),\n'
             '                      "changed": _changed, "before": _old, "after": _new}\n'
+            '    if "evaluated_before" in _base:\n'
+            '        _eval_before = _base["evaluated_before"]\n'
+            '        _eval_after = bc.evaluated_mesh_fingerprint(_body)\n'
+            '        _evaluated_changed = _eval_before != _eval_after\n'
+            '        _base_evidence["evaluated_geometry"] = {"before_sha256": _eval_before, "after_sha256": _eval_after,\n'
+            '                                               "changed": _evaluated_changed}\n'
+            '        if _changed and not _evaluated_changed:\n'
+            '            raise RuntimeError("Body source geometry changed but evaluated body geometry did not change. "\n'
+            '                               "Check active shape keys and verify the intended deformation in evaluated coordinates.")\n'
         ) if source else ''
         wrapper = (
             _PRELUDE.format(root=str(self.project_root))
@@ -238,7 +249,7 @@ class BlenderExecutor:
             "       'Euler': Euler, 'Matrix': Matrix, 'scene': scene, 'col_export': col_export, 'col_rig': col_rig,\n"
             "       'SCENE_NAME': _SN, 'PHASE': PHASE}\n"
             + base_setup
-            + "_base_evidence = None\n_base_attempt = None\n_health = None\n"
+            + "_base_evidence = None\n_health = None\n"
             "_fingerprint = bc.scene_fingerprint(scene)\n"
             "_locked = bc.scene_fingerprint(scene, only={'SM_BaseBody'}, include_evaluated=True) if _protect_body else None\n"
             "_protected = bc.scene_fingerprint(scene, only=_protected_meshes, include_evaluated=True) if _protected_meshes else None\n"
@@ -271,7 +282,8 @@ class BlenderExecutor:
             "          'protected_geometry_sha256': _protected,\n"
             "          'landmarks': _ns.get('LANDMARKS') if isinstance(_ns.get('LANDMARKS'), dict) else None}, default=str))\n"
             "except Exception as _exc:\n"
-            "    if globals().get('_base', {}).get('loaded'):\n"
+            "    _base_attempt = _base_evidence\n"
+            "    if _base_attempt is None and globals().get('_base', {}).get('loaded'):\n"
             "        _base_attempt = {'source': _source, 'loaded': True, 'before': _base['before']}\n"
             "    _tb = traceback.format_exc()[-1800:]\n"
             "    _rb = False\n"
@@ -288,6 +300,8 @@ class BlenderExecutor:
             "                _same = bc.scene_fingerprint(_s2, only={'SM_BaseBody'}, include_evaluated=True) == _locked\n"
             "            if _same and _protected:\n"
             "                _same = bc.scene_fingerprint(_s2, only=_protected_meshes, include_evaluated=True) == _protected\n"
+            "            if _same and 'evaluated_before' in globals().get('_base', {}):\n"
+            "                _same = bc.evaluated_mesh_fingerprint(_s2.objects['SM_BaseBody']) == _base['evaluated_before']\n"
             "        except Exception:\n"
             "            _same = False\n"
             "    print('__ORCH_JSON__:' + json.dumps({'ok': False, 'error': str(_exc)[:900], 'traceback': _tb,\n"

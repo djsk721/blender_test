@@ -76,6 +76,24 @@ def _hash_mesh_geometry(digest, mesh: Any) -> None:
         digest.update(struct.pack(f'<{len(face.vertices) + 1}I', len(face.vertices), *face.vertices))
 
 
+def _hash_evaluated_geometry(digest, obj: Any, depsgraph: Any) -> None:
+    evaluated = obj.evaluated_get(depsgraph)
+    mesh = evaluated.to_mesh()
+    try:
+        digest.update(repr([round(x, 7) for row in evaluated.matrix_world for x in row]).encode())
+        _hash_mesh_geometry(digest, mesh)
+    finally:
+        evaluated.to_mesh_clear()
+
+
+def evaluated_mesh_fingerprint(obj: Any) -> str:
+    """Hash evaluated coordinates, connectivity and transform independently of the source mesh."""
+    bpy.context.view_layer.update()
+    digest = hashlib.sha256()
+    _hash_evaluated_geometry(digest, obj, bpy.context.evaluated_depsgraph_get())
+    return digest.hexdigest()
+
+
 def scene_fingerprint(scene: Any, only=None, *, include_evaluated: bool = False) -> str:
     """Hash source mesh state and optionally the active dependency graph's evaluated geometry."""
     bpy.context.view_layer.update()
@@ -99,13 +117,7 @@ def scene_fingerprint(scene: Any, only=None, *, include_evaluated: bool = False)
                 for v in key.data:
                     digest.update(struct.pack('<3f', *v.co))
         if depsgraph is not None:
-            evaluated = obj.evaluated_get(depsgraph)
-            evaluated_mesh = evaluated.to_mesh()
-            try:
-                digest.update(repr([round(x, 7) for row in evaluated.matrix_world for x in row]).encode())
-                _hash_mesh_geometry(digest, evaluated_mesh)
-            finally:
-                evaluated.to_mesh_clear()
+            _hash_evaluated_geometry(digest, obj, depsgraph)
     return digest.hexdigest()
 
 
