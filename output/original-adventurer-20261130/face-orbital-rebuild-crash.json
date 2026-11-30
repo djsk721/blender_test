@@ -1,0 +1,28 @@
+{
+  "candidate": 29,
+  "source_checkpoint": "ckpt_027",
+  "operation": "producer_face",
+  "correction": "production-02/candidates/face/29/correction.json",
+  "producer_receipts": [
+    "production-02/candidates/face/29/producer_1/mcp.json",
+    "production-02/candidates/face/29/producer_2/mcp.json",
+    "production-02/candidates/face/29/producer_3/mcp.json"
+  ],
+  "crash_report": "face-orbital-rebuild-crash.txt",
+  "crash_python_backtrace_available": false,
+  "lifecycle_excerpt": [
+    "2026-11-30 19:09:49,034 [INFO] blender_lifecycle (pid=39883): State transition: IDLE -> BUSY (begin:tool:execute_blender_code:10)",
+    "2026-11-30 19:09:56,130 [INFO] blender_lifecycle (pid=39883): State transition: BUSY -> ERROR (managed_blender_crashed_before_recover:tool:execute_blender_code)",
+    "2026-11-30 19:09:56,507 [WARNING] blender_lifecycle (pid=39883): Cleaned up crashed managed Blender pid=39919 (xvfb={'blender_stopped': True, 'blender_forced_kill': False, 'graceful_quit_used': False, 'xvfb_stopped': True, 'xvfb_forced_kill': False}, gpu_released=True)",
+    "2026-11-30 19:09:56,710 [INFO] blender_lifecycle (pid=39883): GPU decision: device=CPU backend=CPU index=None health=healthy fallback=False",
+    "2026-11-30 19:09:56,710 [INFO] blender_lifecycle (pid=39883): State transition: ERROR -> STARTING (launch:recover:tool:execute_blender_code)",
+    "2026-11-30 19:10:13,666 [INFO] blender_lifecycle (pid=39883): State transition: STARTING -> READY (ready_in_16.801s)",
+    "2026-11-30 19:10:13,940 [INFO] blender_lifecycle (pid=39883): Blender ready pid=44736 xvfb=44732(:0) boot_id=managed-44736-907e4b9e startup=16.801s cycles={'configured': True, 'compute_device_type': 'NONE', 'scene_cycles_device': 'CPU'}",
+    "2026-11-30 19:10:15,470 [INFO] blender_lifecycle (pid=39883): State transition: READY -> IDLE (finish:tool:execute_blender_code:10)",
+    "2026-11-30 19:10:16,641 [INFO] blender_lifecycle (pid=39802): State transition: IDLE -> STOPPING (sequential_benchmark_reset)",
+    "2026-11-30 19:10:18,580 [INFO] blender_lifecycle (pid=39802): State transition: STOPPING -> STOPPED (stopped:sequential_benchmark_reset)",
+    "2026-11-30 19:10:18,614 [INFO] blender_lifecycle (pid=39802): Blender stopped (sequential_benchmark_reset): cleanup={'blender_stopped': True, 'blender_forced_kill': False, 'graceful_quit_used': True, 'xvfb_stopped': True, 'xvfb_forced_kill': False} gpu_released=True",
+    "2026-11-30 19:10:29,951 [INFO] blender_lifecycle (pid=40240): Watchdog exiting cleanly after Blender remained stopped."
+  ],
+  "finding": "Blender exited during the third producer script. The native wrapper started a fresh session, which could not execute against the missing named scene. No candidate or visual approval was retained from this operation."
+}

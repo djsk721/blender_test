@@ -1,0 +1,273 @@
+{
+  "scope": "face",
+  "max_attempts": 29,
+  "attempts": 29,
+  "reviews": 1,
+  "best_score": 65.0,
+  "score_history": [
+    65.0
+  ],
+  "no_progress": 0,
+  "escalations": 0,
+  "technical_errors": [
+    {
+      "class": "ROLLBACK_FAILED",
+      "message": "erified checkpoint: Blender MCP error: Expected __ORCH_JSON__ marker in stage 'producer_face', got: Error executing code: Communication error with Blender: {\"exception_type\": \"RuntimeError\", \"message\": \"target scene missing: SCENE_Tarin_Vey\", \"traceback\": \"Traceback (most recent call last):\\n  File \\\"/home/jhkim/.config/blender/5.3/scripts/addons/blender_mcp.py\\\", line 2431, in execute_code\\n    exec(code, namespace)\\n    ~~~~^^^^^^^^^^^^^^^^^\\n  File \\\"<string>\\\", line 12, in <module>\\nRuntimeE"
+    }
+  ],
+  "defects": {
+    "eyes:lid-globe-integration": {
+      "key": "eyes:lid-globe-integration",
+      "region": "eyes",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [
+        29
+      ],
+      "strategies": [
+        "REMODEL"
+      ],
+      "last_severity": "MAJOR",
+      "unresolved": false
+    },
+    "face:mouth-chin-planes": {
+      "key": "face:mouth-chin-planes",
+      "region": "face",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [
+        29
+      ],
+      "strategies": [
+        "REMODEL"
+      ],
+      "last_severity": "MAJOR",
+      "unresolved": false
+    },
+    "face:nasal-profile": {
+      "key": "face:nasal-profile",
+      "region": "face",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MINOR",
+      "unresolved": false
+    },
+    "head:temple-lock-clearance": {
+      "key": "head:temple-lock-clearance",
+      "region": "head",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [
+        29
+      ],
+      "strategies": [
+        "REMODEL"
+      ],
+      "last_severity": "MINOR",
+      "unresolved": false
+    },
+    "eyes:orbital-lid-fit": {
+      "key": "eyes:orbital-lid-fit",
+      "region": "eyes",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MAJOR",
+      "unresolved": false
+    },
+    "face:mouth-jaw-planes": {
+      "key": "face:mouth-jaw-planes",
+      "region": "face",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MAJOR",
+      "unresolved": false
+    },
+    "face:nose-profile": {
+      "key": "face:nose-profile",
+      "region": "face",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MINOR",
+      "unresolved": false
+    },
+    "ears:ear-root-transition": {
+      "key": "ears:ear-root-transition",
+      "region": "ears",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MINOR",
+      "unresolved": false
+    },
+    "head:temple-lock-fit": {
+      "key": "head:temple-lock-fit",
+      "region": "head",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MINOR",
+      "unresolved": false
+    },
+    "eyes:orbital_lid_integration": {
+      "key": "eyes:orbital_lid_integration",
+      "region": "eyes",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MAJOR",
+      "unresolved": false
+    },
+    "face:bridge_and_cheek_planes": {
+      "key": "face:bridge_and_cheek_planes",
+      "region": "face",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MAJOR",
+      "unresolved": false
+    },
+    "face:lip_chin_definition": {
+      "key": "face:lip_chin_definition",
+      "region": "face",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MAJOR",
+      "unresolved": false
+    },
+    "ears:ear_root_fit": {
+      "key": "ears:ear_root_fit",
+      "region": "ears",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MINOR",
+      "unresolved": false
+    },
+    "head:temple_lock_fit": {
+      "key": "head:temple_lock_fit",
+      "region": "head",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MINOR",
+      "unresolved": false
+    }
+  },
+  "events": [
+    {
+      "event": "review",
+      "n": 1,
+      "score": 65.0,
+      "passed": false,
+      "accepted": true,
+      "improved": true,
+      "no_progress": 0,
+      "defect_keys": [
+        "ears:ear-root-transition",
+        "ears:ear_root_fit",
+        "eyes:lid-globe-integration",
+        "eyes:orbital-lid-fit",
+        "eyes:orbital_lid_integration",
+        "face:bridge_and_cheek_planes",
+        "face:lip_chin_definition",
+        "face:mouth-chin-planes",
+        "face:mouth-jaw-planes",
+        "face:nasal-profile",
+        "face:nose-profile",
+        "head:temple-lock-clearance",
+        "head:temple-lock-fit",
+        "head:temple_lock_fit"
+      ]
+    },
+    {
+      "event": "decision",
+      "action": "CORRECT",
+      "reason": "correct top 3 defects",
+      "defects": [
+        {
+          "defect_id": "R1-D1",
+          "region": "eyes",
+          "observed": "Both openings sit under a recessed brow, but the lid rims look like thin cutout edges. In three-quarter view the lower rim steps abruptly into the cheek and the corners do not read as continuous joins.",
+          "expected_correction": "Rebuild the local lid rims around the existing globes. Bring the upper margin over the globe, roll the lower margin into the cheek, and join both rims at the inner and outer corners. Keep the recessed sockets and current eye spacing.",
+          "severity": "MAJOR",
+          "verification_criterion": "Front and three-quarter clay show continuous upper and lower lids turning around each globe; the material views show clean corner contact and no exposed edge around the sclera.",
+          "category": "lid-globe-integration",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": true,
+          "review_index": 1
+        },
+        {
+          "defect_id": "R1-D2",
+          "region": "face",
+          "observed": "The mouth is nearly a straight slit in front, and the lips and chin merge into a long block in profile. The tapered square jaw is recognizable.",
+          "expected_correction": "Shape separate upper- and lower-lip volumes, turn the corners back into the muzzle, and add a shallow plane break below the lower lip before the chin. Preserve the jaw taper and square chin footprint.",
+          "severity": "MAJOR",
+          "verification_criterion": "Front clay shows distinct lip contours without an exaggerated expression; side clay separates both lips, the groove below them, and the chin as distinct turns.",
+          "category": "mouth-chin-planes",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": false,
+          "review_index": 1
+        },
+        {
+          "defect_id": "R1-D4",
+          "region": "head",
+          "observed": "The broad temple lock clips the visible ear silhouette and leaves a dark wedge at the side-to-rear join. It does not cover the brows or eyes.",
+          "expected_correction": "Taper the lower temple lock upward and back from the upper ear rim, and close the visible wedge with a fitted transition into the short side hair. Keep the high rightward forelock envelope.",
+          "severity": "MINOR",
+          "verification_criterion": "Side and three-quarter clay show a continuous covered scalp transition and a readable rounded ear rim, without a projecting temple tab or loss of the high sweep.",
+          "category": "temple-lock-clearance",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": false,
+          "review_index": 1
+        }
+      ],
+      "strategy": "REMODEL",
+      "regions": [
+        "eyes",
+        "face",
+        "head"
+      ],
+      "attempt": 29
+    },
+    {
+      "event": "technical_error",
+      "class": "ROLLBACK_FAILED"
+    }
+  ]
+}
