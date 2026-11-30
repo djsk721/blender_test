@@ -1,0 +1,53 @@
+{
+  "status": "IN_MEMORY_FITS_REJECTED",
+  "recorded_utc": "2026-11-30T20:31:48.925386+00:00",
+  "checkpoint": {
+    "id": "ckpt_103",
+    "sha256": "980ffd1fd9b5d22962c07d60532c4226c2d49b540184778767dafc1eb6d2174b",
+    "score": 70.0,
+    "mouth_geometry_changed_in_production": false
+  },
+  "native_primary_evidence": "face-native-strict-oral-cavity-intersection-witness.json",
+  "mouth_region_overlap_pairs_reported_by_blender_bvh": 53,
+  "strict_transverse_triangle_intersections": 51,
+  "stage_is_still_face_fail": true,
+  "alternate_fits": [
+    {
+      "experiment": "face-native-oral-closure-preserving-fit-study.json",
+      "trial_count": 36,
+      "all_overlap_pairs_removed_in_some_trials": true,
+      "fewest_deep_rays_for_zero_pairs_in_coarse_views": 28,
+      "production_fit_selected": false
+    },
+    {
+      "experiment": "face-native-oral-gap-restore-fit-study.json",
+      "trial_count": 216,
+      "fewest_deep_rays_for_zero_pairs_in_coarse_views": 1,
+      "production_fit_selected": false
+    },
+    {
+      "experiment": "face-native-oral-continuity-refinement-study.json",
+      "trial_count": 120,
+      "orientation_safe_zero_overlap_count": 45,
+      "trials_checked_at_dense_pitch": 32,
+      "best_fit_coarse_deep_rays": 3,
+      "best_fit_dense_deep_rays": 7,
+      "best_fit_holdout_deep_rays": 29,
+      "production_fit_selected": false
+    }
+  ],
+  "retained_blender_cavity": {
+    "native_wall_report": "face-native-oral-wall-connectivity-study.json",
+    "non_manifold_edges": 0,
+    "rechecked_dense_ray_count": 7,
+    "rear_hit_distances_mm": [
+      105.95594787597656,
+      105.87708282470703,
+      89.90409851074219,
+      90.16497039794922,
+      98.23683166503906,
+      41.711666107177734,
+      39.558841705322266
+    ]
+  }
+}
