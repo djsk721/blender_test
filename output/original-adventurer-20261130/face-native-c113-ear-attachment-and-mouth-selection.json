@@ -1,0 +1,102 @@
+{
+  "status": "PROTOTYPE_VERIFIED_IN_BLENDER",
+  "source_checkpoint": "ckpt_113",
+  "source_sha256": "6b74ce682f67e857acbaa9c34b8b13f00aaef1ef12c76f23d8917522ff99baa6",
+  "artistic_selection": "contact_preserving",
+  "visible_ear_surface": {
+    "1/profile": {
+      "source_visible_area_mm2": 127.0442,
+      "trial_visible_area_mm2": 405.44590000000005,
+      "source_body_occluded_area_mm2": 802.4350000000001,
+      "trial_body_occluded_area_mm2": 625.2266000000001
+    },
+    "1/quarter": {
+      "source_visible_area_mm2": 109.84230000000001,
+      "trial_visible_area_mm2": 357.5881,
+      "source_body_occluded_area_mm2": 747.658,
+      "trial_body_occluded_area_mm2": 656.1708
+    },
+    "-1/profile": {
+      "source_visible_area_mm2": 129.9272,
+      "trial_visible_area_mm2": 426.0113,
+      "source_body_occluded_area_mm2": 799.552,
+      "trial_body_occluded_area_mm2": 605.6222
+    },
+    "-1/quarter": {
+      "source_visible_area_mm2": 113.1097,
+      "trial_visible_area_mm2": 368.2552,
+      "source_body_occluded_area_mm2": 745.2555,
+      "trial_body_occluded_area_mm2": 646.0803000000001
+    }
+  },
+  "supplied_control_counts": {
+    "SM_BaseBody": {
+      "Tarin_SeatedEarAttachment": 141,
+      "Tarin_MouthBackingContactRelease": 2
+    },
+    "SM_Ear_ConchaHelix_L": {
+      "Tarin_RoundedHelixAndLobe": 768
+    },
+    "SM_Ear_ConchaHelix_R": {
+      "Tarin_RoundedHelixAndLobe": 768
+    }
+  },
+  "minimum_body_triangle_area_ratio": 0.6125857366359015,
+  "minimum_body_normal_agreement": 0.8726741746068001,
+  "peak_skin_tuck_mm": 2.3040000755796077,
+  "intended_ear_to_head_contact_pair_counts": {
+    "1": [
+      169,
+      335
+    ],
+    "-1": [
+      173,
+      338
+    ]
+  },
+  "new_body_and_ear_self_overlaps": [],
+  "oral_two_point_result": {
+    "parameters_micrometres": [
+      0,
+      50,
+      0,
+      0
+    ],
+    "broad_oral_pairs": [],
+    "all_previously_open_rays_filled": 11,
+    "new_deep_rays": {
+      "canonical": 0,
+      "above": 0,
+      "front": 0,
+      "lower_left": 0,
+      "lower_right": 0,
+      "more_upward": 0,
+      "nearly_flat": 0
+    },
+    "native_controls": {
+      "9671": [
+        0,
+        0,
+        50
+      ],
+      "9672": [
+        0,
+        0,
+        33
+      ]
+    },
+    "sum_squared_control_motion_mm2": 0.0035889997640481397,
+    "native_saved_geometry_pairs": [],
+    "native_tested_filled_rays": 11,
+    "mouth_offset_outside_scope_mm": 0.0
+  },
+  "evidence": {
+    "face-native-c113-ear-attachment-balanced-study.json": "2347eebeb9bbf9c77dc45cac9b416b439e929202bf357afc287a34f75bfe5f09",
+    "face-native-c113-oral-contact-release-study.json": "eed5da0a94eb457731d6f407bfc78c33e305f0894a347d0074f8d154cf6ada1b",
+    "face-native-c113-ear-attachment-and-mouth-controls.json": "2a741e499573f9b9ed0d921f8df8ada809d672e388913d605fb77abde7f354fe"
+  },
+  "matched_renders": {
+    "side": "8be273395e2c404af1e4c5b49a77dabdd69d491bf48e0f66e0c1e0b7f1f8010b",
+    "three_quarter": "b97c893dec476eac71dc051924a9ea2e9eb1f1291fbdf9348bf4bf04600de512"
+  }
+}
