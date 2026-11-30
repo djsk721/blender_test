@@ -1,0 +1,137 @@
+{
+  "source_checkpoint": "ckpt_103",
+  "source_sha256": "980ffd1fd9b5d22962c07d60532c4226c2d49b540184778767dafc1eb6d2174b",
+  "source_review_score": 70,
+  "studies": {
+    "face-native-c103-orbit-to-cheek-edge-constrained-study": {
+      "path": "output/original-adventurer-20261130/face-native-c103-orbit-to-cheek-edge-constrained-study.json",
+      "sha256": "3cd49fbc01d8f9bb4622b69ce193acd6d5c827f20350214921ec89202902c402"
+    },
+    "face-native-c103-orbit-to-cheek-reconstruction-study": {
+      "path": "output/original-adventurer-20261130/face-native-c103-orbit-to-cheek-reconstruction-study.json",
+      "sha256": "4d480b9f1d27d67f2ff6cbf43c54e69686dd1caa0db4f9cf8c3afcef06b00b8a"
+    },
+    "face-native-c103-orbital-surface-sections": {
+      "path": "output/original-adventurer-20261130/face-native-c103-orbital-surface-sections.json",
+      "sha256": "a682723d81e547c2a27872679bf23c9288f43a119119b6266287607bf45448bd"
+    }
+  },
+  "selected_variant": "wide_soft_tissue",
+  "gain": 0.83,
+  "actual_native_transfer_counts": {
+    "orbit_and_cheek": 509,
+    "mouth_closure": 87
+  },
+  "rationale": "This had a stronger continuous cheek-to-lid transition than the initial prototypes, the best minimum area ratio among the largest accepted forms, and unchanged frontal optical area to the visual precision of the test.",
+  "diagnostic_views": {
+    "clay_front": {
+      "path": "output/original-adventurer-20261130/diagnostics/c103-orbit-to-cheek-faired/wide_soft_tissue_face_front.png",
+      "sha256": "45ae1c5db04249645e006e08f84b2f61ea2da14d852c04eba0b7b6d84ade7640"
+    },
+    "clay_side": {
+      "path": "output/original-adventurer-20261130/diagnostics/c103-orbit-to-cheek-faired/wide_soft_tissue_face_side.png",
+      "sha256": "c5a8fa1d7f263ad033f2f7117345a78d595d7128069c10724fed18bed24c9e29"
+    },
+    "clay_three_quarter": {
+      "path": "output/original-adventurer-20261130/diagnostics/c103-orbit-to-cheek-faired/wide_soft_tissue_face_three_quarter.png",
+      "sha256": "ba476c2c2ebf17fc9b88a235f6fdd1fabbd528e11f09f5f01656da2e17a0da49"
+    },
+    "material_front": {
+      "path": "output/original-adventurer-20261130/diagnostics/c103-orbit-to-cheek-faired/wide_soft_tissue_material_face_front.png",
+      "sha256": "29cdaf76c300c5b733ef8bffd7aad7902ed6434c77275b37e192cbc1cebd46a3"
+    },
+    "material_three_quarter": {
+      "path": "output/original-adventurer-20261130/diagnostics/c103-orbit-to-cheek-faired/wide_soft_tissue_material_face_three_quarter.png",
+      "sha256": "2658f0ea89b92d6e5d57434a85fc3add37a839eff04ed85d2600d967bd1953ea"
+    }
+  },
+  "geometry": {
+    "minimum_area_ratio": 0.5499667087127073,
+    "minimum_normal_dot": 0.2987919542938471,
+    "new_nonadjacent_orbital_overlaps": []
+  },
+  "edge_displacement_fairing": {
+    "relative_quadratic_energy": 0.8485715862759702,
+    "residual_max_excess_mm": 9.382475941392254e-05,
+    "edge_ratio_limit": 0.46,
+    "processed_edges": 1123,
+    "sweeps": 46
+  },
+  "larger_shape_motion_mm": 3.73326333207446,
+  "sampled_sections": {
+    "lower_lid_to_cheek_y_mm_at_9_1": [
+      -58.717429637908936,
+      -60.83869934082031
+    ],
+    "upper_lid_y_mm_at_1_4": [
+      -63.33169341087341,
+      -62.46846914291382
+    ],
+    "upper_lid_y_mm_at_6_5": [
+      -59.50450897216797,
+      -60.43665111064911
+    ],
+    "brow_plane_y_mm_at_15_5": [
+      -66.06146693229675,
+      -62.544554471969604
+    ]
+  },
+  "visible_optical_areas_mm2": {
+    "source": {
+      "-1/front": [
+        174.087
+      ],
+      "-1/near": [
+        140.3629
+      ],
+      "-1/far": [
+        96.4627
+      ],
+      "-1/side": [
+        30.9488
+      ],
+      "1/front": [
+        174.5916
+      ],
+      "1/near": [
+        140.447
+      ],
+      "1/far": [
+        96.0422
+      ],
+      "1/side": [
+        30.4442
+      ]
+    },
+    "candidate": {
+      "-1/front": [
+        173.8347
+      ],
+      "-1/near": [
+        141.2039
+      ],
+      "-1/far": [
+        99.5744
+      ],
+      "-1/side": [
+        33.5559
+      ],
+      "1/front": [
+        174.5916
+      ],
+      "1/near": [
+        141.1198
+      ],
+      "1/far": [
+        98.9857
+      ],
+      "1/side": [
+        32.2103
+      ]
+    }
+  },
+  "mouth_sources": [
+    "face-native-mandibular-seam-production-validation.json",
+    "face-native-c105-orbit-ear-oral-production-validation.json"
+  ]
+}
