@@ -1,0 +1,229 @@
+{
+  "status": "FACE_GATE_FAILED",
+  "recorded_utc": "2026-11-30T17:19:58.307131+00:00",
+  "recovered_preflight": "PASS",
+  "production_workflow": "Native OpenCode GPT-6.2 Sol and Blender MCP",
+  "stages": {
+    "plan": "PASS",
+    "silhouette": "PASS",
+    "face": "FAIL",
+    "hair": "NOT_STARTED",
+    "costume": "NOT_STARTED",
+    "modeling_gate": "NOT_STARTED",
+    "materials": "NOT_STARTED",
+    "rigging": "NOT_STARTED",
+    "animation": "NOT_STARTED",
+    "final": "NOT_STARTED"
+  },
+  "latest_reviewed_face": {
+    "checkpoint_id": "ckpt_085",
+    "file": "production-02/checkpoints/085_face_candidate_73.blend",
+    "sha256": "bb7c1f84a107e77c0fee83930db95d154c9b8f2d0d77daec7ae976224c0b7d9d",
+    "candidate": 73,
+    "scores": [
+      66.0,
+      65.0,
+      68.0
+    ],
+    "score": 66.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/73/review.json",
+    "review_reports": [
+      "production-02/candidates/face/73/blind_review_01/review.json",
+      "production-02/candidates/face/73/blind_review_02/review.json",
+      "production-02/candidates/face/73/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/73/renders/evidence.json"
+  },
+  "retained_reviewed_face": {
+    "checkpoint_id": "ckpt_069",
+    "file": "production-02/checkpoints/069_face_candidate_57.blend",
+    "sha256": "53dc0c2ad795e58880b7d2ed45c59751251844d363fdca2393fb7616259e52be",
+    "candidate": 57,
+    "scores": [
+      69.0,
+      69.0,
+      66.0
+    ],
+    "score": 69.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/57/review.json",
+    "review_reports": [
+      "production-02/candidates/face/57/blind_review_01/review.json",
+      "production-02/candidates/face/57/blind_review_02/review.json",
+      "production-02/candidates/face/57/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/57/renders/evidence.json"
+  },
+  "retained_face_equivalent_with_last_changed_geometry": {
+    "checkpoint_id": "ckpt_065",
+    "file": "production-02/checkpoints/065_face_candidate_53.blend",
+    "sha256": "099b41a305d8659aca1731a8f0198eb6fa043460945eb9ce2ca6eebb4a959384",
+    "candidate": 53,
+    "scores": [
+      69.0,
+      68.0,
+      69.0
+    ],
+    "score": 69.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/53/review.json",
+    "review_reports": [
+      "production-02/candidates/face/53/blind_review_01/review.json",
+      "production-02/candidates/face/53/blind_review_02/review.json",
+      "production-02/candidates/face/53/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/53/renders/evidence.json"
+  },
+  "repair": {
+    "active_stage": {
+      "name": "face",
+      "status": "FAIL"
+    },
+    "candidate": 73,
+    "checkpoint_id": "ckpt_085",
+    "retained_checkpoint": "ckpt_069",
+    "working_checkpoint": "ckpt_084",
+    "status": "FAIL",
+    "exit_code": 1,
+    "work_order": "face-suborbital-cheek-continuity-and-bridge.md",
+    "log": "production-02-resume-80.log",
+    "resume_archive": "production-02/resume_history/78/stage_extension.json",
+    "verified_protected_mesh_count": 41,
+    "producer_attempts": 1,
+    "new_editable_key": [
+      "P2_OrbitalCheek_Bridge"
+    ],
+    "blender_body_geometry_changed": true,
+    "rendered_views_with_pixel_differences": [
+      "face_front.png",
+      "face_three_quarter.png",
+      "face_side.png",
+      "face_rear.png",
+      "face_face_front.png",
+      "face_face_three_quarter.png",
+      "face_face_side.png",
+      "face_material_face_front.png",
+      "face_material_face_three_quarter.png"
+    ],
+    "actual_perspective_and_signed_fold_validation": "face-native-suborbital-cheek-sculpt-validation.json",
+    "starting_skin_cross_sections": "face-native-orbital-cuff-profile-sections.json",
+    "original_patch_tangent_reference": "face-native-original-orbital-transition-references.json"
+  },
+  "review_evidence_recheck": {
+    "new_distinct_sessions": 3,
+    "new_production_views": 9,
+    "render_attachment_hashes_verified": true,
+    "total_sessions_since_ckpt_060": 78,
+    "total_views_since_ckpt_060": 234
+  },
+  "comparison": {
+    "retained_median_score": 69,
+    "trial_median_score": 66.0,
+    "changed_visual_iteration": true,
+    "front_aperture_mm2": {
+      "L": [
+        175.48,
+        175.48
+      ],
+      "R": [
+        175.48,
+        175.48
+      ]
+    },
+    "actual_near_quarter_area_mm2": [
+      134.36,
+      134.36
+    ],
+    "actual_far_quarter_max_positive_step_mm": [
+      6.4345,
+      6.4345
+    ],
+    "worst_socket_angles_degrees": {
+      "L": [
+        93.97949,
+        93.97949
+      ],
+      "R": [
+        91.31617,
+        91.31617
+      ]
+    },
+    "worst_exterior_angles_degrees": {
+      "L": [
+        99.74024,
+        99.74024
+      ],
+      "R": [
+        98.56951,
+        98.56951
+      ]
+    },
+    "first_hit_skin_y_at_lower_lid_mm": {
+      "x29_z1647": [
+        -57.08537,
+        -58.14698
+      ],
+      "x32_z1647": [
+        -57.36569,
+        -58.49186
+      ],
+      "x38_z1647.8": [
+        -56.13002,
+        -57.14235
+      ],
+      "x-32_z1647": [
+        -57.40103,
+        -58.49753
+      ]
+    },
+    "first_hit_skin_y_at_bridge_mm": {
+      "1640": [
+        -84.12878,
+        -84.12878
+      ],
+      "1659": [
+        -74.07413,
+        -76.1992
+      ],
+      "1660": [
+        -73.99675,
+        -76.2136
+      ],
+      "1662": [
+        -74.0502,
+        -76.30118
+      ],
+      "1664": [
+        -74.20395,
+        -76.41447
+      ],
+      "1670": [
+        -75.76799,
+        -77.42391
+      ]
+    },
+    "lower_lid_trough_y_difference_mm": {
+      "x32_z1647_vs_rim_z1648.6": [
+        2.15905,
+        1.07438
+      ],
+      "x-32_z1647_vs_rim_z1648.6": [
+        2.11202,
+        1.05809
+      ]
+    },
+    "new_socket_edges_at_or_above_100_degrees": [],
+    "remaining_major_regions": [
+      "eyes",
+      "face"
+    ]
+  },
+  "approved_release": null
+}
