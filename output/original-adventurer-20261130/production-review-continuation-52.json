@@ -1,0 +1,1536 @@
+{
+  "status": "FACE_GATE_FAIL",
+  "recorded_utc": "2026-11-30T21:03:16.640540+00:00",
+  "recovered_preflight": "PASS",
+  "production_workflow": "Native OpenCode GPT-6.2 Sol and Blender MCP",
+  "stages": {
+    "plan": "PASS",
+    "silhouette": "PASS",
+    "face": "FAIL",
+    "hair": "NOT_STARTED",
+    "costume": "NOT_STARTED",
+    "modeling_gate": "NOT_STARTED",
+    "materials": "NOT_STARTED",
+    "rigging": "NOT_STARTED",
+    "animation": "NOT_STARTED",
+    "final": "NOT_STARTED"
+  },
+  "latest_reviewed_face": {
+    "checkpoint_id": "ckpt_105",
+    "file": "production-02/checkpoints/105_face_candidate_93.blend",
+    "sha256": "431b5c56d7f87c5899b0fca44bc905271e2ccb3ace2d9aff61a3a21913a56800",
+    "candidate": 93,
+    "scores": [
+      67.0,
+      73.0,
+      68.0
+    ],
+    "score": 68.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/93/review.json",
+    "review_reports": [
+      "production-02/candidates/face/93/blind_review_01/review.json",
+      "production-02/candidates/face/93/blind_review_02/review.json",
+      "production-02/candidates/face/93/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/93/renders/evidence.json"
+  },
+  "retained_reviewed_face": {
+    "checkpoint_id": "ckpt_103",
+    "file": "production-02/checkpoints/103_face_candidate_91.blend",
+    "sha256": "980ffd1fd9b5d22962c07d60532c4226c2d49b540184778767dafc1eb6d2174b",
+    "candidate": 91,
+    "scores": [
+      72.0,
+      66.0,
+      70.0
+    ],
+    "score": 70.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/91/review.json",
+    "review_reports": [
+      "production-02/candidates/face/91/blind_review_01/review.json",
+      "production-02/candidates/face/91/blind_review_02/review.json",
+      "production-02/candidates/face/91/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/91/renders/evidence.json"
+  },
+  "repair": {
+    "active_stage": {
+      "name": "face",
+      "status": "FAIL"
+    },
+    "candidate": 93,
+    "checkpoint_id": "ckpt_105",
+    "working_checkpoint": "ckpt_104",
+    "retained_checkpoint": "ckpt_103",
+    "status": "FAIL",
+    "exit_code": 1,
+    "work_order": "face-native-orbital-planes-ear-and-verified-oral-closure.md",
+    "log": "production-02-resume-100.log",
+    "resume_archive": "production-02/resume_history/98/stage_extension.json",
+    "verified_protected_mesh_count": 37,
+    "scoped_meshes_changed": [
+      "SM_BaseBody",
+      "SM_Ear_ConchaHelix_L",
+      "SM_Ear_ConchaHelix_R"
+    ],
+    "producer_attempts": 1,
+    "rendered_views_with_pixel_differences": [
+      "face_front.png",
+      "face_three_quarter.png",
+      "face_side.png",
+      "face_rear.png",
+      "face_face_front.png",
+      "face_face_three_quarter.png",
+      "face_face_side.png",
+      "face_material_face_front.png",
+      "face_material_face_three_quarter.png"
+    ],
+    "retained_checkpoint_native_baseline": "face-native-mouth-final-roof-and-wall-fit-study.json",
+    "saved_native_validation": "face-native-c105-orbit-ear-oral-production-validation.json",
+    "source_cavity_fit_study": "face-native-mouth-final-roof-and-wall-fit-study.json",
+    "native_opencode_producer": {
+      "session_id": "ses_dd1c0339cffeyGEuMJVQvduMTU",
+      "model_id": "openai/gpt-6.2-sol#high",
+      "verified_loaded_skills": [
+        "character-artist",
+        "sculpting"
+      ],
+      "supporting_skill_documents_read": [
+        "character-artist/references/body-proportions.md",
+        "character-artist/references/facial-topology.md",
+        "sculpting/references/brush-guide.md"
+      ],
+      "asset_sha256": "2db359d82f1620c3e13cb18c883e625f4ee0ddaf9c16a1db897216f15fe0857c",
+      "mcp_evidence": "production-02/candidates/face/93/producer_1/mcp.json"
+    }
+  },
+  "surface_validation": {
+    "prior_editable_body_keys_preserved": 22,
+    "new_editable_body_shape_keys": [
+      "P2_OralReturn_FinalFit",
+      "P2_OrbitalCrossSection_Tissue"
+    ],
+    "unchanged_face_topology_and_material_fields": [
+      "evaluated_materials",
+      "evaluated_topology",
+      "native_basis",
+      "native_topology_and_slots",
+      "slots",
+      "transform",
+      "uv_layers"
+    ],
+    "globes_and_iris_geometry_unchanged": true,
+    "reopened_oral_fit": {
+      "expected_count": 6,
+      "observed_count": 6,
+      "max_transfer_error_mm": 0.000101561751988645,
+      "unexpected_vertices": [],
+      "controls_omitted": [],
+      "actual_world_deltas_mm": {
+        "8875": [
+          0.0,
+          -0.018894195556640625,
+          0.0
+        ],
+        "8877": [
+          0.0,
+          -0.34291839599609375,
+          0.0
+        ],
+        "8878": [
+          0.0,
+          -0.18523025512695312,
+          0.0
+        ],
+        "8879": [
+          0.0,
+          -0.0119781494140625,
+          0.0
+        ],
+        "8880": [
+          0.0,
+          -0.05965423583984375,
+          0.0
+        ],
+        "8881": [
+          0.0,
+          -0.12477493286132812,
+          0.0
+        ],
+        "8886": [
+          0.0,
+          -0.0489349365234375,
+          0.0
+        ],
+        "8890": [
+          0.0,
+          -0.48842620849609375,
+          0.0
+        ],
+        "8903": [
+          0.0,
+          -0.4607353210449219,
+          0.0
+        ],
+        "8904": [
+          0.0,
+          -0.04384613037109375,
+          0.0
+        ],
+        "8912": [
+          0.0,
+          -1.666656494140625,
+          0.0
+        ],
+        "8913": [
+          0.0,
+          -1.2308578491210938,
+          0.0
+        ],
+        "8914": [
+          0.0,
+          -0.7774391174316406,
+          0.0
+        ],
+        "8915": [
+          0.0,
+          -0.6783676147460938,
+          0.0
+        ],
+        "8916": [
+          0.0,
+          -0.4944725036621094,
+          0.0
+        ],
+        "8917": [
+          0.0,
+          -1.4208793640136719,
+          0.0
+        ],
+        "8938": [
+          0.0,
+          -0.057220458984375,
+          0.0
+        ],
+        "8969": [
+          0.0,
+          -0.9754142761230469,
+          0.0
+        ],
+        "8976": [
+          0.0,
+          -0.25792694091796875,
+          0.0
+        ],
+        "8979": [
+          0.0,
+          -0.04689788818359375,
+          0.0
+        ],
+        "8981": [
+          0.0,
+          -0.00814056396484375,
+          0.0
+        ],
+        "9011": [
+          0.0,
+          0.6390380859375,
+          0.0
+        ],
+        "9012": [
+          0.0,
+          -0.7116050720214844,
+          0.0
+        ],
+        "9033": [
+          0.0,
+          -0.10810089111328125,
+          0.0
+        ],
+        "9034": [
+          0.0,
+          -0.0035858154296875,
+          0.0
+        ],
+        "9059": [
+          0.0,
+          -0.9237060546875,
+          0.0
+        ],
+        "9060": [
+          0.0,
+          -0.00656890869140625,
+          0.0
+        ],
+        "9094": [
+          0.0,
+          0.48966217041015625,
+          0.0
+        ],
+        "9096": [
+          0.0,
+          1.0137710571289062,
+          0.0
+        ],
+        "9097": [
+          0.0,
+          0.151641845703125,
+          0.0
+        ],
+        "9098": [
+          0.0,
+          -0.0941314697265625,
+          0.0
+        ],
+        "9123": [
+          0.0,
+          -0.16897964477539062,
+          0.0
+        ],
+        "9172": [
+          0.0,
+          -0.038494110107421875,
+          0.0
+        ],
+        "9173": [
+          0.0,
+          -0.0056304931640625,
+          0.0
+        ],
+        "9179": [
+          0.0,
+          -0.7013130187988281,
+          0.0
+        ],
+        "9180": [
+          0.0,
+          1.1682891845703125,
+          0.0
+        ],
+        "9186": [
+          0.0,
+          -0.6504287719726562,
+          0.0
+        ],
+        "9189": [
+          0.0,
+          -0.5263023376464844,
+          0.0
+        ],
+        "9190": [
+          0.0,
+          -0.2941131591796875,
+          0.0
+        ],
+        "9191": [
+          0.0,
+          -0.081939697265625,
+          0.0
+        ],
+        "9327": [
+          0.0,
+          -1.1085662841796875,
+          0.0
+        ],
+        "9332": [
+          0.0,
+          -0.7572174072265625,
+          0.0
+        ],
+        "9333": [
+          0.0,
+          1.1724319458007812,
+          0.0
+        ],
+        "9343": [
+          0.0,
+          -0.02390289306640625,
+          0.0
+        ],
+        "9344": [
+          0.0,
+          0.7089004516601562,
+          0.0
+        ],
+        "9345": [
+          0.0,
+          0.9892501831054688,
+          0.0
+        ],
+        "9396": [
+          0.0,
+          0.04250335693359375,
+          0.0
+        ],
+        "9397": [
+          0.0,
+          -0.09518814086914062,
+          0.0
+        ],
+        "9398": [
+          0.0,
+          -0.3067283630371094,
+          0.0
+        ],
+        "9399": [
+          0.0,
+          -0.0593109130859375,
+          0.0
+        ],
+        "9401": [
+          0.0,
+          -0.0019378662109375,
+          0.0
+        ],
+        "9402": [
+          0.0,
+          -0.14575576782226562,
+          0.0
+        ],
+        "9403": [
+          0.0,
+          -0.19449234008789062,
+          0.0
+        ],
+        "9420": [
+          0.0,
+          0.0082855224609375,
+          0.0
+        ],
+        "9421": [
+          0.0,
+          0.10744476318359375,
+          0.0
+        ],
+        "9422": [
+          0.0,
+          -0.47495269775390625,
+          0.0
+        ],
+        "9423": [
+          0.0,
+          -0.5261459350585938,
+          0.0
+        ],
+        "9424": [
+          0.0,
+          -0.40679168701171875,
+          0.0
+        ],
+        "9471": [
+          0.0,
+          -0.6560173034667969,
+          0.0
+        ],
+        "9472": [
+          0.0,
+          -1.1668205261230469,
+          0.0
+        ],
+        "9475": [
+          0.0,
+          -0.12026214599609375,
+          0.0
+        ],
+        "9477": [
+          0.0,
+          -0.07978057861328125,
+          0.0
+        ],
+        "9569": [
+          0.0,
+          -0.0435943603515625,
+          0.0
+        ],
+        "9570": [
+          0.0,
+          -0.49285888671875,
+          0.0
+        ],
+        "9571": [
+          0.0,
+          -0.6827354431152344,
+          0.0
+        ],
+        "9577": [
+          0.0,
+          -0.3215446472167969,
+          0.0
+        ],
+        "9584": [
+          0.0,
+          -0.018993377685546875,
+          0.0
+        ],
+        "9587": [
+          0.0,
+          -0.5178985595703125,
+          0.0
+        ],
+        "9744": [
+          0.0,
+          -0.003314971923828125,
+          0.0
+        ],
+        "9898": [
+          0.0,
+          -0.16259765625,
+          0.0
+        ],
+        "9903": [
+          0.0,
+          -0.00537109375,
+          0.0
+        ],
+        "9905": [
+          0.0,
+          -0.1551361083984375,
+          0.0
+        ],
+        "9906": [
+          0.0,
+          -1.7814407348632812,
+          0.0
+        ],
+        "9915": [
+          0.0,
+          -0.9069862365722656,
+          0.0
+        ],
+        "9917": [
+          0.0,
+          -0.00032806396484375,
+          0.0
+        ],
+        "9919": [
+          0.0,
+          -1.0095100402832031,
+          0.0
+        ],
+        "9949": [
+          0.0,
+          -0.030025482177734375,
+          0.0
+        ],
+        "9953": [
+          0.0,
+          -0.003387451171875,
+          0.0
+        ],
+        "9964": [
+          0.0,
+          -0.023044586181640625,
+          0.0
+        ],
+        "10223": [
+          -0.04399871826171875,
+          -0.09199905395507812,
+          0.033935546875
+        ],
+        "10228": [
+          -0.04400062561035156,
+          -0.09199905395507812,
+          0.033935546875
+        ],
+        "10233": [
+          0.0,
+          -0.001556396484375,
+          0.0
+        ],
+        "10235": [
+          0.0,
+          -0.14057540893554688,
+          0.0
+        ],
+        "10236": [
+          0.0,
+          -0.20972442626953125,
+          0.0
+        ],
+        "10237": [
+          0.0,
+          -0.010730743408203125,
+          0.0
+        ],
+        "10238": [
+          0.0,
+          -0.07869338989257812,
+          0.0
+        ],
+        "10239": [
+          0.0,
+          -0.11358642578125,
+          0.0
+        ],
+        "10244": [
+          0.0,
+          -0.009796142578125,
+          0.0
+        ],
+        "10248": [
+          0.0,
+          -0.2862052917480469,
+          0.0
+        ],
+        "10261": [
+          0.0,
+          -0.5137901306152344,
+          0.0
+        ],
+        "10262": [
+          0.0,
+          -0.01749420166015625,
+          0.0
+        ],
+        "10270": [
+          0.0,
+          -1.6305885314941406,
+          0.0
+        ],
+        "10271": [
+          0.0,
+          -1.235137939453125,
+          0.0
+        ],
+        "10272": [
+          0.0,
+          -0.7832107543945312,
+          0.0
+        ],
+        "10273": [
+          0.0,
+          -0.6777992248535156,
+          0.0
+        ],
+        "10274": [
+          0.0,
+          -0.5003890991210938,
+          0.0
+        ],
+        "10275": [
+          0.0,
+          -1.5314102172851562,
+          0.0
+        ],
+        "10296": [
+          0.0,
+          -0.031665802001953125,
+          0.0
+        ],
+        "10320": [
+          -0.1100006103515625,
+          -0.22999954223632812,
+          0.0791015625
+        ],
+        "10327": [
+          0.0,
+          -0.8598060607910156,
+          0.0
+        ],
+        "10334": [
+          0.0,
+          -0.872650146484375,
+          0.0
+        ],
+        "10337": [
+          0.0,
+          -0.0478668212890625,
+          0.0
+        ],
+        "10338": [
+          0.0,
+          0.17139434814453125,
+          0.0
+        ],
+        "10339": [
+          0.0,
+          -0.007587432861328125,
+          0.0
+        ],
+        "10369": [
+          0.0,
+          0.7737197875976562,
+          0.0
+        ],
+        "10370": [
+          0.0,
+          -0.7096748352050781,
+          0.0
+        ],
+        "10391": [
+          0.0,
+          -0.10602188110351562,
+          0.0
+        ],
+        "10392": [
+          0.0,
+          -0.003971099853515625,
+          0.0
+        ],
+        "10417": [
+          0.0,
+          -0.9232749938964844,
+          0.0
+        ],
+        "10418": [
+          0.0,
+          -0.0064697265625,
+          0.0
+        ],
+        "10452": [
+          0.0,
+          0.4793548583984375,
+          0.0
+        ],
+        "10453": [
+          0.0,
+          0.87664794921875,
+          0.0
+        ],
+        "10454": [
+          0.0,
+          1.0017547607421875,
+          0.0
+        ],
+        "10455": [
+          0.0,
+          0.15247344970703125,
+          0.0
+        ],
+        "10456": [
+          0.0,
+          -0.09586334228515625,
+          0.0
+        ],
+        "10481": [
+          0.0,
+          -0.3339271545410156,
+          0.0
+        ],
+        "10529": [
+          0.0,
+          -0.0543670654296875,
+          0.0
+        ],
+        "10530": [
+          0.0,
+          -0.043308258056640625,
+          0.0
+        ],
+        "10531": [
+          0.0,
+          -0.005725860595703125,
+          0.0
+        ],
+        "10537": [
+          0.0,
+          -0.633026123046875,
+          0.0
+        ],
+        "10538": [
+          0.0,
+          1.1729202270507812,
+          0.0
+        ],
+        "10544": [
+          0.0,
+          -0.6444282531738281,
+          0.0
+        ],
+        "10547": [
+          0.0,
+          -0.512237548828125,
+          0.0
+        ],
+        "10548": [
+          0.0,
+          -0.28733062744140625,
+          0.0
+        ],
+        "10549": [
+          0.0,
+          -0.07726287841796875,
+          0.0
+        ],
+        "10609": [
+          -0.1100006103515625,
+          -0.22999954223632812,
+          0.18603515625
+        ],
+        "10685": [
+          0.0,
+          -1.1125259399414062,
+          0.0
+        ],
+        "10690": [
+          0.0,
+          -0.7649307250976562,
+          0.0
+        ],
+        "10691": [
+          0.0,
+          1.1801910400390625,
+          0.0
+        ],
+        "10701": [
+          0.0,
+          -0.02477264404296875,
+          0.0
+        ],
+        "10702": [
+          0.0,
+          0.71636962890625,
+          0.0
+        ],
+        "10703": [
+          0.0,
+          0.990478515625,
+          0.0
+        ],
+        "10754": [
+          0.0,
+          0.0403289794921875,
+          0.0
+        ],
+        "10755": [
+          0.0,
+          -0.09102249145507812,
+          0.0
+        ],
+        "10756": [
+          0.0,
+          -0.306396484375,
+          0.0
+        ],
+        "10757": [
+          0.0,
+          -0.058628082275390625,
+          0.0
+        ],
+        "10759": [
+          0.0,
+          -0.00186920166015625,
+          0.0
+        ],
+        "10760": [
+          0.0,
+          -0.13698196411132812,
+          0.0
+        ],
+        "10761": [
+          0.0,
+          -0.19943618774414062,
+          0.0
+        ],
+        "10778": [
+          0.0,
+          0.00876617431640625,
+          0.0
+        ],
+        "10779": [
+          0.0,
+          0.1116790771484375,
+          0.0
+        ],
+        "10780": [
+          0.0,
+          -0.4779815673828125,
+          0.0
+        ],
+        "10781": [
+          0.0,
+          -0.52642822265625,
+          0.0
+        ],
+        "10782": [
+          0.0,
+          -0.4051933288574219,
+          0.0
+        ],
+        "10829": [
+          0.0,
+          -0.6683998107910156,
+          0.0
+        ],
+        "10830": [
+          0.0,
+          -1.1414375305175781,
+          0.0
+        ],
+        "10833": [
+          0.0,
+          -0.15411376953125,
+          0.0
+        ],
+        "10835": [
+          0.0,
+          -0.037052154541015625,
+          0.0
+        ],
+        "10915": [
+          -0.04399871826171875,
+          -0.0919952392578125,
+          0.033935546875
+        ],
+        "10916": [
+          -0.04399871826171875,
+          -0.09199905395507812,
+          0.0330810546875
+        ],
+        "10927": [
+          0.0,
+          -0.1144561767578125,
+          0.0
+        ],
+        "10928": [
+          0.0,
+          -0.6374588012695312,
+          0.0
+        ],
+        "10929": [
+          0.0,
+          -0.5649681091308594,
+          0.0
+        ],
+        "10935": [
+          0.0,
+          -0.32398223876953125,
+          0.0
+        ],
+        "10945": [
+          0.0,
+          -0.22428131103515625,
+          0.0
+        ],
+        "11102": [
+          0.0,
+          -0.002559661865234375,
+          0.0
+        ],
+        "11261": [
+          0.0,
+          -0.04268646240234375,
+          0.0
+        ],
+        "11262": [
+          0.0,
+          -1.468353271484375,
+          0.0
+        ],
+        "11271": [
+          0.0,
+          -0.7645301818847656,
+          0.0
+        ],
+        "11275": [
+          0.0,
+          -1.1455421447753906,
+          0.0
+        ],
+        "11398": [
+          0.0,
+          -0.009471893310546875,
+          0.0
+        ],
+        "11402": [
+          0.0,
+          -0.0037384033203125,
+          0.0
+        ],
+        "11413": [
+          0.0,
+          -0.0262603759765625,
+          0.0
+        ]
+      }
+    },
+    "other_native_body_scope": {
+      "changed_control_count": 157,
+      "world_z_range_mm": [
+        1644.11962890625,
+        1683.7333984375
+      ],
+      "orbital_deformation_controls": 157,
+      "outside_face_indices": []
+    },
+    "body_overlap_check": {
+      "source_oral_pairs": [],
+      "trial_oral_pairs": [],
+      "new_body_pair_list": [],
+      "removed_body_pairs": []
+    },
+    "source_strict_oral_pair_count": 4,
+    "trial_strict_oral_pair_count": 0,
+    "oral_camera_checks": {
+      "independent_subpixel_phase": true,
+      "pitch_mm": 0.151,
+      "rays_against_baseline": 351675,
+      "new_deep_rays_by_angle": {
+        "front": 0,
+        "near_left": 0,
+        "near_right": 0,
+        "left_lower": 0,
+        "right_lower": 0,
+        "left_upper": 0,
+        "right_upper": 0,
+        "front_lower": 0,
+        "front_upper": 0,
+        "left_lower_side": 0,
+        "left_lower_near": 0,
+        "front_lower_shallow": 0
+      }
+    },
+    "ear_and_hair_scoped_moves": {
+      "SM_Ear_ConchaHelix_L": {
+        "moved_vertices_over_0_003_mm": 375,
+        "max_world_shift_mm": 0.8637098246053281,
+        "ear_z10_percent_mm_before_after": [
+          1633.0368518829346,
+          1633.0451965332031
+        ],
+        "new_editable_shape_keys": [
+          "P2_Helix_ProfileFairing"
+        ]
+      },
+      "SM_Ear_ConchaHelix_R": {
+        "moved_vertices_over_0_003_mm": 376,
+        "max_world_shift_mm": 0.8627149829963625,
+        "ear_z10_percent_mm_before_after": [
+          1633.0368518829346,
+          1633.0395936965942
+        ],
+        "new_editable_shape_keys": [
+          "P2_Helix_ProfileFairing"
+        ]
+      },
+      "SM_Hair_CroppedScalp": {
+        "moved_vertices_over_0_003_mm": 0,
+        "max_world_shift_mm": 0.0,
+        "ear_z10_percent_mm_before_after": [
+          1674.6312379837036,
+          1674.6312379837036
+        ],
+        "new_editable_shape_keys": []
+      },
+      "SM_Hair_BrowRoll": {
+        "moved_vertices_over_0_003_mm": 0,
+        "max_world_shift_mm": 0.0,
+        "ear_z10_percent_mm_before_after": [
+          1703.4281492233276,
+          1703.4281492233276
+        ],
+        "new_editable_shape_keys": []
+      },
+      "SM_Hair_NapeRoll": {
+        "moved_vertices_over_0_003_mm": 0,
+        "max_world_shift_mm": 0.0,
+        "ear_z10_percent_mm_before_after": [
+          1694.065809249878,
+          1694.065809249878
+        ],
+        "new_editable_shape_keys": []
+      }
+    },
+    "ear_occlusion_areas_before_and_after": {
+      "L": {
+        "upper_visible_mm2": [
+          464.5625,
+          454.5
+        ],
+        "lower_visible_mm2": [
+          479.4375,
+          477.125
+        ],
+        "hair_occlusion_by_object_mm2": [
+          {},
+          {}
+        ]
+      },
+      "R": {
+        "upper_visible_mm2": [
+          464.625,
+          454.5
+        ],
+        "lower_visible_mm2": [
+          479.5,
+          477.25
+        ],
+        "hair_occlusion_by_object_mm2": [
+          {},
+          {}
+        ]
+      }
+    },
+    "fixed_view_eye_coverage": {
+      "front/L": {
+        "source_visible_area_mm2": 172.8864,
+        "trial_visible_area_mm2": 172.8864,
+        "trial_connected_areas_mm2": [
+          172.8864
+        ],
+        "adjacent_lid_clearance": {
+          "inner/side": {
+            "source_median_mm": 0.924193,
+            "trial_median_mm": 0.924193
+          },
+          "mid/top": {
+            "source_median_mm": 1.262276,
+            "trial_median_mm": 1.262276
+          },
+          "mid/bottom": {
+            "source_median_mm": 1.202346,
+            "trial_median_mm": 1.20546
+          },
+          "outer/top": {
+            "source_median_mm": 1.186827,
+            "trial_median_mm": 1.186827
+          },
+          "outer/bottom": {
+            "source_median_mm": 0.5993,
+            "trial_median_mm": 0.5993
+          }
+        }
+      },
+      "front/R": {
+        "source_visible_area_mm2": 172.5984,
+        "trial_visible_area_mm2": 172.5984,
+        "trial_connected_areas_mm2": [
+          172.5984
+        ],
+        "adjacent_lid_clearance": {
+          "inner/side": {
+            "source_median_mm": 0.731148,
+            "trial_median_mm": 0.731148
+          },
+          "mid/top": {
+            "source_median_mm": 1.206051,
+            "trial_median_mm": 1.206051
+          },
+          "mid/bottom": {
+            "source_median_mm": 1.207266,
+            "trial_median_mm": 1.220162
+          },
+          "outer/top": {
+            "source_median_mm": 1.248894,
+            "trial_median_mm": 1.248894
+          },
+          "outer/bottom": {
+            "source_median_mm": 0.60777,
+            "trial_median_mm": 0.622632
+          }
+        }
+      },
+      "left_quarter/L": {
+        "source_visible_area_mm2": 139.8384,
+        "trial_visible_area_mm2": 139.4064,
+        "trial_connected_areas_mm2": [
+          139.4064
+        ],
+        "adjacent_lid_clearance": {
+          "inner/side": {
+            "source_median_mm": 0.06211,
+            "trial_median_mm": 0.06211
+          },
+          "mid/top": {
+            "source_median_mm": 1.2289,
+            "trial_median_mm": 1.2289
+          },
+          "mid/bottom": {
+            "source_median_mm": 1.170592,
+            "trial_median_mm": 1.182606
+          },
+          "outer/top": {
+            "source_median_mm": 1.721197,
+            "trial_median_mm": 1.721197
+          },
+          "outer/bottom": {
+            "source_median_mm": 1.414102,
+            "trial_median_mm": 1.730446
+          }
+        }
+      },
+      "left_quarter/R": {
+        "source_visible_area_mm2": 95.544,
+        "trial_visible_area_mm2": 95.544,
+        "trial_connected_areas_mm2": [
+          95.544
+        ],
+        "adjacent_lid_clearance": {
+          "inner/side": {
+            "source_median_mm": 5.714798,
+            "trial_median_mm": 5.714798
+          },
+          "mid/top": {
+            "source_median_mm": 3.109106,
+            "trial_median_mm": 3.109106
+          },
+          "mid/bottom": {
+            "source_median_mm": 1.52555,
+            "trial_median_mm": 1.598144
+          },
+          "outer/top": {
+            "source_median_mm": 0.422944,
+            "trial_median_mm": 0.422869
+          },
+          "outer/bottom": {
+            "source_median_mm": 0.858957,
+            "trial_median_mm": 0.859669
+          }
+        }
+      },
+      "right_quarter/L": {
+        "source_visible_area_mm2": 94.824,
+        "trial_visible_area_mm2": 94.824,
+        "trial_connected_areas_mm2": [
+          94.824
+        ],
+        "adjacent_lid_clearance": {
+          "inner/side": {
+            "source_median_mm": 5.504421,
+            "trial_median_mm": 5.504421
+          },
+          "mid/top": {
+            "source_median_mm": 4.012867,
+            "trial_median_mm": 4.012867
+          },
+          "mid/bottom": {
+            "source_median_mm": 1.428686,
+            "trial_median_mm": 1.440914
+          },
+          "outer/top": {
+            "source_median_mm": 0.495762,
+            "trial_median_mm": 0.495762
+          },
+          "outer/bottom": {
+            "source_median_mm": 0.887875,
+            "trial_median_mm": 0.888559
+          }
+        }
+      },
+      "right_quarter/R": {
+        "source_visible_area_mm2": 139.0752,
+        "trial_visible_area_mm2": 138.4416,
+        "trial_connected_areas_mm2": [
+          138.4416
+        ],
+        "adjacent_lid_clearance": {
+          "inner/side": {
+            "source_median_mm": 0.08287,
+            "trial_median_mm": 0.08287
+          },
+          "mid/top": {
+            "source_median_mm": 1.286346,
+            "trial_median_mm": 1.286346
+          },
+          "mid/bottom": {
+            "source_median_mm": 1.193259,
+            "trial_median_mm": 1.200568
+          },
+          "outer/top": {
+            "source_median_mm": 1.799882,
+            "trial_median_mm": 1.799882
+          },
+          "outer/bottom": {
+            "source_median_mm": 1.50426,
+            "trial_median_mm": 1.908427
+          }
+        }
+      },
+      "left_side/L": {
+        "source_visible_area_mm2": 30.4992,
+        "trial_visible_area_mm2": 27.0576,
+        "trial_connected_areas_mm2": [
+          27.0576
+        ],
+        "adjacent_lid_clearance": {
+          "inner/side": {
+            "source_median_mm": null,
+            "trial_median_mm": null
+          },
+          "mid/top": {
+            "source_median_mm": 3.848584,
+            "trial_median_mm": 3.848584
+          },
+          "mid/bottom": {
+            "source_median_mm": 1.919196,
+            "trial_median_mm": 4.003862
+          },
+          "outer/top": {
+            "source_median_mm": 2.65232,
+            "trial_median_mm": 2.678774
+          },
+          "outer/bottom": {
+            "source_median_mm": 2.475547,
+            "trial_median_mm": 2.869733
+          }
+        }
+      },
+      "right_side/R": {
+        "source_visible_area_mm2": 30.9024,
+        "trial_visible_area_mm2": 27.7632,
+        "trial_connected_areas_mm2": [
+          27.7632
+        ],
+        "adjacent_lid_clearance": {
+          "inner/side": {
+            "source_median_mm": null,
+            "trial_median_mm": null
+          },
+          "mid/top": {
+            "source_median_mm": 3.72857,
+            "trial_median_mm": 3.72857
+          },
+          "mid/bottom": {
+            "source_median_mm": 1.907638,
+            "trial_median_mm": 3.935424
+          },
+          "outer/top": {
+            "source_median_mm": 2.154164,
+            "trial_median_mm": 2.129947
+          },
+          "outer/bottom": {
+            "source_median_mm": 2.163374,
+            "trial_median_mm": 2.845117
+          }
+        }
+      }
+    },
+    "technical_oral_clearance_verified": true,
+    "independent_visual_status": "FAIL"
+  },
+  "fixed_renders": [
+    {
+      "name": "front",
+      "file": "production-02/candidates/face/93/renders/face_front.png",
+      "sha256": "50df951f562f22454b35b80ca5af5c7901f86731074307bbcc7175a63214e3ab",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        152,
+        49,
+        346,
+        537
+      ]
+    },
+    {
+      "name": "three_quarter",
+      "file": "production-02/candidates/face/93/renders/face_three_quarter.png",
+      "sha256": "ec17d4629f0034456a9e5b7e69fc7907de6ca19345201261a2e4971b7fc37d61",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        176,
+        49,
+        320,
+        531
+      ]
+    },
+    {
+      "name": "side",
+      "file": "production-02/candidates/face/93/renders/face_side.png",
+      "sha256": "a4157a3fe129798f6459aebe8135d92904c2b613d31ee61924bc5d02c9160e12",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        206,
+        49,
+        282,
+        254
+      ]
+    },
+    {
+      "name": "rear",
+      "file": "production-02/candidates/face/93/renders/face_rear.png",
+      "sha256": "418e488c604d9d2ae7b86e698e79525e0f624d0b0e3306620cca3d61a28956b6",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        183,
+        49,
+        372,
+        538
+      ]
+    },
+    {
+      "name": "face_front",
+      "file": "production-02/candidates/face/93/renders/face_face_front.png",
+      "sha256": "9c7013b599e2b226effe5da3d74af80cc55a85cda058b061fc8353fd7dc40085",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        1,
+        75,
+        479,
+        600
+      ]
+    },
+    {
+      "name": "face_three_quarter",
+      "file": "production-02/candidates/face/93/renders/face_face_three_quarter.png",
+      "sha256": "6b94114c0ebf74dfe6b71235001f4e18051711034572117a6cbb6593922a7679",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        7,
+        73,
+        480,
+        600
+      ]
+    },
+    {
+      "name": "face_side",
+      "file": "production-02/candidates/face/93/renders/face_face_side.png",
+      "sha256": "27e7e16aa2cd30e3a97ef98a47b1c23cb303bae79e72acb3f32a94cf60b7a21e",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        83,
+        96,
+        467,
+        600
+      ]
+    },
+    {
+      "name": "face_front_material",
+      "file": "production-02/candidates/face/93/renders/face_material_face_front.png",
+      "sha256": "38271982e9a54ca5285fea4b5c2b7655a21e24687e8795a9e25293b64fb771f8",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        3,
+        8,
+        480,
+        600
+      ]
+    },
+    {
+      "name": "face_three_quarter_material",
+      "file": "production-02/candidates/face/93/renders/face_material_face_three_quarter.png",
+      "sha256": "ebefb7721526ad22055410ae1479a9f91b1e22a6a81c32597888c3ed26bf0379",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        0,
+        4,
+        479,
+        600
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "session_id": "ses_dd1bcf9b2ffekBzF5OszBGqShf",
+      "score": 67.0,
+      "verdict": "FAIL",
+      "major_defects": [
+        {
+          "defect_id": "D1",
+          "region": "eyes",
+          "observed": "Both openings look cut into a shallow face surface. The upper lids fade into the brow transition, the corners lack a clear turn around the globes, and the lower-lid rolls merge quickly into the cheeks.",
+          "expected_correction": "Rebuild the lid and socket forms around the existing eye spacing. Recess the upper orbital hollow approximately 0.002\u20130.003 m toward +Y beneath the brow, shape a 0.001\u20130.002 m upper-lid rim that follows the globe, and turn both corners back into the socket. Keep the lower rim thinner and preserve the amber iris exposure.",
+          "severity": "MAJOR",
+          "verification_criterion": "Front, three-quarter, and side clay views show continuous lids hugging the globes with seated corners and a distinct orbital recess. The material views retain readable, aligned irises with no gaps along the lid margins.",
+          "category": "orbital_lid_integration",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": true
+        },
+        {
+          "defect_id": "D2",
+          "region": "face",
+          "observed": "The brow-to-root profile is scooped, so the specified shallow bridge bump is hard to distinguish. The jaw tapers but reads rounded in front and loses its corner on the turn.",
+          "expected_correction": "Bring the upper bridge approximately 0.002 m forward toward \u2212Y and blend it into a shallow convex break without narrowing the broad alar base. Retain the chin height and lip projection, and carry the lower jaw plane roughly 0.002\u20130.003 m laterally at each angle before tapering to a flatter chin base.",
+          "severity": "MAJOR",
+          "verification_criterion": "Side clay shows a shallow bridge break behind the nose tip and distinct lip and chin projections. Front and three-quarter clay show a tapered square jaw without broadening the whole lower face.",
+          "category": "profile_and_jaw_planes",
+          "object": null,
+          "reference_image": "zelda_front_side_back.png.jpg",
+          "reference_viewpoint": "side",
+          "structural": false
+        }
+      ]
+    },
+    {
+      "session_id": "ses_dd1bcfb5effeJ0tdwdeoHzCwAq",
+      "score": 73.0,
+      "verdict": "FAIL",
+      "major_defects": [
+        {
+          "defect_id": "D1",
+          "region": "eyes",
+          "observed": "The globes sit within the openings, but the pinched inner corners and raised lower rim do not wrap continuously into the orbital planes in three-quarter and profile.",
+          "expected_correction": "Rebuild the local lid-rim and corner shapes around the existing globes. Roll the outer lid edges back toward the socket by about 0.001\u20130.002 m, blend the lower rim into the upper cheek over about 0.003\u20130.005 m, and keep the opening size and gaze close to the current design.",
+          "severity": "MAJOR",
+          "verification_criterion": "Front and three-quarter clay show rounded, connected lid corners; profile shows the lids curving around the globe without a shelf, and material views retain a coherent amber gaze.",
+          "category": "lid-wrap",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": true
+        }
+      ]
+    },
+    {
+      "session_id": "ses_dd1bcfb37ffeVHLZ75EeYTIlfV",
+      "score": 68.0,
+      "verdict": "FAIL",
+      "major_defects": [
+        {
+          "defect_id": "D1",
+          "region": "eyes",
+          "observed": "The upper rims outline the apertures, but the lower lids read as shelves and the corners do not turn convincingly around the globes. The shallow socket transition is most apparent in clay three-quarter and profile.",
+          "expected_correction": "Rebuild the local lid bands around the current globe centers. Bring the lid contact rims onto the globe, return the canthi rearward around its curvature, and deepen the lid-to-brow and lid-to-cheek transitions by roughly 0.001\u20130.003 m where needed. Retain the current eye spacing and neutral gaze.",
+          "severity": "MAJOR",
+          "verification_criterion": "Front, three-quarter, and profile clay show continuous rim contact, corners that taper into the sockets, and an upper and lower lid that visibly turn around each globe without a shelf or exposed gap.",
+          "category": "orbital-lid-fit",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": true
+        },
+        {
+          "defect_id": "D2",
+          "region": "face",
+          "observed": "The brow-to-bridge profile bows broadly, while the cheek and mouth surround blend into one soft surface in three-quarter. The broad nasal base, lip seam, and square chin still read.",
+          "expected_correction": "Ease the upper bridge rearward by approximately 0.002\u20130.004 m to leave a shallow localized bump. Define the lateral cheekbone turn and its transition into the lower cheek without narrowing the alae, sharpening the jaw into a point, or moving the chin.",
+          "severity": "MAJOR",
+          "verification_criterion": "Side clay shows a shallow bridge bump with a distinct tip and intact lip\u2013chin separation; three-quarter clay shows a readable cheek plane without changing the broad nose or tapered square jaw in front.",
+          "category": "profile-and-planes",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": false
+        },
+        {
+          "defect_id": "D3",
+          "region": "ears",
+          "observed": "The visible ear has a pinched bowl and a pointed lower transition. The adjacent temple lock crowds the upper rim.",
+          "expected_correction": "Round the lower rim and lobe into a continuous human-ear contour, soften the bowl-to-tragus transition, and trim or lift the overhanging lock edge by roughly 0.002\u20130.004 m while retaining a fitted temple base.",
+          "severity": "MAJOR",
+          "verification_criterion": "Side and three-quarter views show a continuous rounded helix and lobe separated from the lock edge; an opposite-side profile confirms that the other ear is also readable.",
+          "category": "ear-rim-and-overlap",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "side",
+          "structural": false
+        }
+      ]
+    }
+  ],
+  "review_evidence_recheck": {
+    "new_distinct_sessions": 3,
+    "new_production_views": 9,
+    "render_attachment_hashes_verified": true,
+    "total_sessions_since_ckpt_060": 138,
+    "total_views_since_ckpt_060": 414
+  },
+  "comparison": {
+    "sculpt_source_score": 66.0,
+    "trial_median_score": 68.0,
+    "changed_visual_iteration": true,
+    "remaining_major_regions": [
+      "ears",
+      "eyes",
+      "face"
+    ]
+  },
+  "approved_release": null
+}
