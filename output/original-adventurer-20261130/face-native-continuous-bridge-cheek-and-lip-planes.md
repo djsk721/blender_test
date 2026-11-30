@@ -1,0 +1,11 @@
+# Tarin Vey dorsal bridge, malar transition and lip planes
+
+Open native Blender checkpoint `ckpt_119` with SHA-256 `a610882b40d111646cae9fbceb9a3e49c7bcadcba5270a680e2910b3e1d90dbc` and follow the existing native OpenCode character-artist and sculpting Skills. The source has calibrated skin shape and ocular placement. The most recent independent visual reports identify the muted bridge bump, a broad undirected cheek transition, and stepped lip profile. The selected correction defines the mid-bridge with approximately 2.91 mm of measured forward lift, retains broad alae, brings the cheek into the side head plane, and raises the detached-looking labiomental slope by approximately 3.59 mm at the fixed midline sample. The cupid peaks have independently tapered volumes. The original aperture, gaze and mouth seam remain in place, and all 437 fixed close-mouth rays still meet the original depth limit in the Blender diagnostic. Do not move the two optical shells, scar, brows, lash geometry, ears, hair, torso or equipment.
+
+Read the exact package `face-native-c119-anatomical-profile-plane-controls.json` in the native Blender Python code using `Path(bpy.data.filepath).resolve().parents[2] / 'face-native-c119-anatomical-profile-plane-controls.json'`. Verify bytes against SHA-256 `e8adc1b14ba8194912c28e35372b90d9543862bc957601dc45fdbea3d626a553`. Parse with `json.loads`; the precise native control table is below.
+
+```text
+data["SM_BaseBody"]["Tarin_DorsalMalarAndVermilionPlanes"] = 445 vertex ID rows of signed integer WORLD XYZ micrometres.
+```
+
+Only the nested table contains vertex-index data. Add the exact named editable key to `SM_BaseBody`, relative to existing Basis. Copy that Basis into the key then apply every stored offset converted to metres through the inverse object world 3×3. Set new key value to 1.0. Preserve every existing key and value, original transforms, mesh topology, UVs, weights and all surface materials. Do not transcribe rows or open other input files. Use only the existing mesh in scope and reproduce all nine calibrated comparison views through Blender MCP. Three fresh, independent GPT-6.2 Sol sessions decide the visual outcome. See `face-native-c119-anatomical-profile-plane-selection.json` for measured contours and the diagnostic images.
