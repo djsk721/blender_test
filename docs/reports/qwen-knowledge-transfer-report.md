@@ -1,6 +1,6 @@
 # Qwen knowledge transfer
 
-Transfer is gated on independent approval of the GPT character benchmark, including the final asset score and Blender and GLB validation. The current Cordelia evidence is diagnostic. In the fixed-camera comparison, the base-mesh and from-scratch candidates each scored 71 against a silhouette floor of 75. The later experiments test specific garment and shoulder defects under the same floor. [GPT production report](gpt-first-production-report.md) · [Controlled comparison](../../output/gpt-first-controlled-geometry-20261130/comparison.json)
+Transfer is gated on independent approval of the GPT character benchmark, including the final asset score and Blender and GLB validation. In the fixed-camera comparison, the base-mesh and from-scratch diagnostics each scored 71 against a silhouette floor of 75. A subsequent fresh from-scratch Astra run reached 79 at the silhouette gate and advanced to face modeling. [GPT production report](gpt-first-production-report.md) · [Controlled comparison](../../output/gpt-first-controlled-geometry-20261130/comparison.json) · [Silhouette approval](../../output/20261130_124526_GPT-Cordelia-ASTRA-FRESH/candidates/silhouette/01/review.json)
 
 | Required evidence | Status |
 | --- | --- |
