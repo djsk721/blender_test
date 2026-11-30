@@ -1,0 +1,44 @@
+{
+  "stage": "face",
+  "old_budget": 30,
+  "new_budget": 31,
+  "diagnostic_checkpoint": {
+    "checkpoint_id": "ckpt_042",
+    "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/checkpoints/042_face_candidate_30.blend",
+    "sha256": "a7f592db61e7156fd1088cecf346f1e3d34671e59cca01fcee4cc36e1866692c",
+    "bytes": 2035156,
+    "stage": "face",
+    "label": "candidate_30",
+    "kind": "reviewed",
+    "score": 63.0,
+    "critical_defects": 0,
+    "review_path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/30/review.json",
+    "created_utc": "2026-11-30T10:15:01.197773+00:00",
+    "extra": {
+      "geometry_strategy": "BASE_MESH",
+      "base_mesh": {
+        "verified": true,
+        "manifest_path": "/home/jhkim/tools/blender_test/assets/approved_base_meshes/blender_human_base_meshes/provenance.json",
+        "blend_path": "/home/jhkim/tools/blender_test/assets/approved_base_meshes/blender_human_base_meshes/human_base_meshes_bundle.blend",
+        "sha256": "660e245812ef56768bc71293bd4c8bc1fd19a63710e16aafc8258a7351cbc35e",
+        "bundle_id": "blender-human-base-meshes-v1.0.0",
+        "license": "CC0-1.0",
+        "publisher": "Blender Foundation / Blender Studio",
+        "archive_path": "/home/jhkim/tools/blender_test/assets/approved_base_meshes/blender_human_base_meshes/human-base-meshes-bundle-v1.0.0.zip",
+        "archive_sha256": "46a912c0524072ac3b78c35d5d2471df7b8df102394a050ca8cd7184e3393648",
+        "source_url": "https://download.blender.org/demo/bundles/bundles-3.6/human-base-meshes-bundle-v1.0.0.zip",
+        "official_source_page": "https://www.blender.org/download/demo-files/",
+        "manifest_sha256": "a36f890d572e93a501252923ef3bac361cd43a7b85b73986084f2e4db7670f9d",
+        "library_bytes": 62172376,
+        "recorded_library_bytes": 62506480,
+        "object_name": "GEO-body_male_stylized"
+      }
+    }
+  },
+  "retained_best_checkpoint": "ckpt_027",
+  "last_correction_sha256": "03efe1fc1efe613235cee75b7c7992432f95a15a52ec216f0817f748b919639e",
+  "repair_analysis_sha256": "3a40d9c2ba76e2ad87f24f8ae8c5d4d2d7105dcfabd5c1418eb4c56188e45cd9",
+  "face_repair_meshes": [
+    "SM_Hair_CroppedScalp"
+  ]
+}
