@@ -232,14 +232,23 @@ def test_native_recovery_requires_matching_failed_mcp_receipt(tmp_path):
         production.archive_resume('face')
 
     verified_diagnostic = Mock()
+    verified_diagnostic.checkpoint_id = 'ckpt_002'
     verified_diagnostic.to_dict.return_value = {'checkpoint_id': 'ckpt_002'}
     production.manager.best_reviewed_entry = Mock(return_value=verified_diagnostic)
-    production.failed_stage_review = Mock()
+    alternate = Mock()
+    alternate.checkpoint_id = 'ckpt_003'
+    alternate.extra = production.geometry
+    alternate.to_dict.return_value = {'checkpoint_id': 'ckpt_003'}
+    production.repair_checkpoint = 'ckpt_003'
+    production.manager.verify = Mock(return_value=alternate)
+    production.failed_stage_review = Mock(return_value={'technical_passed': True})
     receipt.write_text(json.dumps({'ok': False, 'needs_recovery': True, 'error': 'target scene missing'}))
     production.archive_resume('face')
-    production.failed_stage_review.assert_called_once_with('face', verified_diagnostic)
+    assert [call.args for call in production.failed_stage_review.call_args_list] == [('face', verified_diagnostic), ('face', alternate)]
     extension = json.loads((production.run / 'resume_history' / '01' / 'stage_extension.json').read_text())
     assert extension['unverified_attempt']['sha256'] == sha256_file(receipt)
+    assert extension['retained_best_checkpoint'] == 'ckpt_002'
+    assert extension['diagnostic_checkpoint']['checkpoint_id'] == 'ckpt_003'
     assert production.stage_correction_budgets == {'face': 4}
     assert production.ledger.status('face') == StageStatus.NOT_VERIFIED
 

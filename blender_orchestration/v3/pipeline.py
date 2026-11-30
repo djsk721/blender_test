@@ -83,7 +83,7 @@ class Production:
                  base_mesh_manifest=None, base_mesh_name=None, silhouette_repair_region=None,
                  anchor_proportion_repair=False, silhouette_guide=None, silhouette_hypothesis=None,
                  preserve_silhouette_meshes=(), silhouette_attachments=None, extend_stage=None, benchmark_spec='',
-                 repair_analysis=''):
+                 repair_analysis='', repair_checkpoint=None):
         self.run, self.root, self.goal, self.roles = run, root, goal, roles
         self.gpt_first = roles.profile == GPT_FIRST_PROFILE
         self.native_gpt = self.gpt_first and is_opencode_gpt_model(roles.producer)
@@ -95,8 +95,11 @@ class Production:
         self.resume_budget_limit = 4 if self.native_gpt else 3
         self.repair_analysis = repair_analysis.strip()
         self.repair_stage = extend_stage
+        self.repair_checkpoint = repair_checkpoint
         if self.repair_analysis and not (self.native_gpt and extend_stage):
             raise ValueError('Measured repair analysis requires a native GPT stage extension')
+        if repair_checkpoint and not self.repair_analysis:
+            raise ValueError('An alternate repair checkpoint requires measured stage repair analysis')
         if not goal.strip():
             raise ValueError('Empty production goal')
         self.mode, self.invoke, self.budget = mode, invoke, budget
@@ -326,9 +329,16 @@ class Production:
                     self.manager.consider_promotion(extend_stage, alternative.checkpoint_id,
                         prefer_fewer_major_regions=True)
                 entry = self.manager.best_reviewed_entry(extend_stage)
+            retained_best = entry.checkpoint_id
+            if self.repair_checkpoint:
+                entry = self.manager.verify(self.repair_checkpoint)
+                alternate_review = self.failed_stage_review(extend_stage, entry)
+                if entry.extra != self.geometry or alternate_review.get('technical_passed') is not True:
+                    raise ValueError('Alternate repair checkpoint must match geometry identity and pass technical validation')
             self.stage_correction_budgets[extend_stage] = current + 1
             extension = {'stage': extend_stage, 'old_budget': current, 'new_budget': current + 1,
-                         'diagnostic_checkpoint': entry.to_dict(), 'last_correction_sha256': sha256_file(last)}
+                         'diagnostic_checkpoint': entry.to_dict(), 'retained_best_checkpoint': retained_best,
+                         'last_correction_sha256': sha256_file(last)}
             if analysis_sha:
                 extension['repair_analysis_sha256'] = analysis_sha
             if technical_receipt:
@@ -754,10 +764,14 @@ class Production:
             entry = self.manager.best_reviewed_entry(stage)
             best = work_review = self.failed_stage_review(stage, entry)
             checkpoint_id = work_checkpoint_id = entry.checkpoint_id
-            ex.load_checkpoint(checkpoint_id)
+            if stage == self.repair_stage and self.repair_checkpoint:
+                alternate = self.manager.verify(self.repair_checkpoint)
+                work_review = self.failed_stage_review(stage, alternate)
+                work_checkpoint_id = alternate.checkpoint_id
+            ex.load_checkpoint(work_checkpoint_id)
             gate.attempts = used - 1
-            gate.observe_review(score=best['score'], passed=False, defects=best['defects'], accepted=True)
-            decision = gate.decide(passed=False, defects=best['defects'])
+            gate.observe_review(score=work_review['score'], passed=False, defects=work_review['defects'], accepted=True)
+            decision = gate.decide(passed=False, defects=work_review['defects'])
             if decision.action != 'CORRECT':
                 raise Blocked(decision.reason)
         for index in range(used, budget + 1):
