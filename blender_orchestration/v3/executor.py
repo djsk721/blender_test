@@ -346,6 +346,15 @@ class BlenderExecutor:
             label="measure_attachments")
         return result['attachments']
 
+    def production_inventory(self) -> dict[str, Any]:
+        return self.util(
+            self._scene_expr()
+            + "topology = bc.topology_defects(scene)\n"
+            "inventory = bc.character_export_inventory(bc._export_meshes(scene))\n"
+            "print('__ORCH_JSON__:' + json.dumps({'topology': topology, 'export': inventory}))\n",
+            label='production_inventory',
+        )
+
     def render(self, out_dir: Path, prefix: str, *, mode: str, res: tuple[int, int], samples: int,
                face: bool = True, body_views: tuple[str, ...] = ("front", "three_quarter", "side", "rear"),
                comparison_bounds: dict[str, Any] | None = None, landmarks: dict[str, Any] | None = None) -> dict[str, Any]:

@@ -264,14 +264,18 @@ PLAN_SCHEMA = """\
 }"""
 
 
-def plan_work_order(goal: str, reference_lines: list[str], reference_notes: str, revision_feedback: str | None = None) -> str:
+def plan_work_order(goal: str, reference_lines: list[str], reference_notes: str, revision_feedback: str | None = None,
+                    *, benchmarks: bool = False) -> str:
     parts = [
         "You are the 3D production artist for this asset. You alone make every modeling decision and later write every Blender script.",
-        "Task now: write your production plan as ONE JSON object (no code, no tools). Study the attached reference images yourself.",
+        ('Write your production plan as one JSON object after loading the required skills. Study the attached images.'
+         if benchmarks else
+         'Task now: write your production plan as ONE JSON object (no code, no tools). Study the attached reference images yourself.'),
         "PRODUCTION GOAL:\n" + goal.strip(),
         "Attached references:\n" + "\n".join(reference_lines),
         "Your earlier reference-analysis handoff (cross-check with the attached pixels):\n" + reference_notes.strip()[:5000],
-        "Plan schema (fill every field with concrete values derived from the references):\n" + PLAN_SCHEMA,
+        ("Plan schema (derive concrete values from the original design specification):\n" if benchmarks else
+         "Plan schema (fill every field with concrete values derived from the references):\n") + PLAN_SCHEMA,
     ]
     if revision_feedback:
         parts.append("Revise your previous plan to fix these omissions/inconsistencies found by the reviewer:\n" + revision_feedback[:3000])
@@ -343,7 +347,20 @@ def build_retry_work_order(base_prompt: str, error: str, failed_code: str | None
             "(one ```python block).\n\n" + base_prompt)
 
 
-def reference_analysis_prompt(goal: str, reference_lines: list[str], overlaps: list[dict[str, Any]]) -> str:
+def reference_analysis_prompt(goal: str, reference_lines: list[str], overlaps: list[dict[str, Any]],
+                              *, benchmarks: bool = False) -> str:
+    if benchmarks:
+        return '\n'.join([
+            'Prepare the reference quality analysis before any Blender work. Study every attached image.',
+            'Identify observed quality criteria and concrete ways to apply those criteria to the original design. '
+            'Cover silhouette, front/side/rear volume, facial anatomy, hair, clothing, color and materials, '
+            'and reproducible cameras. Keep the original character landmarks distinct from the benchmark observations.',
+            'Images:\n' + '\n'.join(reference_lines),
+            'Return one JSON object under 1800 tokens. List each exact filename once in per_reference.',
+            'Schema: {"per_reference": [{"file": "...", "observations": ["..."], '
+            '"views": ["..."], "quality_application": ["..."]}], "cross_view_checks": ["..."], '
+            '"camera_protocol": {"views": ["..."], "landmarks": ["..."]}}',
+        ])
     return "\n\n".join([
         "You are the producer preparing a reference-analysis handoff for your own later Blender modeling sessions.",
         "Describe ONLY what the attached reference images show. Do not write code and do not choose construction methods.",

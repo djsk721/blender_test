@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 import re
 from shutil import copyfile
+from uuid import uuid4
 
 from ..autonomous_harness import _format_compact_scene_inventory
 from ..reference_manifest import (detect_reference_overlaps, load_reference_manifest,
@@ -15,8 +16,9 @@ from .checkpoints import CheckpointManager, sha256_file, validate_state_against_
 from .agents import response_failure
 from .correction import CorrectionController
 from .geometry import BASE_BRIEF, BASE_BODY_EDIT, resolve_geometry
-from .provenance import GPT_FIRST_PROFILE, ProvenanceLedger, sha256_text
-from .reviewer import IndependentReviewer, _extract_json, verify_render_evidence
+from .opencode_gpt import REQUIRED_SKILLS, STAGE_SKILLS
+from .provenance import GPT_FIRST_PROFILE, ProvenanceLedger, is_opencode_gpt_model, sha256_text
+from .reviewer import IndependentReviewer, _extract_json, aggregate_blind_reviews, verify_render_evidence
 from .regional_review import REGIONS, region_sheet, review_region
 from .reviewer import compose_sheet
 from .script_validator import extract_python_block
@@ -37,6 +39,10 @@ SKILLS = {
     'final': ['rendering', 'export-pipeline', 'qa-review'],
 }
 MAX_TECHNICAL_ATTEMPTS = 4
+BENCHMARK_POLICY = ('Design an original character according to the frozen design specification. Treat every attached '
+                    'reference image as an execution quality benchmark for visual readability, anatomy, construction '
+                    'and presentation. Use the design specification as the source of character identity, geometry, '
+                    'costume, palette and measurable production landmarks.')
 SILHOUETTE_REPAIR_GUIDANCE = {
     'proportions': ('Adjust the connected base and fitted companions together. Measure crown-to-chin separately '
                     'from the head vertex-group bounds. For a head or shoulder correction, use '
@@ -74,9 +80,15 @@ class Production:
                  timeout, samples, resume=None, asset='Character', port=None, geometry_strategy='FROM_SCRATCH',
                  base_mesh_manifest=None, base_mesh_name=None, silhouette_repair_region=None,
                  anchor_proportion_repair=False, silhouette_guide=None, silhouette_hypothesis=None,
-                 preserve_silhouette_meshes=(), silhouette_attachments=None, extend_stage=None):
+                 preserve_silhouette_meshes=(), silhouette_attachments=None, extend_stage=None, benchmark_spec=''):
         self.run, self.root, self.goal, self.roles = run, root, goal, roles
         self.gpt_first = roles.profile == GPT_FIRST_PROFILE
+        self.native_gpt = self.gpt_first and is_opencode_gpt_model(roles.producer)
+        self.benchmark_spec = benchmark_spec.strip()
+        if self.native_gpt != bool(self.benchmark_spec):
+            raise ValueError('Native OpenCode GPT production requires a frozen original design specification')
+        if self.native_gpt and (silhouette_guide or silhouette_repair_region or extend_stage):
+            raise ValueError('Original character production uses its own design landmarks and correction work orders')
         if not goal.strip():
             raise ValueError('Empty production goal')
         self.mode, self.invoke, self.budget = mode, invoke, budget
@@ -109,7 +121,14 @@ class Production:
                          'correction_budget': budget, 'blender_port': port}
         if self.gpt_first:
             self.identity['production_profile'] = roles.profile
-            self.identity['reasoning_effort'] = {'producer': 'high', 'reviewer': 'medium'}
+            if self.native_gpt:
+                skill_root = self.root / '.opencode' / 'skills'
+                self.identity['reference_mode'] = 'QUALITY_BENCHMARKS'
+                self.identity['benchmark_spec_sha256'] = sha256_text(self.benchmark_spec)
+                self.identity['native_skill_sha256'] = {skill: sha256_file(skill_root / skill / 'SKILL.md')
+                                                        for skill in REQUIRED_SKILLS}
+            else:
+                self.identity['reasoning_effort'] = {'producer': 'high', 'reviewer': 'medium'}
         if silhouette_repair_region is not None:
             self.identity['silhouette_repair_region'] = silhouette_repair_region
         if anchor_proportion_repair:
@@ -190,7 +209,8 @@ class Production:
             copies = make_review_copies(snapshot, run / 'references' / 'bounded')
         self.copies = copies
         self.files = [Path(c['review_copy']) for c in copies]
-        self.lines = [f"{Path(c['review_copy']).name}: {c['role']} — {c['purpose']}" for c in copies]
+        self.lines = [f"{Path(c['review_copy']).name}: {'quality benchmark' if self.native_gpt else c['role']} — {c['purpose']}"
+                      for c in copies]
         write_json_atomic(run / 'references' / 'delivery.json', copies)
         self.overlaps = detect_reference_overlaps(snapshot.entries)
         self.reviewer = IndependentReviewer(roles.reviewer, invoke, timeout_sec=timeout)
@@ -386,6 +406,8 @@ class Production:
         })
 
     def skills(self, stage):
+        if getattr(self, 'native_gpt', False):
+            return ''
         chunks = []
         for skill in SKILLS.get(stage, []):
             path = self.root / '.opencode' / 'skills' / skill / 'SKILL.md'
@@ -400,10 +422,16 @@ class Production:
     def call(self, role, prompt, files, directory):
         directory.mkdir(parents=True, exist_ok=False)
         model = getattr(self.roles, role)
+        native = getattr(self, 'native_gpt', False)
+        options = {}
+        if native:
+            prompt = f'{BENCHMARK_POLICY}\n\nFROZEN ORIGINAL DESIGN SPECIFICATION\n{self.benchmark_spec}\n\n{prompt}'
+            options = {'skill_root': self.root / '.opencode' / 'skills', 'skill_ids': STAGE_SKILLS[self.phase]}
+        elif self.gpt_first:
+            options = {'codex_reasoning_effort': self.identity['reasoning_effort'][role]}
         (directory / 'prompt.txt').write_text(prompt, encoding='utf-8')
         print(f'{role}: {directory.relative_to(self.run)}', flush=True)
-        effort = {'codex_reasoning_effort': self.identity['reasoning_effort'][role]} if self.gpt_first else {}
-        r = self.invoke(model, prompt, files=files, timeout_sec=self.timeout, title='V3 ' + directory.name, **effort)
+        r = self.invoke(model, prompt, files=files, timeout_sec=self.timeout, title='V3 ' + directory.name, **options)
         write_json_atomic(directory / 'response.json', r)
         if failure := response_failure(r, model):
             message = f'{role} call failed: {failure}'
@@ -426,8 +454,9 @@ class Production:
         request = {'model_id': model, 'prompt': prompt,
                    'images': [{'path': str(path), 'sha256': sha256_file(path)} for path in files]}
         write_json_atomic(directory / 'review_request.json', request)
-        raw = self.invoke(model, prompt, files=files, **kwargs,
-                          codex_reasoning_effort=self.identity['reasoning_effort']['reviewer'])
+        if not getattr(self, 'native_gpt', False):
+            kwargs['codex_reasoning_effort'] = self.identity['reasoning_effort']['reviewer']
+        raw = self.invoke(model, prompt, files=files, **kwargs)
         write_json_atomic(directory / 'review_response.json', raw)
         recorded = request['images']
         if raw.get('attached_files') != [str(Path(item['path']).resolve()) for item in recorded] or any(
@@ -441,9 +470,31 @@ class Production:
             self.persist()
         return raw
 
+    def preflight_native_skills(self):
+        root = self.run / 'native_skill_preflight'
+        root.mkdir(exist_ok=True)
+        directory = root / f'attempt_{1 + len(list(root.glob("attempt_*"))):02d}'
+        directory.mkdir()
+        skill_root = self.root / '.opencode' / 'skills'
+        loaded = set()
+        for offset in range(0, len(REQUIRED_SKILLS), 5):
+            group = REQUIRED_SKILLS[offset:offset + 5]
+            receipt = self.invoke(self.roles.producer, 'Verify skill loading, then acknowledge completion.',
+                                  title='Blender skill verification', skill_root=skill_root, skill_ids=group,
+                                  timeout_sec=self.timeout)
+            write_json_atomic(directory / f'group_{offset // 5 + 1:02d}.json', receipt)
+            if failure := response_failure(receipt, self.roles.producer):
+                raise Blocked(f'Native OpenCode skill verification failed: {failure}')
+            loaded.update(receipt.get('native_skills_loaded', []))
+        missing = set(REQUIRED_SKILLS) - loaded
+        if missing:
+            raise Blocked('Required OpenCode skills were not loaded: ' + ', '.join(sorted(missing)))
+        write_json_atomic(directory / 'verified.json', {'model': self.roles.producer, 'loaded': sorted(loaded)})
+
     def plan(self):
         d = self.run / 'handoffs'
-        prompt = reference_analysis_prompt(self.goal, self.lines, self.overlaps)
+        native = getattr(self, 'native_gpt', False)
+        prompt = reference_analysis_prompt(self.goal, self.lines, self.overlaps, benchmarks=native)
         expected = sorted(p.name for p in self.files)
         for attempt in ('reference_analysis', 'reference_analysis_retry'):
             raw = self.call('producer', prompt, self.files, d / attempt)
@@ -456,7 +507,8 @@ class Production:
         else:
             raise Blocked('Reference analysis was invalid JSON or did not account for the complete image set after retry')
         write_json_atomic(d / 'reference_analysis.json', analysis)
-        prompt = plan_work_order(self.goal, self.lines, json.dumps(analysis)) + self.skills('plan') + self.base_context
+        prompt = (plan_work_order(self.goal, self.lines, json.dumps(analysis), benchmarks=native)
+                  + self.skills('plan') + self.base_context)
         raw = self.call('producer', prompt, self.files, d / 'producer_plan')
         plan = _extract_json(raw['text'])
         keys = ('target_proportions', 'structural_geometry', 'face_landmarks', 'hair_masses', 'costume_layers',
@@ -648,9 +700,17 @@ class Production:
             else:
                 prompt = build_phase_work_order(phase=stage, goal=self.goal, plan=plan, inventory=inventory,
                     reference_lines=self.lines, automated_findings=findings)
+            native = getattr(self, 'native_gpt', False)
+            if native and stage == 'modeling_gate' and not decision:
+                prompt += ('\nPerform the retopology pass now. Preserve the reviewed outline and primary forms. Establish '
+                           'deformation edge loops at the face and joints, verify winding and face area, and record topology changes.')
+            if native and stage == 'materials':
+                prompt += ('\nCreate at least one actual image texture used by a visible export material. Verify UV layout '
+                           'and texture linkage so the editable asset and the glTF preserve the same material intent.')
             self._last_retained_regions = 0
-            segmented_repair = stage == 'silhouette' and decision is not None and (seeded or self.base_source or self.guidance)
-            if decision or (edit and stage != 'modeling_gate' and not (seeded and index == 0)):
+            segmented_repair = (stage == 'silhouette' and decision is not None and (seeded or self.base_source or self.guidance)
+                                and not native)
+            if decision or (edit and (native or stage != 'modeling_gate') and not (seeded and index == 0)):
                 prompt += self.base_context
                 images = [Path(work_review['sheet'])] if work_review and work_review.get('sheet') else (
                     [Path(best['sheet'])] if best and best.get('sheet') else [])
@@ -691,6 +751,8 @@ class Production:
             self.pending = {'stage': stage, 'index': index, 'checkpoint': candidate.checkpoint_id,
                             'renders': [r | {'sha256': sha256_file(Path(r['path']))} for r in renders],
                             'measurement': measurement}
+            if native and stage in {'modeling_gate', 'materials'}:
+                self.pending['technical_inventory'] = ex.production_inventory()
             if self.gpt_first:
                 write_json_atomic(d / 'renders' / 'evidence.json', self.pending['renders'])
             diagnostic_baseline = seeded and self.diagnostic_seed and index == 0
@@ -1066,6 +1128,25 @@ class Production:
         write_json_atomic(directory / 'evidence.json', evidence)
         return evidence
 
+    def review_original_design(self, stage, renders, directory):
+        candidate_id = uuid4().hex[:12]
+        reviews = []
+        for index in range(1, 4):
+            out = directory / f'blind_review_{index:02d}'
+
+            def invoke(model, prompt, **kwargs):
+                return self.invoke_blind_review(out, model, prompt, **kwargs)
+
+            reviewer = IndependentReviewer(self.roles.reviewer, invoke, timeout_sec=self.timeout, blind=True)
+            review = reviewer.review(phase=stage, renders=renders, reference_copies=self.copies, goal_excerpt='',
+                                     plan_excerpt='', out_dir=out, producer_session_ids=self.sessions,
+                                     benchmark_spec=self.benchmark_spec, candidate_id=candidate_id)
+            write_json_atomic(out / 'review.json', review)
+            reviews.append(review)
+            if review['verdict'] == 'NOT_VERIFIED':
+                break
+        return aggregate_blind_reviews(reviews, candidate_id)
+
     def review_candidate(self, stage, plan, renders, directory, best, candidate):
         try:
             verify_render_evidence(self.pending['renders'], full_body=stage not in {'rigging', 'animation'})
@@ -1083,8 +1164,10 @@ class Production:
                 plan_excerpt=json.dumps(plan), out_dir=out, producer_session_ids=self.sessions, prior=best,
                 base_mesh=bool(self.base_source))
 
-        review = run_review(directory)
-        if self.gpt_first and stage == 'silhouette' and self.pending['index'] == 0 and review['verdict'] != 'NOT_VERIFIED':
+        native = getattr(self, 'native_gpt', False)
+        review = self.review_original_design(stage, renders, directory) if native else run_review(directory)
+        if (not native and self.gpt_first and stage == 'silhouette' and self.pending['index'] == 0
+                and review['verdict'] != 'NOT_VERIFIED'):
             repeat_dir = directory / 'blind_repeat'
             repeat = run_review(repeat_dir)
             write_json_atomic(repeat_dir / 'review.json', repeat)
@@ -1110,6 +1193,25 @@ class Production:
             defects.append({'defect_id': 'UV_MATERIAL', 'region': 'materials', 'severity': 'CRITICAL',
                 'observed': 'Export meshes lack UVs or assigned materials', 'expected_correction': 'Unwrap and assign materials',
                 'verification_criterion': 'Every export mesh has UVs and a material'})
+        if native:
+            inventory = self.pending.get('technical_inventory') or {}
+            invalid_topology = {name: metrics for name, metrics in inventory.get('topology', {}).items()
+                                if any(metrics.values())}
+            if invalid_topology:
+                defects.append({'defect_id': 'TOPOLOGY', 'region': 'technical', 'severity': 'CRITICAL', 'structural': True,
+                    'observed': json.dumps(invalid_topology), 'expected_correction': 'Repair the affected topology in Blender',
+                    'verification_criterion': 'No nonmanifold branches, inconsistent winding or zero-area faces'})
+            export = inventory.get('export', {})
+            if stage == 'materials' and (not export.get('texture_count') or export.get('missing_images')):
+                defects.append({'defect_id': 'IMAGE_TEXTURE', 'region': 'materials', 'severity': 'CRITICAL',
+                    'observed': 'No image texture in the export materials or missing image data',
+                    'expected_correction': 'Create and bind valid image textures to the applicable material nodes',
+                    'verification_criterion': 'Export material inventory contains an image texture and no missing images'})
+            write_json_atomic(directory / 'technical_validation.json', {
+                'passed': not defects, 'defects': defects, 'inventory': inventory,
+            })
+            review['visual_verdict'] = review['verdict']
+            review['technical_passed'] = not defects
         if defects and review['verdict'] != 'NOT_VERIFIED':
             review.update(verdict='FAIL', passed=False, critical_defects=review['critical_defects'] + len(defects))
             review['defects'].extend(defects)
@@ -1145,10 +1247,21 @@ class Production:
             failure = response_failure(response, self.roles.reviewer)
             return response | {'returncode': 1, 'errors': [failure]} if failure else response
 
-        evaluator = BlindRubricEvaluator(model_id=self.roles.reviewer, timeout_sec=self.timeout, invoke_fn=invoke_review)
-        review = evaluator.evaluate(renders=renders, producer_session_ids=self.sessions, reference_mode='REFERENCE_GUIDED',
-            approved_reference_path=self.files[0], additional_references=self.files[1:],
-            frozen_design_spec='' if self.gpt_first else json.dumps(plan), technical_gates_passed=technical.get('valid') is True)
+        if getattr(self, 'native_gpt', False):
+            write_json_atomic(directory / 'geometry_material_validation.json',
+                              {'measurement': ex.measure(), 'inventory': ex.production_inventory()})
+            if technical.get('valid') is not True or not pending.is_file():
+                raise Blocked('Final export technical gate failed before blind visual review')
+            compose_sheet([(f'Blender {r["view"]}', Path(r['path'])) for r in renders]
+                          + [(f'Benchmark {p.name}', p) for p in self.files], directory / 'benchmark_comparison.png')
+            review = self.review_original_design('final', renders, directory)
+            review['total_score'] = review['score']
+        else:
+            evaluator = BlindRubricEvaluator(model_id=self.roles.reviewer, timeout_sec=self.timeout, invoke_fn=invoke_review)
+            review = evaluator.evaluate(renders=renders, producer_session_ids=self.sessions, reference_mode='REFERENCE_GUIDED',
+                approved_reference_path=self.files[0], additional_references=self.files[1:],
+                frozen_design_spec='' if self.gpt_first else json.dumps(plan),
+                technical_gates_passed=technical.get('valid') is True)
         write_json_atomic(directory / 'final_review.json', review)
         if not (review.get('passed') is True and review.get('total_score', 0) >= FROZEN_MIN_TOTAL_SCORE
                 and technical.get('valid') is True and pending.is_file()):
@@ -1173,16 +1286,24 @@ class Production:
         return review['total_score']
 
     def execute(self, ex):
+        native = getattr(self, 'native_gpt', False)
+
+        def inspect_base_mesh():
+            selection = ex.inspect_base_mesh(self.base_source)
+            self.base_context = '\nVerified source selection: ' + json.dumps(selection) + '\n' + BASE_BRIEF
+            write_json_atomic(self.run / 'base_mesh_preflight.json', {'source': self.base_source, 'selection': selection})
+
         try:
-            if self.base_source:
-                selection = ex.inspect_base_mesh(self.base_source)
-                self.base_context = '\nVerified source selection: ' + json.dumps(selection) + '\n' + BASE_BRIEF
-                path = self.run / 'base_mesh_preflight.json'
-                write_json_atomic(path, {'source': self.base_source, 'selection': selection})
-            if self.gpt_first:
+            if self.base_source and not native:
+                inspect_base_mesh()
+            if self.gpt_first and not native:
                 ex.adapter.discover_capabilities()
             plan = None
             if self.ledger.status('plan') == StageStatus.PASS:
+                if native:
+                    ex.adapter.discover_capabilities()
+                    if self.base_source:
+                        inspect_base_mesh()
                 if self.approved:
                     ex.load_checkpoint(self.approved)
                 elif not self.pending:
@@ -1199,7 +1320,13 @@ class Production:
                 self.persist()
                 score = None
                 if stage == 'plan':
+                    if native:
+                        self.preflight_native_skills()
                     plan = self.plan()
+                    if native:
+                        ex.adapter.discover_capabilities()
+                        if self.base_source:
+                            inspect_base_mesh()
                     ex.init_scene()
                 elif stage == 'final':
                     score = self.release(ex, plan)

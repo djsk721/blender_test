@@ -27,7 +27,7 @@ from blender_orchestration.rubric_evaluator import (  # noqa: E402
 def verify_registered_models(model_ids: set[str]) -> None:
     with tempfile.TemporaryDirectory(prefix="blender_model_registry_") as directory:
         result = subprocess.run(
-            ["opencode", "models"], cwd=directory, env=build_isolated_opencode_env(directory),
+            ["opencode", "models", "--standalone"], cwd=directory, env=build_isolated_opencode_env(directory),
             capture_output=True, text=True, check=True, timeout=30,
         )
     available = set(result.stdout.splitlines())

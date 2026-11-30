@@ -56,6 +56,8 @@ Apply identically across all LLMs/providers (no model-specific routing):
 - **Mode A (`REFERENCE_GUIDED`)**: Requires approved references -> (1) write Reference Analysis before modeling -> (2) establish camera correspondence (`CAM_*`) -> (3) build geometry in Blender via MCP -> (4) render comparison views -> (5) compare renders vs references -> (6) fix discrepancies via Blender operations (<= 3 passes) -> (7) preserve evidence & report unverifiable details honestly. Missing mandatory references -> `BLOCKED` (no fabricated scores).
 - **Mode B (`TEXT_ONLY`)**: Uses supplied textual specification -> forbids searching/downloading/generating/requiring references or reusing prior runs -> proceeds with Blender modeling without asking extra authorization -> evaluates modeling quality against textual spec -> reports exact original-character likeness separately as `NOT_VERIFIED` (`NOT_VERIFIED` likeness != `FAIL` modeling quality, while visible defects still produce `FAIL`).
 
+When a `REFERENCE_GUIDED` run receives an original design and visual quality benchmarks, use the frozen design for identity, dimensions, silhouette, palette, and costume. Analyze benchmark images for form readability, material definition, construction, and lighting before Blender operations. Review the original design against its specification and use the benchmark images to calibrate execution quality.
+
 Run `scripts/benchmark_preflight.py` (or `blender_orchestration`) before modeling to record preflight JSON without hardcoding results.
 
 ## 6. 11-Stage Character Pipeline, QA Profiles & Mandatory Quality Gates

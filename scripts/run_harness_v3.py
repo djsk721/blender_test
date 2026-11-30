@@ -19,9 +19,10 @@ from blender_orchestration.sequential_benchmark import BlenderSessionResetter
 from blender_orchestration.v3.agents import invoke_isolated, is_codex_model, verify_agy_models
 from blender_orchestration.v3.executor import BlenderExecutor
 from blender_orchestration.v3.geometry import STRATEGIES
+from blender_orchestration.v3.opencode_gpt import invoke_opencode_gpt
 from blender_orchestration.v3.pipeline import STAGES, Production
 from blender_orchestration.v3.provenance import (DEFAULT_GPT_MODEL_ID, DEFAULT_REVIEWER_MODEL_ID, GPT_FIRST_PROFILE,
-                                                  QWEN_PROFILE, REQUIRED_PRODUCER_MODEL_ID, is_agy_model,
+                                                  QWEN_PROFILE, REQUIRED_PRODUCER_MODEL_ID, is_agy_model, is_opencode_gpt_model,
                                                   validate_model_roles)
 from blender_orchestration.v3.regional_review import REGIONS
 from run_autonomous_harness import verify_registered_models
@@ -32,6 +33,8 @@ def main():
     parser.add_argument('--prompt', required=True, help='Exact UTF-8 production goal')
     parser.add_argument('--run-dir', type=Path, required=True)
     parser.add_argument('--reference-manifest', type=Path, required=True)
+    parser.add_argument('--design-spec', type=Path,
+                        help='Frozen original character design. Images in the manifest are quality benchmarks.')
     parser.add_argument('--asset-name', default='Character')
     parser.add_argument('--geometry-strategy', choices=STRATEGIES, default='FROM_SCRATCH')
     parser.add_argument('--base-mesh-manifest', type=Path)
@@ -90,8 +93,15 @@ def main():
     if gpt_first and args.max_stage_corrections > 3:
         parser.error('GPT-first production supports at most three visual correction rounds per stage')
     producer = args.producer_model_id or (DEFAULT_GPT_MODEL_ID if gpt_first else REQUIRED_PRODUCER_MODEL_ID)
-    reviewer = args.reviewer_model_id or (DEFAULT_GPT_MODEL_ID if gpt_first else
+    native = gpt_first and is_opencode_gpt_model(producer)
+    reviewer = args.reviewer_model_id or (producer if native else
+                                         DEFAULT_GPT_MODEL_ID if gpt_first else
                                          os.environ.get('BLENDER_V3_REVIEWER_MODEL_ID', DEFAULT_REVIEWER_MODEL_ID))
+    if native != bool(args.design_spec):
+        parser.error('--design-spec requires gpt-first and an explicit registered OpenCode GPT producer model')
+    if native and args.silhouette_seed_run:
+        parser.error('Original character production starts from a fresh scene or a verified checkpoint in the same run')
+    benchmark_spec = args.design_spec.read_text(encoding='utf-8') if args.design_spec else ''
     roles = validate_model_roles(producer, reviewer, profile=args.production_profile)
     run = args.run_dir.resolve()
     runtime = run.with_name(run.name + '_mcp_runtime')
@@ -107,8 +117,9 @@ def main():
         sw_viewport = 'true' if render_device == 'CPU' else 'false'
         os.environ.update(BLENDER_RENDER_DEVICE=render_device, BLENDER_CPU_SOFTWARE_VIEWPORT=sw_viewport)
         os.environ['BLENDER_MCP_MANAGE_EXTERNAL'] = 'false'
+        invoke = invoke_opencode_gpt if native else partial(invoke_isolated, strict_codex=gpt_first)
         production = Production(run=run, root=ROOT, goal=args.prompt, manifest=manifest, roles=roles,
-                                mode=args.animation_mode, invoke=partial(invoke_isolated, strict_codex=gpt_first),
+                                mode=args.animation_mode, invoke=invoke,
                                 budget=args.max_stage_corrections,
                                 timeout=args.stage_timeout, samples=args.samples, resume=args.resume_checkpoint,
                                 asset=args.asset_name, port=args.blender_port, geometry_strategy=args.geometry_strategy,
@@ -118,7 +129,7 @@ def main():
                                 silhouette_guide=args.silhouette_guide, silhouette_hypothesis=args.silhouette_hypothesis,
                                 preserve_silhouette_meshes=args.preserve_silhouette_mesh,
                                 silhouette_attachments=args.silhouette_attachments,
-                                extend_stage=args.extend_failed_stage)
+                                extend_stage=args.extend_failed_stage, benchmark_spec=benchmark_spec)
         if args.silhouette_seed_run:
             seed = args.silhouette_seed_run.resolve()
             with (seed.with_name(seed.name + '.lock').open() if args.interrupted_silhouette_seed else nullcontext()) as seed_lock:

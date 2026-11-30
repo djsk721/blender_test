@@ -8,8 +8,29 @@ mcp/blender/backups/
 *.lock
 *.bak
 
-# Workspace-local OpenCode skills/agents (preserved on disk, excluded from reusable repo)
-.opencode/skills/
+# Track the native character-production skill pack and keep optional local skills private.
+/.opencode/skills/*
+!/.opencode/skills/LICENSE
+!/.opencode/skills/UPSTREAM.json
+!/.opencode/skills/references/
+!/.opencode/skills/blender-director/
+!/.opencode/skills/character-archetypes/
+!/.opencode/skills/character-artist/
+!/.opencode/skills/stylized-style/
+!/.opencode/skills/sculpting/
+!/.opencode/skills/retopology/
+!/.opencode/skills/hair-groom/
+!/.opencode/skills/cloth-sim/
+!/.opencode/skills/uv-workflow/
+!/.opencode/skills/texture-workflow/
+!/.opencode/skills/materials/
+!/.opencode/skills/lookdev/
+!/.opencode/skills/qa-review/
+!/.opencode/skills/asset-optimization/
+!/.opencode/skills/rigging/
+!/.opencode/skills/animation/
+!/.opencode/skills/export-pipeline/
+!/.opencode/skills/godot-export/
 .opencode/agents/
 
 # Generated 3D assets, renders, and Blender auto-saves

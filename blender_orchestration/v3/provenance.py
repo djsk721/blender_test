@@ -47,6 +47,10 @@ def _base(model_id: str) -> str:
     return str(model_id).partition("#")[0].strip()
 
 
+def is_opencode_gpt_model(model_id: str) -> bool:
+    return bool(re.fullmatch(r"(?:openai|factchat-openai)/gpt-[A-Za-z0-9._-]+(?:#[A-Za-z0-9._-]+)?", model_id))
+
+
 @dataclass(frozen=True)
 class ModelRoles:
     producer: str
@@ -61,8 +65,12 @@ def validate_model_roles(producer: str, reviewer: str, *, required_producer: str
                          profile: str = QWEN_PROFILE) -> ModelRoles:
     """Validate the explicit production profile before granting any executable role."""
     if profile == GPT_FIRST_PROFILE:
+        if any(is_opencode_gpt_model(model) for model in (producer, reviewer)):
+            if producer != reviewer:
+                raise RoleViolationError("Native OpenCode production requires the same registered GPT model for both roles.")
+            return ModelRoles(producer, reviewer, profile)
         if any(not re.fullmatch(r"codex/gpt-[A-Za-z0-9._-]+", model) for model in (producer, reviewer)):
-            raise RoleViolationError("GPT-first production requires explicit Codex GPT models for both roles.")
+            raise RoleViolationError("GPT-first production requires explicit GPT models for both roles.")
         # Independence is enforced by fresh session identity, even with the same model.
         return ModelRoles(producer, reviewer, profile)
     if profile != QWEN_PROFILE:
