@@ -842,8 +842,8 @@ class Production:
                 if native and stage == 'face':
                     material_views = ex.render(d / 'renders', 'face_material', mode='lookdev', res=(480, 600),
                                                samples=self.samples, face=False,
-                                               body_views=('face_three_quarter',))['render']['renders']
-                    renders.extend(r | {'view': 'face_three_quarter_material'} for r in material_views)
+                                               body_views=('face_front', 'face_three_quarter'))['render']['renders']
+                    renders.extend(r | {'view': f'{r["view"]}_material'} for r in material_views)
             self.pending = {'stage': stage, 'index': index, 'checkpoint': candidate.checkpoint_id,
                             'renders': [r | {'sha256': sha256_file(Path(r['path']))} for r in renders],
                             'measurement': measurement}

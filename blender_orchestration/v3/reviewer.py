@@ -135,8 +135,9 @@ def build_review_prompt(*, phase: str, goal_excerpt: str, plan_excerpt: str, ren
          "It is not the sum of category_scores. Omit unassessed detail categories rather than scoring them zero. "
          "Assess outer costume volumes (sleeve breaks, torso-to-hip transition, boot shafts) even in clay." if phase == 'silhouette' else ''),
         "Attached renders (actual Blender output): " + ", ".join(render_names),
-        ("The neutral clay views reveal geometry. Use face_three_quarter_material to check visible iris, skin, "
-         "and scar details." if phase == 'face' and any(n.startswith('face_three_quarter_material ') for n in render_names) else ''),
+        ("The neutral clay views reveal geometry. Use the material close-ups to inspect iris and skin details, "
+         "including the right-brow scar in the front material view when provided."
+         if phase == 'face' and any(n.startswith('face_three_quarter_material ') for n in render_names) else ''),
         "Attached visual quality benchmarks:" if benchmark_spec else "Attached references (approved):",
         *reference_lines,
         f"Frozen original design specification:\n{benchmark_spec}" if benchmark_spec else f"Production goal (excerpt): {goal_excerpt}",

@@ -31,6 +31,7 @@ EXECUTION CONTRACT (harness rules, not design guidance):
 - Use `Vector.angle(other_vector)` for angles. `bpy.ops.object.mode_set(mode='OBJECT')` is an operator, not a Blender Object method.
 - A dependency graph update can invalidate a borrowed evaluated mesh or object. For repeated rays after edits,
   copy world-space vertices and polygon indices into an independent BVHTree, then release temporary mesh data.
+  `BVHTree.ray_cast(origin, direction, distance)` accepts positional arguments only.
 - For spatial queries use `from mathutils.kdtree import KDTree` (never `from mathutils import KDTree`): `kd = KDTree(n); kd.insert(co, idx); kd.balance(); co, idx, dist = kd.find(pt)` (never `kd.insert(co)`, `kd.build()`, or `kd.find_nearest(...)`); `Object.closest_point_on_mesh(origin, distance=...)` takes no `normal_space` kwarg and returns 4 values `(hit, loc, norm, index)`; `VertexGroup` has no `.vertices` attribute (query membership via `[v for v in mesh.vertices if any(g.group == vg.index for g in v.groups)]`); `ShrinkwrapModifier` has no `use_relative_offset` attribute (use `mod.offset` only); prefer supplied Stage API helpers.
 - No top-level return. Use normal imports, never __import__. When calling make_pbr_material,
   the color parameter is `base_color`, never `color`. A join invalidates its consumed source objects.
