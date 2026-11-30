@@ -1,0 +1,1693 @@
+{
+  "status": "FACE_GATE_FAIL",
+  "recorded_utc": "2026-11-30T22:54:23.806034+00:00",
+  "recovered_preflight": "PASS",
+  "production_workflow": "Native OpenCode GPT-6.2 Sol and Blender MCP",
+  "stages": {
+    "plan": "PASS",
+    "silhouette": "PASS",
+    "face": "FAIL",
+    "hair": "NOT_STARTED",
+    "costume": "NOT_STARTED",
+    "modeling_gate": "NOT_STARTED",
+    "materials": "NOT_STARTED",
+    "rigging": "NOT_STARTED",
+    "animation": "NOT_STARTED",
+    "final": "NOT_STARTED"
+  },
+  "latest_reviewed_face": {
+    "checkpoint_id": "ckpt_114",
+    "file": "production-02/checkpoints/114_face_candidate_102.blend",
+    "sha256": "20d5a315f0b74d94d4e87a57cd0778a1b19709d7c1588b98a4f6089be303df5b",
+    "candidate": 102,
+    "scores": [
+      64.0,
+      64.0,
+      68.0
+    ],
+    "score": 64.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/102/review.json",
+    "review_reports": [
+      "production-02/candidates/face/102/blind_review_01/review.json",
+      "production-02/candidates/face/102/blind_review_02/review.json",
+      "production-02/candidates/face/102/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/102/renders/evidence.json"
+  },
+  "retained_reviewed_face": {
+    "checkpoint_id": "ckpt_103",
+    "file": "production-02/checkpoints/103_face_candidate_91.blend",
+    "sha256": "980ffd1fd9b5d22962c07d60532c4226c2d49b540184778767dafc1eb6d2174b",
+    "candidate": 91,
+    "scores": [
+      72.0,
+      66.0,
+      70.0
+    ],
+    "score": 70.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/91/review.json",
+    "review_reports": [
+      "production-02/candidates/face/91/blind_review_01/review.json",
+      "production-02/candidates/face/91/blind_review_02/review.json",
+      "production-02/candidates/face/91/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/91/renders/evidence.json"
+  },
+  "repair": {
+    "active_stage": {
+      "name": "face",
+      "status": "FAIL"
+    },
+    "candidate": 102,
+    "checkpoint_id": "ckpt_114",
+    "working_checkpoint": "ckpt_113",
+    "retained_checkpoint": "ckpt_103",
+    "status": "FAIL",
+    "exit_code": 1,
+    "work_order": "face-native-rounded-ear-attachment-and-mouth-contact.md",
+    "log": "production-02-resume-111.log",
+    "resume_archive": "production-02/resume_history/107/stage_extension.json",
+    "verified_protected_mesh_count": 40,
+    "scoped_meshes_changed": [
+      "SM_BaseBody",
+      "SM_Ear_ConchaHelix_L",
+      "SM_Ear_ConchaHelix_R"
+    ],
+    "producer_attempts": 1,
+    "rendered_views_with_pixel_differences": [
+      "face_front.png",
+      "face_three_quarter.png",
+      "face_side.png",
+      "face_rear.png",
+      "face_face_front.png",
+      "face_face_three_quarter.png",
+      "face_face_side.png",
+      "face_material_face_front.png",
+      "face_material_face_three_quarter.png"
+    ],
+    "retained_checkpoint_native_baseline": "face-native-c113-ear-attachment-and-mouth-selection.json",
+    "saved_native_validation": "face-native-c114-actual-ear-attachment-and-mouth-production-validation.json",
+    "preceding_verified_mouth_production_audit": "production-review-continuation-53.json",
+    "native_opencode_producer": {
+      "session_id": "ses_dd15a2416ffeXAu29FcJ3YVuw0",
+      "model_id": "openai/gpt-6.2-sol#high",
+      "verified_loaded_skills": [
+        "character-artist",
+        "sculpting"
+      ],
+      "supporting_skill_documents_read": [
+        "character-artist/references/facial-topology.md",
+        "sculpting/references/brush-guide.md"
+      ],
+      "asset_sha256": "7d4c3ba2cac240404d4e3683859e3781ae740e4a9e9203484f656c623f308944",
+      "mcp_evidence": "production-02/candidates/face/102/producer_1/mcp.json"
+    }
+  },
+  "surface_validation": {
+    "prior_editable_body_keys_preserved": 23,
+    "new_editable_body_shape_keys": [
+      "Tarin_MouthBackingContactRelease",
+      "Tarin_SeatedEarAttachment"
+    ],
+    "unchanged_face_topology_and_material_fields": [
+      "evaluated_materials",
+      "evaluated_topology",
+      "native_basis",
+      "native_topology_and_slots",
+      "slots",
+      "transform",
+      "uv_layers"
+    ],
+    "unchanged_optics": true,
+    "native_ear_fit_with_preserved_topology_and_uvs": {
+      "SM_Ear_ConchaHelix_L": {
+        "geometry": {
+          "native_basis": "8fdff33bb2a4c1447a36baf5dc48b1192d338fceab6cd507002964b628cc5bc7",
+          "native_faces_materials": "e799688b601d9e4558a09130ae9b8487adce2c670f028537df9adf943f0326fd",
+          "uv_layers": {
+            "UVMap": "6d18d79fe7ec05042345cd548f672d5318fd8ebe41df4c90dea9eef81a9b4bc8"
+          },
+          "object_world_transform": "edfa8fb5c595621be8f9c5bf603bc581c8503ebf9ed25bf65d4a7bd08a14c65e",
+          "parent": null,
+          "material_names": [
+            "Tarin_Umber.001"
+          ]
+        },
+        "native_height_mm": 50.53102970123291,
+        "self_contact_pairs": [],
+        "ear_skin_pair_count": 335,
+        "shape_keys": {
+          "Basis": {
+            "coordinates_sha256": "8fdff33bb2a4c1447a36baf5dc48b1192d338fceab6cd507002964b628cc5bc7",
+            "value": 1.0,
+            "relative": "Basis"
+          },
+          "P2 \u00b7 Rounded inferior helix and attachment": {
+            "coordinates_sha256": "4d608c3a86baf18ffa4bfdadb7e3d87fc8a75d6d2c08580e8f08b499e25f4ac0",
+            "value": 1.0,
+            "relative": "Basis"
+          },
+          "P2_52 Rounded helix and lobe": {
+            "coordinates_sha256": "4155389420442b13fc5c0a6439a8476b16c58e9be718a6cb9a7f115805c42346",
+            "value": 1.0,
+            "relative": "Basis"
+          },
+          "Tarin_RoundedHelixAndLobe": {
+            "coordinates_sha256": "3e77fd9932b4f1faf9e5043eaa752096317a3334e46201c01bd3f3392838c20f",
+            "value": 1.0,
+            "relative": "Basis"
+          }
+        },
+        "actual_ear_visibilities_mm2": {
+          "profile": {
+            "all_projected_ear": 1030.5764000000001,
+            "skin": 625.1305,
+            "visible_lower": 99.84790000000001,
+            "visible_upper": 305.598
+          },
+          "near_three_quarter": {
+            "all_projected_ear": 1013.7589,
+            "skin": 656.0747,
+            "visible_lower": 86.10560000000001,
+            "visible_upper": 271.5786
+          },
+          "far_profile": {
+            "all_projected_ear": 1056.9078,
+            "skin": 1056.9078
+          }
+        },
+        "source_visibility_mm2": {
+          "profile": {
+            "all_projected_ear": 929.4792,
+            "skin": 802.4350000000001,
+            "visible_lower": 20.7576,
+            "visible_upper": 106.2866
+          },
+          "near_three_quarter": {
+            "all_projected_ear": 857.5003,
+            "skin": 747.658,
+            "visible_upper": 86.10560000000001,
+            "visible_lower": 23.736700000000003
+          },
+          "far_profile": {
+            "all_projected_ear": 956.2911,
+            "skin": 956.2911
+          }
+        },
+        "source_height_mm": 45.35782337188721,
+        "source_ear_skin_pair_count": 169,
+        "new_self_contact_pairs": [],
+        "actual_scope": {
+          "control_count": 768,
+          "maximum_world_deviation_mm": 5.9510893090457814e-05,
+          "new_native_key": "Tarin_RoundedHelixAndLobe",
+          "unchanged_original_mesh_design_material_and_transform": true
+        }
+      },
+      "SM_Ear_ConchaHelix_R": {
+        "geometry": {
+          "native_basis": "adb12cd7e8daee5f655631b925cc997bbcd5de2b3ff7c046fa0954a3872298fa",
+          "native_faces_materials": "69b37ad383768832cf935bb9e64440e89408ff6c442d24adad9a83c48ef10066",
+          "uv_layers": {
+            "UVMap": "98673e05e44d30dbd34fe9866b68a176abe772dea464f9c5a2c821d6dfec02c3"
+          },
+          "object_world_transform": "edfa8fb5c595621be8f9c5bf603bc581c8503ebf9ed25bf65d4a7bd08a14c65e",
+          "parent": null,
+          "material_names": [
+            "Tarin_Umber.001"
+          ]
+        },
+        "native_height_mm": 50.527334213256836,
+        "self_contact_pairs": [],
+        "ear_skin_pair_count": 338,
+        "shape_keys": {
+          "Basis": {
+            "coordinates_sha256": "adb12cd7e8daee5f655631b925cc997bbcd5de2b3ff7c046fa0954a3872298fa",
+            "value": 1.0,
+            "relative": "Basis"
+          },
+          "P2 \u00b7 Rounded inferior helix and attachment": {
+            "coordinates_sha256": "f51a1b81f62ce3e75739fd9eb17a1726fc61c619c69e1968327bcc2b8f48084e",
+            "value": 1.0,
+            "relative": "Basis"
+          },
+          "P2_52 Rounded helix and lobe": {
+            "coordinates_sha256": "7aec0874e21a66c12e3063fc2acfbbd6cc67071e9bc9afb61ba146323c4bc977",
+            "value": 1.0,
+            "relative": "Basis"
+          },
+          "Tarin_RoundedHelixAndLobe": {
+            "coordinates_sha256": "3f243d437cf9e339982de814f3207c857fd53808c983b6d416ca049fc6e99874",
+            "value": 1.0,
+            "relative": "Basis"
+          }
+        },
+        "actual_ear_visibilities_mm2": {
+          "profile": {
+            "all_projected_ear": 1031.5374000000002,
+            "skin": 605.5261,
+            "visible_upper": 313.0938,
+            "visible_lower": 112.9175
+          },
+          "near_three_quarter": {
+            "all_projected_ear": 1014.3355,
+            "visible_upper": 276.6719,
+            "visible_lower": 91.58330000000001,
+            "skin": 646.0803000000001
+          },
+          "far_profile": {
+            "all_projected_ear": 1057.0039000000002,
+            "skin": 1057.0039000000002
+          }
+        },
+        "source_visibility_mm2": {
+          "profile": {
+            "all_projected_ear": 929.4792,
+            "skin": 799.552,
+            "visible_upper": 106.5749,
+            "visible_lower": 23.3523
+          },
+          "near_three_quarter": {
+            "all_projected_ear": 858.3652000000001,
+            "visible_upper": 86.49000000000001,
+            "visible_lower": 26.6197,
+            "skin": 745.2555
+          },
+          "far_profile": {
+            "all_projected_ear": 956.3872,
+            "skin": 956.3872
+          }
+        },
+        "source_height_mm": 45.35937309265137,
+        "source_ear_skin_pair_count": 173,
+        "new_self_contact_pairs": [],
+        "actual_scope": {
+          "control_count": 768,
+          "maximum_world_deviation_mm": 5.927326438192516e-05,
+          "new_native_key": "Tarin_RoundedHelixAndLobe",
+          "unchanged_original_mesh_design_material_and_transform": true
+        }
+      }
+    },
+    "visible_ear_area_before_and_after_mm2": {
+      "SM_Ear_ConchaHelix_L": {
+        "profile": [
+          127.0442,
+          405.44590000000005
+        ],
+        "near_three_quarter": [
+          109.84230000000001,
+          357.68420000000003
+        ],
+        "far_profile": [
+          0,
+          0
+        ]
+      },
+      "SM_Ear_ConchaHelix_R": {
+        "profile": [
+          129.9272,
+          426.0113
+        ],
+        "near_three_quarter": [
+          113.1097,
+          368.2552
+        ],
+        "far_profile": [
+          0,
+          0
+        ]
+      }
+    },
+    "other_native_body_scope": {
+      "changed_control_count": 0,
+      "world_z_range_mm": [
+        0,
+        0
+      ],
+      "orbital_deformation_controls": 0,
+      "outside_face_indices": []
+    },
+    "max_world_delta_mm": 2.3040084614399667,
+    "changed_vertices": 143,
+    "validated_ear_attachment_and_oral_transfer": {
+      "expected_count": 143,
+      "observed_count": 143,
+      "max_transfer_error_mm": 8.105486597150485e-05,
+      "unexpected_vertices": [],
+      "controls_omitted": [],
+      "actual_world_deltas_mm": {
+        "9671": [
+          0.0,
+          0.0,
+          0.0499267578125
+        ],
+        "9672": [
+          0.0,
+          0.0,
+          0.0330810546875
+        ],
+        "9770": [
+          0.5460052490234375,
+          0.0,
+          0.0
+        ],
+        "9776": [
+          0.0630035400390625,
+          0.0,
+          0.0
+        ],
+        "9777": [
+          2.152008056640625,
+          0.0,
+          0.0
+        ],
+        "9778": [
+          2.3040084838867188,
+          0.0,
+          0.0
+        ],
+        "9779": [
+          2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "9782": [
+          2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "9783": [
+          2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "9784": [
+          2.0160064697265625,
+          0.0,
+          0.0
+        ],
+        "9787": [
+          2.0679931640625,
+          0.0,
+          0.0
+        ],
+        "9791": [
+          1.2559967041015625,
+          0.0,
+          0.0
+        ],
+        "9792": [
+          2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "9793": [
+          2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "9794": [
+          1.718994140625,
+          0.0,
+          0.0
+        ],
+        "9795": [
+          1.6089935302734375,
+          0.0,
+          0.0
+        ],
+        "9808": [
+          2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "9809": [
+          2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "9810": [
+          2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "9813": [
+          0.8239974975585938,
+          0.0,
+          0.0
+        ],
+        "9814": [
+          1.6539993286132812,
+          0.0,
+          0.0
+        ],
+        "9815": [
+          1.8470001220703125,
+          0.0,
+          0.0
+        ],
+        "9816": [
+          1.8420028686523438,
+          0.0,
+          0.0
+        ],
+        "9817": [
+          2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "9818": [
+          1.6220016479492188,
+          0.0,
+          0.0
+        ],
+        "9819": [
+          2.2300033569335938,
+          0.0,
+          0.0
+        ],
+        "9820": [
+          2.302001953125,
+          0.0,
+          0.0
+        ],
+        "9821": [
+          2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "9822": [
+          2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "9823": [
+          1.5909957885742188,
+          0.0,
+          0.0
+        ],
+        "9829": [
+          0.5879974365234375,
+          0.0,
+          0.0
+        ],
+        "9830": [
+          2.2649993896484375,
+          0.0,
+          0.0
+        ],
+        "9831": [
+          2.28399658203125,
+          0.0,
+          0.0
+        ],
+        "9832": [
+          1.8730010986328125,
+          0.0,
+          0.0
+        ],
+        "9833": [
+          1.7589950561523438,
+          0.0,
+          0.0
+        ],
+        "9834": [
+          1.03399658203125,
+          0.0,
+          0.0
+        ],
+        "9835": [
+          1.1859970092773438,
+          0.0,
+          0.0
+        ],
+        "9836": [
+          0.6699981689453125,
+          0.0,
+          0.0
+        ],
+        "9837": [
+          1.0199966430664062,
+          0.0,
+          0.0
+        ],
+        "9839": [
+          0.313995361328125,
+          0.0,
+          0.0
+        ],
+        "9846": [
+          0.8220062255859375,
+          0.0,
+          0.0
+        ],
+        "9847": [
+          1.410003662109375,
+          0.0,
+          0.0
+        ],
+        "9853": [
+          1.5419998168945312,
+          0.0,
+          0.0
+        ],
+        "9854": [
+          1.83599853515625,
+          0.0,
+          0.0
+        ],
+        "9856": [
+          0.8059921264648438,
+          0.0,
+          0.0
+        ],
+        "9875": [
+          2.3040084838867188,
+          0.0,
+          0.0
+        ],
+        "9876": [
+          1.7630043029785156,
+          0.0,
+          0.0
+        ],
+        "9878": [
+          0.8300018310546875,
+          0.0,
+          0.0
+        ],
+        "9879": [
+          2.0579986572265625,
+          0.0,
+          0.0
+        ],
+        "9880": [
+          0.5699996948242188,
+          0.0,
+          0.0
+        ],
+        "9881": [
+          0.7389984130859375,
+          0.0,
+          0.0
+        ],
+        "9885": [
+          0.4589996337890625,
+          0.0,
+          0.0
+        ],
+        "9886": [
+          1.779998779296875,
+          0.0,
+          0.0
+        ],
+        "9887": [
+          1.4249954223632812,
+          0.0,
+          0.0
+        ],
+        "9888": [
+          2.100994110107422,
+          0.0,
+          0.0
+        ],
+        "9890": [
+          1.5019989013671875,
+          0.0,
+          0.0
+        ],
+        "9893": [
+          2.3040084838867188,
+          0.0,
+          0.0
+        ],
+        "9894": [
+          1.1330032348632812,
+          0.0,
+          0.0
+        ],
+        "9895": [
+          2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "11128": [
+          -0.5149993896484375,
+          0.0,
+          0.0
+        ],
+        "11135": [
+          -2.2459945678710938,
+          0.0,
+          0.0
+        ],
+        "11136": [
+          -2.3040084838867188,
+          0.0,
+          0.0
+        ],
+        "11137": [
+          -2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "11140": [
+          -1.9949951171875,
+          0.0,
+          0.0
+        ],
+        "11143": [
+          -2.0459976196289062,
+          0.0,
+          0.0
+        ],
+        "11147": [
+          -1.4439926147460938,
+          0.0,
+          0.0
+        ],
+        "11148": [
+          -2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "11149": [
+          -2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "11150": [
+          -1.7039947509765625,
+          0.0,
+          0.0
+        ],
+        "11151": [
+          -1.6090011596679688,
+          0.0,
+          0.0
+        ],
+        "11164": [
+          -2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "11165": [
+          -2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "11166": [
+          -2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "11169": [
+          -0.7930068969726562,
+          0.0,
+          0.0
+        ],
+        "11170": [
+          -1.6200027465820312,
+          0.0,
+          0.0
+        ],
+        "11171": [
+          -1.8140029907226562,
+          0.0,
+          0.0
+        ],
+        "11172": [
+          -1.822998046875,
+          0.0,
+          0.0
+        ],
+        "11173": [
+          -1.5499954223632812,
+          0.0,
+          0.0
+        ],
+        "11174": [
+          -1.5749969482421875,
+          0.0,
+          0.0
+        ],
+        "11175": [
+          -2.2130050659179688,
+          0.0,
+          0.0
+        ],
+        "11176": [
+          -2.28399658203125,
+          0.0,
+          0.0
+        ],
+        "11177": [
+          -2.2289962768554688,
+          0.0,
+          0.0
+        ],
+        "11178": [
+          -2.3040084838867188,
+          0.0,
+          0.0
+        ],
+        "11179": [
+          -1.4979934692382812,
+          0.0,
+          0.0
+        ],
+        "11185": [
+          -0.6070022583007812,
+          0.0,
+          0.0
+        ],
+        "11186": [
+          -2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "11187": [
+          -1.180999755859375,
+          0.0,
+          0.0
+        ],
+        "11188": [
+          -1.0979995727539062,
+          0.0,
+          0.0
+        ],
+        "11189": [
+          -0.9489974975585938,
+          0.0,
+          0.0
+        ],
+        "11190": [
+          -1.0579910278320312,
+          0.0,
+          0.0
+        ],
+        "11192": [
+          -0.555999755859375,
+          0.0,
+          0.0
+        ],
+        "11193": [
+          -1.0539932250976562,
+          0.0,
+          0.0
+        ],
+        "11195": [
+          -0.2389984130859375,
+          0.0,
+          0.0
+        ],
+        "11202": [
+          -0.8310012817382812,
+          0.0,
+          0.0
+        ],
+        "11203": [
+          -1.4250030517578125,
+          0.0,
+          0.0
+        ],
+        "11209": [
+          -1.5790023803710938,
+          0.0,
+          0.0
+        ],
+        "11210": [
+          -0.6059951782226562,
+          0.0,
+          0.0
+        ],
+        "11212": [
+          -0.80999755859375,
+          0.0,
+          0.0
+        ],
+        "11231": [
+          -2.3040084838867188,
+          0.0,
+          0.0
+        ],
+        "11232": [
+          -1.680999755859375,
+          0.0,
+          0.0
+        ],
+        "11234": [
+          -0.8559951782226562,
+          0.0,
+          0.0
+        ],
+        "11235": [
+          -2.082000732421875,
+          0.0,
+          0.0
+        ],
+        "11236": [
+          -0.63299560546875,
+          0.0,
+          0.0
+        ],
+        "11237": [
+          -0.7480010986328125,
+          0.0,
+          0.0
+        ],
+        "11241": [
+          -0.2180023193359375,
+          0.0,
+          0.0
+        ],
+        "11242": [
+          -1.7770004272460938,
+          0.0,
+          0.0
+        ],
+        "11243": [
+          -1.5380020141601562,
+          0.0,
+          0.0
+        ],
+        "11244": [
+          -1.2350006103515625,
+          0.0,
+          0.0
+        ],
+        "11246": [
+          -1.4949951171875,
+          0.0,
+          0.0
+        ],
+        "11249": [
+          -2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "11250": [
+          -1.1230087280273438,
+          0.0,
+          0.0
+        ],
+        "11251": [
+          -2.3040084838867188,
+          0.0,
+          0.0
+        ],
+        "11430": [
+          1.0460052490234375,
+          0.0,
+          0.0
+        ],
+        "11431": [
+          2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "11432": [
+          2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "11433": [
+          2.1699981689453125,
+          0.0,
+          0.0
+        ],
+        "11437": [
+          2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "11438": [
+          2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "11439": [
+          2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "11443": [
+          2.3040084838867188,
+          0.0,
+          0.0
+        ],
+        "11444": [
+          2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "11445": [
+          1.6920013427734375,
+          0.0,
+          0.0
+        ],
+        "11446": [
+          1.673004150390625,
+          0.0,
+          0.0
+        ],
+        "11447": [
+          1.1200027465820312,
+          0.0,
+          0.0
+        ],
+        "11448": [
+          0.6500015258789062,
+          0.0,
+          0.0
+        ],
+        "11449": [
+          0.6399993896484375,
+          0.0,
+          0.0
+        ],
+        "11450": [
+          0.5519943237304688,
+          0.0,
+          0.0
+        ],
+        "11454": [
+          -1.0590057373046875,
+          0.0,
+          0.0
+        ],
+        "11455": [
+          -2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "11456": [
+          -2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "11457": [
+          -2.1840057373046875,
+          0.0,
+          0.0
+        ],
+        "11460": [
+          -2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "11461": [
+          -2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "11462": [
+          -2.3040084838867188,
+          0.0,
+          0.0
+        ],
+        "11463": [
+          -2.3040084838867188,
+          0.0,
+          0.0
+        ],
+        "11467": [
+          -2.3040084838867188,
+          0.0,
+          0.0
+        ],
+        "11468": [
+          -2.3040008544921875,
+          0.0,
+          0.0
+        ],
+        "11469": [
+          -1.6919937133789062,
+          0.0,
+          0.0
+        ],
+        "11470": [
+          -1.673004150390625,
+          0.0,
+          0.0
+        ],
+        "11471": [
+          -1.1200027465820312,
+          0.0,
+          0.0
+        ],
+        "11472": [
+          -0.6529998779296875,
+          0.0,
+          0.0
+        ],
+        "11473": [
+          -0.6410064697265625,
+          0.0,
+          0.0
+        ],
+        "11474": [
+          -0.552001953125,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "body_overlap_check": {
+      "source_oral_pairs": [
+        [
+          6344,
+          6464
+        ],
+        [
+          6344,
+          6882
+        ],
+        [
+          6344,
+          6969
+        ],
+        [
+          6344,
+          6972
+        ]
+      ],
+      "trial_oral_pairs": [],
+      "new_body_pair_list": [],
+      "removed_body_pairs": [
+        [
+          6344,
+          6464
+        ],
+        [
+          6344,
+          6882
+        ],
+        [
+          6344,
+          6969
+        ],
+        [
+          6344,
+          6972
+        ]
+      ]
+    },
+    "verified_orbital_loop_triangle_intersections": {
+      "source": [],
+      "trial": [],
+      "new": []
+    },
+    "source_strict_oral_pair_count": 0,
+    "trial_strict_oral_pair_count": 0,
+    "oral_camera_checks": {
+      "independent_subpixel_phase": true,
+      "pitch_mm": 0.151,
+      "rays_against_baseline": 351693,
+      "new_deep_rays_by_angle": {
+        "front": 0,
+        "near_left": 0,
+        "near_right": 0,
+        "left_lower": 0,
+        "right_lower": 0,
+        "left_upper": 0,
+        "right_upper": 0,
+        "front_lower": 0,
+        "front_upper": 0,
+        "left_lower_side": 0,
+        "left_lower_near": 0,
+        "front_lower_shallow": 0
+      }
+    },
+    "absolute_shallow_mouth_clearance": {
+      "tested_ray_depth_mm": [
+        148.86385202407837,
+        148.8623470067978,
+        148.50282669067383
+      ],
+      "fine_pitch_mm": 0.07550000000000001,
+      "fine_ray_count": 437,
+      "unhit_rays": 0,
+      "over_depth_rays": 0,
+      "verified": true
+    },
+    "technical_oral_clearance_verified": true,
+    "calibrated_native_optical_coverage": {
+      "front/-1": {
+        "source": {
+          "connected_area_mm2": 200.64960000000005,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            -47.50176519155502,
+            -19.49804089963436
+          ],
+          "world_width_mm": 28.003724291920662
+        },
+        "trial": {
+          "connected_area_mm2": 200.64960000000005,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            -47.50176519155502,
+            -19.49804089963436
+          ],
+          "world_width_mm": 28.003724291920662
+        }
+      },
+      "front/1": {
+        "source": {
+          "connected_area_mm2": 200.72160000000005,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            19.38059739768505,
+            47.50197008252144
+          ],
+          "world_width_mm": 28.121372684836388
+        },
+        "trial": {
+          "connected_area_mm2": 200.72160000000005,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            19.38059739768505,
+            47.50197008252144
+          ],
+          "world_width_mm": 28.121372684836388
+        }
+      },
+      "left_near/-1": {
+        "source": {
+          "connected_area_mm2": 112.17600000000003,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            -43.81000995635986,
+            -21.28446102142334
+          ],
+          "world_width_mm": 22.525548934936523
+        },
+        "trial": {
+          "connected_area_mm2": 112.17600000000003,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            -43.81000995635986,
+            -21.28446102142334
+          ],
+          "world_width_mm": 22.525548934936523
+        }
+      },
+      "left_near/1": {
+        "source": {
+          "connected_area_mm2": 162.51840000000004,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            19.198596477508545,
+            47.415077686309814
+          ],
+          "world_width_mm": 28.21648120880127
+        },
+        "trial": {
+          "connected_area_mm2": 162.51840000000004,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            19.198596477508545,
+            47.415077686309814
+          ],
+          "world_width_mm": 28.21648120880127
+        }
+      },
+      "right_near/-1": {
+        "source": {
+          "connected_area_mm2": 161.76960000000003,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            -47.369956970214844,
+            -19.217073917388916
+          ],
+          "world_width_mm": 28.152883052825928
+        },
+        "trial": {
+          "connected_area_mm2": 161.76960000000003,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            -47.369956970214844,
+            -19.217073917388916
+          ],
+          "world_width_mm": 28.152883052825928
+        }
+      },
+      "right_near/1": {
+        "source": {
+          "connected_area_mm2": 111.68640000000002,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            21.290957927703857,
+            43.867647647857666
+          ],
+          "world_width_mm": 22.57668972015381
+        },
+        "trial": {
+          "connected_area_mm2": 111.68640000000002,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            21.290957927703857,
+            43.867647647857666
+          ],
+          "world_width_mm": 22.57668972015381
+        }
+      },
+      "left_side/1": {
+        "source": {
+          "connected_area_mm2": 39.74400000000001,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            32.84311294555664,
+            46.11039161682129
+          ],
+          "world_width_mm": 13.267278671264648
+        },
+        "trial": {
+          "connected_area_mm2": 39.74400000000001,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            32.84311294555664,
+            46.11039161682129
+          ],
+          "world_width_mm": 13.267278671264648
+        }
+      },
+      "right_side/-1": {
+        "source": {
+          "connected_area_mm2": 39.70080000000001,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            -46.05680704116821,
+            -33.24705362319946
+          ],
+          "world_width_mm": 12.80975341796875
+        },
+        "trial": {
+          "connected_area_mm2": 39.70080000000001,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            -46.05680704116821,
+            -33.24705362319946
+          ],
+          "world_width_mm": 12.80975341796875
+        }
+      },
+      "first_hit_gap_mm": {
+        "source": 38.87863829731941,
+        "trial": 38.87863829731941
+      }
+    },
+    "far_eye_preservation": {
+      "right": {
+        "source_far_mm2": 112.17600000000003,
+        "trial_far_mm2": 112.17600000000003
+      },
+      "left": {
+        "source_far_mm2": 111.68640000000002,
+        "trial_far_mm2": 111.68640000000002
+      }
+    },
+    "body_only_anatomical_aperture_no_globes": {
+      "source": {
+        "-44": {
+          "1": {
+            "x_range_abs_mm": [
+              19.35,
+              48.61
+            ],
+            "occupied_samples": 9233
+          },
+          "-1": {
+            "x_range_abs_mm": [
+              19.46,
+              48.5
+            ],
+            "occupied_samples": 9201
+          }
+        },
+        "-38": {
+          "1": {
+            "x_range_abs_mm": [
+              19.35,
+              48.61
+            ],
+            "occupied_samples": 9233
+          },
+          "-1": {
+            "x_range_abs_mm": [
+              19.46,
+              48.5
+            ],
+            "occupied_samples": 9201
+          }
+        },
+        "-34": {
+          "1": {
+            "x_range_abs_mm": [
+              19.35,
+              48.61
+            ],
+            "occupied_samples": 9233
+          },
+          "-1": {
+            "x_range_abs_mm": [
+              19.46,
+              48.5
+            ],
+            "occupied_samples": 9201
+          }
+        }
+      },
+      "trial": {
+        "-44": {
+          "1": {
+            "x_range_abs_mm": [
+              19.35,
+              48.61
+            ],
+            "occupied_samples": 9233
+          },
+          "-1": {
+            "x_range_abs_mm": [
+              19.46,
+              48.5
+            ],
+            "occupied_samples": 9201
+          }
+        },
+        "-38": {
+          "1": {
+            "x_range_abs_mm": [
+              19.35,
+              48.61
+            ],
+            "occupied_samples": 9233
+          },
+          "-1": {
+            "x_range_abs_mm": [
+              19.46,
+              48.5
+            ],
+            "occupied_samples": 9201
+          }
+        },
+        "-34": {
+          "1": {
+            "x_range_abs_mm": [
+              19.35,
+              48.61
+            ],
+            "occupied_samples": 9233
+          },
+          "-1": {
+            "x_range_abs_mm": [
+              19.46,
+              48.5
+            ],
+            "occupied_samples": 9201
+          }
+        }
+      }
+    },
+    "original_design_target_mm": {
+      "inner_canthal_gap": 31,
+      "opening_width": 33
+    },
+    "dual_editable_body_shape_key_registration": {
+      "Tarin_SeatedEarAttachment": {
+        "key_name": "Tarin_SeatedEarAttachment",
+        "relative_to": "Basis",
+        "strength": 1.0,
+        "matched_native_controls": 141,
+        "maximum_mm_error": 3.814697265625e-06,
+        "actual_peak_motion_mm": 2.3040027700381054
+      },
+      "Tarin_MouthBackingContactRelease": {
+        "key_name": "Tarin_MouthBackingContactRelease",
+        "relative_to": "Basis",
+        "strength": 1.0,
+        "matched_native_controls": 2,
+        "maximum_mm_error": 5.130842422738812e-05,
+        "actual_peak_motion_mm": 0.04994869216700442
+      }
+    },
+    "diagnostic_coverage_files": {
+      "source": "face-native-c113-ear-attachment-and-mouth-selection.json",
+      "reopened": "face-native-c114-actual-ear-attachment-and-mouth-production-validation.json"
+    },
+    "matched_diagnostic_modeling_views": {
+      "side": "8be273395e2c404af1e4c5b49a77dabdd69d491bf48e0f66e0c1e0b7f1f8010b",
+      "three_quarter": "b97c893dec476eac71dc051924a9ea2e9eb1f1291fbdf9348bf4bf04600de512"
+    },
+    "independent_visual_status": "FAIL"
+  },
+  "fixed_renders": [
+    {
+      "name": "front",
+      "file": "production-02/candidates/face/102/renders/face_front.png",
+      "sha256": "ab45256e7f0d1fa4b5f24d7c0f5b3bbfb00bd45e8a9b02b0793c45fb0070ab11",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        109,
+        49,
+        368,
+        551
+      ]
+    },
+    {
+      "name": "three_quarter",
+      "file": "production-02/candidates/face/102/renders/face_three_quarter.png",
+      "sha256": "6257e95f7487521313bc4bc941c090af045802a1ba0bf13f7c9bdf6f18074bf1",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        150,
+        49,
+        350,
+        548
+      ]
+    },
+    {
+      "name": "side",
+      "file": "production-02/candidates/face/102/renders/face_side.png",
+      "sha256": "2d672bd77cd9867bcf5c6ab6e0ec33948ba3dc99d00464ddc279c02c2007ed6f",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        201,
+        49,
+        287,
+        538
+      ]
+    },
+    {
+      "name": "rear",
+      "file": "production-02/candidates/face/102/renders/face_rear.png",
+      "sha256": "5b7bb4237e45d1f490e64ea8682386dd37d5ec5655632b0e1d3a69e1089c8844",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        102,
+        49,
+        374,
+        482
+      ]
+    },
+    {
+      "name": "face_front",
+      "file": "production-02/candidates/face/102/renders/face_face_front.png",
+      "sha256": "0935c5c85a534fe80f4cf30cbfa3e942de6af7f2a7cc1659819b0dc162554f7b",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        0,
+        72,
+        480,
+        600
+      ]
+    },
+    {
+      "name": "face_three_quarter",
+      "file": "production-02/candidates/face/102/renders/face_face_three_quarter.png",
+      "sha256": "b68585750d0a94ff866bd1642be92dcd2d16ce27210408dbab8f231cf7312859",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        2,
+        73,
+        480,
+        600
+      ]
+    },
+    {
+      "name": "face_side",
+      "file": "production-02/candidates/face/102/renders/face_face_side.png",
+      "sha256": "ae8016fae8b3e976d9c049e522d2a54b56e9864d0fd48b7f69a23495a9e34787",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        96,
+        73,
+        467,
+        600
+      ]
+    },
+    {
+      "name": "face_front_material",
+      "file": "production-02/candidates/face/102/renders/face_material_face_front.png",
+      "sha256": "059d3f882d63e00fad2545760e1af39dcfe2b1e45115aa3272b64dcb503f6df3",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        0,
+        0,
+        480,
+        600
+      ]
+    },
+    {
+      "name": "face_three_quarter_material",
+      "file": "production-02/candidates/face/102/renders/face_material_face_three_quarter.png",
+      "sha256": "27b90eb8cf3110841205aa61f66b2e2fcc2361c687b2cea32c5df7be7308b1ba",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        1,
+        1,
+        480,
+        600
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "session_id": "ses_dd1571b37ffe2P5vjoJQOXsevE",
+      "score": 64.0,
+      "verdict": "FAIL",
+      "major_defects": [
+        {
+          "defect_id": "D1",
+          "region": "eyes",
+          "observed": "Both upper lids form heavy shelves, the lower rims fade into the cheeks, and the far eye nearly collapses to a slit in clay three-quarter. The globe reads as an insert rather than as a form wrapped by the lids.",
+          "expected_correction": "Rebuild the local orbital and eyelid forms around the existing gaze and eye spacing. Bring the upper and lower rims into continuous contact with the globe, close their arcs at both corners, and carry the lower-lid roll into a recessed under-eye plane before it meets the cheek.",
+          "severity": "MAJOR",
+          "verification_criterion": "Front, three-quarter, and profile clay show continuous globe contact and clean corners; the material views retain readable amber irises without excessive sclera or a shelf-like upper rim.",
+          "category": "orbit-lid-integration",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": true
+        },
+        {
+          "defect_id": "D2",
+          "region": "face",
+          "observed": "The side view shows a deep brow-to-root notch followed by a rounded bridge-to-tip bulge. In three-quarter the nasal sidewall, cheek, and upper mouth blend together.",
+          "expected_correction": "Ease the nasal root forward and reduce the bridge-to-tip bulge by roughly 0.002\u20130.003 m where needed, preserving the broad frontal alar span. Keep a shallow local bridge bump and define the cheek and upper-mouth planes with soft transitions.",
+          "severity": "MAJOR",
+          "verification_criterion": "Side clay shows a shallow bridge bump distinct from the tip; three-quarter clay separates the nasal sidewall, cheek, and upper mouth without narrowing the nose in front.",
+          "category": "nasal-profile-and-planes",
+          "object": null,
+          "reference_image": "zelda_front_side_back.png.jpg",
+          "reference_viewpoint": "side",
+          "structural": false
+        },
+        {
+          "defect_id": "D3",
+          "region": "face",
+          "observed": "The high collar meets the underside of the jaw in the side close-up and crowds the chin in the frontal views, obscuring the jaw-to-neck transition rather than the facial features.",
+          "expected_correction": "Lower or scoop the front collar edge by approximately 0.004\u20130.007 m beneath the chin, blending back into the existing high side collar without lengthening the neck.",
+          "severity": "MAJOR",
+          "verification_criterion": "Side and three-quarter renders distinguish the chin, short neck, and collar edge without losing the high-collar silhouette.",
+          "category": "jaw-collar-clearance",
+          "object": null,
+          "reference_image": "zelda_front_side_back.png.jpg",
+          "reference_viewpoint": "side",
+          "structural": false
+        }
+      ]
+    },
+    {
+      "session_id": "ses_dd1571ca3ffeY7RS6WVZEbsubo",
+      "score": 64.0,
+      "verdict": "FAIL",
+      "major_defects": [
+        {
+          "defect_id": "D1",
+          "region": "eyes",
+          "observed": "The upper lids form heavy ledges, the corners terminate in dark wedges, and the lower lids fade into the cheeks. This weakens the appearance of recessed, wrapped eyes in clay and material.",
+          "expected_correction": "Reduce the upper-lid ledge by about 0.001\u20130.002 m and refit both lid margins to the globe curvature. Bring the inner and outer corners into continuous contact with the globe, and define a narrow lower-lid turn into the orbital plane without enlarging the apertures.",
+          "severity": "MAJOR",
+          "verification_criterion": "Front and three-quarter clay show continuous lid contact through both corners, with no wedge-shaped gaps or shelf-like upper lids; material views retain clear amber irises and an even gaze.",
+          "category": "lid_wrap",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": false
+        },
+        {
+          "defect_id": "D2",
+          "region": "face",
+          "observed": "The brow-to-socket break is steep, the specified shallow bridge bump is not clearly distinct, and the upper lip projects abruptly in profile despite reading as a soft slit from the front.",
+          "expected_correction": "Ease the lower brow overhang rearward by about 0.002\u20130.003 m and shape a shallow local convexity on the nasal bridge without narrowing the nose. Blend the upper lip into the muzzle and define the two lip planes around the closed seam, preserving the square chin and jaw width.",
+          "severity": "MAJOR",
+          "verification_criterion": "Side clay shows a distinct but shallow bridge bump and a smoother brow-to-nose contour; front and three-quarter clay show separate lip planes without losing the broad nose or tapered square jaw.",
+          "category": "profile_planes",
+          "object": null,
+          "reference_image": "zelda_front_side_back.png.jpg",
+          "reference_viewpoint": "side",
+          "structural": false
+        }
+      ]
+    },
+    {
+      "session_id": "ses_dd1571c6effeUHxIWCSnvx35Us",
+      "score": 68.0,
+      "verdict": "FAIL",
+      "major_defects": [
+        {
+          "defect_id": "D1",
+          "region": "eyes",
+          "observed": "The narrow openings have nearly flat lower margins and abrupt corner wedges. In three-quarter and profile, the visible globe does not read as continuously wrapped by the lids or seated behind the brow and cheek.",
+          "expected_correction": "Rebuild the local orbital and lid surfaces around each globe. Trial a 0.002\u20130.004 m rearward set in +Y if needed, then curve both rims to the globe, join them at clean inner and outer corners, and blend the lower rim into the cheek while preserving the current eye spacing and gaze.",
+          "severity": "MAJOR",
+          "verification_criterion": "Front, three-quarter, and profile clay views show a recessed globe and continuous lid contact with no corner gaps; material views retain centered amber irises without exposed scleral wedges at the corners.",
+          "category": "orbital-lid-integration",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": true
+        },
+        {
+          "defect_id": "D2",
+          "region": "face",
+          "observed": "A localized cheek mound interrupts the under-eye plane, the broad nose lacks a distinct shallow bridge break in profile, and the nearly straight mouth has weak corner definition.",
+          "expected_correction": "Redistribute 0.002\u20130.004 m of cheek relief across the cheekbone into the lower orbit. Define a shallow dorsal convexity above the tip without narrowing the alar base, and adjust the lip planes and corners by roughly 0.001\u20130.002 m without moving the mouth or chin landmarks.",
+          "severity": "MAJOR",
+          "verification_criterion": "Clay three-quarter lighting describes a continuous cheekbone plane rather than an isolated mound; the side view shows a shallow bridge bump and distinct lip-to-chin steps while the front retains the broad nose and tapered square jaw.",
+          "category": "facial-plane-definition",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": false
+        }
+      ]
+    }
+  ],
+  "review_evidence_recheck": {
+    "new_distinct_sessions": 3,
+    "new_production_views": 9,
+    "render_attachment_hashes_verified": true,
+    "total_sessions_since_ckpt_060": 165,
+    "total_views_since_ckpt_060": 495
+  },
+  "comparison": {
+    "sculpt_source_score": 68.0,
+    "trial_median_score": 64.0,
+    "changed_visual_iteration": true,
+    "remaining_major_regions": [
+      "eyes",
+      "face"
+    ]
+  },
+  "approved_release": null
+}
