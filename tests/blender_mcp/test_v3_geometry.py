@@ -909,6 +909,36 @@ print('__ORCH_JSON__:' + json.dumps({'head': head, 'proportions': bc.proportion_
         assert grouped_head['head']['source'] == 'SM_Head_CombinedFixture/Head'
         assert grouped_head['head']['height'] == pytest.approx(.16, abs=1e-6)
         assert grouped_head['proportions']['estimated_head_height_m'] == pytest.approx(.16)
+        ex.init_scene()
+        open_socket = ex.util(ex._scene_expr() + '''
+col = bpy.data.collections['COL_Export']
+bpy.ops.mesh.primitive_cube_add(size=.24, location=(0, 0, 1.2))
+head = bpy.context.object
+head.name = 'SM_Head_OpenSocket'
+bt.link_to_collection(head, col)
+bm = bmesh.new()
+bm.from_mesh(head.data)
+front = min(bm.faces, key=lambda face: face.calc_center_median().y)
+bmesh.ops.delete(bm, geom=[front], context='FACES_ONLY')
+bm.to_mesh(head.data)
+bm.free()
+head.data.update()
+bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=.015, location=(0, -.11, 1.2))
+eye = bpy.context.object
+eye.name = 'SM_Eye_OpenSocket'
+bt.link_to_collection(eye, col)
+points = [head.matrix_world @ vertex.co for vertex in head.data.vertices if vertex.co.x > 0]
+mesh = bpy.data.meshes.new('ContactFixture')
+mesh.from_pydata(points, [], [(0, 1, 2)])
+contact = bpy.data.objects.new('SM_Brow_ContactFixture', mesh)
+col.objects.link(contact)
+bpy.context.view_layer.update()
+print('__ORCH_JSON__:' + json.dumps(bc.face_report(scene)))
+''', label='open_socket_face_fixture')
+        assert open_socket['eyes'][0]['head_surface_y'] is None
+        assert [(f['code'], f['object']) for f in open_socket['findings']] == [
+            ('FLOATING_FACIAL_PART', 'SM_Eye_OpenSocket'),
+        ]
     finally:
         ex.close()
         BlenderSessionResetter(project_root=ROOT, runtime_dir=runtime, blender_port=port).reset_for_next_model(

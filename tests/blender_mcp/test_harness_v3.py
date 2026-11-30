@@ -387,6 +387,79 @@ def test_resume_pending_review_never_marks_stage_passed(tmp_path):
         Production(**options, resume=file)
 
 
+def test_gpt_stage_extension_archives_failure_and_reuses_only_verified_feedback(tmp_path):
+    ref = tmp_path / 'ref.png'
+    Image.new('RGB', (12, 12), color='teal').save(ref)
+    model = DEFAULT_GPT_MODEL_ID
+    options = dict(run=tmp_path / 'run', root=tmp_path, goal='goal',
+                   manifest=build_manifest_with_primary(tmp_path, ref.name),
+                   roles=validate_model_roles(model, model, profile=GPT_FIRST_PROFILE), mode='animated',
+                   invoke=Mock(), budget=1, timeout=10, samples=1)
+    production = Production(**options)
+    production.plan_path.parent.mkdir()
+    production.plan_path.write_text('{}')
+    for stage in ('plan', 'silhouette'):
+        production.ledger.start(stage)
+        production.ledger.record_execution(stage, str(production.plan_path))
+        production.ledger.finish(stage, StageStatus.PASS)
+    baseline = production.manager.new_path('silhouette', 'approved')
+    baseline.write_bytes(b'BLENDER' + b'a' * 2000)
+    production.approved = production.manager.register(
+        baseline, stage='silhouette', label='approved', extra=production.geometry).checkpoint_id
+    production.ledger.start('face')
+    attempt = production.run / 'candidates' / 'face' / '01'
+    attempt.mkdir(parents=True)
+    (attempt / 'correction.json').write_text(json.dumps({'events': [{'action': 'EXHAUSTED'}]}))
+    defect = {'region': 'eyes', 'category': 'socket', 'severity': 'CRITICAL', 'observed': 'Lids cover the eyes'}
+    renders = []
+    for view in ('front', 'side', 'three_quarter', 'rear'):
+        image = attempt / f'{view}.png'
+        Image.new('RGB', (12, 12), color='gray').save(image)
+        renders.append({'view': view, 'path': str(image), 'sha256': sha256_file(image)})
+    evidence = [{key: render[key] for key in ('path', 'sha256')} for render in renders]
+    evidence.append({'path': str(production.files[0]), 'sha256': sha256_file(production.files[0])})
+    review_path = attempt / 'review.json'
+    review_path.write_text(json.dumps({'phase': 'face', 'score': 60, 'verdict': 'FAIL', 'passed': False,
+                                      'critical_defects': 1, 'defects': [defect], 'evidence': evidence, 'renders': renders,
+                                      'reviewer_session_id': 'blind', 'reviewer_model_id': model}))
+    (attempt / 'review_request.json').write_text(json.dumps({'model_id': model, 'images': evidence}))
+    response_path = attempt / 'review_response.json'
+    response = {'session_id': 'blind', 'text': '{}', 'returncode': 0, 'model_id': model,
+                'attached_files': [item['path'] for item in evidence]}
+    response_path.write_text(json.dumps(response))
+    file = production.manager.new_path('face', 'diagnostic')
+    file.write_bytes(b'BLENDER' + b'b' * 2000)
+    diagnostic = production.manager.register(file, stage='face', label='diagnostic', extra=production.geometry)
+    production.manager.attach_review(diagnostic.checkpoint_id, score=60, critical_defects=1, review_path=str(review_path))
+    production.manager.consider_promotion('face', diagnostic.checkpoint_id)
+    production.ledger.record_execution('face', str(review_path))
+    production.ledger.finish('face', StageStatus.FAIL, score=60)
+    production.review_sessions.add('blind')
+    production.attempts['face'] = 2
+    production.persist()
+    old_state = production.state_path.read_bytes()
+    with pytest.raises(ValueError, match='exhausted'):
+        Production(**options, resume=baseline, extend_stage='silhouette')
+    response_path.write_text(json.dumps(response | {'attached_files': []}))
+    with pytest.raises(ValueError, match='receipts'):
+        Production(**options, resume=baseline, extend_stage='face')
+    response_path.write_text(json.dumps(response))
+    resumed = Production(**options, resume=baseline, extend_stage='face')
+    archived = resumed.run / 'resume_history' / '01'
+    assert (archived / 'production_state.json').read_bytes() == old_state
+    assert resumed.stage_correction_budgets == {'face': 2}
+    assert resumed.approved == production.approved
+    assert resumed.ledger.status('face') == StageStatus.FAIL
+    executor = Mock()
+    executor.measure.return_value = {}
+    resumed.edit = Mock(side_effect=RuntimeError('stop before asset execution'))
+    with pytest.raises(RuntimeError, match='stop before asset execution'):
+        resumed.candidate(executor, 'face', {})
+    executor.load_checkpoint.assert_called_once_with(diagnostic.checkpoint_id)
+    assert 'Lids cover the eyes' in resumed.edit.call_args.args[2]
+    assert (resumed.run / 'candidates' / 'face' / '02').is_dir()
+
+
 def test_agy_isolated_invocation_quota_and_errors(tmp_path, monkeypatch):
     img = tmp_path / 'render.png'
     Image.new('RGB', (16, 16), (120, 40, 40)).save(img)

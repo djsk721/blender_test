@@ -74,7 +74,7 @@ class Production:
                  timeout, samples, resume=None, asset='Character', port=None, geometry_strategy='FROM_SCRATCH',
                  base_mesh_manifest=None, base_mesh_name=None, silhouette_repair_region=None,
                  anchor_proportion_repair=False, silhouette_guide=None, silhouette_hypothesis=None,
-                 preserve_silhouette_meshes=(), silhouette_attachments=None):
+                 preserve_silhouette_meshes=(), silhouette_attachments=None, extend_stage=None):
         self.run, self.root, self.goal, self.roles = run, root, goal, roles
         self.gpt_first = roles.profile == GPT_FIRST_PROFILE
         if not goal.strip():
@@ -136,7 +136,10 @@ class Production:
         self.sessions = set()
         self.review_sessions = set()
         self.attempts = {}
+        self.stage_correction_budgets = {}
         self.ledger = StageLedger(STAGES, PREREQUISITES)
+        if extend_stage and (not self.gpt_first or resume is None or extend_stage not in STAGES[1:-1]):
+            raise ValueError('A stage extension requires GPT-first resume at a reviewed production stage')
         if resume is not None:
             state = json.loads(self.state_path.read_text())
             if state['identity'] != self.identity or (run / 'goal.txt').read_text() != goal:
@@ -161,6 +164,10 @@ class Production:
             if [e.to_dict() | {'path': ''} for e in snapshot.entries] != [e.to_dict() | {'path': ''} for e in manifest.entries]:
                 raise ValueError('Reference snapshot differs from source manifest')
             self.attempts = state['attempts']
+            self.stage_correction_budgets = state.get('stage_correction_budgets', {})
+            if any(stage not in STAGES[1:-1] or type(limit) is not int or not budget < limit <= 3
+                   for stage, limit in self.stage_correction_budgets.items()):
+                raise ValueError('Invalid persisted stage correction limits')
             self.sessions = set(state.get('producer_sessions', []))
             self.review_sessions = set(state.get('reviewer_sessions', []))
             if self.gpt_first and (self.sessions & self.review_sessions or 'reviewer_sessions' not in state):
@@ -187,7 +194,63 @@ class Production:
         write_json_atomic(run / 'references' / 'delivery.json', copies)
         self.overlaps = detect_reference_overlaps(snapshot.entries)
         self.reviewer = IndependentReviewer(roles.reviewer, invoke, timeout_sec=timeout)
+        if resume is not None and self.gpt_first:
+            self.archive_resume(extend_stage)
         self.persist()
+
+    def failed_stage_review(self, stage, entry):
+        if entry is None:
+            raise ValueError('No independently reviewed failure to continue')
+        path = Path(entry.review_path or '').resolve()
+        if entry.stage != stage or not path.is_relative_to(self.run / 'candidates' / stage):
+            raise ValueError('Failed checkpoint lacks review evidence in this run')
+        review = json.loads(path.read_text())
+        receipt = json.loads(path.with_name('review_response.json').read_text())
+        request = json.loads(path.with_name('review_request.json').read_text())
+        sid = receipt.get('session_id')
+        renders = review.get('renders') or []
+        expected = [{'path': item['path'], 'sha256': item['sha256']} for item in renders]
+        expected.extend({'path': item['review_copy'], 'sha256': item['copy_sha256']} for item in self.copies)
+        if (review.get('phase') != stage or review.get('verdict') != 'FAIL' or review.get('passed') is not False
+                or review.get('score') != entry.score or response_failure(receipt, self.roles.reviewer)
+                or review.get('critical_defects') != entry.critical_defects
+                or sid not in self.review_sessions or sid != review.get('reviewer_session_id')
+                or any(model != self.roles.reviewer for model in (
+                    request.get('model_id'), receipt.get('model_id'), review.get('reviewer_model_id')))
+                or receipt.get('attached_files') != [item['path'] for item in request['images']]
+                or review.get('evidence') != request['images'] or expected != request['images']
+                or not {'front', 'side', 'three_quarter', 'rear'} <= {item['view'] for item in renders}
+                or any(sha256_file(Path(item['path'])) != item['sha256'] for item in request['images'])):
+            raise ValueError('Failed checkpoint review receipts do not match the established evidence')
+        return review
+
+    def archive_resume(self, extend_stage):
+        extension = None
+        if extend_stage:
+            current = self.stage_correction_budgets.get(extend_stage, self.budget)
+            used = self.attempts.get(extend_stage, 0)
+            if (self.pending or self.ledger.status(extend_stage) != StageStatus.FAIL
+                    or self.ledger.unmet_prerequisites(extend_stage) or used != current + 1 or current >= 3):
+                raise ValueError('The previous reviewed correction budget must be exhausted before extending it')
+            last = self.run / 'candidates' / extend_stage / f'{used - 1:02d}' / 'correction.json'
+            events = json.loads(last.read_text())['events']
+            if not events or events[-1].get('action') != 'EXHAUSTED':
+                raise ValueError('Only an exhausted review can receive another correction')
+            entry = self.manager.best_reviewed_entry(extend_stage)
+            self.failed_stage_review(extend_stage, entry)
+            self.stage_correction_budgets[extend_stage] = current + 1
+            extension = {'stage': extend_stage, 'old_budget': current, 'new_budget': current + 1,
+                         'diagnostic_checkpoint': entry.to_dict(), 'last_correction_sha256': sha256_file(last)}
+        history = self.run / 'resume_history'
+        history.mkdir(exist_ok=True)
+        archive = history / f'{1 + len(list(history.iterdir())):02d}'
+        archive.mkdir()
+        for name in ('production_state.json', 'iteration_report.json', 'mcp_calls.json', 'benchmark_audit.json'):
+            source = self.run / name
+            if source.is_file():
+                copyfile(source, archive / name)
+        if extension:
+            write_json_atomic(archive / 'stage_extension.json', extension)
 
     def import_silhouette_seed(self, source, *, allow_reviewer_change: bool = False, diagnostic_checkpoint=None,
                                interrupted: bool = False, allow_gpt_producer_change: bool = False):
@@ -318,7 +381,8 @@ class Production:
             'checkpoint_hashes': {cid: self.manager.verify(cid).sha256 for cid in ids},
             'plan_sha256': sha256_file(self.plan_path) if self.plan_path.is_file() else None,
             'attempts': self.attempts, 'producer_sessions': sorted(self.sessions),
-            **({'reviewer_sessions': sorted(self.review_sessions)} if self.gpt_first else {}),
+            **({'reviewer_sessions': sorted(self.review_sessions),
+                'stage_correction_budgets': self.stage_correction_budgets} if self.gpt_first else {}),
         })
 
     def skills(self, stage):
@@ -503,7 +567,8 @@ class Production:
 
     def candidate(self, ex, stage, plan, edit=True):
         seeded = stage == 'silhouette' and bool(self.seed_checkpoint)
-        gate = CorrectionController(stage, max_attempts=self.budget, max_defects_per_order=4 if (seeded or (stage == 'silhouette' and self.base_source)) else 3)
+        budget = self.stage_correction_budgets.get(stage, self.budget)
+        gate = CorrectionController(stage, max_attempts=budget, max_defects_per_order=4 if (seeded or (stage == 'silhouette' and self.base_source)) else 3)
         best, last_code, last_review, decision = None, None, None, None
         checkpoint_id = self.approved
         work_checkpoint_id = self.approved
@@ -544,7 +609,17 @@ class Production:
             decision = gate.decide(passed=False, defects=best['defects'])
             if decision.action != 'CORRECT':
                 raise Blocked(decision.reason)
-        for index in range(used, self.budget + 1):
+        elif used and stage in self.stage_correction_budgets and used <= budget:
+            entry = self.manager.best_reviewed_entry(stage)
+            best = work_review = self.failed_stage_review(stage, entry)
+            checkpoint_id = work_checkpoint_id = entry.checkpoint_id
+            ex.load_checkpoint(checkpoint_id)
+            gate.attempts = used - 1
+            gate.observe_review(score=best['score'], passed=False, defects=best['defects'], accepted=True)
+            decision = gate.decide(passed=False, defects=best['defects'])
+            if decision.action != 'CORRECT':
+                raise Blocked(decision.reason)
+        for index in range(used, budget + 1):
             self.attempts[stage] = index + 1
             self.persist()
             d = self.run / 'candidates' / stage / f'{index:02d}'
@@ -556,7 +631,15 @@ class Production:
                 prompt = build_correction_work_order(phase=stage, goal=self.goal, plan=plan, inventory=inventory,
                     strategy=decision.strategy.value, regions=decision.regions, defects=decision.defects,
                     reference_lines=self.lines, previous_code=last_code, automated_findings=findings,
-                    attempt=index, budget=self.budget)
+                    attempt=index, budget=budget)
+                if stage == 'face' and stage in self.stage_correction_budgets:
+                    prompt += (
+                        '\nFACE REBUILD CHECKS\nCompare eyelid opening width and height, jaw width, and chin depth '
+                        'to the original reference before adding secondary forms. Build a single readable opening '
+                        'per eye and use the eye surface as support for both lid edges and corner joins. '
+                        'Check the lower jaw from front and profile, then join it to the neck without an undercut seam. '
+                        'Preserve the approved body silhouette and evaluate the crown and the adjacent hair interface.'
+                    )
             else:
                 prompt = build_phase_work_order(phase=stage, goal=self.goal, plan=plan, inventory=inventory,
                     reference_lines=self.lines, automated_findings=findings)

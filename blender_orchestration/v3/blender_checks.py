@@ -448,7 +448,8 @@ def face_report(scene: Any) -> dict[str, Any]:
         mn, mx = _bbox(ev)
         ctr = [(mn[i] + mx[i]) / 2 for i in range(3)]
         hit = tree.ray_cast(Vector((ctr[0], hmn[1] - 0.3, ctr[2])), Vector((0, 1, 0)), 1.0) if tree else (None,)
-        surface_y = hit[0].y if hit and hit[0] is not None else None
+        # An open socket can expose the rear skull to the centre ray.
+        surface_y = hit[0].y if hit[0] is not None and hit[0].y < hc[1] else None
         eye_info.append({"name": e.name, "center": [round(x, 4) for x in ctr], "front_y": round(mn[1], 4),
                          "head_surface_y": round(surface_y, 4) if surface_y is not None else None})
         if ctr[1] > hc[1]:
@@ -477,7 +478,8 @@ def face_report(scene: Any) -> dict[str, Any]:
         if not pv:
             continue
         step = max(1, len(pv) // 400)
-        dmin = min((tree.find_nearest(v)[3] or 9.0) for v in pv[::step])
+        distances = (tree.find_nearest(v)[3] for v in pv[::step])
+        dmin = min((distance for distance in distances if distance is not None), default=float('inf'))
         if dmin > 0.006:
             findings.append({"code": "FLOATING_FACIAL_PART", "object": part.name, "severity": "MAJOR",
                              "detail": f"closest point is {dmin:.3f} m from the head surface"})

@@ -19,7 +19,7 @@ from blender_orchestration.sequential_benchmark import BlenderSessionResetter
 from blender_orchestration.v3.agents import invoke_isolated, is_codex_model, verify_agy_models
 from blender_orchestration.v3.executor import BlenderExecutor
 from blender_orchestration.v3.geometry import STRATEGIES
-from blender_orchestration.v3.pipeline import Production
+from blender_orchestration.v3.pipeline import STAGES, Production
 from blender_orchestration.v3.provenance import (DEFAULT_GPT_MODEL_ID, DEFAULT_REVIEWER_MODEL_ID, GPT_FIRST_PROFILE,
                                                   QWEN_PROFILE, REQUIRED_PRODUCER_MODEL_ID, is_agy_model,
                                                   validate_model_roles)
@@ -61,6 +61,8 @@ def main():
                         help='Cycles render device policy (default: %(default)s)')
     source = parser.add_mutually_exclusive_group()
     source.add_argument('--resume-checkpoint', type=Path)
+    parser.add_argument('--extend-failed-stage', choices=STAGES[1:-1],
+                        help='Allow one further correction from a verified failed GPT-first stage')
     source.add_argument('--silhouette-seed-run', type=Path,
                         help='Start a fresh review round from the best failed silhouette of a completed matching run')
     parser.add_argument('--silhouette-diagnostic-checkpoint', metavar='ID',
@@ -79,6 +81,8 @@ def main():
     if not 10 <= args.stage_timeout <= 900:
         parser.error('Stage timeout must be 10–900 seconds')
     gpt_first = args.production_profile == GPT_FIRST_PROFILE
+    if args.extend_failed_stage and not (gpt_first and args.resume_checkpoint):
+        parser.error('--extend-failed-stage requires --production-profile gpt-first and --resume-checkpoint')
     if args.interrupted_silhouette_seed and not (gpt_first and args.silhouette_seed_run):
         parser.error('--interrupted-silhouette-seed requires --production-profile gpt-first and --silhouette-seed-run')
     if args.allow_gpt_producer_change and not (gpt_first and args.silhouette_seed_run):
@@ -113,7 +117,8 @@ def main():
                                 anchor_proportion_repair=args.anchor_proportion_repair,
                                 silhouette_guide=args.silhouette_guide, silhouette_hypothesis=args.silhouette_hypothesis,
                                 preserve_silhouette_meshes=args.preserve_silhouette_mesh,
-                                silhouette_attachments=args.silhouette_attachments)
+                                silhouette_attachments=args.silhouette_attachments,
+                                extend_stage=args.extend_failed_stage)
         if args.silhouette_seed_run:
             seed = args.silhouette_seed_run.resolve()
             with (seed.with_name(seed.name + '.lock').open() if args.interrupted_silhouette_seed else nullcontext()) as seed_lock:
