@@ -1,14 +1,14 @@
 {
-  "status": "FACE_REPAIR_RUNNING",
+  "status": "FACE_GATE_FAILED",
   "previous_audit": "production-review-continuation-05.json",
-  "recorded_utc": "2026-11-30T12:42:50.432192+00:00",
+  "recorded_utc": "2026-11-30T12:57:13.918723+00:00",
   "model": "openai/gpt-6.2-sol",
   "producer_preset": "high",
   "run": "production-02",
   "stage_statuses": {
     "plan": "PASS",
     "silhouette": "PASS",
-    "face": "RUNNING",
+    "face": "FAIL",
     "hair": "NOT_STARTED",
     "costume": "NOT_STARTED",
     "modeling_gate": "NOT_STARTED",
@@ -60,26 +60,26 @@
     "render_evidence": "production-02/candidates/face/31/renders/evidence.json"
   },
   "latest_reviewed_face": {
-    "checkpoint_id": "ckpt_057",
-    "file": "production-02/checkpoints/057_face_candidate_45.blend",
-    "sha256": "9633c1e59847a8f5816aac4173cf50e5891ff0e5fc5876b2f8af2afe4b6cb141",
-    "candidate": 45,
+    "checkpoint_id": "ckpt_058",
+    "file": "production-02/checkpoints/058_face_candidate_46.blend",
+    "sha256": "100bb7af648dd828af7b1178b5f6402118412ef36a1a92481b2e762e4244fc54",
+    "candidate": 46,
     "scores": [
-      60.0,
-      58.0,
-      63.0
+      61.0,
+      61.0,
+      64.0
     ],
-    "score": 60.0,
+    "score": 61.0,
     "verdict": "FAIL",
     "critical_defects": 0,
     "technical_passed": true,
-    "aggregate": "production-02/candidates/face/45/review.json",
+    "aggregate": "production-02/candidates/face/46/review.json",
     "review_reports": [
-      "production-02/candidates/face/45/blind_review_01/review.json",
-      "production-02/candidates/face/45/blind_review_02/review.json",
-      "production-02/candidates/face/45/blind_review_03/review.json"
+      "production-02/candidates/face/46/blind_review_01/review.json",
+      "production-02/candidates/face/46/blind_review_02/review.json",
+      "production-02/candidates/face/46/blind_review_03/review.json"
     ],
-    "render_evidence": "production-02/candidates/face/45/renders/evidence.json"
+    "render_evidence": "production-02/candidates/face/46/renders/evidence.json"
   },
   "latest_retained_body_image_comparison": "face-lower-weld-turnaround-registration.json",
   "repair": {
@@ -116,10 +116,11 @@
       "ckpt_054",
       "ckpt_055",
       "ckpt_056",
-      "ckpt_057"
+      "ckpt_057",
+      "ckpt_058"
     ],
-    "unique_openai_sessions": 21,
-    "render_framing_and_hashes": 58,
+    "unique_openai_sessions": 24,
+    "render_framing_and_hashes": 67,
     "requested_and_received_assets_match": true,
     "attachment_hashes_checked": true,
     "aggregate_reviews_recomputed": true
@@ -155,7 +156,7 @@
   },
   "anatomy_guided_run": {
     "candidate": 46,
-    "status": "RUNNING",
+    "status": "FAIL",
     "working_checkpoint": "ckpt_043",
     "retained_checkpoint": "ckpt_043",
     "resume_checkpoint": "ckpt_014",
@@ -170,6 +171,52 @@
     "fixed_skin_displacement_max_mm_before_and_after_explicit_key_restore": [
       154.4594233,
       0
-    ]
+    ],
+    "technical_attempts": [
+      {
+        "path": "production-02/candidates/face/46/producer_1/mcp.json",
+        "ok": false,
+        "error": "Evaluated frozen skin changed",
+        "unchanged_after_rollback": true,
+        "verified_protected_mesh_count": 0,
+        "skills_read": [
+          "character-artist/references/body-proportions.md",
+          "character-artist/references/facial-topology.md",
+          "sculpting/references/brush-guide.md"
+        ]
+      },
+      {
+        "path": "production-02/candidates/face/46/producer_2/mcp.json",
+        "ok": false,
+        "error": "",
+        "unchanged_after_rollback": true,
+        "verified_protected_mesh_count": 0,
+        "skills_read": [
+          "character-artist/references/body-proportions.md",
+          "character-artist/references/facial-topology.md",
+          "references/asset-pipeline.md",
+          "sculpting/references/brush-guide.md"
+        ]
+      },
+      {
+        "path": "production-02/candidates/face/46/producer_3/mcp.json",
+        "ok": true,
+        "error": null,
+        "unchanged_after_rollback": null,
+        "verified_protected_mesh_count": 42,
+        "skills_read": [
+          "character-artist/references/body-proportions.md",
+          "character-artist/references/facial-topology.md",
+          "sculpting/references/brush-guide.md"
+        ]
+      }
+    ],
+    "exit_code": 1,
+    "checkpoint_id": "ckpt_058",
+    "boundary_normal_evidence": "face-anatomy-three-weld-continuity.json",
+    "eye_depth_evidence": "face-anatomy-eye-depth.json",
+    "second_script_order_replay": "face-anatomical-second-script-order-diagnostic.json",
+    "full_key_restoration_replay": "face-anatomical-fixed-and-new-key-replay.json",
+    "full_key_restoration_replay_status": "isolated, unsaved, measured"
   }
 }
