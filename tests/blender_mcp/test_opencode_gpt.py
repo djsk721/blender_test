@@ -54,8 +54,14 @@ def test_native_skill_dispatch_and_reviewer_permissions(monkeypatch, tmp_path):
             assert (cwd / '.opencode/skills/blender-director/SKILL.md').is_file()
             assert (cwd / '.opencode/skills/references/mcp-integration.md').is_file()
             assert any(rule['action'] == 'skill' for rule in config['permissions'])
+            assert [rule for rule in config['permissions'] if rule['action'] == 'read'] == [
+                {'action': 'read', 'resource': '.opencode/skills/**', 'effect': 'allow'},
+            ]
             events.append({'type': 'tool_use', 'part': {'tool': 'skill', 'state': {
                 'status': 'completed', 'input': {'id': 'blender-director'},
+            }}})
+            events.append({'type': 'tool_use', 'part': {'tool': 'read', 'state': {
+                'status': 'completed', 'input': {'path': str(cwd / '.opencode/skills/references/mcp-integration.md')},
             }}})
         else:
             assert not (cwd / '.opencode').exists()
@@ -68,6 +74,8 @@ def test_native_skill_dispatch_and_reviewer_permissions(monkeypatch, tmp_path):
     reviewer = invoke_opencode_gpt(MODEL, 'independent result', files=[image], producer_variant='high')
     assert len(REQUIRED_SKILLS) == 18
     assert producer['native_skills_loaded'] == ['blender-director'] and not producer['errors']
+    assert producer['native_skill_reads'] == ['references/mcp-integration.md']
+    assert not reviewer['native_skill_reads']
     assert reviewer['native_skills_loaded'] == [] and reviewer['attached_files'] == [str(image)]
     assert producer['model_id'] == reviewer['model_id'] == MODEL
     assert producer['effective_model_id'] == f'{MODEL}#high' and reviewer['effective_model_id'] == MODEL

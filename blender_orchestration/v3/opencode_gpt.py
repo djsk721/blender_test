@@ -59,7 +59,8 @@ def _session_environment(workspace: Path, model_id: str, skills: tuple[str, ...]
     if skills:
         for skill in skills:
             config['permissions'].append({'action': 'skill', 'resource': skill, 'effect': 'allow'})
-        config['permissions'].append({'action': 'read', 'resource': str(workspace / '.opencode' / 'skills' / '**'),
+        # OpenCode authorizes files inside its session location by workspace-relative resource.
+        config['permissions'].append({'action': 'read', 'resource': '.opencode/skills/**',
                                       'effect': 'allow'})
     (config_dir / 'opencode.json').write_text(json.dumps(config), encoding='utf-8')
     return env
@@ -125,7 +126,17 @@ def invoke_opencode_gpt(model_id: str, prompt: str, *, files: list[Path] | None 
             stdout = exc.stdout.decode('utf-8', 'replace') if isinstance(exc.stdout, bytes) else (exc.stdout or '')
             stderr, returncode = '', 124
     events = parse_opencode_json_events(stdout)
-    loaded = native_skill_calls(events.pop('tool_uses'))
+    tool_uses = events.pop('tool_uses')
+    loaded = native_skill_calls(tool_uses)
+    skill_reads = set()
+    skill_directory = (workspace / '.opencode' / 'skills').resolve()
+    for part in tool_uses:
+        state = part.get('state') or {}
+        location = (state.get('input') or {}).get('path')
+        if part.get('tool') == 'read' and state.get('status') == 'completed' and isinstance(location, str):
+            path = (workspace / location).resolve()
+            if path.is_relative_to(skill_directory):
+                skill_reads.add(path.relative_to(skill_directory).as_posix())
     errors = events['errors']
     if returncode == 124:
         errors.append(f'Timed out after {timeout_sec}s')
@@ -138,4 +149,5 @@ def invoke_opencode_gpt(model_id: str, prompt: str, *, files: list[Path] | None 
         'effective_model_id': effective_model,
         'effective_prompt_sha256': sha256_text(prompt),
         'native_skills_required': list(skill_ids), 'native_skills_loaded': loaded,
+        'native_skill_reads': sorted(skill_reads),
     }
