@@ -205,6 +205,45 @@ def test_native_blind_review_saves_three_concurrent_independent_receipts(tmp_pat
         assert 'Private work order' not in request['prompt']
 
 
+def test_native_recovery_requires_matching_failed_mcp_receipt(tmp_path):
+    ref = tmp_path / 'reference.png'
+    Image.new('RGB', (12, 12), color='teal').save(ref)
+    model = 'openai/gpt-6.2-sol'
+    production = Production(run=tmp_path / 'run', root=Path(__file__).resolve().parents[2], goal='Original adventurer',
+                            manifest=build_manifest_with_primary(tmp_path, ref.name),
+                            roles=validate_model_roles(model, model, profile=GPT_FIRST_PROFILE), mode='static',
+                            invoke=Mock(), budget=3, timeout=10, samples=1, benchmark_spec='Original adventurer')
+    for stage in ('plan', 'silhouette'):
+        production.ledger.start(stage)
+        production.ledger.record_execution(stage, str(ref))
+        production.ledger.finish(stage, StageStatus.PASS)
+    production.ledger.start('face')
+    production.ledger.finish('face', StageStatus.NOT_VERIFIED, reason='Blender execution failed: target scene missing')
+    production.attempts['face'] = 4
+    production.repair_analysis = 'Reopen the verified checkpoint and sample a copied surface.'
+    candidate = production.run / 'candidates' / 'face' / '03'
+    producer = candidate / 'producer_1'
+    producer.mkdir(parents=True)
+    correction = candidate / 'correction.json'
+    correction.write_text(json.dumps({'events': [{'event': 'technical_error', 'class': 'ROLLBACK_FAILED'}]}))
+    receipt = producer / 'mcp.json'
+    receipt.write_text(json.dumps({'ok': False, 'needs_recovery': True, 'error': 'other failure'}))
+    with pytest.raises(ValueError, match='matching Blender execution receipt'):
+        production.archive_resume('face')
+
+    verified_diagnostic = Mock()
+    verified_diagnostic.to_dict.return_value = {'checkpoint_id': 'ckpt_002'}
+    production.manager.best_reviewed_entry = Mock(return_value=verified_diagnostic)
+    production.failed_stage_review = Mock()
+    receipt.write_text(json.dumps({'ok': False, 'needs_recovery': True, 'error': 'target scene missing'}))
+    production.archive_resume('face')
+    production.failed_stage_review.assert_called_once_with('face', verified_diagnostic)
+    extension = json.loads((production.run / 'resume_history' / '01' / 'stage_extension.json').read_text())
+    assert extension['unverified_attempt']['sha256'] == sha256_file(receipt)
+    assert production.stage_correction_budgets == {'face': 4}
+    assert production.ledger.status('face') == StageStatus.NOT_VERIFIED
+
+
 def test_gpt_regional_edits_honor_correction_controller_scope():
     p = Production.__new__(Production)
     p.gpt_first = True

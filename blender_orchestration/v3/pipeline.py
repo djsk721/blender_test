@@ -284,7 +284,9 @@ class Production:
         if extend_stage:
             current = self.stage_correction_budgets.get(extend_stage, self.budget)
             used = self.attempts.get(extend_stage, 0)
-            if (self.pending or self.ledger.status(extend_stage) != StageStatus.FAIL
+            status = self.ledger.status(extend_stage)
+            recovering_mcp = bool(self.native_gpt and analysis and status == StageStatus.NOT_VERIFIED)
+            if (self.pending or (status != StageStatus.FAIL and not recovering_mcp)
                     or self.ledger.unmet_prerequisites(extend_stage) or used != current + 1
                     or (current >= getattr(self, 'resume_budget_limit', 3) and not analysis)):
                 raise ValueError('The previous reviewed correction budget must be exhausted before extending it')
@@ -295,7 +297,20 @@ class Production:
                     raise ValueError('This measured repair analysis has already been used for the stage')
             last = self.run / 'candidates' / extend_stage / f'{used - 1:02d}' / 'correction.json'
             events = json.loads(last.read_text())['events']
-            if not events or events[-1].get('action') != 'EXHAUSTED':
+            technical_receipt = None
+            if recovering_mcp:
+                if not events or events[-1] != {'event': 'technical_error', 'class': 'ROLLBACK_FAILED'}:
+                    raise ValueError('Technical recovery requires an archived Blender rollback failure')
+                reason = self.ledger.get(extend_stage).reason
+                for path in last.parent.glob('producer_*/mcp.json'):
+                    receipt = json.loads(path.read_text())
+                    if (receipt.get('ok') is False and receipt.get('needs_recovery') is True
+                            and (error := receipt.get('error')) and error in reason):
+                        technical_receipt = path
+                        break
+                if technical_receipt is None:
+                    raise ValueError('Technical recovery requires a matching Blender execution receipt')
+            elif not events or events[-1].get('action') != 'EXHAUSTED':
                 raise ValueError('Only an exhausted review can receive another correction')
             entry = self.manager.best_reviewed_entry(extend_stage)
             self.failed_stage_review(extend_stage, entry)
@@ -316,6 +331,9 @@ class Production:
                          'diagnostic_checkpoint': entry.to_dict(), 'last_correction_sha256': sha256_file(last)}
             if analysis_sha:
                 extension['repair_analysis_sha256'] = analysis_sha
+            if technical_receipt:
+                extension['unverified_attempt'] = {'receipt': str(technical_receipt.relative_to(self.run)),
+                                                    'sha256': sha256_file(technical_receipt)}
         history.mkdir(exist_ok=True)
         archive = history / f'{1 + len(list(history.iterdir())):02d}'
         archive.mkdir()
