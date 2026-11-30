@@ -329,6 +329,26 @@ companion.name = 'SM_CalibrationCompanion'
 bt.link_to_collection(companion, bpy.data.collections['COL_Export'])
 print('__ORCH_JSON__:' + json.dumps({'ok': True}))
 ''', label='raw_pose_fixture')
+        evaluated = ex.util(ex._scene_expr() + '''
+body = scene.objects['SM_BaseBody']
+pose = body.data.shape_keys.key_blocks['FixturePose']
+group = body.vertex_groups.new(name='TestEvaluatedSelection')
+group.add([0], 1.0, 'REPLACE')
+group.add([1], 0.01, 'REPLACE')
+before = bt.evaluated_world_vertices(body, group.index)
+source = body.data.vertices[0].co.copy()
+pose.data[0].co.x += 0.04
+bpy.context.view_layer.update()
+after = bt.evaluated_world_vertices(body, group.index)
+unchanged_source = (source - body.data.vertices[0].co).length
+pose.data[0].co.x -= 0.04
+body.vertex_groups.remove(group)
+bpy.context.view_layer.update()
+print('__ORCH_JSON__:' + json.dumps({'points': len(after), 'movement': (after[0] - before[0]).length,
+                                      'source_movement': unchanged_source}))
+''', label='evaluated_world_vertices_fixture')
+        assert evaluated['points'] == 1 and evaluated['movement'] == pytest.approx(.04, abs=1e-6)
+        assert evaluated['source_movement'] < 1e-6
         pose = ex.save_checkpoint(stage='test', label='raw_pose')
         ex.ledger = Mock(geometry=geometry)
         result = ex.execute_producer_script('scene.objects["SM_BaseBody"].data.vertices[0].co.x += .01', record,

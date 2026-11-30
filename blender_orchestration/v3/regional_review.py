@@ -97,11 +97,14 @@ def review_region(prod, directory, region, defects, current, candidate, current_
               + ('Include region_findings with an object containing verdict and observed for each of '
                  + ', '.join(INTEGRATED_REGIONS) + '. Compare changes from the current asset when choosing each verdict.\n'
                  if integrated else '\n')
-              + '\n'.join(prod.lines) + '\nDefects: ' + json.dumps(defects)[:2600])
+              + '\n'.join(prod.lines))
+    if not prod.gpt_first:
+        prompt += '\nDefects: ' + json.dumps(defects)[:2600]
     directory.mkdir(exist_ok=False)
     (directory / 'prompt.txt').write_text(prompt)
-    raw = prod.invoke(prod.roles.reviewer, prompt, files=files, timeout_sec=prod.timeout,
-                      title=f'V3 independent regional QA: {region}')
+    fields = {'files': files, 'timeout_sec': prod.timeout, 'title': f'V3 independent regional QA: {region}'}
+    raw = (prod.invoke_blind_review(directory, prod.roles.reviewer, prompt, **fields) if prod.gpt_first else
+           prod.invoke(prod.roles.reviewer, prompt, **fields))
     write_json_atomic(directory / 'response.json', raw)
     failure = response_failure(raw, prod.roles.reviewer)
     if failure or raw.get('session_id') in prod.sessions or any(sha256_file(Path(p['path'])) != p['sha256'] for p in hashes):

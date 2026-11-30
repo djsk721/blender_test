@@ -104,6 +104,23 @@ def link_to_collection(obj: Any, col: Any) -> Any:
     return obj
 
 
+def evaluated_world_vertices(obj: Any, group_index: int | None = None) -> list[Any]:
+    """Copy evaluated world-space mesh points, including active shape keys and modifiers.
+
+    A group index filters points to weights greater than 0.02. Evaluated topology can differ
+    from the source, so only use these list indices for write-back after verifying correspondence.
+    """
+    _require_blender()
+    evaluated = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    mesh = evaluated.to_mesh()
+    try:
+        matrix = evaluated.matrix_world
+        return [matrix @ vertex.co for vertex in mesh.vertices
+                if group_index is None or any(g.group == group_index and g.weight > 0.02 for g in vertex.groups)]
+    finally:
+        evaluated.to_mesh_clear()
+
+
 def remove_object_if_exists(name: str) -> None:
     _require_blender()
     old = bpy.data.objects.get(name)
@@ -2870,7 +2887,6 @@ def render_standard_views(
     original_color_mode = scene.render.image_settings.color_mode
     shadow = next((o for o in col.objects if o.type == 'MESH' and o.is_shadow_catcher), None)
     if comparison_bounds is not None:
-        cam_data.type = 'ORTHO'
         cam_data.ortho_scale = full_span * 1.20 * max(1.0, res[0] / res[1])
         scene.render.film_transparent = True
         scene.render.image_settings.color_mode = 'RGBA'
@@ -2882,7 +2898,9 @@ def render_standard_views(
             if vname not in cam_specs:
                 continue
             pos, tgt, lens = cam_specs[vname]
-            if comparison_bounds is not None:
+            is_matched_body = comparison_bounds is not None and vname in {'front', 'three_quarter', 'three_quarter_left', 'side', 'rear'}
+            cam_data.type = 'ORTHO' if is_matched_body else 'PERSP'
+            if is_matched_body:
                 pos.z = tgt.z
             cam_data.lens = lens
             cam_obj.location = pos

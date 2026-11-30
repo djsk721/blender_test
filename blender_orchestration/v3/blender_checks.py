@@ -13,6 +13,8 @@ import re
 import struct
 from typing import Any
 
+from ..blender_toolkit import evaluated_world_vertices as _world_verts
+
 try:  # pragma: no cover - only available inside Blender
     import bpy
     import bmesh
@@ -30,18 +32,6 @@ def _export_meshes(scene: Any, collection: str = "COL_Export") -> list[Any]:
     if col is None:
         return []
     return [o for o in col.all_objects if o.type == "MESH" and o.name in scene.objects]
-
-
-def _world_verts(obj: Any, group_index: int | None = None) -> list[Any]:
-    deps = bpy.context.evaluated_depsgraph_get()
-    ev = obj.evaluated_get(deps)
-    mesh = ev.to_mesh()
-    try:
-        mw = obj.matrix_world
-        return [mw @ v.co for v in mesh.vertices
-                if group_index is None or any(g.group == group_index and g.weight > 0.02 for g in v.groups)]
-    finally:
-        ev.to_mesh_clear()
 
 
 def _bvh(obj: Any) -> Any:

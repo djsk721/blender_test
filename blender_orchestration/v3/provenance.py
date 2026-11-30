@@ -17,6 +17,9 @@ from typing import Any
 
 REQUIRED_PRODUCER_MODEL_ID = "strata/sc117-qwen38-abliterated-iq3_s"
 DEFAULT_REVIEWER_MODEL_ID = "agy/gemini-4-neon-medium"
+DEFAULT_GPT_MODEL_ID = "codex/gpt-6.2-sol"
+QWEN_PROFILE = "legacy-qwen"
+GPT_FIRST_PROFILE = "gpt-first"
 
 PRODUCER = "producer"
 REVIEWER = "reviewer"
@@ -48,13 +51,22 @@ def _base(model_id: str) -> str:
 class ModelRoles:
     producer: str
     reviewer: str
+    profile: str = QWEN_PROFILE
 
     def to_dict(self) -> dict[str, str]:
         return {"producer": self.producer, "reviewer": self.reviewer}
 
 
-def validate_model_roles(producer: str, reviewer: str, *, required_producer: str = REQUIRED_PRODUCER_MODEL_ID) -> ModelRoles:
-    """Enforce: producer is exactly the required Qwen model; reviewer is a different, non-local model."""
+def validate_model_roles(producer: str, reviewer: str, *, required_producer: str = REQUIRED_PRODUCER_MODEL_ID,
+                         profile: str = QWEN_PROFILE) -> ModelRoles:
+    """Validate the explicit production profile before granting any executable role."""
+    if profile == GPT_FIRST_PROFILE:
+        if any(not re.fullmatch(r"codex/gpt-[A-Za-z0-9._-]+", model) for model in (producer, reviewer)):
+            raise RoleViolationError("GPT-first production requires explicit Codex GPT models for both roles.")
+        # Independence is enforced by fresh session identity, even with the same model.
+        return ModelRoles(producer, reviewer, profile)
+    if profile != QWEN_PROFILE:
+        raise RoleViolationError(f"Unknown production profile: {profile!r}")
     p, r = _base(producer), _base(reviewer)
     if producer != required_producer or p != REQUIRED_PRODUCER_MODEL_ID:
         raise RoleViolationError(
@@ -87,7 +99,7 @@ class ProvenanceLedger:
     """Append-only provenance log (``provenance.jsonl``) plus an execution authorization check."""
 
     def __init__(self, roles: ModelRoles, log_path: Path | None = None, *, geometry=None) -> None:
-        self.roles = roles
+        self.roles = validate_model_roles(roles.producer, roles.reviewer, profile=roles.profile)
         self.geometry = geometry or {'geometry_strategy': 'FROM_SCRATCH'}
         self.log_path = Path(log_path) if log_path else None
         self._records: dict[str, ProvenanceRecord] = {}
@@ -108,7 +120,7 @@ class ProvenanceLedger:
 
     def register_producer_output(self, *, model_id: str, session_id: str, work_order_id: str,
                                  prompt: str, response_text: str, code: str) -> ProvenanceRecord:
-        if model_id != REQUIRED_PRODUCER_MODEL_ID or model_id != self.roles.producer:
+        if model_id != self.roles.producer:
             raise RoleViolationError(f"Only the producer {self.roles.producer!r} may author Blender code; got {model_id!r}.")
         if not session_id or not code.strip() or code not in response_text:
             raise RoleViolationError("Executable code must be extracted verbatim from the producer response.")
@@ -130,7 +142,7 @@ class ProvenanceLedger:
         known = self._records.get(record.record_id)
         if known is None or known != record:
             raise RoleViolationError("Execution refused: unknown or altered provenance record.")
-        if record.role != PRODUCER or record.model_id != REQUIRED_PRODUCER_MODEL_ID or record.model_id != self.roles.producer:
+        if record.role != PRODUCER or record.model_id != self.roles.producer:
             raise RoleViolationError(f"Execution refused: code authored by role={record.role} model={record.model_id}.")
         if sha256_text(code) != record.code_sha256:
             raise RoleViolationError("Execution refused: code differs from the producer-authored code.")

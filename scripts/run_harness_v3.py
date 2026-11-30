@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Run the V3 Qwen-only character pipeline against an approved manifest."""
+"""Run a V3 character production profile against an approved reference manifest."""
 import argparse
 import fcntl
+from functools import partial
 import os
 from pathlib import Path
 import re
@@ -18,8 +19,9 @@ from blender_orchestration.v3.agents import invoke_isolated, is_codex_model, ver
 from blender_orchestration.v3.executor import BlenderExecutor
 from blender_orchestration.v3.geometry import STRATEGIES
 from blender_orchestration.v3.pipeline import Production
-from blender_orchestration.v3.provenance import (DEFAULT_REVIEWER_MODEL_ID, REQUIRED_PRODUCER_MODEL_ID,
-                                                  is_agy_model, validate_model_roles)
+from blender_orchestration.v3.provenance import (DEFAULT_GPT_MODEL_ID, DEFAULT_REVIEWER_MODEL_ID, GPT_FIRST_PROFILE,
+                                                  QWEN_PROFILE, REQUIRED_PRODUCER_MODEL_ID, is_agy_model,
+                                                  validate_model_roles)
 from blender_orchestration.v3.regional_review import REGIONS
 from run_autonomous_harness import verify_registered_models
 
@@ -34,9 +36,9 @@ def main():
     parser.add_argument('--base-mesh-manifest', type=Path)
     parser.add_argument('--base-mesh-name', help='Exact Blender object name from the approved library')
     parser.add_argument('--animation-mode', choices=['static', 'rigged', 'animated'], default='animated')
-    parser.add_argument('--producer-model-id', default=REQUIRED_PRODUCER_MODEL_ID)
-    parser.add_argument('--reviewer-model-id', default=os.environ.get('BLENDER_V3_REVIEWER_MODEL_ID', DEFAULT_REVIEWER_MODEL_ID),
-                        help='Registered non-Qwen vision model; defaults to BLENDER_V3_REVIEWER_MODEL_ID or %(default)s')
+    parser.add_argument('--production-profile', choices=[QWEN_PROFILE, GPT_FIRST_PROFILE], default=QWEN_PROFILE)
+    parser.add_argument('--producer-model-id')
+    parser.add_argument('--reviewer-model-id', help='Explicit independent vision reviewer for the selected profile')
     parser.add_argument('--blender-port', type=int, required=True)
     parser.add_argument('--max-stage-corrections', type=int, choices=range(7), default=3)
     parser.add_argument('--silhouette-repair-region', choices=REGIONS,
@@ -71,6 +73,13 @@ def main():
         parser.error('Invalid asset name or Blender port')
     if not 10 <= args.stage_timeout <= 900:
         parser.error('Stage timeout must be 10–900 seconds')
+    gpt_first = args.production_profile == GPT_FIRST_PROFILE
+    if gpt_first and args.max_stage_corrections > 3:
+        parser.error('GPT-first production supports at most three visual correction rounds per stage')
+    producer = args.producer_model_id or (DEFAULT_GPT_MODEL_ID if gpt_first else REQUIRED_PRODUCER_MODEL_ID)
+    reviewer = args.reviewer_model_id or (DEFAULT_GPT_MODEL_ID if gpt_first else
+                                         os.environ.get('BLENDER_V3_REVIEWER_MODEL_ID', DEFAULT_REVIEWER_MODEL_ID))
+    roles = validate_model_roles(producer, reviewer, profile=args.production_profile)
     run = args.run_dir.resolve()
     runtime = run.with_name(run.name + '_mcp_runtime')
     run.parent.mkdir(parents=True, exist_ok=True)
@@ -80,14 +89,14 @@ def main():
         fcntl.flock(plock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         with socket.socket() as sock:
             sock.bind(('127.0.0.1', args.blender_port))
-        roles = validate_model_roles(args.producer_model_id, args.reviewer_model_id)
         manifest = load_reference_manifest(args.reference_manifest)
         render_device = args.render_device.upper()
         sw_viewport = 'true' if render_device == 'CPU' else 'false'
         os.environ.update(BLENDER_RENDER_DEVICE=render_device, BLENDER_CPU_SOFTWARE_VIEWPORT=sw_viewport)
         os.environ['BLENDER_MCP_MANAGE_EXTERNAL'] = 'false'
         production = Production(run=run, root=ROOT, goal=args.prompt, manifest=manifest, roles=roles,
-                                mode=args.animation_mode, invoke=invoke_isolated, budget=args.max_stage_corrections,
+                                mode=args.animation_mode, invoke=partial(invoke_isolated, strict_codex=gpt_first),
+                                budget=args.max_stage_corrections,
                                 timeout=args.stage_timeout, samples=args.samples, resume=args.resume_checkpoint,
                                 asset=args.asset_name, port=args.blender_port, geometry_strategy=args.geometry_strategy,
                                 base_mesh_manifest=args.base_mesh_manifest, base_mesh_name=args.base_mesh_name,
@@ -106,7 +115,7 @@ def main():
         agy_models = {m for m in all_models if is_agy_model(m)}
         codex_models = {m for m in all_models if is_codex_model(m)}
         if codex_models and not shutil.which('codex'):
-            raise ValueError('Codex CLI is required for the selected reviewer')
+            raise ValueError('Codex CLI is required for the selected GPT roles')
         oc_models = all_models - agy_models - codex_models
         verify_agy_models(agy_models)
         if oc_models:

@@ -15,7 +15,7 @@ from .checkpoints import CheckpointManager, sha256_file, validate_state_against_
 from .agents import response_failure
 from .correction import CorrectionController
 from .geometry import BASE_BRIEF, BASE_BODY_EDIT, resolve_geometry
-from .provenance import ProvenanceLedger, sha256_text
+from .provenance import GPT_FIRST_PROFILE, ProvenanceLedger, sha256_text
 from .reviewer import IndependentReviewer, _extract_json, verify_render_evidence
 from .regional_review import REGIONS, region_sheet, review_region
 from .reviewer import compose_sheet
@@ -76,6 +76,7 @@ class Production:
                  anchor_proportion_repair=False, silhouette_guide=None, silhouette_hypothesis=None,
                  preserve_silhouette_meshes=(), silhouette_attachments=None):
         self.run, self.root, self.goal, self.roles = run, root, goal, roles
+        self.gpt_first = roles.profile == GPT_FIRST_PROFILE
         if not goal.strip():
             raise ValueError('Empty production goal')
         self.mode, self.invoke, self.budget = mode, invoke, budget
@@ -106,6 +107,9 @@ class Production:
                          'references': manifest.to_dict(), 'animation_mode': mode, 'asset': asset,
                          **self.geometry, 'reference_mode': 'REFERENCE_GUIDED',
                          'correction_budget': budget, 'blender_port': port}
+        if self.gpt_first:
+            self.identity['production_profile'] = roles.profile
+            self.identity['reasoning_effort'] = {'producer': 'high', 'reviewer': 'medium'}
         if silhouette_repair_region is not None:
             self.identity['silhouette_repair_region'] = silhouette_repair_region
         if anchor_proportion_repair:
@@ -128,7 +132,9 @@ class Production:
         self.seed_checkpoint = None
         self.diagnostic_seed = False
         self.phase = None
+        self._skill_text = {}
         self.sessions = set()
+        self.review_sessions = set()
         self.attempts = {}
         self.ledger = StageLedger(STAGES, PREREQUISITES)
         if resume is not None:
@@ -156,6 +162,9 @@ class Production:
                 raise ValueError('Reference snapshot differs from source manifest')
             self.attempts = state['attempts']
             self.sessions = set(state.get('producer_sessions', []))
+            self.review_sessions = set(state.get('reviewer_sessions', []))
+            if self.gpt_first and (self.sessions & self.review_sessions or 'reviewer_sessions' not in state):
+                raise ValueError('Invalid GPT producer/reviewer session history')
             self.seed_checkpoint = state.get('silhouette_seed_checkpoint')
             self.diagnostic_seed = state.get('diagnostic_silhouette_seed', False)
         else:
@@ -165,7 +174,13 @@ class Production:
             _, snapshot = snapshot_references(manifest, self.refs_path.parent)
         for entry in snapshot.entries:
             verify_image_integrity(entry.path)
-        copies = make_review_copies(snapshot, run / 'references' / 'bounded')
+        if self.gpt_first:
+            # Preserve the original image bytes for both independent roles.
+            copies = [{'source': str(e.path), 'source_sha256': e.sha256, 'role': e.role, 'purpose': e.purpose,
+                       'review_copy': str(e.path), 'copy_sha256': e.sha256, 'copy_size': e.path.stat().st_size}
+                      for e in snapshot.entries]
+        else:
+            copies = make_review_copies(snapshot, run / 'references' / 'bounded')
         self.copies = copies
         self.files = [Path(c['review_copy']) for c in copies]
         self.lines = [f"{Path(c['review_copy']).name}: {c['role']} — {c['purpose']}" for c in copies]
@@ -271,13 +286,19 @@ class Production:
             'checkpoint_hashes': {cid: self.manager.verify(cid).sha256 for cid in ids},
             'plan_sha256': sha256_file(self.plan_path) if self.plan_path.is_file() else None,
             'attempts': self.attempts, 'producer_sessions': sorted(self.sessions),
+            **({'reviewer_sessions': sorted(self.review_sessions)} if self.gpt_first else {}),
         })
 
     def skills(self, stage):
         chunks = []
         for skill in SKILLS.get(stage, []):
             path = self.root / '.opencode' / 'skills' / skill / 'SKILL.md'
-            chunks.append(f'\n{skill} (local guidance excerpt):\n' + path.read_text()[:1700])
+            if skill not in self._skill_text:
+                self._skill_text[skill] = path.read_text()
+            if self.gpt_first:
+                chunks.append(f'\nInstalled {skill} workflow (MCP is executed by the harness):\n' + self._skill_text[skill])
+            else:
+                chunks.append(f'\n{skill} (local guidance excerpt):\n' + self._skill_text[skill][:1700])
         return '\n'.join(chunks)
 
     def call(self, role, prompt, files, directory):
@@ -285,7 +306,8 @@ class Production:
         model = getattr(self.roles, role)
         (directory / 'prompt.txt').write_text(prompt, encoding='utf-8')
         print(f'{role}: {directory.relative_to(self.run)}', flush=True)
-        r = self.invoke(model, prompt, files=files, timeout_sec=self.timeout, title='V3 ' + directory.name)
+        effort = {'codex_reasoning_effort': self.identity['reasoning_effort'][role]} if self.gpt_first else {}
+        r = self.invoke(model, prompt, files=files, timeout_sec=self.timeout, title='V3 ' + directory.name, **effort)
         write_json_atomic(directory / 'response.json', r)
         if failure := response_failure(r, model):
             message = f'{role} call failed: {failure}'
@@ -295,8 +317,31 @@ class Production:
                 raise _ProducerTimeout(message)
             raise Blocked(message)
         if role == 'producer':
+            if self.gpt_first and r['session_id'] in (self.sessions | self.review_sessions):
+                raise Blocked('GPT producer reused an existing production or review context')
             self.sessions.add(r['session_id'])
         return r
+
+    def invoke_blind_review(self, directory, model, prompt, *, files, **kwargs):
+        """Record and enforce a one-turn, read-only reviewer session for each judgment."""
+        directory.mkdir(parents=True, exist_ok=True)
+        request = {'model_id': model, 'prompt': prompt,
+                   'images': [{'path': str(path), 'sha256': sha256_file(path)} for path in files]}
+        write_json_atomic(directory / 'review_request.json', request)
+        raw = self.invoke(model, prompt, files=files, **kwargs,
+                          codex_reasoning_effort=self.identity['reasoning_effort']['reviewer'])
+        write_json_atomic(directory / 'review_response.json', raw)
+        recorded = request['images']
+        if raw.get('attached_files') != [str(Path(item['path']).resolve()) for item in recorded] or any(
+                sha256_file(Path(item['path'])) != item['sha256'] for item in recorded):
+            return raw | {'returncode': 1, 'errors': ['Reviewer attachment identity or image digest mismatch']}
+        sid = raw.get('session_id')
+        if sid and sid in (self.sessions | self.review_sessions):
+            return raw | {'returncode': 1, 'errors': ['GPT reviewer reused an existing production or review context']}
+        if sid:
+            self.review_sessions.add(sid)
+            self.persist()
+        return raw
 
     def plan(self):
         d = self.run / 'handoffs'
@@ -319,7 +364,7 @@ class Production:
         keys = ('target_proportions', 'structural_geometry', 'face_landmarks', 'hair_masses', 'costume_layers',
                 'accessories', 'materials', 'rigging_requirements', 'animation_requirements', 'assumptions')
         if not plan or not all(key in plan for key in keys):
-            raise Blocked('Qwen plan omitted required fields')
+            raise Blocked('Producer plan omitted required fields')
         write_json_atomic(self.plan_path, plan)
         self.ledger.record_execution('plan', str(d / 'producer_plan' / 'response.json'))
         return plan
@@ -335,12 +380,13 @@ class Production:
         code = None
         failures = []
         retried_timeout = False
-        for retry in range(1, MAX_TECHNICAL_ATTEMPTS + 1):
+        attempts = 3 if self.gpt_first else MAX_TECHNICAL_ATTEMPTS
+        for retry in range(1, attempts + 1):
             directory = parent / f'producer_{retry}'
             try:
                 r = self.call('producer', prompt, files, directory)
             except _ProducerTimeout:
-                if retried_timeout or retry == MAX_TECHNICAL_ATTEMPTS:
+                if retried_timeout or retry == attempts:
                     raise
                 retried_timeout = True
                 prompt = ('The previous generation timed out before Blender execution. '
@@ -377,7 +423,7 @@ class Production:
                 if not rollback and not result.get('scene_unchanged'):
                     ex.init_scene()
             else:
-                result = {'error': 'No fenced Python block in Qwen reply'}
+                result = {'error': 'No fenced Python block in producer reply'}
             error = str(result.get('traceback') or result.get('error') or 'No meshes')
             failures.append(str(result.get('error') or 'No meshes'))
             prompt = build_retry_work_order(original, error, code) + (
@@ -400,6 +446,10 @@ class Production:
                          + '\nMeasured anatomical points: ' + json.dumps(measurement.get('anatomy', {}))[:1500]
                          + '\n' + inventory)
             prompt = silhouette_step_order(step, self.goal, plan, inventory, self.lines, base_mesh=bool(self.base_source))
+            if self.gpt_first:
+                skill_stage = {'body': 'silhouette', 'head': 'face', 'hair': 'hair', 'clothing': 'costume'}.get(step)
+                if skill_stage:
+                    prompt += self.skills(skill_stage)
             if self.base_source:
                 prompt += self.base_context + (BASE_BODY_EDIT if step == 'body' else '')
             code = self.edit(ex, 'silhouette', prompt, self.files, d, checkpoint, step=step)
@@ -506,11 +556,15 @@ class Production:
             write_json_atomic(d / 'measurement.json', measurement)
             if stage in {'rigging', 'animation'}:
                 renders = ex.render_motion(d / 'renders', animation=stage == 'animation', samples=self.samples)
+                if self.gpt_first:
+                    renders += ex.render(d / 'renders', stage, mode='lookdev', res=(480, 600), samples=self.samples,
+                                         face=False, comparison_bounds=self.body_review_frame(plan))['render']['renders']
             elif stage == 'silhouette' and self.guidance:
                 renders = self.comparison_renders(ex, d / 'renders', measurement)
             else:
                 renders = ex.render(d / 'renders', stage, mode='lookdev' if stage == 'materials' else 'clay',
-                    res=(480, 600), samples=self.samples, face=stage != 'silhouette')['render']['renders']
+                    res=(480, 600), samples=self.samples, face=stage != 'silhouette',
+                    **({'comparison_bounds': self.body_review_frame(plan)} if self.gpt_first else {}))['render']['renders']
             self.pending = {'stage': stage, 'index': index, 'checkpoint': candidate.checkpoint_id,
                             'renders': [r | {'sha256': sha256_file(Path(r['path']))} for r in renders],
                             'measurement': measurement}
@@ -719,6 +773,14 @@ class Production:
         write_json_atomic(directory / 'evidence.json', evidence)
         return evidence
 
+    @staticmethod
+    def body_review_frame(plan):
+        """Use the frozen plan scale so successive silhouette changes cannot reframe themselves."""
+        height = production_height(plan)
+        half_width, half_depth = height * 0.30, height * 0.15
+        return {'min': [-half_width, -half_depth, 0], 'max': [half_width, half_depth, height],
+                'center': [0, 0, height / 2], 'size': [2 * half_width, 2 * half_depth, height]}
+
     def repair_integrated_silhouette(self, ex, plan, directory, checkpoint, best):
         sub = directory / 'integrated'
         sub.mkdir()
@@ -866,9 +928,30 @@ class Production:
         except (ValueError, OSError) as exc:
             write_json_atomic(directory / 'render_failure.json', {'reason': str(exc), 'score': None})
             raise Blocked(f'Technical render failure (unscored): {exc}') from exc
-        review = self.reviewer.review(phase=stage, renders=renders, reference_copies=self.copies, goal_excerpt=self.goal,
-            plan_excerpt=json.dumps(plan), out_dir=directory, producer_session_ids=self.sessions, prior=best,
-            base_mesh=bool(self.base_source))
+        def run_review(out):
+            reviewer = self.reviewer
+            if self.gpt_first:
+                def invoke(model, prompt, **kwargs):
+                    return self.invoke_blind_review(out, model, prompt, **kwargs)
+
+                reviewer = IndependentReviewer(self.roles.reviewer, invoke, timeout_sec=self.timeout, blind=True)
+            return reviewer.review(phase=stage, renders=renders, reference_copies=self.copies, goal_excerpt=self.goal,
+                plan_excerpt=json.dumps(plan), out_dir=out, producer_session_ids=self.sessions, prior=best,
+                base_mesh=bool(self.base_source))
+
+        review = run_review(directory)
+        if self.gpt_first and stage == 'silhouette' and self.pending['index'] == 0 and review['verdict'] != 'NOT_VERIFIED':
+            repeat_dir = directory / 'blind_repeat'
+            repeat = run_review(repeat_dir)
+            write_json_atomic(repeat_dir / 'review.json', repeat)
+            if repeat['verdict'] != 'NOT_VERIFIED':
+                if repeat['evidence'] != review['evidence']:
+                    raise Blocked('Identical-image review received different evidence')
+                write_json_atomic(repeat_dir / 'variance.json', {
+                    'primary': review['score'], 'repeat': repeat['score'],
+                    'absolute_delta': abs(review['score'] - repeat['score']),
+                    'same_image_digests': True, 'release_uses_primary': True,
+                })
         audit = self.pending.get('measurement', {}).get('audit', {}) if self.pending else {}
         face = self.pending.get('measurement', {}).get('face', {}) if self.pending else {}
         defects = []
@@ -899,29 +982,48 @@ class Production:
         if any(self.ledger.status(s) not in {StageStatus.PASS, StageStatus.NOT_APPLICABLE} for s in STAGES[:-1]):
             raise Blocked('Release prerequisites not satisfied')
         directory = self.run / 'diagnostics'
-        directory.mkdir(exist_ok=True)
-        renders = ex.render(directory / 'renders', 'final', mode='lookdev', res=(768, 960), samples=self.samples * 2)['render']['renders']
+        if self.gpt_first:
+            directory.mkdir(exist_ok=True)
+            directory = directory / f'final_review_{1 + len(list(directory.glob("final_review_*"))):02d}'
+            directory.mkdir(exist_ok=False)
+        else:
+            directory.mkdir(exist_ok=True)
+        renders = ex.render(directory / 'renders', 'final', mode='lookdev', res=(768, 960), samples=self.samples * 2,
+                            **({'comparison_bounds': self.body_review_frame(plan)} if self.gpt_first else {}))['render']['renders']
         verify_render_evidence([r | {'sha256': sha256_file(Path(r['path']))} for r in renders], full_body=True)
         pending = directory / f'{self.asset}.glb'
         technical = ex.export_glb(pending, mode=self.mode)
         write_json_atomic(directory / 'export_validation.json', technical)
         def invoke_review(model, prompt, **kwargs):
-            response = self.invoke(model, prompt, **kwargs)
+            response = (self.invoke_blind_review(directory, model, prompt, **kwargs)
+                        if self.gpt_first else self.invoke(model, prompt, **kwargs))
             failure = response_failure(response, self.roles.reviewer)
             return response | {'returncode': 1, 'errors': [failure]} if failure else response
 
         evaluator = BlindRubricEvaluator(model_id=self.roles.reviewer, timeout_sec=self.timeout, invoke_fn=invoke_review)
         review = evaluator.evaluate(renders=renders, producer_session_ids=self.sessions, reference_mode='REFERENCE_GUIDED',
             approved_reference_path=self.files[0], additional_references=self.files[1:],
-            frozen_design_spec=json.dumps(plan), technical_gates_passed=technical.get('valid') is True)
+            frozen_design_spec='' if self.gpt_first else json.dumps(plan), technical_gates_passed=technical.get('valid') is True)
         write_json_atomic(directory / 'final_review.json', review)
         if not (review.get('passed') is True and review.get('total_score', 0) >= FROZEN_MIN_TOTAL_SCORE
                 and technical.get('valid') is True and pending.is_file()):
             raise Blocked('Final technical or independent rubric gate failed')
+        checkpoint = self.manager.verify(self.approved)
+        if self.gpt_first:
+            reopened = ex.load_checkpoint(self.approved)
+            write_json_atomic(directory / 'blend_reopen.json', {
+                'checkpoint': checkpoint.to_dict(), 'audit': reopened['audit'],
+            })
         final = self.run / 'final'
-        final.mkdir(exist_ok=False)
-        copyfile(self.manager.verify(self.approved).path, final / f'{self.asset}.blend')
-        pending.replace(final / pending.name)
+        release_files = directory / 'release' if self.gpt_first else final
+        release_files.mkdir(exist_ok=False)
+        blend = release_files / f'{self.asset}.blend'
+        copyfile(checkpoint.path, blend)
+        if self.gpt_first and sha256_file(blend) != checkpoint.sha256:
+            raise Blocked('Release copy differs from the reopened approved Blender checkpoint')
+        pending.replace(release_files / pending.name)
+        if self.gpt_first:
+            release_files.rename(final)
         self.ledger.record_execution('final', str(directory / 'final_review.json'))
         return review['total_score']
 
@@ -932,6 +1034,8 @@ class Production:
                 self.base_context = '\nVerified source selection: ' + json.dumps(selection) + '\n' + BASE_BRIEF
                 path = self.run / 'base_mesh_preflight.json'
                 write_json_atomic(path, {'source': self.base_source, 'selection': selection})
+            if self.gpt_first:
+                ex.adapter.discover_capabilities()
             plan = None
             if self.ledger.status('plan') == StageStatus.PASS:
                 if self.approved:
@@ -956,7 +1060,12 @@ class Production:
                     score = self.release(ex, plan)
                 else:
                     self.target_height = production_height(plan)
-                    self.approved, score = self.candidate(ex, stage, plan)
+                    if self.gpt_first:
+                        ex.adapter.call_tool('get_scene_info', stage=f'{stage}_before')
+                    checkpoint, score = self.candidate(ex, stage, plan)
+                    if self.gpt_first:
+                        ex.adapter.call_tool('get_scene_info', stage=f'{stage}_after')
+                    self.approved = checkpoint
                 self.ledger.finish(stage, StageStatus.PASS, score=score)
                 self.persist()
             reason = None

@@ -1,7 +1,7 @@
 """Isolated, bounded, single-flight agent invocation.
 
 The producer uses a fresh OpenCode session with no MCP servers and built-in tools denied.
-Reviewers can also use a fresh, read-only Codex session with tool activity rejected. Two resource
+GPT roles can use fresh, read-only Codex sessions with tool activity rejected. Two resource
 fixes over the legacy OpenCode invocation:
 
 * The global config routes the ``title`` and ``compaction`` agents to the local Qwen model,
@@ -327,7 +327,10 @@ def _parse_codex_review_events(stdout: str) -> dict[str, Any]:
 
 
 def invoke_isolated(model_id: str, prompt: str, *, files: list[Path] | None = None, timeout_sec: int = 600,
-                    title: str = "Harness V3", lock_path: Path = LOCK_PATH) -> dict[str, Any]:
+                    title: str = "Harness V3", lock_path: Path = LOCK_PATH, strict_codex: bool = False,
+                    codex_reasoning_effort: str | None = None) -> dict[str, Any]:
+    if strict_codex and not is_codex_model(model_id):
+        raise ValueError('The GPT-first transport requires a Codex model')
     if is_agy_model(model_id):
         return invoke_agy_isolated(
             model_id,
@@ -341,6 +344,11 @@ def invoke_isolated(model_id: str, prompt: str, *, files: list[Path] | None = No
     if codex:
         cmd = ['codex', 'exec', '--ignore-user-config', '--ephemeral', '--json', '--sandbox', 'read-only',
                '--skip-git-repo-check', '--model', model_id.removeprefix('codex/'), '-c', 'approval_policy="never"']
+        if strict_codex:
+            cmd.extend(['--disable', 'shell_tool', '--disable', 'apps', '--disable', 'browser_use',
+                        '--disable', 'in_app_browser', '-c', 'mcp_servers={}'])
+        if codex_reasoning_effort:
+            cmd.extend(['-c', 'model_reasoning_effort=' + json.dumps(codex_reasoning_effort)])
     else:
         cmd = ["opencode", "run", "--standalone", "--archived", "--format", "json", "-m", model_id, "--title", title]
     attached: list[str] = []
@@ -348,7 +356,8 @@ def invoke_isolated(model_id: str, prompt: str, *, files: list[Path] | None = No
         rp = Path(fp).resolve()
         if not rp.is_file():
             raise ValueError(f"Missing model attachment: {rp}")
-        cmd.extend(['--image' if codex else '--file', str(rp)])
+        if not strict_codex:
+            cmd.extend(['--image' if codex else '--file', str(rp)])
         attached.append(str(rp))
     if not codex:
         cmd.append(prompt)
@@ -368,6 +377,15 @@ def invoke_isolated(model_id: str, prompt: str, *, files: list[Path] | None = No
         try:
             with tempfile.TemporaryDirectory(prefix="oc_v3_") as tmpdir:
                 if codex:
+                    if strict_codex:
+                        for index, path in enumerate(attached, 1):
+                            # Hide workspace, actor, and candidate identifiers embedded in source paths.
+                            original = Path(path)
+                            neutral_dir = Path(tmpdir) / 'images' / str(index)
+                            neutral_dir.mkdir(parents=True)
+                            staged = neutral_dir / original.name
+                            shutil.copyfile(original, staged)
+                            cmd.extend(['--image', str(staged.relative_to(tmpdir))])
                     res = subprocess.run(cmd, cwd=tmpdir, input=prompt, capture_output=True, text=True,
                                          timeout=timeout_sec, check=False)
                 else:

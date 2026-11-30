@@ -225,10 +225,12 @@ def parse_review(text: str, *, phase: str, render_views: list[str]) -> dict[str,
 class IndependentReviewer:
     """Runs one fresh reviewer session per review and binds the evidence it saw."""
 
-    def __init__(self, model_id: str, invoke: Callable[..., dict[str, Any]], *, timeout_sec: int = 420) -> None:
+    def __init__(self, model_id: str, invoke: Callable[..., dict[str, Any]], *, timeout_sec: int = 420,
+                 blind: bool = False) -> None:
         self.model_id = model_id
         self.invoke = invoke
         self.timeout_sec = timeout_sec
+        self.blind = blind
 
     def review(self, *, phase: str, renders: list[dict[str, Any]], reference_copies: list[dict[str, Any]],
                goal_excerpt: str, plan_excerpt: str, out_dir: Path, producer_session_ids: set[str],
@@ -246,19 +248,27 @@ class IndependentReviewer:
         if len(sheets) != bool(body) + bool(face):
             return {"verdict": "NOT_VERIFIED", "passed": False, "score": 0.0, "defects": [],
                     "reason": "could not compose all Blender renders for image delivery"}
-        if prior and prior.get("sheet") and Path(prior["sheet"]).is_file():
+        if not self.blind and prior and prior.get("sheet") and Path(prior["sheet"]).is_file():
             sheets.append(Path(prior["sheet"]))
         refs = [Path(r["review_copy"]) for r in reference_copies if Path(r["review_copy"]).is_file()]
         if len(refs) != len(reference_copies) or any(_sha(p) != r['copy_sha256'] for p, r in zip(refs, reference_copies)):
             return {"verdict": "NOT_VERIFIED", "passed": False, "score": 0.0, "defects": [], "reason": "missing or changed reference attachment"}
         ref_lines = [f"- {Path(r['review_copy']).name}: role={r['role']}, purpose={r.get('purpose','')}" for r in reference_copies]
+        images = [path for _, path in render_items] if self.blind else sheets
         prompt = build_review_prompt(
-            phase=phase, goal_excerpt=goal_excerpt[:1400], plan_excerpt=plan_excerpt[:1400],
-            render_names=[p.name for p in sheets], reference_lines=ref_lines,
-            base_mesh=base_mesh,
-            prior_summary=(f"score {prior.get('score')} - {prior.get('summary','')[:300]} (its sheet is the last attachment)" if prior else None),
+            phase=phase, goal_excerpt='' if self.blind else goal_excerpt[:1400],
+            plan_excerpt='' if self.blind else plan_excerpt[:1400],
+            render_names=[p.name for p in images], reference_lines=ref_lines,
+            base_mesh=base_mesh and not self.blind,
+            prior_summary=(f"score {prior.get('score')} - {prior.get('summary','')[:300]} (its sheet is the last attachment)"
+                           if prior and not self.blind else None),
         )
-        raw = self.invoke(self.model_id, prompt, files=[*sheets, *refs], timeout_sec=self.timeout_sec,
+        if self.blind:
+            prompt += ('\nEvaluate this candidate independently. Describe corrections as observable geometry, '
+                       'fit, or motion criteria. Do not supply code.')
+            if phase in STAGE_THRESHOLDS:
+                prompt += f' The numerical acceptance floor for this phase is {STAGE_THRESHOLDS[phase]:g} out of 100.'
+        raw = self.invoke(self.model_id, prompt, files=[*images, *refs], timeout_sec=self.timeout_sec,
                           title=f"V3 independent review ({phase})")
         sid = str(raw.get("session_id") or "")
         if failure := response_failure(raw, self.model_id):
@@ -274,6 +284,6 @@ class IndependentReviewer:
             "duration_sec": raw.get("duration_sec"), "tokens": raw.get("tokens"),
             "sheet": str(sheets[0]) if sheets else None,
             "renders": [{"view": view, "path": str(path), "sha256": _sha(path)} for view, path in render_items],
-            "evidence": [{"path": str(p), "sha256": _sha(p)} for p in [*sheets, *refs]],
+            "evidence": [{"path": str(p), "sha256": _sha(p)} for p in [*images, *refs]],
         })
         return result

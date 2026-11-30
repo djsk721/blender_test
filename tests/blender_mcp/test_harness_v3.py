@@ -13,8 +13,10 @@ from blender_orchestration.v3.checkpoints import CheckpointManager, sha256_file,
 from blender_orchestration.v3.correction import CorrectionController
 from blender_orchestration.v3.executor import BlenderExecutor
 from blender_orchestration.v3.pipeline import Production
-from blender_orchestration.v3.provenance import (DEFAULT_REVIEWER_MODEL_ID, REQUIRED_PRODUCER_MODEL_ID,
-    ProvenanceLedger, RoleViolationError, is_agy_model, validate_model_roles)
+from blender_orchestration.v3.provenance import (
+    DEFAULT_GPT_MODEL_ID, DEFAULT_REVIEWER_MODEL_ID, GPT_FIRST_PROFILE, REQUIRED_PRODUCER_MODEL_ID,
+    ProvenanceLedger, RoleViolationError, is_agy_model, validate_model_roles,
+)
 from blender_orchestration.v3.reviewer import IndependentReviewer, parse_review
 from blender_orchestration.v3.status import StageLedger, StageLedgerError, StageStatus
 from scripts.review_harness_v3_checkpoints import archived_candidate
@@ -51,6 +53,31 @@ def test_codex_reviewer_uses_ephemeral_read_only_session_and_rejects_tool_items(
     assert 'command_execution' in response_failure(result, reviewer)
 
 
+def test_gpt_transport_disables_tools_and_hides_candidate_path(tmp_path, monkeypatch):
+    candidate = tmp_path / 'producer-name-attempt2'
+    candidate.mkdir()
+    image = candidate / 'front.png'
+    Image.new('RGB', (4, 4)).save(image)
+    events = [
+        {'type': 'thread.started', 'thread_id': 'isolated'},
+        {'type': 'item.completed', 'item': {'type': 'agent_message', 'text': '{}'}},
+        {'type': 'turn.completed'},
+    ]
+
+    def run(cmd, **kwargs):
+        assert {'shell_tool', 'apps', 'browser_use', 'in_app_browser', 'mcp_servers={}'} <= set(cmd)
+        attachment = Path(cmd[cmd.index('--image') + 1])
+        assert attachment == Path('images/1/front.png') and str(candidate) not in cmd
+        assert (Path(kwargs['cwd']) / attachment).read_bytes() == image.read_bytes()
+        return subprocess.CompletedProcess(cmd, 0, '\n'.join(json.dumps(event) for event in events), '')
+
+    monkeypatch.setattr(subprocess, 'run', run)
+    response = invoke_isolated(DEFAULT_GPT_MODEL_ID, 'Review.', files=[image], strict_codex=True,
+                               lock_path=tmp_path / 'lock')
+    assert response_failure(response, DEFAULT_GPT_MODEL_ID) is None
+    assert response['attached_files'] == [str(image)]
+
+
 def test_only_qwen_source_dispatched(tmp_path):
     with pytest.raises(RoleViolationError):
         validate_model_roles(DEFAULT_REVIEWER_MODEL_ID, DEFAULT_REVIEWER_MODEL_ID)
@@ -79,6 +106,62 @@ def test_only_qwen_source_dispatched(tmp_path):
     adapter.execute_blender_json.return_value = {'parsed': {'ok': True}}
     assert ex.execute_producer_script('pass', rec, phase='test', rollback_checkpoint_id=None)['ok']
     assert ex.calls[-1]['record_id'] == rec.record_id
+
+
+def test_gpt_profile_authorizes_only_registered_producer_code(tmp_path):
+    model = DEFAULT_GPT_MODEL_ID
+    with pytest.raises(RoleViolationError):
+        validate_model_roles(REQUIRED_PRODUCER_MODEL_ID, model, profile=GPT_FIRST_PROFILE)
+    profile = validate_model_roles(model, model, profile=GPT_FIRST_PROFILE)
+    ledger = ProvenanceLedger(profile)
+    adapter = Mock()
+    adapter.execute_blender_json.return_value = {'parsed': {'ok': True}}
+    executor = BlenderExecutor(project_root=tmp_path, scene_name='Test', run_dir=tmp_path, mcp_env={},
+                               ledger=ledger, checkpoints=CheckpointManager(tmp_path), adapter=adapter)
+    record = ledger.register_producer_output(model_id=model, session_id='producer', work_order_id='shape',
+                                             prompt='work', response_text='```python\npass\n```', code='pass')
+    with pytest.raises(RoleViolationError):
+        executor.execute_producer_script('pass', replace(record, role='reviewer'), phase='test', rollback_checkpoint_id=None)
+    adapter.execute_blender_json.assert_not_called()
+    assert executor.execute_producer_script('pass', record, phase='test', rollback_checkpoint_id=None)['ok']
+
+
+def test_gpt_profile_blind_review_receipts_bind_original_images_and_disallow_reused_context(tmp_path):
+    ref = tmp_path / 'reference.png'
+    Image.new('RGB', (12, 12), color='teal').save(ref)
+    manifest = build_manifest_with_primary(tmp_path, ref.name)
+    model = DEFAULT_GPT_MODEL_ID
+    invoke = Mock(return_value={'returncode': 0, 'session_id': 'producer', 'model_id': model, 'text': '{}'})
+    p = Production(run=tmp_path / 'run', root=tmp_path, goal='private goal', manifest=manifest,
+                   roles=validate_model_roles(model, model, profile=GPT_FIRST_PROFILE), mode='static',
+                   invoke=invoke, budget=3, timeout=20, samples=1)
+    p.call('producer', 'a private work order', p.files, p.run / 'producer')
+    assert p.files[0].read_bytes() == ref.read_bytes()
+    prior = tmp_path / 'earlier.png'
+    render = tmp_path / 'front.png'
+    Image.new('RGB', (12, 12), color='white').save(prior)
+    Image.new('RGB', (12, 12), color='gray').save(render)
+    data = json.dumps({'stage_score_100': 80, 'passed': True, 'observations_by_view': {'front': ['grounded']}})
+    params = dict(phase='silhouette', renders=[{'view': 'front', 'path': render}], reference_copies=p.copies,
+                  goal_excerpt=p.goal, plan_excerpt='PRIVATE PRODUCER REASONING', producer_session_ids=p.sessions,
+                  prior={'score': 42, 'summary': 'PRIVATE EARLIER SCORE', 'sheet': prior}, base_mesh=True)
+
+    def review(case):
+        out = tmp_path / case
+        reviewer = IndependentReviewer(model, lambda *a, **kw: p.invoke_blind_review(out, *a, **kw), blind=True)
+        return reviewer.review(**params, out_dir=out)
+
+    assert review('producer_collision')['verdict'] == 'NOT_VERIFIED'
+    invoke.return_value.update(session_id='reviewer', text=data, attached_files=[str(render), str(p.files[0])])
+    assert review('blind')['verdict'] == 'PASS'
+    request = json.loads((tmp_path / 'blind' / 'review_request.json').read_text())
+    assert all(secret not in request['prompt'] for secret in ('private goal', 'PRIVATE', '42', 'starting mesh'))
+    assert [item['path'] for item in request['images']] == [str(render), str(p.files[0])]
+    assert review('reviewer_collision')['verdict'] == 'NOT_VERIFIED'
+    state = json.loads(p.state_path.read_text())
+    assert state['producer_sessions'] == ['producer'] and state['reviewer_sessions'] == ['reviewer']
+    with pytest.raises(RuntimeError, match='reused'):
+        p.call('producer', 'next private work order', p.files, p.run / 'producer2')
 
 
 def test_status_and_dependencies():

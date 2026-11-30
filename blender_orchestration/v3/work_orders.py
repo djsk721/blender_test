@@ -1,4 +1,4 @@
-"""Compact Qwen work orders.
+"""Compact production work orders.
 
 Rules for this module (enforced by tests): it contains no asset-specific modeling values. No
 colours, coordinates, object dimensions, character names or prop designs are written here; those
@@ -35,6 +35,8 @@ EXECUTION CONTRACT (harness rules, not design guidance):
 TOOLKIT_REFERENCE = """\
 TOOLKIT `bt` (generic geometry helpers; plain bpy/bmesh is equally allowed):
 - bt.remove_object_if_exists(name); bt.link_to_collection(obj, col_export); bt.set_smooth(obj, True)
+- bt.evaluated_world_vertices(obj, group_index=None) -> copied world-space Vector list after shape keys and modifiers.
+  Measure the visible head and companion eyes with this or bmo.inspect_anatomical_regions; raw Mesh.vertices are source coordinates.
 - bt.join_objects(objects, name, collection=col_export)  # consumes sources; use only the returned object afterward
 - bt.loft_sections(name, sections, segments=24, closed_u=True, cap_start=True, cap_end=True, smooth=True, subsurf=1, collection=col_export)
     sections: list of dicts {"center":(x,y,z), "rx":..., "ry":...} (elliptical rings bottom->top) or explicit vertex rings
@@ -73,8 +75,8 @@ SILHOUETTE_STEPS = {
 
 STEP_APIS = {
     'proportions': ('bmo.reproportion_character_assembly', 'bmo.inspect_anatomical_regions', 'bt.deform_mesh_sculpt'),
-    'body': ('bt.loft_sections', 'bt.build_articulated_arm_chain', 'bt.join_objects', 'bmo.apply_semantic_stylization', 'bmo.reproportion_character_assembly'),
-    'head': ('bt.build_stylized_head_base', 'bt.deform_mesh_sculpt', 'bt.sculpt_tapered_ribbon', 'bmo.style_face_features', 'bmo.reshape_base_body_ears'),
+    'body': ('bt.loft_sections', 'bt.build_articulated_arm_chain', 'bt.join_objects', 'bt.evaluated_world_vertices', 'bmo.apply_semantic_stylization', 'bmo.reproportion_character_assembly'),
+    'head': ('bt.build_stylized_head_base', 'bt.deform_mesh_sculpt', 'bt.evaluated_world_vertices', 'bt.sculpt_tapered_ribbon', 'bmo.style_face_features', 'bmo.reshape_base_body_ears'),
     'pose': ('bt.deform_mesh_sculpt', 'bmo.pose_arm_for_prop_hold'),
     'hair': ('bt.deform_mesh_sculpt', 'bt.taper_mesh_bands', 'bt.build_kdtree', 'bt.build_sculpted_hair_sheet', 'bt.sculpt_tapered_ribbon', 'bt.build_interwoven_braid', 'bmo.build_layered_curve_hair', 'bmo.create_fitted_hair_cap', 'bmo.create_fitted_crown_braid', 'bmo.create_draped_back_hair_sheet', 'bmo.reshape_base_body_ears'),
     'clothing': ('bt.deform_mesh_sculpt', 'bt.taper_mesh_bands', 'bt.build_kdtree', 'bt.loft_sections', 'bt.create_tube_along_curve', 'bt.sample_meter_profile', 'bt.create_beveled_panel', 'bmo.extract_garment_from_body',
