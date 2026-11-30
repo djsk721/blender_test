@@ -71,6 +71,8 @@ def main():
                         help='Measured findings for the next native GPT recovery correction')
     parser.add_argument('--stage-repair-checkpoint',
                         help='Use a different independently reviewed checkpoint for the measured correction')
+    parser.add_argument('--face-repair-mesh', action='append', default=[], metavar='NAME',
+                        help='Permit a measured face contact repair to a named SM_Hair_ mesh')
     source.add_argument('--silhouette-seed-run', type=Path,
                         help='Start a fresh review round from the best failed silhouette of a completed matching run')
     parser.add_argument('--silhouette-diagnostic-checkpoint', metavar='ID',
@@ -143,7 +145,8 @@ def main():
                                 preserve_silhouette_meshes=args.preserve_silhouette_mesh,
                                 silhouette_attachments=args.silhouette_attachments,
                                 extend_stage=args.extend_failed_stage, benchmark_spec=benchmark_spec,
-                                repair_analysis=repair_analysis, repair_checkpoint=args.stage_repair_checkpoint)
+                                repair_analysis=repair_analysis, repair_checkpoint=args.stage_repair_checkpoint,
+                                face_repair_meshes=args.face_repair_mesh)
         if args.silhouette_seed_run:
             seed = args.silhouette_seed_run.resolve()
             with (seed.with_name(seed.name + '.lock').open() if args.interrupted_silhouette_seed else nullcontext()) as seed_lock:

@@ -86,7 +86,7 @@ class Production:
                  base_mesh_manifest=None, base_mesh_name=None, silhouette_repair_region=None,
                  anchor_proportion_repair=False, silhouette_guide=None, silhouette_hypothesis=None,
                  preserve_silhouette_meshes=(), silhouette_attachments=None, extend_stage=None, benchmark_spec='',
-                 repair_analysis='', repair_checkpoint=None):
+                 repair_analysis='', repair_checkpoint=None, face_repair_meshes=()):
         self.run, self.root, self.goal, self.roles = run, root, goal, roles
         self.gpt_first = roles.profile == GPT_FIRST_PROFILE
         self.native_gpt = self.gpt_first and is_opencode_gpt_model(roles.producer)
@@ -99,10 +99,14 @@ class Production:
         self.repair_analysis = repair_analysis.strip()
         self.repair_stage = extend_stage
         self.repair_checkpoint = repair_checkpoint
+        self.face_repair_meshes = tuple(sorted(set(face_repair_meshes)))
         if self.repair_analysis and not (self.native_gpt and extend_stage):
             raise ValueError('Measured repair analysis requires a native GPT stage extension')
         if repair_checkpoint and not self.repair_analysis:
             raise ValueError('An alternate repair checkpoint requires measured stage repair analysis')
+        if self.face_repair_meshes and (extend_stage != 'face' or not self.repair_analysis or
+                                       any(not name.startswith('SM_Hair_') for name in self.face_repair_meshes)):
+            raise ValueError('Face contact repairs require measured analysis and exact SM_Hair_ mesh names')
         if not goal.strip():
             raise ValueError('Empty production goal')
         self.mode, self.invoke, self.budget = mode, invoke, budget
@@ -355,6 +359,8 @@ class Production:
                          'last_correction_sha256': sha256_file(last)}
             if analysis_sha:
                 extension['repair_analysis_sha256'] = analysis_sha
+            if self.face_repair_meshes:
+                extension['face_repair_meshes'] = list(self.face_repair_meshes)
             if technical_receipt:
                 extension['unverified_attempt'] = {'receipt': str(technical_receipt.relative_to(self.run)),
                                                     'sha256': sha256_file(technical_receipt)}
@@ -800,9 +806,13 @@ class Production:
             inventory = _format_compact_scene_inventory(measurement.get('audit', {}), measurement.get('anomalies'))
             findings = measurement.get('face', {}).get('findings', [])
             face_protected = ()
+            face_contact_meshes = self.face_repair_meshes if stage == self.repair_stage else ()
             if native and stage == 'face':
-                face_protected = tuple(mesh['name'] for mesh in measurement.get('audit', {}).get('meshes', [])
-                                       if not mesh['name'].startswith(FACE_MESH_PREFIXES))
+                names = [mesh['name'] for mesh in measurement.get('audit', {}).get('meshes', [])]
+                if missing := set(face_contact_meshes).difference(names):
+                    raise Blocked(f'Face contact mesh missing from the measured scene: {", ".join(sorted(missing))}')
+                face_protected = tuple(name for name in names if not name.startswith(FACE_MESH_PREFIXES)
+                                       and name not in face_contact_meshes)
             if decision:
                 prompt = build_correction_work_order(phase=stage, goal=self.goal, plan=plan, inventory=inventory,
                     strategy=decision.strategy.value, regions=decision.regions, defects=decision.defects,
@@ -830,7 +840,11 @@ class Production:
             else:
                 prompt = build_phase_work_order(phase=stage, goal=self.goal, plan=plan, inventory=inventory,
                     reference_lines=self.lines, automated_findings=findings)
-            if face_protected:
+            if face_contact_meshes:
+                prompt += ('\nLimit fitted hair geometry edits to the measured face contact on '
+                           + ', '.join(face_contact_meshes) + '. Keep its topology and unaffected vertices in place. '
+                           'Preserve all other fitted hair and clothing meshes.')
+            elif face_protected:
                 prompt += ('\nThe fitted hair and clothing meshes are locked for this facial pass. '
                            'Keep their current geometry. Hair and costume have separate production stages.')
             if native and stage == 'modeling_gate' and not decision:
