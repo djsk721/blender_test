@@ -1,0 +1,93 @@
+{
+  "status": "FACE_GATE_UNMET",
+  "recorded_utc": "2026-11-30T09:14:18.765791+00:00",
+  "production_run": "production-02",
+  "design_specification": "design-spec.md",
+  "production_model": "openai/gpt-6.2-sol",
+  "reviewer_model": "openai/gpt-6.2-sol",
+  "producer_reasoning_preset_in_final_attempts": "high",
+  "silhouette": {
+    "checkpoint_id": "ckpt_014",
+    "file": "production-02/checkpoints/014_silhouette_candidate_08.blend",
+    "sha256": "a6ca4efb1e1d43da83388800eae12db4475f05e16b3baf6f5bafb4e15675c792",
+    "aggregate": "production-02/candidates/silhouette/08/review.json",
+    "reports": [
+      "production-02/candidates/silhouette/08/blind_review_01/review.json",
+      "production-02/candidates/silhouette/08/blind_review_02/review.json",
+      "production-02/candidates/silhouette/08/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/silhouette/08/renders/evidence.json",
+    "scores": [
+      80.0,
+      81.0,
+      79.0
+    ],
+    "median": 80.0,
+    "verdict": "PASS",
+    "critical_defects": 0
+  },
+  "best_reviewed_face": {
+    "checkpoint_id": "ckpt_027",
+    "file": "production-02/checkpoints/027_face_candidate_14.blend",
+    "sha256": "cad22fd278725df4ef6f2b054228e97af506107bec4268f8e339e4f369c03152",
+    "aggregate": "production-02/candidates/face/14/review.json",
+    "reports": [
+      "production-02/candidates/face/14/blind_review_01/review.json",
+      "production-02/candidates/face/14/blind_review_02/review.json",
+      "production-02/candidates/face/14/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/14/renders/evidence.json",
+    "scores": [
+      68.0,
+      64.0,
+      65.0
+    ],
+    "median": 65.0,
+    "verdict": "FAIL",
+    "critical_defects": 0
+  },
+  "latest_reviewed_face": {
+    "checkpoint_id": "ckpt_037",
+    "file": "production-02/checkpoints/037_face_candidate_24.blend",
+    "sha256": "83214f03dd0171714ce0745300e40d47e1ddff66318934d6769a4d71bdc8a088",
+    "aggregate": "production-02/candidates/face/24/review.json",
+    "reports": [
+      "production-02/candidates/face/24/blind_review_01/review.json",
+      "production-02/candidates/face/24/blind_review_02/review.json",
+      "production-02/candidates/face/24/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/24/renders/evidence.json",
+    "scores": [
+      63.0,
+      64.0,
+      65.0
+    ],
+    "median": 64.0,
+    "verdict": "FAIL",
+    "critical_defects": 0
+  },
+  "face_attempts_recorded": 25,
+  "remaining_major_visual_findings": [
+    "The eyelid rims and corners do not visibly wrap the recessed globes as continuous supported skin.",
+    "The mouth, lower lip, chin and cheek transitions lack separation and rounded support across views.",
+    "Two latest reviewers also found the nasal bridge and tip profile insufficiently resolved."
+  ],
+  "stage_statuses": {
+    "plan": "PASS",
+    "silhouette": "PASS",
+    "face": "FAIL",
+    "hair": "NOT_STARTED",
+    "costume": "NOT_STARTED",
+    "modeling_gate": "NOT_STARTED",
+    "materials": "NOT_STARTED",
+    "rigging": "NOT_STARTED",
+    "animation": "NOT_STARTED",
+    "final": "NOT_STARTED"
+  },
+  "run_exit_code": 1,
+  "iteration_report": "production-02/iteration_report.json",
+  "resume_history": "production-02/resume_history",
+  "provenance": "production-02/provenance.jsonl",
+  "approved_glb": null,
+  "final_release": null
+}
