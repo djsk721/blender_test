@@ -320,6 +320,8 @@ class Production:
             if self.gpt_first and r['session_id'] in (self.sessions | self.review_sessions):
                 raise Blocked('GPT producer reused an existing production or review context')
             self.sessions.add(r['session_id'])
+            if self.gpt_first:
+                self.persist()
         return r
 
     def invoke_blind_review(self, directory, model, prompt, *, files, **kwargs):
@@ -564,10 +566,13 @@ class Production:
             else:
                 renders = ex.render(d / 'renders', stage, mode='lookdev' if stage == 'materials' else 'clay',
                     res=(480, 600), samples=self.samples, face=stage != 'silhouette',
-                    **({'comparison_bounds': self.body_review_frame(plan)} if self.gpt_first else {}))['render']['renders']
+                    **({'comparison_bounds': self.body_review_frame(plan), 'landmarks': measurement.get('anatomy')}
+                       if self.gpt_first else {}))['render']['renders']
             self.pending = {'stage': stage, 'index': index, 'checkpoint': candidate.checkpoint_id,
                             'renders': [r | {'sha256': sha256_file(Path(r['path']))} for r in renders],
                             'measurement': measurement}
+            if self.gpt_first:
+                write_json_atomic(d / 'renders' / 'evidence.json', self.pending['renders'])
             diagnostic_baseline = seeded and self.diagnostic_seed and index == 0
             if diagnostic_baseline:
                 self.pending['diagnostic_seed'] = True
@@ -682,6 +687,10 @@ class Production:
                 batches['ears'].append(defect)
             if key:
                 batches[key].append(defect)
+            if region == 'head' and any(label in category.replace('-', '_') for label in (
+                    'head_neck_proportion', 'head_body_ratio', 'head_to_body', 'crown_to_chin', 'head_height')):
+                if defect not in batches['proportions']:
+                    batches['proportions'].append(defect)
         return batches
 
     def repair_seeded_silhouette(self, ex, plan, directory, checkpoint, decision, best, images, *, latest_defects=()):

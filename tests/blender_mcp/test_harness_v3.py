@@ -164,6 +164,16 @@ def test_gpt_profile_blind_review_receipts_bind_original_images_and_disallow_reu
         p.call('producer', 'next private work order', p.files, p.run / 'producer2')
 
 
+def test_head_neck_proportion_defect_retains_anatomical_repair_scope():
+    p = Production.__new__(Production)
+    p.silhouette_repair_region = None
+    defect = {'region': 'head', 'category': 'head-neck-proportion', 'severity': 'MAJOR',
+              'observed': 'The lower jaw is long above the narrow collar.'}
+    batches = p.silhouette_defect_batches([defect])
+    assert batches['proportions'] == [defect]
+    assert batches['collar'] == [defect]
+
+
 def test_status_and_dependencies():
     ledger = StageLedger(['a', 'b', 'c'], {'b': ['a'], 'c': ['b']})
     with pytest.raises(StageLedgerError):

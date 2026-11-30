@@ -2574,8 +2574,9 @@ def _configure_render_engine(scene: Any, *, res: tuple[int, int], samples: int, 
     return effective
 
 
-def _ensure_export_meshes_renderable(scene: Any, export_collection: str = "COL_Export", studio_collection: str = "COL_Studio") -> None:
-    """Guarantee all asset meshes are in COL_Export and enabled for rendering (prevents blank renders)."""
+def _ensure_export_meshes_renderable(scene: Any, export_collection: str = "COL_Export",
+                                     studio_collection: str = "COL_Studio", *, reveal_hidden: bool = True) -> None:
+    """Organize asset meshes for rendering, optionally revealing deliberately hidden objects."""
     col = get_or_create_collection(scene, export_collection)
     col.hide_render = False
     col.hide_viewport = False
@@ -2607,8 +2608,9 @@ def _ensure_export_meshes_renderable(scene: Any, export_collection: str = "COL_E
         if obj.type == "MESH" and obj not in studio_objs and not _is_studio_object(obj):
             if obj not in export_objs:
                 col.objects.link(obj)
-            obj.hide_render = False
-            obj.hide_viewport = False
+            if reveal_hidden:
+                obj.hide_render = False
+                obj.hide_viewport = False
 
 
 def clean_loose_geometry(scene: Any, *, export_collection: str = "COL_Export") -> dict[str, Any]:
@@ -2817,7 +2819,8 @@ def render_standard_views(
     out_path = Path(out_dir)
     out_path.mkdir(parents=True, exist_ok=True)
     scene.use_nodes = False  # prevent broken compositor trees from blanking renders
-    _ensure_export_meshes_renderable(scene, export_collection=export_collection, studio_collection=studio_collection)
+    _ensure_export_meshes_renderable(scene, export_collection=export_collection, studio_collection=studio_collection,
+                                     reveal_hidden=False)
     bounds = _compute_collection_bounds(scene, export_collection, include_outliers=verify_framing)
     engine_device = _configure_render_engine(scene, res=res, samples=samples, use_gpu=use_gpu)
     frame = comparison_bounds or bounds

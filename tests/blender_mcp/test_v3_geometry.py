@@ -11,6 +11,7 @@ from zipfile import ZipFile
 
 import pytest
 from PIL import Image
+from PIL import Image
 
 from blender_orchestration.mcp_adapter import MCPAdapterError, PolicyViolationError
 from blender_orchestration.reference_manifest import build_manifest_with_primary
@@ -855,6 +856,27 @@ print('__ORCH_JSON__:' + json.dumps({'report': original, 'fit': fit, 'lift': lif
         x_check, z_check = compare_attachment_bounds([attachment], [join['lift']])
         assert x_check['passed'] and z_check['status'] == 'EXCEEDED'
         assert z_check['min_bound_delta_m'] == pytest.approx(.065)
+        ex.init_scene()
+        ex.util(ex._scene_expr() + '''
+col = bpy.data.collections['COL_Export']
+for name, size, location in [('SM_Body', 1., (0, 0, .5)), ('SM_Head', .16, (0, 0, 1.17)),
+                             ('SM_HiddenFixture', .3, (3, 0, .4))]:
+    bpy.ops.mesh.primitive_cube_add(size=size, location=location)
+    obj = bpy.context.object
+    obj.name = name
+    bt.link_to_collection(obj, col)
+    obj.hide_render = name == 'SM_HiddenFixture'
+print('__ORCH_JSON__:' + json.dumps({'ok': True}))
+''', label='matched_camera_fixture')
+        frame = {'min': [-.5, -.5, 0], 'max': [.5, .5, 1.4], 'center': [0, 0, .7], 'size': [1., 1., 1.4]}
+        render = ex.render(tmp_path / 'camera', 'fixture', mode='clay', res=(160, 200), samples=1,
+                           body_views=('front',), comparison_bounds=frame)['render']
+        assert render['bounds']['max'][0] == pytest.approx(.5)
+        assert render['renders'][0]['camera']['type'] == 'ORTHO' and render['renders'][0]['framing']['valid']
+        face = next(item for item in render['renders'] if item['view'] == 'face_front')
+        with Image.open(face['path']) as image:
+            x0, _, x1, _ = image.getchannel('A').point(lambda alpha: 255 if alpha >= 128 else 0).getbbox()
+            assert x1 - x0 >= image.width * .4
     finally:
         ex.close()
         BlenderSessionResetter(project_root=ROOT, runtime_dir=runtime, blender_port=port).reset_for_next_model(

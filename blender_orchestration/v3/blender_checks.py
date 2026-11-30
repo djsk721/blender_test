@@ -412,7 +412,7 @@ def face_focus_boxes(scene: Any) -> dict[str, dict[str, Any]]:
 
 def face_report(scene: Any) -> dict[str, Any]:
     """Automated facial-placement findings: reversed face, embedded/protruding/floating parts."""
-    meshes = _export_meshes(scene)
+    meshes = [obj for obj in _export_meshes(scene) if not obj.hide_render]
     heads = [o for o in meshes if o.name.lower().startswith("sm_head")]
     findings: list[dict[str, Any]] = []
     if heads:
@@ -539,7 +539,7 @@ def motion_review(scene: Any, directory: str, *, animation: bool, samples: int) 
     rig = rigs[0]
     deform = {b.name for b in rig.data.bones if b.use_deform}
     for obj in _export_meshes(scene):
-        if obj.parent == rig and obj.parent_type == 'BONE':
+        if obj.hide_render or obj.parent == rig and obj.parent_type == 'BONE':
             continue
         groups = {g.index for g in obj.vertex_groups if g.name in deform}
         if (not any(m.type == 'ARMATURE' and m.object == rig for m in obj.modifiers)
