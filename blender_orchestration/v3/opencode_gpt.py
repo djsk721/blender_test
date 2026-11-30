@@ -87,11 +87,16 @@ def native_skill_calls(tool_uses: list[dict]) -> list[str]:
 
 def invoke_opencode_gpt(model_id: str, prompt: str, *, files: list[Path] | None = None, timeout_sec: int = 600,
                         title: str = 'Blender production', skill_root: Path | None = None,
-                        skill_ids: tuple[str, ...] = ()) -> dict:
+                        skill_ids: tuple[str, ...] = (), producer_variant: str | None = None) -> dict:
     if not is_opencode_gpt_model(model_id):
         raise ValueError('An explicit OpenCode GPT model is required')
     if skill_ids and skill_root is None:
         raise ValueError('Producer skill root is missing')
+    effective_model = model_id
+    if skill_ids and producer_variant:
+        if '#' in model_id or not re.fullmatch(r'[A-Za-z0-9._-]+', producer_variant):
+            raise ValueError('Invalid OpenCode producer variant')
+        effective_model = f'{model_id}#{producer_variant}'
     started = time.monotonic()
     attached = [Path(path).resolve(strict=True) for path in files or []]
     with tempfile.TemporaryDirectory(prefix='blender_opencode_gpt_') as directory:
@@ -103,7 +108,7 @@ def invoke_opencode_gpt(model_id: str, prompt: str, *, files: list[Path] | None 
                       'The skills and their reference files are the only tools needed in this session. '
                       'The Blender MCP harness executes the resulting producer script.\n\n' + prompt)
         env = _session_environment(workspace, model_id, skill_ids)
-        cmd = ['opencode', 'run', '--standalone', '--archived', '--format', 'json', '-m', model_id, '--title', title]
+        cmd = ['opencode', 'run', '--standalone', '--archived', '--format', 'json', '-m', effective_model, '--title', title]
         for index, path in enumerate(attached, start=1):
             staged = workspace / 'images' / f'{index:02d}' / path.name
             staged.parent.mkdir(parents=True)
@@ -130,6 +135,7 @@ def invoke_opencode_gpt(model_id: str, prompt: str, *, files: list[Path] | None 
         'returncode': returncode, 'duration_sec': round(time.monotonic() - started, 3),
         'quota_blocked': detect_quota_error(errors), 'stderr': stderr[-1000:], 'timed_out': returncode == 124,
         'attached_files': [str(path) for path in attached], 'model_id': model_id,
+        'effective_model_id': effective_model,
         'effective_prompt_sha256': sha256_text(prompt),
         'native_skills_required': list(skill_ids), 'native_skills_loaded': loaded,
     }

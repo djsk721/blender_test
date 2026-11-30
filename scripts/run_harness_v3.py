@@ -42,6 +42,7 @@ def main():
     parser.add_argument('--animation-mode', choices=['static', 'rigged', 'animated'], default='animated')
     parser.add_argument('--production-profile', choices=[QWEN_PROFILE, GPT_FIRST_PROFILE], default=QWEN_PROFILE)
     parser.add_argument('--producer-model-id')
+    parser.add_argument('--producer-variant', choices=['high'], help='Use the native OpenCode high-reasoning producer preset')
     parser.add_argument('--reviewer-model-id', help='Explicit independent vision reviewer for the selected profile')
     parser.add_argument('--blender-port', type=int, required=True)
     parser.add_argument('--max-stage-corrections', type=int, choices=range(7), default=3)
@@ -103,6 +104,8 @@ def main():
                                          os.environ.get('BLENDER_V3_REVIEWER_MODEL_ID', DEFAULT_REVIEWER_MODEL_ID))
     if native != bool(args.design_spec):
         parser.error('--design-spec requires gpt-first and an explicit registered OpenCode GPT producer model')
+    if args.producer_variant and (not native or '#' in producer):
+        parser.error('--producer-variant requires a native OpenCode model with no preset in its ID')
     if native and args.silhouette_seed_run:
         parser.error('Original character production starts from a fresh scene or a verified checkpoint in the same run')
     if args.stage_repair_analysis and not (native and args.extend_failed_stage):
@@ -126,7 +129,8 @@ def main():
         sw_viewport = 'true' if render_device == 'CPU' else 'false'
         os.environ.update(BLENDER_RENDER_DEVICE=render_device, BLENDER_CPU_SOFTWARE_VIEWPORT=sw_viewport)
         os.environ['BLENDER_MCP_MANAGE_EXTERNAL'] = 'false'
-        invoke = invoke_opencode_gpt if native else partial(invoke_isolated, strict_codex=gpt_first)
+        invoke = (partial(invoke_opencode_gpt, producer_variant=args.producer_variant) if native
+                  else partial(invoke_isolated, strict_codex=gpt_first))
         production = Production(run=run, root=ROOT, goal=args.prompt, manifest=manifest, roles=roles,
                                 mode=args.animation_mode, invoke=invoke,
                                 budget=args.max_stage_corrections,

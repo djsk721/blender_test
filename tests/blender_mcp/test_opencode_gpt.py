@@ -38,7 +38,7 @@ def test_native_skill_dispatch_and_reviewer_permissions(monkeypatch, tmp_path):
     def run(command, *, cwd, env, **kwargs):
         config = json.loads((Path(env['XDG_CONFIG_HOME']) / 'opencode' / 'opencode.json').read_text())
         assert Path(env['PWD']) == cwd
-        assert command[command.index('-m') + 1] == MODEL
+        assert command[command.index('-m') + 1] == (MODEL if sessions else f'{MODEL}#high')
         assert set(config['providers']) == {'openai'}
         assert config['mcp']['servers'] == {} and 'instructions' not in config
         assert config['permissions'][0] == {'action': '*', 'resource': '*', 'effect': 'deny'}
@@ -64,11 +64,13 @@ def test_native_skill_dispatch_and_reviewer_permissions(monkeypatch, tmp_path):
 
     monkeypatch.setattr('blender_orchestration.v3.opencode_gpt.subprocess.run', run)
     producer = invoke_opencode_gpt(MODEL, 'design prompt', files=[image], skill_root=ROOT / '.opencode' / 'skills',
-                                  skill_ids=('blender-director',))
-    reviewer = invoke_opencode_gpt(MODEL, 'independent result', files=[image])
+                                  skill_ids=('blender-director',), producer_variant='high')
+    reviewer = invoke_opencode_gpt(MODEL, 'independent result', files=[image], producer_variant='high')
     assert len(REQUIRED_SKILLS) == 18
     assert producer['native_skills_loaded'] == ['blender-director'] and not producer['errors']
     assert reviewer['native_skills_loaded'] == [] and reviewer['attached_files'] == [str(image)]
+    assert producer['model_id'] == reviewer['model_id'] == MODEL
+    assert producer['effective_model_id'] == f'{MODEL}#high' and reviewer['effective_model_id'] == MODEL
     assert producer['session_id'] != reviewer['session_id'] and sessions[0] != sessions[1]
 
 
