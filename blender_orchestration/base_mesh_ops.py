@@ -302,14 +302,19 @@ def verify_and_read_face_guide(scene: Any, source: dict[str, Any]) -> dict[str, 
             points = [obj.matrix_world @ Vector(point) for point in obj.bound_box]
             return tuple(Vector(tuple(extreme(v[i] for v in points) for i in range(3))) for extreme in (min, max))
 
-        eye_bounds = {'L': world_bounds(left), 'R': world_bounds(right)}
+        def detached_mesh(obj):
+            return {'vertices': [obj.matrix_world @ vert.co for vert in obj.data.vertices],
+                    'faces': [tuple(face.vertices) for face in obj.data.polygons]}
+
+        eyes = {'L': left, 'R': right}
+        eye_bounds = {side: world_bounds(obj) for side, obj in eyes.items()}
         uv = head.data.uv_layers.active.data
         return {
-            'vertices': [head.matrix_world @ vert.co for vert in head.data.vertices],
-            'faces': [tuple(face.vertices) for face in head.data.polygons],
+            **detached_mesh(head),
             'face_uvs': [tuple(tuple(uv[i].uv) for i in face.loop_indices) for face in head.data.polygons],
             'eye_centers': {side: (lo + hi) * 0.5 for side, (lo, hi) in eye_bounds.items()},
             'eye_bounds': eye_bounds,
+            'eye_surfaces': {side: detached_mesh(obj) for side, obj in eyes.items()},
             'evidence': {'source': source, 'source_object_ids': names, 'structure': structure,
                          'uv_layer': head.data.uv_layers.active.name, 'blender_version': bpy.app.version_string},
         }
