@@ -35,13 +35,17 @@ def test_native_skill_dispatch_and_reviewer_permissions(monkeypatch, tmp_path):
 
     def run(command, *, cwd, env, **kwargs):
         config = json.loads((Path(env['XDG_CONFIG_HOME']) / 'opencode' / 'opencode.json').read_text())
+        assert Path(env['PWD']) == cwd
         assert command[command.index('-m') + 1] == MODEL
         assert set(config['providers']) == {'openai'}
         assert config['mcp']['servers'] == {} and 'instructions' not in config
         assert config['permissions'][0] == {'action': '*', 'resource': '*', 'effect': 'deny'}
         assert config['agents']['title']['model'] == MODEL
         assert str(image.parent) not in ' '.join(command)
-        assert (Path(cwd) / command[command.index('--file') + 1]).read_bytes() == image.read_bytes()
+        attachment = Path(command[command.index('--file') + 1])
+        assert attachment.is_absolute() and attachment.is_relative_to(cwd)
+        assert attachment.read_bytes() == image.read_bytes()
+        assert command[-1].endswith('Attachment filenames in image order: ["front.png"]')
         sessions.append(cwd)
         events = [{'sessionID': f'session-{len(sessions)}', 'type': 'text', 'part': {'text': 'response'}}]
         if len(sessions) == 1:

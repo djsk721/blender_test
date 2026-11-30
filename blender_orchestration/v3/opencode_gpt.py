@@ -40,6 +40,8 @@ def _session_environment(workspace: Path, model_id: str, skills: tuple[str, ...]
     provider_config = source_config.get('providers', {}).get(provider)
     for key in ('OPENCODE_CONFIG', 'OPENCODE_CONFIG_CONTENT', 'OPENCODE_CONFIG_DIR', 'OPENCODE_PERMISSION'):
         env.pop(key, None)
+    # OpenCode resolves its session location from PWD before consulting the process cwd.
+    env['PWD'] = str(workspace)
     env['XDG_CONFIG_HOME'] = str(workspace / 'settings')
     env['OPENCODE_DISABLE_CLAUDE_CODE'] = '1'
     config_dir = Path(env['XDG_CONFIG_HOME']) / 'opencode'
@@ -106,7 +108,10 @@ def invoke_opencode_gpt(model_id: str, prompt: str, *, files: list[Path] | None 
             staged = workspace / 'images' / f'{index:02d}' / path.name
             staged.parent.mkdir(parents=True)
             shutil.copyfile(path, staged)
-            cmd.extend(['--file', str(staged.relative_to(workspace))])
+            cmd.extend(['--file', str(staged)])
+        if attached:
+            filenames = json.dumps([path.name for path in attached], ensure_ascii=False)
+            prompt += '\n\nAttachment filenames in image order: ' + filenames
         try:
             result = subprocess.run([*cmd, prompt], cwd=workspace, env=env, text=True, capture_output=True,
                                     timeout=timeout_sec, check=False)
