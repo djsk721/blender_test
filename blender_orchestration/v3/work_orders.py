@@ -39,7 +39,7 @@ EXECUTION CONTRACT (harness rules, not design guidance):
 
 TOOLKIT_REFERENCE = """\
 TOOLKIT `bt` (generic geometry helpers; plain bpy/bmesh is equally allowed):
-- bt.remove_object_if_exists(name); bt.link_to_collection(obj, col_export); bt.set_smooth(obj, True)
+- bt.remove_object_if_exists(name=name); bt.link_to_collection(obj=obj, col=col_export); bt.set_smooth(obj, True)
 - bt.evaluated_world_vertices(obj, group_index=None) -> copied world-space Vector list after shape keys and modifiers.
   Measure the visible head and companion eyes with this or bmo.inspect_anatomical_regions; raw Mesh.vertices are source coordinates.
 - bt.bake_static_decimation(obj, modifier_name) -> source triangle counts before/after. Applies the sole enabled
