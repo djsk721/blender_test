@@ -1,0 +1,5801 @@
+{
+  "status": "FACE_GATE_FAIL",
+  "recorded_utc": "2026-11-30T20:26:04.629938+00:00",
+  "recovered_preflight": "PASS",
+  "production_workflow": "Native OpenCode GPT-6.2 Sol and Blender MCP",
+  "stages": {
+    "plan": "PASS",
+    "silhouette": "PASS",
+    "face": "FAIL",
+    "hair": "NOT_STARTED",
+    "costume": "NOT_STARTED",
+    "modeling_gate": "NOT_STARTED",
+    "materials": "NOT_STARTED",
+    "rigging": "NOT_STARTED",
+    "animation": "NOT_STARTED",
+    "final": "NOT_STARTED"
+  },
+  "latest_reviewed_face": {
+    "checkpoint_id": "ckpt_103",
+    "file": "production-02/checkpoints/103_face_candidate_91.blend",
+    "sha256": "980ffd1fd9b5d22962c07d60532c4226c2d49b540184778767dafc1eb6d2174b",
+    "candidate": 91,
+    "scores": [
+      72.0,
+      66.0,
+      70.0
+    ],
+    "score": 70.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/91/review.json",
+    "review_reports": [
+      "production-02/candidates/face/91/blind_review_01/review.json",
+      "production-02/candidates/face/91/blind_review_02/review.json",
+      "production-02/candidates/face/91/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/91/renders/evidence.json"
+  },
+  "retained_reviewed_face": {
+    "checkpoint_id": "ckpt_103",
+    "file": "production-02/checkpoints/103_face_candidate_91.blend",
+    "sha256": "980ffd1fd9b5d22962c07d60532c4226c2d49b540184778767dafc1eb6d2174b",
+    "candidate": 91,
+    "scores": [
+      72.0,
+      66.0,
+      70.0
+    ],
+    "score": 70.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/91/review.json",
+    "review_reports": [
+      "production-02/candidates/face/91/blind_review_01/review.json",
+      "production-02/candidates/face/91/blind_review_02/review.json",
+      "production-02/candidates/face/91/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/91/renders/evidence.json"
+  },
+  "repair": {
+    "active_stage": {
+      "name": "face",
+      "status": "FAIL"
+    },
+    "candidate": 91,
+    "checkpoint_id": "ckpt_103",
+    "working_checkpoint": "ckpt_102",
+    "retained_checkpoint": "ckpt_103",
+    "status": "FAIL",
+    "exit_code": 1,
+    "work_order": "face-native-seated-rim-true-contact.md",
+    "log": "production-02-resume-98.log",
+    "resume_archive": "production-02/resume_history/96/stage_extension.json",
+    "verified_protected_mesh_count": 42,
+    "scoped_meshes_changed": [
+      "SM_BaseBody"
+    ],
+    "producer_attempts": 1,
+    "rendered_views_with_pixel_differences": [
+      "face_front.png",
+      "face_three_quarter.png",
+      "face_side.png",
+      "face_face_front.png",
+      "face_face_three_quarter.png",
+      "face_face_side.png",
+      "face_material_face_front.png",
+      "face_material_face_three_quarter.png"
+    ],
+    "retained_checkpoint_native_baseline": "face-native-seated-orbit-contact-and-overlap-study.json",
+    "saved_native_validation": "face-native-seated-rim-fit-body-validation.json",
+    "contact_after_fitted_rim": "face-native-seated-rim-contact-after-fit.json",
+    "seed_body_validation": "face-native-seated-globes-jaw-and-lid-validation.json",
+    "native_opencode_producer": {
+      "session_id": "ses_dd1e21f60ffegG6ZliTz7RN8WY",
+      "model_id": "openai/gpt-6.2-sol#high",
+      "verified_loaded_skills": [
+        "character-artist",
+        "sculpting"
+      ],
+      "supporting_skill_documents_read": [
+        "character-artist/references/body-proportions.md",
+        "character-artist/references/facial-topology.md",
+        "references/asset-pipeline.md",
+        "sculpting/references/brush-guide.md"
+      ],
+      "asset_sha256": "8bd67823a9c8c4a81f382aea54624e2bce11b35e8f9af168e53906fc6b5def5c",
+      "mcp_evidence": "production-02/candidates/face/91/producer_1/mcp.json"
+    }
+  },
+  "surface_validation": {
+    "source_fields_preserved": {
+      "topology_and_material_indices": true,
+      "evaluated_topology": true,
+      "native_coordinates": true,
+      "uvs": true,
+      "matrix_world": true,
+      "surface_materials": true
+    },
+    "all_source_keys_preserved": 20,
+    "eye_meshes_preserved": true,
+    "actual_adjacent_skin_to_globe_clearance": {
+      "front/L": {
+        "inner/side": {
+          "source": {
+            "count": 42,
+            "signed_distance_summary_mm": [
+              0.294595,
+              0.33532,
+              1.011952,
+              1.506006,
+              1.668164
+            ],
+            "camera_step_summary_mm": [
+              -1.90562,
+              -1.783609,
+              -1.22273,
+              -0.353456,
+              -0.288367
+            ],
+            "normal_dot_summary": [
+              -0.349364,
+              -0.305244,
+              -0.099277,
+              0.147045,
+              0.484649
+            ],
+            "outer_skin_over_0_45_mm": 26,
+            "outer_skin_over_0_90_mm": 23,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                614,
+                17
+              ],
+              [
+                970,
+                11
+              ],
+              [
+                725,
+                7
+              ],
+              [
+                1032,
+                6
+              ],
+              [
+                933,
+                1
+              ]
+            ]
+          },
+          "trial": {
+            "count": 41,
+            "signed_distance_summary_mm": [
+              0.293623,
+              0.334531,
+              0.924193,
+              1.235768,
+              1.559035
+            ],
+            "camera_step_summary_mm": [
+              -1.806319,
+              -1.415014,
+              -1.058102,
+              -0.336826,
+              -0.287354
+            ],
+            "normal_dot_summary": [
+              -0.335527,
+              -0.291112,
+              -0.099473,
+              0.151625,
+              0.493958
+            ],
+            "outer_skin_over_0_45_mm": 25,
+            "outer_skin_over_0_90_mm": 22,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                614,
+                17
+              ],
+              [
+                970,
+                11
+              ],
+              [
+                1032,
+                6
+              ],
+              [
+                725,
+                6
+              ],
+              [
+                933,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.087759
+        },
+        "mid/top": {
+          "source": {
+            "count": 136,
+            "signed_distance_summary_mm": [
+              1.19445,
+              1.746879,
+              2.103732,
+              2.32563,
+              2.693073
+            ],
+            "camera_step_summary_mm": [
+              -2.873719,
+              -2.60216,
+              -2.276957,
+              -1.994491,
+              -1.379013
+            ],
+            "normal_dot_summary": [
+              -0.365415,
+              -0.273038,
+              -0.04908,
+              -0.01311,
+              0.033253
+            ],
+            "outer_skin_over_0_45_mm": 136,
+            "outer_skin_over_0_90_mm": 136,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                973,
+                41
+              ],
+              [
+                928,
+                37
+              ],
+              [
+                1004,
+                23
+              ],
+              [
+                725,
+                17
+              ],
+              [
+                919,
+                16
+              ],
+              [
+                910,
+                2
+              ]
+            ]
+          },
+          "trial": {
+            "count": 136,
+            "signed_distance_summary_mm": [
+              0.760583,
+              1.020113,
+              1.262276,
+              1.642352,
+              1.891949
+            ],
+            "camera_step_summary_mm": [
+              -2.216399,
+              -1.902401,
+              -1.407504,
+              -1.115799,
+              -0.866115
+            ],
+            "normal_dot_summary": [
+              -0.413612,
+              -0.211123,
+              -0.047156,
+              -0.012447,
+              0.011958
+            ],
+            "outer_skin_over_0_45_mm": 136,
+            "outer_skin_over_0_90_mm": 132,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                973,
+                40
+              ],
+              [
+                928,
+                38
+              ],
+              [
+                1004,
+                27
+              ],
+              [
+                725,
+                16
+              ],
+              [
+                919,
+                12
+              ],
+              [
+                910,
+                3
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.841456
+        },
+        "mid/bottom": {
+          "source": {
+            "count": 136,
+            "signed_distance_summary_mm": [
+              1.322852,
+              1.539012,
+              1.861957,
+              2.103856,
+              2.313107
+            ],
+            "camera_step_summary_mm": [
+              -2.724409,
+              -2.40171,
+              -2.085865,
+              -1.615167,
+              -1.420915
+            ],
+            "normal_dot_summary": [
+              -0.376118,
+              -0.214023,
+              -0.017094,
+              0.220501,
+              0.450587
+            ],
+            "outer_skin_over_0_45_mm": 136,
+            "outer_skin_over_0_90_mm": 136,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                1034,
+                33
+              ],
+              [
+                5386,
+                32
+              ],
+              [
+                1097,
+                31
+              ],
+              [
+                726,
+                30
+              ],
+              [
+                5674,
+                5
+              ],
+              [
+                1032,
+                3
+              ],
+              [
+                911,
+                2
+              ]
+            ]
+          },
+          "trial": {
+            "count": 136,
+            "signed_distance_summary_mm": [
+              0.72999,
+              0.894171,
+              1.202346,
+              1.474178,
+              1.586463
+            ],
+            "camera_step_summary_mm": [
+              -1.905501,
+              -1.672685,
+              -1.319706,
+              -0.942409,
+              -0.752032
+            ],
+            "normal_dot_summary": [
+              -0.325551,
+              -0.169241,
+              -0.011725,
+              0.199056,
+              0.493958
+            ],
+            "outer_skin_over_0_45_mm": 136,
+            "outer_skin_over_0_90_mm": 121,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                1034,
+                32
+              ],
+              [
+                5386,
+                32
+              ],
+              [
+                726,
+                31
+              ],
+              [
+                1097,
+                30
+              ],
+              [
+                5674,
+                6
+              ],
+              [
+                1032,
+                4
+              ],
+              [
+                911,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.659611
+        },
+        "outer/top": {
+          "source": {
+            "count": 51,
+            "signed_distance_summary_mm": [
+              0.01244,
+              0.233031,
+              1.901392,
+              2.067404,
+              2.234192
+            ],
+            "camera_step_summary_mm": [
+              -2.964914,
+              -2.872646,
+              -2.687633,
+              -0.405014,
+              -0.030935
+            ],
+            "normal_dot_summary": [
+              -0.498125,
+              -0.385909,
+              -0.028965,
+              0.035969,
+              0.035969
+            ],
+            "outer_skin_over_0_45_mm": 45,
+            "outer_skin_over_0_90_mm": 45,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                972,
+                30
+              ],
+              [
+                1038,
+                13
+              ],
+              [
+                5393,
+                5
+              ],
+              [
+                928,
+                2
+              ],
+              [
+                729,
+                1
+              ]
+            ]
+          },
+          "trial": {
+            "count": 51,
+            "signed_distance_summary_mm": [
+              0.023206,
+              0.969969,
+              1.186827,
+              1.344005,
+              1.409336
+            ],
+            "camera_step_summary_mm": [
+              -2.016425,
+              -1.925051,
+              -1.737952,
+              -1.536787,
+              -0.061691
+            ],
+            "normal_dot_summary": [
+              -0.5299,
+              -0.071806,
+              -0.037556,
+              0.039711,
+              0.039711
+            ],
+            "outer_skin_over_0_45_mm": 46,
+            "outer_skin_over_0_90_mm": 46,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                972,
+                29
+              ],
+              [
+                1038,
+                17
+              ],
+              [
+                5393,
+                4
+              ],
+              [
+                729,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.714565
+        },
+        "outer/bottom": {
+          "source": {
+            "count": 51,
+            "signed_distance_summary_mm": [
+              -0.000459,
+              0.055376,
+              0.938961,
+              1.795194,
+              2.0965
+            ],
+            "camera_step_summary_mm": [
+              -2.497852,
+              -2.130151,
+              -1.404405,
+              -0.108719,
+              0.023365
+            ],
+            "normal_dot_summary": [
+              -0.319759,
+              -0.21592,
+              0.030913,
+              0.133326,
+              0.133326
+            ],
+            "outer_skin_over_0_45_mm": 36,
+            "outer_skin_over_0_90_mm": 27,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                5674,
+                18
+              ],
+              [
+                5387,
+                14
+              ],
+              [
+                686,
+                9
+              ],
+              [
+                5460,
+                7
+              ],
+              [
+                672,
+                3
+              ]
+            ]
+          },
+          "trial": {
+            "count": 51,
+            "signed_distance_summary_mm": [
+              -0.001993,
+              0.065726,
+              0.5993,
+              1.28131,
+              1.57406
+            ],
+            "camera_step_summary_mm": [
+              -1.871824,
+              -1.483858,
+              -0.843287,
+              -0.133157,
+              0.027478
+            ],
+            "normal_dot_summary": [
+              -0.285213,
+              -0.20447,
+              0.050283,
+              0.152296,
+              0.152296
+            ],
+            "outer_skin_over_0_45_mm": 29,
+            "outer_skin_over_0_90_mm": 15,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                5674,
+                17
+              ],
+              [
+                5387,
+                14
+              ],
+              [
+                686,
+                10
+              ],
+              [
+                5460,
+                7
+              ],
+              [
+                672,
+                3
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.339661
+        }
+      },
+      "front/R": {
+        "inner/side": {
+          "source": {
+            "count": 43,
+            "signed_distance_summary_mm": [
+              0.123177,
+              0.183145,
+              0.876637,
+              1.318719,
+              1.661298
+            ],
+            "camera_step_summary_mm": [
+              -1.996696,
+              -1.615644,
+              -1.015604,
+              -0.15521,
+              -0.056267
+            ],
+            "normal_dot_summary": [
+              -0.730069,
+              -0.256579,
+              -0.092947,
+              -0.034006,
+              0.342982
+            ],
+            "outer_skin_over_0_45_mm": 26,
+            "outer_skin_over_0_90_mm": 20,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6167,
+                16
+              ],
+              [
+                6529,
+                13
+              ],
+              [
+                6278,
+                7
+              ],
+              [
+                6591,
+                5
+              ],
+              [
+                6492,
+                1
+              ],
+              [
+                6163,
+                1
+              ]
+            ]
+          },
+          "trial": {
+            "count": 41,
+            "signed_distance_summary_mm": [
+              0.122966,
+              0.179682,
+              0.731148,
+              1.229193,
+              1.541235
+            ],
+            "camera_step_summary_mm": [
+              -1.783669,
+              -1.384616,
+              -0.898421,
+              -0.138104,
+              -0.055969
+            ],
+            "normal_dot_summary": [
+              -0.892156,
+              -0.216003,
+              -0.092328,
+              -0.033167,
+              0.342146
+            ],
+            "outer_skin_over_0_45_mm": 24,
+            "outer_skin_over_0_90_mm": 15,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6167,
+                16
+              ],
+              [
+                6529,
+                13
+              ],
+              [
+                6278,
+                6
+              ],
+              [
+                6591,
+                4
+              ],
+              [
+                6492,
+                1
+              ],
+              [
+                6163,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.145489
+        },
+        "mid/top": {
+          "source": {
+            "count": 136,
+            "signed_distance_summary_mm": [
+              1.163403,
+              1.420135,
+              2.085533,
+              2.316457,
+              2.638567
+            ],
+            "camera_step_summary_mm": [
+              -2.874136,
+              -2.581358,
+              -2.248168,
+              -1.648903,
+              -1.365066
+            ],
+            "normal_dot_summary": [
+              -0.34538,
+              -0.297493,
+              -0.040985,
+              -0.005365,
+              0.048379
+            ],
+            "outer_skin_over_0_45_mm": 136,
+            "outer_skin_over_0_90_mm": 136,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6532,
+                42
+              ],
+              [
+                6487,
+                37
+              ],
+              [
+                6478,
+                20
+              ],
+              [
+                6278,
+                19
+              ],
+              [
+                6563,
+                18
+              ]
+            ]
+          },
+          "trial": {
+            "count": 136,
+            "signed_distance_summary_mm": [
+              0.787911,
+              1.036822,
+              1.206051,
+              1.567393,
+              1.976326
+            ],
+            "camera_step_summary_mm": [
+              -2.305448,
+              -1.769006,
+              -1.363039,
+              -1.10662,
+              -0.900984
+            ],
+            "normal_dot_summary": [
+              -0.381868,
+              -0.334122,
+              -0.04121,
+              -0.004981,
+              0.014589
+            ],
+            "outer_skin_over_0_45_mm": 136,
+            "outer_skin_over_0_90_mm": 134,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6532,
+                41
+              ],
+              [
+                6487,
+                37
+              ],
+              [
+                6563,
+                20
+              ],
+              [
+                6478,
+                17
+              ],
+              [
+                6278,
+                17
+              ],
+              [
+                6469,
+                3
+              ],
+              [
+                6531,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.879482
+        },
+        "mid/bottom": {
+          "source": {
+            "count": 136,
+            "signed_distance_summary_mm": [
+              1.328283,
+              1.455281,
+              1.85668,
+              2.117845,
+              2.328268
+            ],
+            "camera_step_summary_mm": [
+              -2.697647,
+              -2.414882,
+              -2.060592,
+              -1.518071,
+              -1.437545
+            ],
+            "normal_dot_summary": [
+              -0.333897,
+              -0.172928,
+              -0.009441,
+              0.216695,
+              0.412306
+            ],
+            "outer_skin_over_0_45_mm": 136,
+            "outer_skin_over_0_90_mm": 136,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6593,
+                34
+              ],
+              [
+                6725,
+                32
+              ],
+              [
+                6656,
+                31
+              ],
+              [
+                6279,
+                31
+              ],
+              [
+                6946,
+                5
+              ],
+              [
+                6591,
+                2
+              ],
+              [
+                6470,
+                1
+              ]
+            ]
+          },
+          "trial": {
+            "count": 136,
+            "signed_distance_summary_mm": [
+              0.791871,
+              0.935249,
+              1.207266,
+              1.493179,
+              1.660556
+            ],
+            "camera_step_summary_mm": [
+              -1.995325,
+              -1.710594,
+              -1.342952,
+              -0.969172,
+              -0.842154
+            ],
+            "normal_dot_summary": [
+              -0.329862,
+              -0.199548,
+              -0.023605,
+              0.198906,
+              0.396157
+            ],
+            "outer_skin_over_0_45_mm": 136,
+            "outer_skin_over_0_90_mm": 129,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6725,
+                32
+              ],
+              [
+                6593,
+                32
+              ],
+              [
+                6279,
+                31
+              ],
+              [
+                6656,
+                30
+              ],
+              [
+                6946,
+                7
+              ],
+              [
+                6591,
+                3
+              ],
+              [
+                6470,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.649414
+        },
+        "outer/top": {
+          "source": {
+            "count": 51,
+            "signed_distance_summary_mm": [
+              -0.004809,
+              0.172891,
+              1.970825,
+              2.167264,
+              2.2879
+            ],
+            "camera_step_summary_mm": [
+              -3.525317,
+              -3.025711,
+              -2.780855,
+              -0.292659,
+              0.016332
+            ],
+            "normal_dot_summary": [
+              -0.463126,
+              -0.339417,
+              -0.006228,
+              0.04562,
+              0.04562
+            ],
+            "outer_skin_over_0_45_mm": 44,
+            "outer_skin_over_0_90_mm": 44,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6531,
+                29
+              ],
+              [
+                6597,
+                13
+              ],
+              [
+                6731,
+                5
+              ],
+              [
+                6282,
+                2
+              ],
+              [
+                6487,
+                2
+              ]
+            ]
+          },
+          "trial": {
+            "count": 51,
+            "signed_distance_summary_mm": [
+              0.000106,
+              0.960147,
+              1.248894,
+              1.384005,
+              1.470104
+            ],
+            "camera_step_summary_mm": [
+              -2.355814,
+              -2.057314,
+              -1.73974,
+              -1.492262,
+              0.007749
+            ],
+            "normal_dot_summary": [
+              -0.419301,
+              -0.13095,
+              -0.05485,
+              0.048929,
+              0.048929
+            ],
+            "outer_skin_over_0_45_mm": 46,
+            "outer_skin_over_0_90_mm": 46,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6531,
+                28
+              ],
+              [
+                6597,
+                18
+              ],
+              [
+                6731,
+                4
+              ],
+              [
+                6282,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.721931
+        },
+        "outer/bottom": {
+          "source": {
+            "count": 51,
+            "signed_distance_summary_mm": [
+              0.005582,
+              0.049146,
+              0.791119,
+              1.74016,
+              2.036479
+            ],
+            "camera_step_summary_mm": [
+              -2.427101,
+              -2.104342,
+              -1.340032,
+              -0.101626,
+              0.004709
+            ],
+            "normal_dot_summary": [
+              -0.29956,
+              -0.185819,
+              0.004316,
+              0.117603,
+              0.117603
+            ],
+            "outer_skin_over_0_45_mm": 34,
+            "outer_skin_over_0_90_mm": 23,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6946,
+                17
+              ],
+              [
+                6726,
+                14
+              ],
+              [
+                6239,
+                10
+              ],
+              [
+                6798,
+                6
+              ],
+              [
+                6225,
+                4
+              ]
+            ]
+          },
+          "trial": {
+            "count": 51,
+            "signed_distance_summary_mm": [
+              0.002416,
+              0.054446,
+              0.60777,
+              1.225464,
+              1.517808
+            ],
+            "camera_step_summary_mm": [
+              -1.805127,
+              -1.457334,
+              -0.834405,
+              -0.09954,
+              0.012517
+            ],
+            "normal_dot_summary": [
+              -0.265583,
+              -0.232896,
+              -0.048388,
+              0.135429,
+              0.135429
+            ],
+            "outer_skin_over_0_45_mm": 33,
+            "outer_skin_over_0_90_mm": 14,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6946,
+                16
+              ],
+              [
+                6726,
+                14
+              ],
+              [
+                6239,
+                11
+              ],
+              [
+                6798,
+                6
+              ],
+              [
+                6225,
+                4
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.183349
+        }
+      },
+      "left_quarter/L": {
+        "inner/side": {
+          "source": {
+            "count": 53,
+            "signed_distance_summary_mm": [
+              0.000536,
+              0.009071,
+              0.059035,
+              0.166276,
+              1.290555
+            ],
+            "camera_step_summary_mm": [
+              -5.22542,
+              -4.570305,
+              0.489533,
+              2.366304,
+              2.380013
+            ],
+            "normal_dot_summary": [
+              -0.9278,
+              -0.910435,
+              -0.852663,
+              -0.835018,
+              -0.210826
+            ],
+            "outer_skin_over_0_45_mm": 6,
+            "outer_skin_over_0_90_mm": 6,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                603,
+                24
+              ],
+              [
+                602,
+                23
+              ],
+              [
+                725,
+                4
+              ],
+              [
+                919,
+                2
+              ]
+            ]
+          },
+          "trial": {
+            "count": 50,
+            "signed_distance_summary_mm": [
+              0.000536,
+              0.008752,
+              0.06211,
+              0.823893,
+              0.972385
+            ],
+            "camera_step_summary_mm": [
+              -3.875673,
+              -3.417909,
+              0.498593,
+              2.366543,
+              2.380013
+            ],
+            "normal_dot_summary": [
+              -0.9278,
+              -0.910435,
+              -0.861882,
+              -0.211123,
+              -0.19192
+            ],
+            "outer_skin_over_0_45_mm": 7,
+            "outer_skin_over_0_90_mm": 2,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                602,
+                23
+              ],
+              [
+                603,
+                20
+              ],
+              [
+                725,
+                7
+              ]
+            ]
+          },
+          "median_reduction_mm": -0.003075
+        },
+        "mid/top": {
+          "source": {
+            "count": 95,
+            "signed_distance_summary_mm": [
+              1.005852,
+              1.287722,
+              2.163074,
+              2.523745,
+              3.045814
+            ],
+            "camera_step_summary_mm": [
+              -4.993021,
+              -4.069388,
+              -2.770364,
+              -2.105892,
+              -1.828849
+            ],
+            "normal_dot_summary": [
+              -0.415268,
+              -0.316352,
+              -0.04908,
+              -0.01311,
+              -0.001806
+            ],
+            "outer_skin_over_0_45_mm": 95,
+            "outer_skin_over_0_90_mm": 95,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                928,
+                40
+              ],
+              [
+                973,
+                28
+              ],
+              [
+                972,
+                15
+              ],
+              [
+                919,
+                12
+              ]
+            ]
+          },
+          "trial": {
+            "count": 95,
+            "signed_distance_summary_mm": [
+              0.702497,
+              0.936936,
+              1.2289,
+              1.755976,
+              2.149897
+            ],
+            "camera_step_summary_mm": [
+              -3.394604,
+              -2.792478,
+              -1.650035,
+              -1.269639,
+              -0.995517
+            ],
+            "normal_dot_summary": [
+              -0.413612,
+              -0.365602,
+              -0.043576,
+              -0.012447,
+              -0.001143
+            ],
+            "outer_skin_over_0_45_mm": 95,
+            "outer_skin_over_0_90_mm": 86,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                928,
+                39
+              ],
+              [
+                973,
+                31
+              ],
+              [
+                919,
+                13
+              ],
+              [
+                972,
+                11
+              ],
+              [
+                1004,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.934174
+        },
+        "mid/bottom": {
+          "source": {
+            "count": 95,
+            "signed_distance_summary_mm": [
+              0.126139,
+              1.518513,
+              2.036054,
+              3.158844,
+              3.357837
+            ],
+            "camera_step_summary_mm": [
+              -4.957855,
+              -3.693759,
+              -2.965569,
+              -2.368391,
+              2.376914
+            ],
+            "normal_dot_summary": [
+              -0.952315,
+              -0.214023,
+              0.082454,
+              0.735929,
+              0.839187
+            ],
+            "outer_skin_over_0_45_mm": 94,
+            "outer_skin_over_0_90_mm": 94,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                5584,
+                25
+              ],
+              [
+                5386,
+                22
+              ],
+              [
+                1034,
+                21
+              ],
+              [
+                1097,
+                18
+              ],
+              [
+                5593,
+                6
+              ],
+              [
+                5674,
+                2
+              ],
+              [
+                601,
+                1
+              ]
+            ]
+          },
+          "trial": {
+            "count": 95,
+            "signed_distance_summary_mm": [
+              0.126139,
+              0.867331,
+              1.170592,
+              2.305937,
+              2.506593
+            ],
+            "camera_step_summary_mm": [
+              -3.927886,
+              -2.729654,
+              -1.909733,
+              -1.132548,
+              2.376914
+            ],
+            "normal_dot_summary": [
+              -0.952315,
+              -0.155054,
+              -0.009982,
+              0.781708,
+              0.840222
+            ],
+            "outer_skin_over_0_45_mm": 94,
+            "outer_skin_over_0_90_mm": 78,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                5386,
+                26
+              ],
+              [
+                1034,
+                21
+              ],
+              [
+                1097,
+                19
+              ],
+              [
+                5584,
+                18
+              ],
+              [
+                5674,
+                4
+              ],
+              [
+                726,
+                3
+              ],
+              [
+                5593,
+                3
+              ],
+              [
+                601,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.865462
+        },
+        "outer/top": {
+          "source": {
+            "count": 72,
+            "signed_distance_summary_mm": [
+              1.769383,
+              1.893426,
+              2.448573,
+              3.384085,
+              3.672614
+            ],
+            "camera_step_summary_mm": [
+              -3.679097,
+              -3.438473,
+              -2.486169,
+              -1.909196,
+              -1.765847
+            ],
+            "normal_dot_summary": [
+              -0.073846,
+              -0.052711,
+              0.035969,
+              0.832067,
+              0.905126
+            ],
+            "outer_skin_over_0_45_mm": 72,
+            "outer_skin_over_0_90_mm": 72,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                972,
+                26
+              ],
+              [
+                5385,
+                16
+              ],
+              [
+                1038,
+                11
+              ],
+              [
+                1098,
+                11
+              ],
+              [
+                730,
+                4
+              ],
+              [
+                728,
+                4
+              ]
+            ]
+          },
+          "trial": {
+            "count": 74,
+            "signed_distance_summary_mm": [
+              0.976946,
+              1.181356,
+              1.721197,
+              2.553633,
+              2.960387
+            ],
+            "camera_step_summary_mm": [
+              -2.963364,
+              -2.653778,
+              -1.720726,
+              -1.195431,
+              -0.970066
+            ],
+            "normal_dot_summary": [
+              -0.101101,
+              -0.042166,
+              0.039711,
+              0.873382,
+              0.900449
+            ],
+            "outer_skin_over_0_45_mm": 74,
+            "outer_skin_over_0_90_mm": 74,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                972,
+                28
+              ],
+              [
+                5385,
+                16
+              ],
+              [
+                1038,
+                14
+              ],
+              [
+                1098,
+                9
+              ],
+              [
+                730,
+                4
+              ],
+              [
+                728,
+                3
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.727376
+        },
+        "outer/bottom": {
+          "source": {
+            "count": 73,
+            "signed_distance_summary_mm": [
+              1.120603,
+              1.469753,
+              1.890408,
+              2.728585,
+              2.910995
+            ],
+            "camera_step_summary_mm": [
+              -2.954543,
+              -2.891839,
+              -1.947045,
+              -1.497328,
+              -1.139998
+            ],
+            "normal_dot_summary": [
+              0.127224,
+              0.127224,
+              0.5834,
+              0.936998,
+              0.98348
+            ],
+            "outer_skin_over_0_45_mm": 73,
+            "outer_skin_over_0_90_mm": 73,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                5585,
+                25
+              ],
+              [
+                685,
+                22
+              ],
+              [
+                5461,
+                12
+              ],
+              [
+                5586,
+                10
+              ],
+              [
+                5584,
+                4
+              ]
+            ]
+          },
+          "trial": {
+            "count": 75,
+            "signed_distance_summary_mm": [
+              0.111103,
+              0.914988,
+              1.414102,
+              1.743398,
+              2.20878
+            ],
+            "camera_step_summary_mm": [
+              -2.344131,
+              -1.932681,
+              -1.445949,
+              -0.93925,
+              -0.102878
+            ],
+            "normal_dot_summary": [
+              -0.285213,
+              -0.032427,
+              0.400528,
+              0.638956,
+              0.93949
+            ],
+            "outer_skin_over_0_45_mm": 70,
+            "outer_skin_over_0_90_mm": 68,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                5585,
+                22
+              ],
+              [
+                685,
+                22
+              ],
+              [
+                5461,
+                16
+              ],
+              [
+                5584,
+                6
+              ],
+              [
+                672,
+                3
+              ],
+              [
+                5674,
+                2
+              ],
+              [
+                5586,
+                2
+              ],
+              [
+                5460,
+                2
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.476306
+        }
+      },
+      "left_quarter/R": {
+        "inner/side": {
+          "source": {
+            "count": 14,
+            "signed_distance_summary_mm": [
+              3.160477,
+              4.366566,
+              5.757138,
+              6.303848,
+              6.551475
+            ],
+            "camera_step_summary_mm": [
+              -6.625593,
+              -6.624103,
+              -5.926073,
+              -4.534006,
+              -3.183722
+            ],
+            "normal_dot_summary": [
+              -0.005794,
+              0.043096,
+              0.095429,
+              0.643129,
+              0.711617
+            ],
+            "outer_skin_over_0_45_mm": 14,
+            "outer_skin_over_0_90_mm": 14,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6634,
+                5
+              ],
+              [
+                6586,
+                3
+              ],
+              [
+                6565,
+                3
+              ],
+              [
+                6184,
+                2
+              ],
+              [
+                6591,
+                1
+              ]
+            ]
+          },
+          "trial": {
+            "count": 14,
+            "signed_distance_summary_mm": [
+              2.981046,
+              4.176725,
+              5.714798,
+              6.471271,
+              6.516777
+            ],
+            "camera_step_summary_mm": [
+              -6.592512,
+              -6.589055,
+              -6.050229,
+              -4.335105,
+              -3.002107
+            ],
+            "normal_dot_summary": [
+              -0.010883,
+              0.031502,
+              0.626703,
+              0.626703,
+              0.705165
+            ],
+            "outer_skin_over_0_45_mm": 14,
+            "outer_skin_over_0_90_mm": 14,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6634,
+                8
+              ],
+              [
+                6586,
+                3
+              ],
+              [
+                6184,
+                2
+              ],
+              [
+                6591,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.04234
+        },
+        "mid/top": {
+          "source": {
+            "count": 97,
+            "signed_distance_summary_mm": [
+              2.15352,
+              2.194202,
+              4.418545,
+              5.475989,
+              6.098421
+            ],
+            "camera_step_summary_mm": [
+              -6.76471,
+              -5.970955,
+              -4.675627,
+              -3.28517,
+              -2.424777
+            ],
+            "normal_dot_summary": [
+              -0.125846,
+              -0.051262,
+              0.028387,
+              0.904904,
+              0.91517
+            ],
+            "outer_skin_over_0_45_mm": 97,
+            "outer_skin_over_0_90_mm": 97,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6721,
+                29
+              ],
+              [
+                6532,
+                23
+              ],
+              [
+                6563,
+                22
+              ],
+              [
+                6586,
+                15
+              ],
+              [
+                6469,
+                6
+              ],
+              [
+                6767,
+                2
+              ]
+            ]
+          },
+          "trial": {
+            "count": 98,
+            "signed_distance_summary_mm": [
+              1.122962,
+              1.165746,
+              3.109106,
+              4.937239,
+              5.200527
+            ],
+            "camera_step_summary_mm": [
+              -5.662382,
+              -5.163729,
+              -4.078031,
+              -1.751363,
+              -1.672387
+            ],
+            "normal_dot_summary": [
+              -0.121694,
+              -0.050754,
+              0.003558,
+              0.825282,
+              0.835154
+            ],
+            "outer_skin_over_0_45_mm": 98,
+            "outer_skin_over_0_90_mm": 98,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6532,
+                27
+              ],
+              [
+                6721,
+                26
+              ],
+              [
+                6563,
+                20
+              ],
+              [
+                6586,
+                13
+              ],
+              [
+                6469,
+                6
+              ],
+              [
+                6487,
+                3
+              ],
+              [
+                6767,
+                3
+              ]
+            ]
+          },
+          "median_reduction_mm": 1.309439
+        },
+        "mid/bottom": {
+          "source": {
+            "count": 99,
+            "signed_distance_summary_mm": [
+              1.473416,
+              1.840094,
+              2.168415,
+              2.842955,
+              3.7089
+            ],
+            "camera_step_summary_mm": [
+              -5.432248,
+              -4.588842,
+              -2.692461,
+              -2.030194,
+              -1.852274
+            ],
+            "normal_dot_summary": [
+              -0.333897,
+              -0.156608,
+              0.083164,
+              0.342982,
+              0.819401
+            ],
+            "outer_skin_over_0_45_mm": 99,
+            "outer_skin_over_0_90_mm": 99,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6279,
+                33
+              ],
+              [
+                6593,
+                21
+              ],
+              [
+                6725,
+                19
+              ],
+              [
+                6591,
+                16
+              ],
+              [
+                6470,
+                5
+              ],
+              [
+                6592,
+                4
+              ],
+              [
+                6656,
+                1
+              ]
+            ]
+          },
+          "trial": {
+            "count": 99,
+            "signed_distance_summary_mm": [
+              0.72275,
+              0.877578,
+              1.52555,
+              2.267069,
+              2.897195
+            ],
+            "camera_step_summary_mm": [
+              -3.722548,
+              -2.966523,
+              -1.866281,
+              -1.402199,
+              -1.166463
+            ],
+            "normal_dot_summary": [
+              -0.329862,
+              -0.156816,
+              -0.007973,
+              0.304702,
+              0.752166
+            ],
+            "outer_skin_over_0_45_mm": 99,
+            "outer_skin_over_0_90_mm": 89,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6279,
+                34
+              ],
+              [
+                6593,
+                20
+              ],
+              [
+                6725,
+                19
+              ],
+              [
+                6591,
+                14
+              ],
+              [
+                6656,
+                7
+              ],
+              [
+                6470,
+                4
+              ],
+              [
+                6592,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.642865
+        },
+        "outer/top": {
+          "source": {
+            "count": 8,
+            "signed_distance_summary_mm": [
+              0.009302,
+              0.009302,
+              0.233883,
+              2.262939,
+              2.279743
+            ],
+            "camera_step_summary_mm": [
+              -9.163678,
+              -9.163678,
+              1.132607,
+              3.271043,
+              4.526436
+            ],
+            "normal_dot_summary": [
+              -0.923291,
+              -0.923291,
+              -0.339417,
+              -0.027764,
+              -0.011344
+            ],
+            "outer_skin_over_0_45_mm": 3,
+            "outer_skin_over_0_90_mm": 2,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6172,
+                2
+              ],
+              [
+                6532,
+                2
+              ],
+              [
+                6239,
+                1
+              ],
+              [
+                6798,
+                1
+              ],
+              [
+                6282,
+                1
+              ],
+              [
+                6165,
+                1
+              ]
+            ]
+          },
+          "trial": {
+            "count": 7,
+            "signed_distance_summary_mm": [
+              0.013037,
+              0.013037,
+              0.422944,
+              1.056023,
+              1.142935
+            ],
+            "camera_step_summary_mm": [
+              -7.521093,
+              -7.521093,
+              1.935303,
+              3.379941,
+              4.539073
+            ],
+            "normal_dot_summary": [
+              -0.938277,
+              -0.938277,
+              -0.265583,
+              -0.015421,
+              -0.015421
+            ],
+            "outer_skin_over_0_45_mm": 3,
+            "outer_skin_over_0_90_mm": 2,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6487,
+                2
+              ],
+              [
+                6239,
+                1
+              ],
+              [
+                6798,
+                1
+              ],
+              [
+                6282,
+                1
+              ],
+              [
+                6165,
+                1
+              ],
+              [
+                6172,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": -0.189061
+        },
+        "outer/bottom": {
+          "source": {
+            "count": 6,
+            "signed_distance_summary_mm": [
+              0.067522,
+              0.067522,
+              0.163965,
+              1.719225,
+              1.817241
+            ],
+            "camera_step_summary_mm": [
+              -6.269157,
+              -6.269157,
+              -5.733132,
+              2.27654,
+              2.323091
+            ],
+            "normal_dot_summary": [
+              -0.969314,
+              -0.969314,
+              -0.887267,
+              -0.207776,
+              -0.02893
+            ],
+            "outer_skin_over_0_45_mm": 3,
+            "outer_skin_over_0_90_mm": 3,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6148,
+                3
+              ],
+              [
+                6656,
+                3
+              ]
+            ]
+          },
+          "trial": {
+            "count": 6,
+            "signed_distance_summary_mm": [
+              0.068172,
+              0.068172,
+              0.858957,
+              1.004957,
+              1.09527
+            ],
+            "camera_step_summary_mm": [
+              -4.461586,
+              -4.461586,
+              -3.71474,
+              1.849234,
+              2.055705
+            ],
+            "normal_dot_summary": [
+              -0.976258,
+              -0.976258,
+              -0.023817,
+              0.104052,
+              0.104052
+            ],
+            "outer_skin_over_0_45_mm": 4,
+            "outer_skin_over_0_90_mm": 3,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6656,
+                4
+              ],
+              [
+                6148,
+                2
+              ]
+            ]
+          },
+          "median_reduction_mm": -0.694992
+        }
+      },
+      "right_quarter/L": {
+        "inner/side": {
+          "source": {
+            "count": 16,
+            "signed_distance_summary_mm": [
+              1.201665,
+              3.658757,
+              5.824382,
+              6.56671,
+              6.57775
+            ],
+            "camera_step_summary_mm": [
+              -6.667197,
+              -6.657064,
+              -5.994916,
+              -4.40526,
+              -1.239061
+            ],
+            "normal_dot_summary": [
+              0.053685,
+              0.100497,
+              0.646845,
+              0.695428,
+              0.769756
+            ],
+            "outer_skin_over_0_45_mm": 16,
+            "outer_skin_over_0_90_mm": 16,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                1075,
+                9
+              ],
+              [
+                631,
+                3
+              ],
+              [
+                1027,
+                2
+              ],
+              [
+                1032,
+                1
+              ],
+              [
+                5429,
+                1
+              ]
+            ]
+          },
+          "trial": {
+            "count": 16,
+            "signed_distance_summary_mm": [
+              1.001459,
+              4.12908,
+              5.504421,
+              6.301412,
+              6.535309
+            ],
+            "camera_step_summary_mm": [
+              -6.624341,
+              -6.611764,
+              -5.840361,
+              -5.099952,
+              -1.004636
+            ],
+            "normal_dot_summary": [
+              0.032767,
+              0.151625,
+              0.625729,
+              0.644816,
+              0.717684
+            ],
+            "outer_skin_over_0_45_mm": 16,
+            "outer_skin_over_0_90_mm": 16,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                1075,
+                12
+              ],
+              [
+                631,
+                1
+              ],
+              [
+                1032,
+                1
+              ],
+              [
+                1027,
+                1
+              ],
+              [
+                5429,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.319961
+        },
+        "mid/top": {
+          "source": {
+            "count": 97,
+            "signed_distance_summary_mm": [
+              2.152815,
+              2.21317,
+              4.730792,
+              6.369392,
+              6.678393
+            ],
+            "camera_step_summary_mm": [
+              -8.183181,
+              -7.323205,
+              -4.887521,
+              -3.371596,
+              -2.876461
+            ],
+            "normal_dot_summary": [
+              -0.147945,
+              -0.04908,
+              0.007002,
+              0.886608,
+              0.990784
+            ],
+            "outer_skin_over_0_45_mm": 97,
+            "outer_skin_over_0_90_mm": 97,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                910,
+                40
+              ],
+              [
+                973,
+                23
+              ],
+              [
+                5429,
+                14
+              ],
+              [
+                5381,
+                9
+              ],
+              [
+                949,
+                7
+              ],
+              [
+                1004,
+                4
+              ]
+            ]
+          },
+          "trial": {
+            "count": 98,
+            "signed_distance_summary_mm": [
+              0.959114,
+              1.174044,
+              4.012867,
+              5.505881,
+              5.832441
+            ],
+            "camera_step_summary_mm": [
+              -6.830275,
+              -6.0848,
+              -4.312873,
+              -1.771808,
+              -1.685083
+            ],
+            "normal_dot_summary": [
+              -0.100331,
+              -0.048404,
+              -0.008864,
+              0.852701,
+              0.91425
+            ],
+            "outer_skin_over_0_45_mm": 98,
+            "outer_skin_over_0_90_mm": 98,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                910,
+                33
+              ],
+              [
+                973,
+                27
+              ],
+              [
+                5429,
+                14
+              ],
+              [
+                5381,
+                12
+              ],
+              [
+                949,
+                5
+              ],
+              [
+                1004,
+                4
+              ],
+              [
+                928,
+                3
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.717925
+        },
+        "mid/bottom": {
+          "source": {
+            "count": 99,
+            "signed_distance_summary_mm": [
+              1.271646,
+              1.664199,
+              2.017481,
+              2.763366,
+              3.555197
+            ],
+            "camera_step_summary_mm": [
+              -5.334198,
+              -4.276693,
+              -2.512753,
+              -1.839757,
+              -1.422584
+            ],
+            "normal_dot_summary": [
+              -0.329509,
+              -0.154606,
+              0.089286,
+              0.450587,
+              0.484649
+            ],
+            "outer_skin_over_0_45_mm": 99,
+            "outer_skin_over_0_90_mm": 99,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                726,
+                35
+              ],
+              [
+                1034,
+                23
+              ],
+              [
+                5386,
+                18
+              ],
+              [
+                1032,
+                17
+              ],
+              [
+                911,
+                5
+              ],
+              [
+                1097,
+                1
+              ]
+            ]
+          },
+          "trial": {
+            "count": 99,
+            "signed_distance_summary_mm": [
+              0.694144,
+              0.890758,
+              1.428686,
+              2.047086,
+              2.720662
+            ],
+            "camera_step_summary_mm": [
+              -3.707707,
+              -2.948523,
+              -1.683235,
+              -1.367807,
+              -1.07038
+            ],
+            "normal_dot_summary": [
+              -0.325551,
+              -0.155054,
+              0.085361,
+              0.460749,
+              0.756506
+            ],
+            "outer_skin_over_0_45_mm": 99,
+            "outer_skin_over_0_90_mm": 89,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                726,
+                32
+              ],
+              [
+                1034,
+                21
+              ],
+              [
+                5386,
+                18
+              ],
+              [
+                1032,
+                14
+              ],
+              [
+                1097,
+                7
+              ],
+              [
+                911,
+                6
+              ],
+              [
+                1033,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.588795
+        },
+        "outer/top": {
+          "source": {
+            "count": 8,
+            "signed_distance_summary_mm": [
+              0.006392,
+              0.006392,
+              0.283739,
+              2.286392,
+              2.306475
+            ],
+            "camera_step_summary_mm": [
+              -9.284139,
+              -9.284139,
+              1.469493,
+              3.329515,
+              4.628658
+            ],
+            "normal_dot_summary": [
+              -0.924824,
+              -0.924824,
+              -0.319759,
+              -0.019971,
+              -0.019971
+            ],
+            "outer_skin_over_0_45_mm": 4,
+            "outer_skin_over_0_90_mm": 2,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                973,
+                2
+              ],
+              [
+                619,
+                2
+              ],
+              [
+                612,
+                1
+              ],
+              [
+                672,
+                1
+              ],
+              [
+                5460,
+                1
+              ],
+              [
+                686,
+                1
+              ]
+            ]
+          },
+          "trial": {
+            "count": 7,
+            "signed_distance_summary_mm": [
+              0.011998,
+              0.011998,
+              0.495762,
+              0.891577,
+              1.045642
+            ],
+            "camera_step_summary_mm": [
+              -6.509721,
+              -6.509721,
+              1.520336,
+              3.451765,
+              4.709959
+            ],
+            "normal_dot_summary": [
+              -0.949887,
+              -0.949887,
+              -0.285213,
+              -0.043576,
+              -0.012447
+            ],
+            "outer_skin_over_0_45_mm": 4,
+            "outer_skin_over_0_90_mm": 1,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                928,
+                2
+              ],
+              [
+                619,
+                2
+              ],
+              [
+                727,
+                1
+              ],
+              [
+                5460,
+                1
+              ],
+              [
+                686,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": -0.212023
+        },
+        "outer/bottom": {
+          "source": {
+            "count": 6,
+            "signed_distance_summary_mm": [
+              0.062715,
+              0.062715,
+              0.147084,
+              1.695333,
+              1.795424
+            ],
+            "camera_step_summary_mm": [
+              -6.198168,
+              -6.198168,
+              -5.637825,
+              2.144933,
+              2.147019
+            ],
+            "normal_dot_summary": [
+              -0.967011,
+              -0.967011,
+              -0.893439,
+              -0.214023,
+              -0.017094
+            ],
+            "outer_skin_over_0_45_mm": 3,
+            "outer_skin_over_0_90_mm": 3,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                1097,
+                3
+              ],
+              [
+                595,
+                3
+              ]
+            ]
+          },
+          "trial": {
+            "count": 6,
+            "signed_distance_summary_mm": [
+              0.064064,
+              0.064064,
+              0.887875,
+              1.014862,
+              1.107754
+            ],
+            "camera_step_summary_mm": [
+              -4.549623,
+              -4.549623,
+              -3.730059,
+              2.00212,
+              2.042711
+            ],
+            "normal_dot_summary": [
+              -0.973708,
+              -0.973708,
+              -0.011725,
+              0.108439,
+              0.108439
+            ],
+            "outer_skin_over_0_45_mm": 4,
+            "outer_skin_over_0_90_mm": 3,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                1097,
+                4
+              ],
+              [
+                595,
+                2
+              ]
+            ]
+          },
+          "median_reduction_mm": -0.740791
+        }
+      },
+      "right_quarter/R": {
+        "inner/side": {
+          "source": {
+            "count": 53,
+            "signed_distance_summary_mm": [
+              0.002155,
+              0.017397,
+              0.070827,
+              0.150841,
+              1.257583
+            ],
+            "camera_step_summary_mm": [
+              -5.095482,
+              -0.322878,
+              0.441134,
+              1.967847,
+              2.388
+            ],
+            "normal_dot_summary": [
+              -0.978021,
+              -0.967432,
+              -0.88005,
+              -0.852747,
+              -0.186
+            ],
+            "outer_skin_over_0_45_mm": 5,
+            "outer_skin_over_0_90_mm": 5,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6156,
+                27
+              ],
+              [
+                6155,
+                18
+              ],
+              [
+                6278,
+                3
+              ],
+              [
+                6154,
+                2
+              ],
+              [
+                6478,
+                2
+              ],
+              [
+                6163,
+                1
+              ]
+            ]
+          },
+          "trial": {
+            "count": 51,
+            "signed_distance_summary_mm": [
+              0.002155,
+              0.017397,
+              0.08287,
+              0.871495,
+              1.007671
+            ],
+            "camera_step_summary_mm": [
+              -4.007041,
+              -3.359199,
+              0.441134,
+              1.975179,
+              2.388
+            ],
+            "normal_dot_summary": [
+              -0.978021,
+              -0.967432,
+              -0.88005,
+              -0.184487,
+              -0.171588
+            ],
+            "outer_skin_over_0_45_mm": 7,
+            "outer_skin_over_0_90_mm": 5,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6156,
+                23
+              ],
+              [
+                6155,
+                18
+              ],
+              [
+                6278,
+                7
+              ],
+              [
+                6154,
+                2
+              ],
+              [
+                6163,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": -0.012043
+        },
+        "mid/top": {
+          "source": {
+            "count": 95,
+            "signed_distance_summary_mm": [
+              1.027208,
+              1.325202,
+              2.137953,
+              2.472843,
+              2.930407
+            ],
+            "camera_step_summary_mm": [
+              -4.962504,
+              -4.062533,
+              -2.744257,
+              -2.074182,
+              -1.826704
+            ],
+            "normal_dot_summary": [
+              -0.400313,
+              -0.297493,
+              -0.031827,
+              -0.006228,
+              0.03667
+            ],
+            "outer_skin_over_0_45_mm": 95,
+            "outer_skin_over_0_90_mm": 95,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6487,
+                40
+              ],
+              [
+                6532,
+                28
+              ],
+              [
+                6531,
+                15
+              ],
+              [
+                6478,
+                12
+              ]
+            ]
+          },
+          "trial": {
+            "count": 95,
+            "signed_distance_summary_mm": [
+              0.612378,
+              0.988905,
+              1.286346,
+              1.699938,
+              2.03894
+            ],
+            "camera_step_summary_mm": [
+              -3.893554,
+              -2.857447,
+              -1.67644,
+              -1.307189,
+              -1.065254
+            ],
+            "normal_dot_summary": [
+              -0.381868,
+              -0.334122,
+              -0.04121,
+              -0.009723,
+              0.023419
+            ],
+            "outer_skin_over_0_45_mm": 95,
+            "outer_skin_over_0_90_mm": 89,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6487,
+                41
+              ],
+              [
+                6532,
+                29
+              ],
+              [
+                6478,
+                14
+              ],
+              [
+                6531,
+                11
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.851607
+        },
+        "mid/bottom": {
+          "source": {
+            "count": 95,
+            "signed_distance_summary_mm": [
+              0.123868,
+              1.470851,
+              2.041413,
+              3.092696,
+              3.313624
+            ],
+            "camera_step_summary_mm": [
+              -5.066037,
+              -3.641605,
+              -2.969146,
+              -2.090216,
+              2.453744
+            ],
+            "normal_dot_summary": [
+              -0.953276,
+              -0.207776,
+              -0.009441,
+              0.79644,
+              0.857431
+            ],
+            "outer_skin_over_0_45_mm": 94,
+            "outer_skin_over_0_90_mm": 94,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6856,
+                27
+              ],
+              [
+                6656,
+                24
+              ],
+              [
+                6725,
+                22
+              ],
+              [
+                6593,
+                20
+              ],
+              [
+                6865,
+                1
+              ],
+              [
+                6154,
+                1
+              ]
+            ]
+          },
+          "trial": {
+            "count": 95,
+            "signed_distance_summary_mm": [
+              0.123868,
+              0.885984,
+              1.193259,
+              2.295575,
+              2.440472
+            ],
+            "camera_step_summary_mm": [
+              -4.038274,
+              -2.624393,
+              -1.909077,
+              -1.166999,
+              2.453744
+            ],
+            "normal_dot_summary": [
+              -0.953276,
+              -0.199548,
+              -0.007973,
+              0.847158,
+              0.899107
+            ],
+            "outer_skin_over_0_45_mm": 94,
+            "outer_skin_over_0_90_mm": 84,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6725,
+                26
+              ],
+              [
+                6856,
+                22
+              ],
+              [
+                6656,
+                22
+              ],
+              [
+                6593,
+                20
+              ],
+              [
+                6279,
+                3
+              ],
+              [
+                6865,
+                1
+              ],
+              [
+                6154,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.848154
+        },
+        "outer/top": {
+          "source": {
+            "count": 72,
+            "signed_distance_summary_mm": [
+              1.889488,
+              2.064542,
+              2.610662,
+              2.865053,
+              3.12845
+            ],
+            "camera_step_summary_mm": [
+              -3.129482,
+              -2.903879,
+              -2.630889,
+              -2.078593,
+              -1.886725
+            ],
+            "normal_dot_summary": [
+              -0.106122,
+              -0.067393,
+              0.039749,
+              0.579901,
+              0.785337
+            ],
+            "outer_skin_over_0_45_mm": 72,
+            "outer_skin_over_0_90_mm": 72,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6531,
+                26
+              ],
+              [
+                6724,
+                17
+              ],
+              [
+                6597,
+                17
+              ],
+              [
+                6281,
+                4
+              ],
+              [
+                6283,
+                4
+              ],
+              [
+                6657,
+                4
+              ]
+            ]
+          },
+          "trial": {
+            "count": 73,
+            "signed_distance_summary_mm": [
+              1.091492,
+              1.258708,
+              1.799882,
+              2.044293,
+              2.442598
+            ],
+            "camera_step_summary_mm": [
+              -2.442896,
+              -2.140403,
+              -1.79714,
+              -1.26338,
+              -1.092255
+            ],
+            "normal_dot_summary": [
+              -0.093283,
+              -0.05485,
+              0.048929,
+              0.562848,
+              0.775479
+            ],
+            "outer_skin_over_0_45_mm": 73,
+            "outer_skin_over_0_90_mm": 73,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6531,
+                29
+              ],
+              [
+                6724,
+                18
+              ],
+              [
+                6597,
+                17
+              ],
+              [
+                6657,
+                4
+              ],
+              [
+                6283,
+                3
+              ],
+              [
+                6281,
+                2
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.81078
+        },
+        "outer/bottom": {
+          "source": {
+            "count": 73,
+            "signed_distance_summary_mm": [
+              0.37629,
+              1.66953,
+              2.003977,
+              2.680566,
+              2.834311
+            ],
+            "camera_step_summary_mm": [
+              -2.916634,
+              -2.852917,
+              -2.074957,
+              -1.729906,
+              -0.395656
+            ],
+            "normal_dot_summary": [
+              -0.150765,
+              0.19603,
+              0.565845,
+              0.857431,
+              0.984067
+            ],
+            "outer_skin_over_0_45_mm": 72,
+            "outer_skin_over_0_90_mm": 72,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6857,
+                25
+              ],
+              [
+                6238,
+                21
+              ],
+              [
+                6799,
+                16
+              ],
+              [
+                6858,
+                8
+              ],
+              [
+                6856,
+                2
+              ],
+              [
+                6225,
+                1
+              ]
+            ]
+          },
+          "trial": {
+            "count": 74,
+            "signed_distance_summary_mm": [
+              0.025669,
+              1.015875,
+              1.50426,
+              1.885356,
+              2.101538
+            ],
+            "camera_step_summary_mm": [
+              -2.242446,
+              -2.073228,
+              -1.554012,
+              -1.033425,
+              -0.019729
+            ],
+            "normal_dot_summary": [
+              -0.265583,
+              0.044838,
+              0.456135,
+              0.717903,
+              0.942742
+            ],
+            "outer_skin_over_0_45_mm": 69,
+            "outer_skin_over_0_90_mm": 67,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6857,
+                23
+              ],
+              [
+                6238,
+                21
+              ],
+              [
+                6799,
+                17
+              ],
+              [
+                6856,
+                6
+              ],
+              [
+                6225,
+                3
+              ],
+              [
+                6798,
+                2
+              ],
+              [
+                6858,
+                1
+              ],
+              [
+                6224,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.499717
+        }
+      },
+      "left_side/L": {
+        "inner/side": {
+          "source": null,
+          "trial": null,
+          "median_reduction_mm": null
+        },
+        "mid/top": {
+          "source": {
+            "count": 21,
+            "signed_distance_summary_mm": [
+              2.357008,
+              3.812104,
+              4.26295,
+              4.722558,
+              4.872583
+            ],
+            "camera_step_summary_mm": [
+              -10.868609,
+              -9.448409,
+              -7.425845,
+              -6.087959,
+              10.579348
+            ],
+            "normal_dot_summary": [
+              0.009782,
+              0.82774,
+              0.82774,
+              0.832067,
+              0.841895
+            ],
+            "outer_skin_over_0_45_mm": 21,
+            "outer_skin_over_0_90_mm": 21,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                1098,
+                19
+              ],
+              [
+                910,
+                1
+              ],
+              [
+                1004,
+                1
+              ]
+            ]
+          },
+          "trial": {
+            "count": 22,
+            "signed_distance_summary_mm": [
+              1.61283,
+              3.389233,
+              3.848584,
+              4.282951,
+              9.013518
+            ],
+            "camera_step_summary_mm": [
+              -9.364486,
+              -8.609235,
+              -6.699741,
+              -5.639374,
+              18.577397
+            ],
+            "normal_dot_summary": [
+              -0.076068,
+              0.518962,
+              0.853871,
+              0.977146,
+              0.978746
+            ],
+            "outer_skin_over_0_45_mm": 22,
+            "outer_skin_over_0_90_mm": 22,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                1098,
+                15
+              ],
+              [
+                1104,
+                4
+              ],
+              [
+                1079,
+                1
+              ],
+              [
+                910,
+                1
+              ],
+              [
+                1004,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.414366
+        },
+        "mid/bottom": {
+          "source": {
+            "count": 23,
+            "signed_distance_summary_mm": [
+              1.822814,
+              1.973338,
+              2.391658,
+              9.429328,
+              9.790576
+            ],
+            "camera_step_summary_mm": [
+              -8.466005,
+              -6.788731,
+              -5.391359,
+              18.657446,
+              19.509852
+            ],
+            "normal_dot_summary": [
+              0.245998,
+              0.310107,
+              0.5834,
+              0.602129,
+              0.792564
+            ],
+            "outer_skin_over_0_45_mm": 23,
+            "outer_skin_over_0_90_mm": 23,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                5585,
+                15
+              ],
+              [
+                5439,
+                3
+              ],
+              [
+                685,
+                3
+              ],
+              [
+                1079,
+                1
+              ],
+              [
+                5584,
+                1
+              ]
+            ]
+          },
+          "trial": {
+            "count": 23,
+            "signed_distance_summary_mm": [
+              1.453795,
+              1.503148,
+              1.919196,
+              9.429328,
+              9.790576
+            ],
+            "camera_step_summary_mm": [
+              -7.608712,
+              -5.81646,
+              -4.114151,
+              18.657446,
+              19.509852
+            ],
+            "normal_dot_summary": [
+              0.280321,
+              0.311791,
+              0.638956,
+              0.840222,
+              0.840222
+            ],
+            "outer_skin_over_0_45_mm": 23,
+            "outer_skin_over_0_90_mm": 23,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                5585,
+                10
+              ],
+              [
+                5584,
+                8
+              ],
+              [
+                5439,
+                3
+              ],
+              [
+                1079,
+                1
+              ],
+              [
+                685,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.472462
+        },
+        "outer/top": {
+          "source": {
+            "count": 29,
+            "signed_distance_summary_mm": [
+              3.090406,
+              3.160606,
+              3.389858,
+              3.592334,
+              3.707059
+            ],
+            "camera_step_summary_mm": [
+              -6.099522,
+              -5.90384,
+              -5.288064,
+              -4.610181,
+              -4.390538
+            ],
+            "normal_dot_summary": [
+              0.333403,
+              0.333403,
+              0.898958,
+              0.922542,
+              0.924236
+            ],
+            "outer_skin_over_0_45_mm": 29,
+            "outer_skin_over_0_90_mm": 29,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                1098,
+                10
+              ],
+              [
+                730,
+                8
+              ],
+              [
+                5385,
+                4
+              ],
+              [
+                5462,
+                4
+              ],
+              [
+                1102,
+                3
+              ]
+            ]
+          },
+          "trial": {
+            "count": 35,
+            "signed_distance_summary_mm": [
+              2.384924,
+              2.480385,
+              2.65232,
+              2.950515,
+              3.24549
+            ],
+            "camera_step_summary_mm": [
+              -5.396962,
+              -5.130112,
+              -4.012406,
+              -3.522635,
+              -3.350198
+            ],
+            "normal_dot_summary": [
+              0.341156,
+              0.387501,
+              0.858082,
+              0.900449,
+              0.925179
+            ],
+            "outer_skin_over_0_45_mm": 35,
+            "outer_skin_over_0_90_mm": 35,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                1098,
+                15
+              ],
+              [
+                730,
+                8
+              ],
+              [
+                5385,
+                5
+              ],
+              [
+                1102,
+                3
+              ],
+              [
+                5462,
+                3
+              ],
+              [
+                5390,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.737538
+        },
+        "outer/bottom": {
+          "source": {
+            "count": 27,
+            "signed_distance_summary_mm": [
+              2.719459,
+              2.746854,
+              3.076994,
+              3.377723,
+              3.474207
+            ],
+            "camera_step_summary_mm": [
+              -6.349564,
+              -6.020844,
+              -4.553497,
+              -3.891945,
+              -3.801882
+            ],
+            "normal_dot_summary": [
+              0.936998,
+              0.936998,
+              0.995084,
+              0.995084,
+              0.995084
+            ],
+            "outer_skin_over_0_45_mm": 27,
+            "outer_skin_over_0_90_mm": 27,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                670,
+                16
+              ],
+              [
+                5586,
+                11
+              ]
+            ]
+          },
+          "trial": {
+            "count": 34,
+            "signed_distance_summary_mm": [
+              1.438503,
+              2.118782,
+              2.475547,
+              2.87803,
+              3.045514
+            ],
+            "camera_step_summary_mm": [
+              -5.408943,
+              -4.767597,
+              -3.620446,
+              -2.999485,
+              -2.798557
+            ],
+            "normal_dot_summary": [
+              0.280321,
+              0.280321,
+              0.975739,
+              0.983581,
+              0.983581
+            ],
+            "outer_skin_over_0_45_mm": 34,
+            "outer_skin_over_0_90_mm": 34,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                670,
+                17
+              ],
+              [
+                5586,
+                12
+              ],
+              [
+                685,
+                4
+              ],
+              [
+                5585,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.601447
+        }
+      },
+      "right_side/R": {
+        "inner/side": {
+          "source": null,
+          "trial": null,
+          "median_reduction_mm": null
+        },
+        "mid/top": {
+          "source": {
+            "count": 20,
+            "signed_distance_summary_mm": [
+              2.437378,
+              3.519145,
+              4.081769,
+              4.648182,
+              4.799148
+            ],
+            "camera_step_summary_mm": [
+              -10.860085,
+              -9.993017,
+              -7.280707,
+              -5.937517,
+              7.4718
+            ],
+            "normal_dot_summary": [
+              -0.057418,
+              0.768923,
+              0.768923,
+              0.771387,
+              0.781926
+            ],
+            "outer_skin_over_0_45_mm": 20,
+            "outer_skin_over_0_90_mm": 20,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6657,
+                19
+              ],
+              [
+                6563,
+                1
+              ]
+            ]
+          },
+          "trial": {
+            "count": 21,
+            "signed_distance_summary_mm": [
+              1.612744,
+              3.160077,
+              3.72857,
+              4.262358,
+              4.34588
+            ],
+            "camera_step_summary_mm": [
+              -9.436071,
+              -8.61913,
+              -6.521583,
+              -5.252063,
+              7.788241
+            ],
+            "normal_dot_summary": [
+              -0.054332,
+              0.741478,
+              0.741478,
+              0.963206,
+              0.969375
+            ],
+            "outer_skin_over_0_45_mm": 21,
+            "outer_skin_over_0_90_mm": 21,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6657,
+                15
+              ],
+              [
+                6663,
+                4
+              ],
+              [
+                6563,
+                1
+              ],
+              [
+                6469,
+                1
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.353199
+        },
+        "mid/bottom": {
+          "source": {
+            "count": 22,
+            "signed_distance_summary_mm": [
+              2.026542,
+              2.099764,
+              2.330413,
+              2.730658,
+              9.831249
+            ],
+            "camera_step_summary_mm": [
+              -8.605838,
+              -6.909728,
+              -5.207717,
+              -4.505754,
+              19.623458
+            ],
+            "normal_dot_summary": [
+              0.308065,
+              0.31278,
+              0.565845,
+              0.67279,
+              0.67279
+            ],
+            "outer_skin_over_0_45_mm": 22,
+            "outer_skin_over_0_90_mm": 22,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6857,
+                14
+              ],
+              [
+                6238,
+                5
+              ],
+              [
+                6777,
+                3
+              ]
+            ]
+          },
+          "trial": {
+            "count": 22,
+            "signed_distance_summary_mm": [
+              1.54016,
+              1.594239,
+              1.907638,
+              2.17881,
+              9.831249
+            ],
+            "camera_step_summary_mm": [
+              -7.397413,
+              -5.982101,
+              -4.203558,
+              -3.550351,
+              19.623458
+            ],
+            "normal_dot_summary": [
+              0.308065,
+              0.31278,
+              0.712171,
+              0.899107,
+              0.899107
+            ],
+            "outer_skin_over_0_45_mm": 22,
+            "outer_skin_over_0_90_mm": 22,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6857,
+                13
+              ],
+              [
+                6856,
+                6
+              ],
+              [
+                6777,
+                3
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.422775
+        },
+        "outer/top": {
+          "source": {
+            "count": 30,
+            "signed_distance_summary_mm": [
+              2.614517,
+              2.650094,
+              2.874209,
+              3.222138,
+              3.425906
+            ],
+            "camera_step_summary_mm": [
+              -5.682349,
+              -5.431116,
+              -4.385948,
+              -4.107654,
+              -3.923595
+            ],
+            "normal_dot_summary": [
+              0.506649,
+              0.506649,
+              0.771387,
+              0.785337,
+              0.968691
+            ],
+            "outer_skin_over_0_45_mm": 30,
+            "outer_skin_over_0_90_mm": 30,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6724,
+                11
+              ],
+              [
+                6657,
+                11
+              ],
+              [
+                6283,
+                5
+              ],
+              [
+                6800,
+                2
+              ],
+              [
+                6728,
+                1
+              ]
+            ]
+          },
+          "trial": {
+            "count": 37,
+            "signed_distance_summary_mm": [
+              1.838991,
+              1.89609,
+              2.154164,
+              2.805611,
+              3.107933
+            ],
+            "camera_step_summary_mm": [
+              -5.161524,
+              -4.733622,
+              -3.200591,
+              -2.752125,
+              -2.591074
+            ],
+            "normal_dot_summary": [
+              0.533429,
+              0.533429,
+              0.744059,
+              0.775479,
+              0.921017
+            ],
+            "outer_skin_over_0_45_mm": 37,
+            "outer_skin_over_0_90_mm": 37,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6657,
+                17
+              ],
+              [
+                6724,
+                12
+              ],
+              [
+                6283,
+                5
+              ],
+              [
+                6800,
+                3
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.720045
+        },
+        "outer/bottom": {
+          "source": {
+            "count": 28,
+            "signed_distance_summary_mm": [
+              1.886695,
+              1.970753,
+              2.900667,
+              3.269099,
+              3.406465
+            ],
+            "camera_step_summary_mm": [
+              -6.018579,
+              -5.616009,
+              -4.33439,
+              -3.794909,
+              -3.695905
+            ],
+            "normal_dot_summary": [
+              0.416717,
+              0.565845,
+              0.984067,
+              0.993645,
+              0.993645
+            ],
+            "outer_skin_over_0_45_mm": 28,
+            "outer_skin_over_0_90_mm": 28,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6223,
+                13
+              ],
+              [
+                6858,
+                12
+              ],
+              [
+                6238,
+                3
+              ]
+            ]
+          },
+          "trial": {
+            "count": 36,
+            "signed_distance_summary_mm": [
+              1.428091,
+              1.556256,
+              2.163374,
+              2.665566,
+              2.806904
+            ],
+            "camera_step_summary_mm": [
+              -4.315257,
+              -4.009783,
+              -3.330231,
+              -2.733767,
+              -2.617359
+            ],
+            "normal_dot_summary": [
+              0.341044,
+              0.341044,
+              0.942742,
+              0.983873,
+              0.983873
+            ],
+            "outer_skin_over_0_45_mm": 36,
+            "outer_skin_over_0_90_mm": 36,
+            "inside_globe": 0,
+            "dominant_faces": [
+              [
+                6858,
+                15
+              ],
+              [
+                6223,
+                12
+              ],
+              [
+                6238,
+                9
+              ]
+            ]
+          },
+          "median_reduction_mm": 0.737293
+        }
+      }
+    },
+    "mouth_study": {
+      "source": "face-native-hidden-oral-return-crossing-study.json",
+      "overlap_pairs_in_wider_native_mouth_scan": 53,
+      "displacement_options_rejected": 14,
+      "transverse_triangle_intersection_pair_witness": "face-native-strict-oral-cavity-intersection-witness.json",
+      "verified_transverse_intersection_pairs": 51,
+      "trial_mouth_intentionally_excluded": true
+    },
+    "editable_new_body_keys": {
+      "TV_F091_Connected_Orbital_Rim_Fit": {
+        "count": 242,
+        "max_delta_mm": 1.5109634,
+        "bounds_delta_mm": [
+          [
+            -0.4195422,
+            0.0091419,
+            -0.1235008
+          ],
+          [
+            0.4194751,
+            1.4805384,
+            0.0950098
+          ]
+        ],
+        "value": 0.699999988079071
+      }
+    },
+    "source_closed_face_intersections": 12,
+    "trial_closed_face_intersections": 12,
+    "new_non_adjacent_overlap_pairs": [],
+    "new_near_zero_area_faces": [],
+    "native_regions_and_surface_normals": {
+      "rim_and_pad": {
+        "x-40/z1642": {
+          "source_y_mm": -57.707801,
+          "trial_y_mm": -57.707801,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.336123,
+            -0.855814,
+            0.393197
+          ],
+          "trial_normal": [
+            -0.336123,
+            -0.855814,
+            0.393197
+          ]
+        },
+        "x-40/z1645": {
+          "source_y_mm": -58.21909,
+          "trial_y_mm": -57.94479,
+          "delta_y_mm": 0.2743,
+          "source_normal": [
+            -0.496237,
+            -0.85714,
+            -0.138059
+          ],
+          "trial_normal": [
+            -0.493969,
+            -0.867162,
+            -0.063433
+          ]
+        },
+        "x-40/z1648": {
+          "source_y_mm": -59.306651,
+          "trial_y_mm": -58.239296,
+          "delta_y_mm": 1.067355,
+          "source_normal": [
+            -0.545745,
+            -0.775306,
+            -0.317903
+          ],
+          "trial_normal": [
+            -0.518373,
+            -0.849855,
+            -0.095054
+          ]
+        },
+        "x-40/z1649": {
+          "source_y_mm": -59.067428,
+          "trial_y_mm": -58.023214,
+          "delta_y_mm": 1.044214,
+          "source_normal": [
+            -0.312252,
+            -0.747125,
+            0.586773
+          ],
+          "trial_normal": [
+            -0.357727,
+            -0.77806,
+            0.516386
+          ]
+        },
+        "x-32/z1642": {
+          "source_y_mm": -58.818907,
+          "trial_y_mm": -58.818907,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.059474,
+            -0.994354,
+            -0.087885
+          ],
+          "trial_normal": [
+            0.059474,
+            -0.994354,
+            -0.087885
+          ]
+        },
+        "x-32/z1645": {
+          "source_y_mm": -59.749067,
+          "trial_y_mm": -59.725374,
+          "delta_y_mm": 0.023693,
+          "source_normal": [
+            0.027857,
+            -0.967574,
+            -0.251047
+          ],
+          "trial_normal": [
+            0.024783,
+            -0.97153,
+            -0.235617
+          ]
+        },
+        "x-32/z1648": {
+          "source_y_mm": -61.388701,
+          "trial_y_mm": -60.943916,
+          "delta_y_mm": 0.444785,
+          "source_normal": [
+            -0.093839,
+            -0.777529,
+            0.621807
+          ],
+          "trial_normal": [
+            -0.10847,
+            -0.712648,
+            0.693085
+          ]
+        },
+        "x-32/z1649": {
+          "source_y_mm": -60.568199,
+          "trial_y_mm": -59.953347,
+          "delta_y_mm": 0.614852,
+          "source_normal": [
+            -0.093839,
+            -0.777529,
+            0.621807
+          ],
+          "trial_normal": [
+            -0.10847,
+            -0.712648,
+            0.693085
+          ]
+        },
+        "x32/z1642": {
+          "source_y_mm": -58.830544,
+          "trial_y_mm": -58.830544,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.059205,
+            -0.994728,
+            -0.083735
+          ],
+          "trial_normal": [
+            -0.059205,
+            -0.994728,
+            -0.083735
+          ]
+        },
+        "x32/z1645": {
+          "source_y_mm": -59.666038,
+          "trial_y_mm": -59.645593,
+          "delta_y_mm": 0.020445,
+          "source_normal": [
+            0.021562,
+            -0.985039,
+            -0.170979
+          ],
+          "trial_normal": [
+            0.024021,
+            -0.987232,
+            -0.157469
+          ]
+        },
+        "x32/z1648": {
+          "source_y_mm": -61.362877,
+          "trial_y_mm": -60.927376,
+          "delta_y_mm": 0.435501,
+          "source_normal": [
+            0.089274,
+            -0.78344,
+            0.615021
+          ],
+          "trial_normal": [
+            0.104797,
+            -0.721159,
+            0.684797
+          ]
+        },
+        "x32/z1649": {
+          "source_y_mm": -60.53853,
+          "trial_y_mm": -59.929535,
+          "delta_y_mm": 0.608995,
+          "source_normal": [
+            0.089274,
+            -0.78344,
+            0.615021
+          ],
+          "trial_normal": [
+            0.104797,
+            -0.721159,
+            0.684797
+          ]
+        },
+        "x40/z1642": {
+          "source_y_mm": -57.725087,
+          "trial_y_mm": -57.725087,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.331747,
+            -0.85479,
+            0.399096
+          ],
+          "trial_normal": [
+            0.331747,
+            -0.85479,
+            0.399096
+          ]
+        },
+        "x40/z1645": {
+          "source_y_mm": -58.191583,
+          "trial_y_mm": -57.928503,
+          "delta_y_mm": 0.26308,
+          "source_normal": [
+            0.483266,
+            -0.864245,
+            -0.139768
+          ],
+          "trial_normal": [
+            0.479621,
+            -0.874623,
+            -0.070699
+          ]
+        },
+        "x40/z1648": {
+          "source_y_mm": -59.416205,
+          "trial_y_mm": -58.363482,
+          "delta_y_mm": 1.052723,
+          "source_normal": [
+            0.517333,
+            -0.773453,
+            -0.366248
+          ],
+          "trial_normal": [
+            0.488419,
+            -0.859546,
+            -0.150423
+          ]
+        },
+        "x40/z1649": {
+          "source_y_mm": -59.172377,
+          "trial_y_mm": -58.151692,
+          "delta_y_mm": 1.020685,
+          "source_normal": [
+            0.255043,
+            -0.699332,
+            0.667748
+          ],
+          "trial_normal": [
+            0.293192,
+            -0.739395,
+            0.60608
+          ]
+        }
+      },
+      "malar_crest_and_lower_plane": {
+        "x-54/z1618": {
+          "source_y_mm": -46.049863,
+          "trial_y_mm": -46.049863,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.712322,
+            -0.680019,
+            -0.1737
+          ],
+          "trial_normal": [
+            -0.712322,
+            -0.680019,
+            -0.1737
+          ]
+        },
+        "x-54/z1622": {
+          "source_y_mm": -47.515184,
+          "trial_y_mm": -47.515184,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.699396,
+            -0.620785,
+            -0.354218
+          ],
+          "trial_normal": [
+            -0.699396,
+            -0.620785,
+            -0.354218
+          ]
+        },
+        "x-54/z1628": {
+          "source_y_mm": -50.677031,
+          "trial_y_mm": -50.677031,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.785378,
+            -0.567586,
+            -0.247037
+          ],
+          "trial_normal": [
+            -0.785378,
+            -0.567586,
+            -0.247037
+          ]
+        },
+        "x-54/z1633": {
+          "source_y_mm": -51.856592,
+          "trial_y_mm": -51.856592,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.756137,
+            -0.628267,
+            0.183132
+          ],
+          "trial_normal": [
+            -0.756137,
+            -0.628267,
+            0.183132
+          ]
+        },
+        "x-54/z1638": {
+          "source_y_mm": -50.067082,
+          "trial_y_mm": -50.067082,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.718181,
+            -0.628791,
+            0.298057
+          ],
+          "trial_normal": [
+            -0.718181,
+            -0.628791,
+            0.298057
+          ]
+        },
+        "x-48/z1618": {
+          "source_y_mm": -52.015424,
+          "trial_y_mm": -52.015424,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.626457,
+            -0.763874,
+            -0.155077
+          ],
+          "trial_normal": [
+            -0.626457,
+            -0.763874,
+            -0.155077
+          ]
+        },
+        "x-48/z1622": {
+          "source_y_mm": -53.441837,
+          "trial_y_mm": -53.441837,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.640868,
+            -0.627214,
+            -0.442596
+          ],
+          "trial_normal": [
+            -0.640868,
+            -0.627214,
+            -0.442596
+          ]
+        },
+        "x-48/z1628": {
+          "source_y_mm": -57.59339,
+          "trial_y_mm": -57.59339,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.685297,
+            -0.636639,
+            -0.353637
+          ],
+          "trial_normal": [
+            -0.685297,
+            -0.636639,
+            -0.353637
+          ]
+        },
+        "x-48/z1633": {
+          "source_y_mm": -58.655679,
+          "trial_y_mm": -58.655679,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.414775,
+            -0.828489,
+            0.376255
+          ],
+          "trial_normal": [
+            -0.414775,
+            -0.828489,
+            0.376255
+          ]
+        },
+        "x-48/z1638": {
+          "source_y_mm": -56.002572,
+          "trial_y_mm": -56.002572,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.442541,
+            -0.748652,
+            0.493637
+          ],
+          "trial_normal": [
+            -0.442541,
+            -0.748652,
+            0.493637
+          ]
+        },
+        "x-42/z1618": {
+          "source_y_mm": -57.12609,
+          "trial_y_mm": -57.12609,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.646895,
+            -0.724829,
+            -0.236961
+          ],
+          "trial_normal": [
+            -0.646895,
+            -0.724829,
+            -0.236961
+          ]
+        },
+        "x-42/z1622": {
+          "source_y_mm": -59.415653,
+          "trial_y_mm": -59.415653,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.642769,
+            -0.661043,
+            -0.387131
+          ],
+          "trial_normal": [
+            -0.642769,
+            -0.661043,
+            -0.387131
+          ]
+        },
+        "x-42/z1628": {
+          "source_y_mm": -61.348259,
+          "trial_y_mm": -61.348259,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.308398,
+            -0.934993,
+            -0.175151
+          ],
+          "trial_normal": [
+            -0.308398,
+            -0.934993,
+            -0.175151
+          ]
+        },
+        "x-42/z1633": {
+          "source_y_mm": -61.23291,
+          "trial_y_mm": -61.23291,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.358571,
+            -0.927947,
+            0.101695
+          ],
+          "trial_normal": [
+            -0.358571,
+            -0.927947,
+            0.101695
+          ]
+        },
+        "x-42/z1638": {
+          "source_y_mm": -58.832213,
+          "trial_y_mm": -58.832213,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.128243,
+            -0.884588,
+            0.448395
+          ],
+          "trial_normal": [
+            -0.128243,
+            -0.884588,
+            0.448395
+          ]
+        },
+        "x42/z1618": {
+          "source_y_mm": -57.353556,
+          "trial_y_mm": -57.353556,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.643363,
+            -0.728329,
+            -0.235841
+          ],
+          "trial_normal": [
+            0.643363,
+            -0.728329,
+            -0.235841
+          ]
+        },
+        "x42/z1622": {
+          "source_y_mm": -59.475094,
+          "trial_y_mm": -59.475094,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.643144,
+            -0.662055,
+            -0.384772
+          ],
+          "trial_normal": [
+            0.643144,
+            -0.662055,
+            -0.384772
+          ]
+        },
+        "x42/z1628": {
+          "source_y_mm": -61.394066,
+          "trial_y_mm": -61.394066,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.313539,
+            -0.932898,
+            -0.177187
+          ],
+          "trial_normal": [
+            0.313539,
+            -0.932898,
+            -0.177187
+          ]
+        },
+        "x42/z1633": {
+          "source_y_mm": -61.284348,
+          "trial_y_mm": -61.284348,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.365604,
+            -0.925085,
+            0.102724
+          ],
+          "trial_normal": [
+            0.365604,
+            -0.925085,
+            0.102724
+          ]
+        },
+        "x42/z1638": {
+          "source_y_mm": -58.864221,
+          "trial_y_mm": -58.864221,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.130097,
+            -0.883595,
+            0.449815
+          ],
+          "trial_normal": [
+            0.130097,
+            -0.883595,
+            0.449815
+          ]
+        },
+        "x48/z1618": {
+          "source_y_mm": -52.094594,
+          "trial_y_mm": -52.094594,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.626786,
+            -0.764705,
+            -0.149551
+          ],
+          "trial_normal": [
+            0.626786,
+            -0.764705,
+            -0.149551
+          ]
+        },
+        "x48/z1622": {
+          "source_y_mm": -53.516224,
+          "trial_y_mm": -53.516224,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.639959,
+            -0.627363,
+            -0.443698
+          ],
+          "trial_normal": [
+            0.639959,
+            -0.627363,
+            -0.443698
+          ]
+        },
+        "x48/z1628": {
+          "source_y_mm": -57.382584,
+          "trial_y_mm": -57.382584,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.687502,
+            -0.636879,
+            -0.348893
+          ],
+          "trial_normal": [
+            0.687502,
+            -0.636879,
+            -0.348893
+          ]
+        },
+        "x48/z1633": {
+          "source_y_mm": -58.653563,
+          "trial_y_mm": -58.653563,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.416589,
+            -0.829396,
+            0.372231
+          ],
+          "trial_normal": [
+            0.416589,
+            -0.829396,
+            0.372231
+          ]
+        },
+        "x48/z1638": {
+          "source_y_mm": -56.03528,
+          "trial_y_mm": -56.03528,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.444659,
+            -0.747533,
+            0.493429
+          ],
+          "trial_normal": [
+            0.444659,
+            -0.747533,
+            0.493429
+          ]
+        },
+        "x54/z1618": {
+          "source_y_mm": -46.187729,
+          "trial_y_mm": -46.187729,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.710059,
+            -0.683989,
+            -0.16726
+          ],
+          "trial_normal": [
+            0.710059,
+            -0.683989,
+            -0.16726
+          ]
+        },
+        "x54/z1622": {
+          "source_y_mm": -47.571599,
+          "trial_y_mm": -47.571599,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.701069,
+            -0.619205,
+            -0.353677
+          ],
+          "trial_normal": [
+            0.701069,
+            -0.619205,
+            -0.353677
+          ]
+        },
+        "x54/z1628": {
+          "source_y_mm": -50.656646,
+          "trial_y_mm": -50.656646,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.784578,
+            -0.569256,
+            -0.245733
+          ],
+          "trial_normal": [
+            0.784578,
+            -0.569256,
+            -0.245733
+          ]
+        },
+        "x54/z1633": {
+          "source_y_mm": -51.748663,
+          "trial_y_mm": -51.748663,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.757055,
+            -0.628102,
+            0.179878
+          ],
+          "trial_normal": [
+            0.757055,
+            -0.628102,
+            0.179878
+          ]
+        },
+        "x54/z1638": {
+          "source_y_mm": -50.497666,
+          "trial_y_mm": -50.497666,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.717875,
+            -0.629523,
+            0.297246
+          ],
+          "trial_normal": [
+            0.717875,
+            -0.629523,
+            0.297246
+          ]
+        }
+      },
+      "supraorbital_shelf": {
+        "x-40/z1672": {
+          "source_y_mm": -60.803264,
+          "trial_y_mm": -60.803264,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.204993,
+            -0.721391,
+            -0.661493
+          ],
+          "trial_normal": [
+            -0.204993,
+            -0.721391,
+            -0.661493
+          ]
+        },
+        "x-40/z1677": {
+          "source_y_mm": -64.949974,
+          "trial_y_mm": -64.949974,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.434061,
+            -0.626693,
+            -0.647183
+          ],
+          "trial_normal": [
+            -0.434061,
+            -0.626693,
+            -0.647183
+          ]
+        },
+        "x-40/z1680": {
+          "source_y_mm": -68.059325,
+          "trial_y_mm": -68.059325,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.650646,
+            -0.757922,
+            0.047046
+          ],
+          "trial_normal": [
+            -0.650646,
+            -0.757922,
+            0.047046
+          ]
+        },
+        "x-40/z1684": {
+          "source_y_mm": -68.008691,
+          "trial_y_mm": -68.008691,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.650646,
+            -0.757922,
+            0.047046
+          ],
+          "trial_normal": [
+            -0.650646,
+            -0.757922,
+            0.047046
+          ]
+        },
+        "x-40/z1688": {
+          "source_y_mm": -67.31765,
+          "trial_y_mm": -67.31765,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.632924,
+            -0.770012,
+            0.080556
+          ],
+          "trial_normal": [
+            -0.632924,
+            -0.770012,
+            0.080556
+          ]
+        },
+        "x-32/z1672": {
+          "source_y_mm": -63.20934,
+          "trial_y_mm": -63.20934,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.199591,
+            -0.562381,
+            -0.802428
+          ],
+          "trial_normal": [
+            -0.199591,
+            -0.562381,
+            -0.802428
+          ]
+        },
+        "x-32/z1677": {
+          "source_y_mm": -69.409519,
+          "trial_y_mm": -69.409519,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.312869,
+            -0.738879,
+            -0.5968
+          ],
+          "trial_normal": [
+            -0.312869,
+            -0.738879,
+            -0.5968
+          ]
+        },
+        "x-32/z1680": {
+          "source_y_mm": -72.100893,
+          "trial_y_mm": -72.100893,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.312869,
+            -0.738879,
+            -0.5968
+          ],
+          "trial_normal": [
+            -0.312869,
+            -0.738879,
+            -0.5968
+          ]
+        },
+        "x-32/z1684": {
+          "source_y_mm": -72.318226,
+          "trial_y_mm": -72.318226,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.397847,
+            -0.899568,
+            0.180263
+          ],
+          "trial_normal": [
+            -0.397847,
+            -0.899568,
+            0.180263
+          ]
+        },
+        "x-32/z1688": {
+          "source_y_mm": -72.061598,
+          "trial_y_mm": -72.061598,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.457827,
+            -0.879975,
+            0.126639
+          ],
+          "trial_normal": [
+            -0.457827,
+            -0.879975,
+            0.126639
+          ]
+        },
+        "x32/z1672": {
+          "source_y_mm": -63.474104,
+          "trial_y_mm": -63.474104,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.208599,
+            -0.570537,
+            -0.794338
+          ],
+          "trial_normal": [
+            0.208599,
+            -0.570537,
+            -0.794338
+          ]
+        },
+        "x32/z1677": {
+          "source_y_mm": -69.679931,
+          "trial_y_mm": -69.679931,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.433351,
+            -0.724751,
+            -0.535671
+          ],
+          "trial_normal": [
+            0.433351,
+            -0.724751,
+            -0.535671
+          ]
+        },
+        "x32/z1680": {
+          "source_y_mm": -71.720853,
+          "trial_y_mm": -71.720853,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.433351,
+            -0.724751,
+            -0.535671
+          ],
+          "trial_normal": [
+            0.433351,
+            -0.724751,
+            -0.535671
+          ]
+        },
+        "x32/z1684": {
+          "source_y_mm": -72.171852,
+          "trial_y_mm": -72.171852,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.498304,
+            -0.867002,
+            -0.000281
+          ],
+          "trial_normal": [
+            0.498304,
+            -0.867002,
+            -0.000281
+          ]
+        },
+        "x32/z1688": {
+          "source_y_mm": -72.060853,
+          "trial_y_mm": -72.060853,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.459481,
+            -0.878848,
+            0.128461
+          ],
+          "trial_normal": [
+            0.459481,
+            -0.878848,
+            0.128461
+          ]
+        },
+        "x40/z1672": {
+          "source_y_mm": -60.140103,
+          "trial_y_mm": -60.140103,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.202451,
+            -0.734372,
+            -0.647851
+          ],
+          "trial_normal": [
+            0.202451,
+            -0.734372,
+            -0.647851
+          ]
+        },
+        "x40/z1677": {
+          "source_y_mm": -64.826831,
+          "trial_y_mm": -64.826831,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.408527,
+            -0.701393,
+            -0.584083
+          ],
+          "trial_normal": [
+            0.408527,
+            -0.701393,
+            -0.584083
+          ]
+        },
+        "x40/z1680": {
+          "source_y_mm": -67.240149,
+          "trial_y_mm": -67.240149,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.570026,
+            -0.821453,
+            -0.016869
+          ],
+          "trial_normal": [
+            0.570026,
+            -0.821453,
+            -0.016869
+          ]
+        },
+        "x40/z1684": {
+          "source_y_mm": -67.342475,
+          "trial_y_mm": -67.342475,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.570026,
+            -0.821453,
+            -0.016869
+          ],
+          "trial_normal": [
+            0.570026,
+            -0.821453,
+            -0.016869
+          ]
+        },
+        "x40/z1688": {
+          "source_y_mm": -67.239329,
+          "trial_y_mm": -67.239329,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.641704,
+            -0.760829,
+            0.096724
+          ],
+          "trial_normal": [
+            0.641704,
+            -0.760829,
+            0.096724
+          ]
+        }
+      },
+      "nose_profile": {
+        "x-8/z1628": {
+          "source_y_mm": -85.066803,
+          "trial_y_mm": -85.066803,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.723717,
+            -0.534093,
+            0.43701
+          ],
+          "trial_normal": [
+            -0.723717,
+            -0.534093,
+            0.43701
+          ]
+        },
+        "x-8/z1637": {
+          "source_y_mm": -77.867165,
+          "trial_y_mm": -77.867165,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.841715,
+            -0.426395,
+            0.331214
+          ],
+          "trial_normal": [
+            -0.841715,
+            -0.426395,
+            0.331214
+          ]
+        },
+        "x-8/z1642": {
+          "source_y_mm": -73.863119,
+          "trial_y_mm": -73.863119,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.836484,
+            -0.432673,
+            0.336286
+          ],
+          "trial_normal": [
+            -0.836484,
+            -0.432673,
+            0.336286
+          ]
+        },
+        "x-8/z1645": {
+          "source_y_mm": -71.224034,
+          "trial_y_mm": -71.224034,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.812532,
+            -0.454898,
+            0.364499
+          ],
+          "trial_normal": [
+            -0.812532,
+            -0.454898,
+            0.364499
+          ]
+        },
+        "x-8/z1648": {
+          "source_y_mm": -68.500757,
+          "trial_y_mm": -68.500757,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.812532,
+            -0.454898,
+            0.364499
+          ],
+          "trial_normal": [
+            -0.812532,
+            -0.454898,
+            0.364499
+          ]
+        },
+        "x-8/z1652": {
+          "source_y_mm": -66.658229,
+          "trial_y_mm": -66.658229,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.816871,
+            -0.555844,
+            0.154142
+          ],
+          "trial_normal": [
+            -0.816871,
+            -0.555844,
+            0.154142
+          ]
+        },
+        "x-8/z1657": {
+          "source_y_mm": -66.613853,
+          "trial_y_mm": -66.613853,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.739451,
+            -0.662505,
+            -0.119579
+          ],
+          "trial_normal": [
+            -0.739451,
+            -0.662505,
+            -0.119579
+          ]
+        },
+        "x-8/z1662": {
+          "source_y_mm": -68.427533,
+          "trial_y_mm": -68.427533,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.598381,
+            -0.6853,
+            -0.415096
+          ],
+          "trial_normal": [
+            -0.598381,
+            -0.6853,
+            -0.415096
+          ]
+        },
+        "x0/z1628": {
+          "source_y_mm": -89.755543,
+          "trial_y_mm": -89.755543,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.358568,
+            -0.8428,
+            0.401394
+          ],
+          "trial_normal": [
+            -0.358568,
+            -0.8428,
+            0.401394
+          ]
+        },
+        "x0/z1637": {
+          "source_y_mm": -85.669883,
+          "trial_y_mm": -85.669883,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.511568,
+            -0.724109,
+            0.462563
+          ],
+          "trial_normal": [
+            -0.511568,
+            -0.724109,
+            0.462563
+          ]
+        },
+        "x0/z1642": {
+          "source_y_mm": -82.483426,
+          "trial_y_mm": -82.483426,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.571985,
+            -0.59841,
+            0.561017
+          ],
+          "trial_normal": [
+            -0.571985,
+            -0.59841,
+            0.561017
+          ]
+        },
+        "x0/z1645": {
+          "source_y_mm": -80.059566,
+          "trial_y_mm": -80.059566,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.571985,
+            -0.59841,
+            0.561017
+          ],
+          "trial_normal": [
+            -0.571985,
+            -0.59841,
+            0.561017
+          ]
+        },
+        "x0/z1648": {
+          "source_y_mm": -77.226453,
+          "trial_y_mm": -77.226453,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.573949,
+            -0.643501,
+            0.506448
+          ],
+          "trial_normal": [
+            -0.573949,
+            -0.643501,
+            0.506448
+          ]
+        },
+        "x0/z1652": {
+          "source_y_mm": -73.864534,
+          "trial_y_mm": -73.864534,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.469206,
+            -0.796748,
+            0.380839
+          ],
+          "trial_normal": [
+            -0.469206,
+            -0.796748,
+            0.380839
+          ]
+        },
+        "x0/z1657": {
+          "source_y_mm": -71.665257,
+          "trial_y_mm": -71.665257,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.346019,
+            -0.937128,
+            0.045398
+          ],
+          "trial_normal": [
+            -0.346019,
+            -0.937128,
+            0.045398
+          ]
+        },
+        "x0/z1662": {
+          "source_y_mm": -71.530461,
+          "trial_y_mm": -71.530461,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            -0.193305,
+            -0.942163,
+            -0.273791
+          ],
+          "trial_normal": [
+            -0.193305,
+            -0.942163,
+            -0.273791
+          ]
+        },
+        "x8/z1628": {
+          "source_y_mm": -85.009761,
+          "trial_y_mm": -85.009761,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.725938,
+            -0.5274,
+            0.441433
+          ],
+          "trial_normal": [
+            0.725938,
+            -0.5274,
+            0.441433
+          ]
+        },
+        "x8/z1637": {
+          "source_y_mm": -77.997766,
+          "trial_y_mm": -77.997766,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.842643,
+            -0.427244,
+            0.327742
+          ],
+          "trial_normal": [
+            0.842643,
+            -0.427244,
+            0.327742
+          ]
+        },
+        "x8/z1642": {
+          "source_y_mm": -73.687151,
+          "trial_y_mm": -73.687151,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.83668,
+            -0.431819,
+            0.336896
+          ],
+          "trial_normal": [
+            0.83668,
+            -0.431819,
+            0.336896
+          ]
+        },
+        "x8/z1645": {
+          "source_y_mm": -71.323246,
+          "trial_y_mm": -71.323246,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.812873,
+            -0.456531,
+            0.361685
+          ],
+          "trial_normal": [
+            0.812873,
+            -0.456531,
+            0.361685
+          ]
+        },
+        "x8/z1648": {
+          "source_y_mm": -68.977937,
+          "trial_y_mm": -68.977937,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.812873,
+            -0.456531,
+            0.361685
+          ],
+          "trial_normal": [
+            0.812873,
+            -0.456531,
+            0.361685
+          ]
+        },
+        "x8/z1652": {
+          "source_y_mm": -66.759735,
+          "trial_y_mm": -66.759735,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.816249,
+            -0.556707,
+            0.15432
+          ],
+          "trial_normal": [
+            0.816249,
+            -0.556707,
+            0.15432
+          ]
+        },
+        "x8/z1657": {
+          "source_y_mm": -66.39123,
+          "trial_y_mm": -66.39123,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.739325,
+            -0.662977,
+            -0.117729
+          ],
+          "trial_normal": [
+            0.739325,
+            -0.662977,
+            -0.117729
+          ]
+        },
+        "x8/z1662": {
+          "source_y_mm": -68.458155,
+          "trial_y_mm": -68.458155,
+          "delta_y_mm": 0.0,
+          "source_normal": [
+            0.598136,
+            -0.685095,
+            -0.415785
+          ],
+          "trial_normal": [
+            0.598136,
+            -0.685095,
+            -0.415785
+          ]
+        }
+      }
+    },
+    "camera_ocular_visibility": {
+      "front/L": {
+        "source": {
+          "main_mm2": 176.3712,
+          "disconnected_components_mm2": [],
+          "materials_visible_mm2": {
+            "Tarin amber eye enamel": 176.3712
+          }
+        },
+        "trial": {
+          "main_mm2": 172.8864,
+          "disconnected_components_mm2": [],
+          "materials_visible_mm2": {
+            "Tarin amber eye enamel": 172.8864
+          }
+        },
+        "connected_area_delta_mm2": -3.4848
+      },
+      "front/R": {
+        "source": {
+          "main_mm2": 175.7808,
+          "disconnected_components_mm2": [],
+          "materials_visible_mm2": {
+            "Tarin amber eye enamel": 175.7808
+          }
+        },
+        "trial": {
+          "main_mm2": 172.5984,
+          "disconnected_components_mm2": [],
+          "materials_visible_mm2": {
+            "Tarin amber eye enamel": 172.5984
+          }
+        },
+        "connected_area_delta_mm2": -3.1824
+      },
+      "left_oblique/L": {
+        "source": {
+          "main_mm2": 139.8528,
+          "disconnected_components_mm2": [],
+          "materials_visible_mm2": {
+            "Tarin amber eye enamel": 139.8528
+          }
+        },
+        "trial": {
+          "main_mm2": 139.8384,
+          "disconnected_components_mm2": [],
+          "materials_visible_mm2": {
+            "Tarin amber eye enamel": 139.8384
+          }
+        },
+        "connected_area_delta_mm2": -0.0144
+      },
+      "left_oblique/R": {
+        "source": {
+          "main_mm2": 95.5296,
+          "disconnected_components_mm2": [],
+          "materials_visible_mm2": {
+            "Tarin amber eye enamel": 95.5296
+          }
+        },
+        "trial": {
+          "main_mm2": 95.544,
+          "disconnected_components_mm2": [],
+          "materials_visible_mm2": {
+            "Tarin amber eye enamel": 95.544
+          }
+        },
+        "connected_area_delta_mm2": 0.0144
+      },
+      "right_oblique/L": {
+        "source": {
+          "main_mm2": 94.5504,
+          "disconnected_components_mm2": [],
+          "materials_visible_mm2": {
+            "Tarin amber eye enamel": 94.5504
+          }
+        },
+        "trial": {
+          "main_mm2": 94.824,
+          "disconnected_components_mm2": [],
+          "materials_visible_mm2": {
+            "Tarin amber eye enamel": 94.824
+          }
+        },
+        "connected_area_delta_mm2": 0.2736
+      },
+      "right_oblique/R": {
+        "source": {
+          "main_mm2": 138.672,
+          "disconnected_components_mm2": [],
+          "materials_visible_mm2": {
+            "Tarin amber eye enamel": 138.672
+          }
+        },
+        "trial": {
+          "main_mm2": 139.0752,
+          "disconnected_components_mm2": [],
+          "materials_visible_mm2": {
+            "Tarin amber eye enamel": 139.0752
+          }
+        },
+        "connected_area_delta_mm2": 0.4032
+      },
+      "left_profile/L": {
+        "source": {
+          "main_mm2": 24.9552,
+          "disconnected_components_mm2": [],
+          "materials_visible_mm2": {
+            "Tarin amber eye enamel": 24.9552
+          }
+        },
+        "trial": {
+          "main_mm2": 30.4992,
+          "disconnected_components_mm2": [],
+          "materials_visible_mm2": {
+            "Tarin amber eye enamel": 30.4992
+          }
+        },
+        "connected_area_delta_mm2": 5.544
+      },
+      "right_profile/R": {
+        "source": {
+          "main_mm2": 25.272,
+          "disconnected_components_mm2": [],
+          "materials_visible_mm2": {
+            "Tarin amber eye enamel": 25.272
+          }
+        },
+        "trial": {
+          "main_mm2": 30.9024,
+          "disconnected_components_mm2": [],
+          "materials_visible_mm2": {
+            "Tarin amber eye enamel": 30.9024
+          }
+        },
+        "connected_area_delta_mm2": 5.6304
+      }
+    }
+  },
+  "fixed_renders": [
+    {
+      "name": "front",
+      "file": "production-02/candidates/face/91/renders/face_front.png",
+      "sha256": "9a521e313b2eb518a4874a5f4ac6bc15c1892a91f6b0ad5fd026bc72a0594fa6",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        188,
+        49,
+        310,
+        548
+      ]
+    },
+    {
+      "name": "three_quarter",
+      "file": "production-02/candidates/face/91/renders/face_three_quarter.png",
+      "sha256": "d9a32a7baa5e07fcf89cb0a90fe512b5cec6d42c4aeab5f837eb8fc5659e6d29",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        176,
+        50,
+        354,
+        548
+      ]
+    },
+    {
+      "name": "side",
+      "file": "production-02/candidates/face/91/renders/face_side.png",
+      "sha256": "fbb12ccbedb03b100f2d688748842509891a5344020c6e174db463c6685d4606",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        207,
+        50,
+        285,
+        503
+      ]
+    },
+    {
+      "name": "rear",
+      "file": "production-02/candidates/face/91/renders/face_rear.png",
+      "sha256": "22aa93ff8c4676b126b4941f546cf2a10a6a1446e139fd737c72cc57c0758f90",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": null
+    },
+    {
+      "name": "face_front",
+      "file": "production-02/candidates/face/91/renders/face_face_front.png",
+      "sha256": "a32893933ec646e5a48245364d770d67d4f028feb914aba5e26d9f71485e738c",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        2,
+        75,
+        478,
+        600
+      ]
+    },
+    {
+      "name": "face_three_quarter",
+      "file": "production-02/candidates/face/91/renders/face_face_three_quarter.png",
+      "sha256": "4e414ef8602cef525f2fdc954f91eea28dcdc3a3121a74b4d70cf524b0cedeb7",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        5,
+        73,
+        474,
+        600
+      ]
+    },
+    {
+      "name": "face_side",
+      "file": "production-02/candidates/face/91/renders/face_face_side.png",
+      "sha256": "d35491b703056eae4f45bd9758206c2d93cf77dd823e23cccdeb890cabd591a3",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        83,
+        91,
+        459,
+        589
+      ]
+    },
+    {
+      "name": "face_front_material",
+      "file": "production-02/candidates/face/91/renders/face_material_face_front.png",
+      "sha256": "44c70647b058819e9a107c5742a971fc3395680632bdb37c13fc19293cafa73d",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        3,
+        3,
+        478,
+        600
+      ]
+    },
+    {
+      "name": "face_three_quarter_material",
+      "file": "production-02/candidates/face/91/renders/face_material_face_three_quarter.png",
+      "sha256": "a5018cab6f57c89f13c99a69acb39237063dfac35743aa4995970f76ef48c9d8",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        1,
+        4,
+        479,
+        600
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "session_id": "ses_dd1df07d8ffeXiu1HNseNBHLau",
+      "score": 72.0,
+      "verdict": "FAIL",
+      "major_defects": [
+        {
+          "defect_id": "D1",
+          "region": "eyes",
+          "observed": "Thin, nearly uniform lid rims surround small oval openings in front. At three-quarter and profile, the inner corner pinches and the upper lid loses its readable wrap beneath the brow.",
+          "expected_correction": "Rebuild the local socket-to-lid transition around the globe while preserving eye spacing and gaze. Bring the upper lid roll roughly 0.001\u20130.002 m forward locally, taper it into both corners, and blend the lower lid outward into the cheek over about 0.004 m.",
+          "severity": "MAJOR",
+          "verification_criterion": "Front, three-quarter, and profile clay views show continuous upper and lower lids conforming to the globe, with seated corners and no pinched notch or cutout-like rim.",
+          "category": "orbital_lid_integration",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": true
+        }
+      ]
+    },
+    {
+      "session_id": "ses_dd1df092affeVvT5KYYK7uKfl5",
+      "score": 66.0,
+      "verdict": "FAIL",
+      "major_defects": [
+        {
+          "defect_id": "D1",
+          "region": "eyes",
+          "observed": "The upper opening reads as a narrow cutout and the lower rim dissolves into the cheek. In three-quarter, the globe looks inserted rather than enclosed by a continuous lid and socket.",
+          "expected_correction": "Re-form the lid rims and canthi around the existing globes. Bring the lower rim toward the globe by roughly 0.001\u20130.002 m where it fades, then recess the surrounding orbital transition by a similar amount without enlarging the eye opening or changing gaze.",
+          "severity": "MAJOR",
+          "verification_criterion": "Front, three-quarter and side clay close-ups show both lid rims following globe curvature and joining at both corners without visible gaps or a cutout appearance; the material views preserve the forward amber gaze.",
+          "category": "orbital-lid-integration",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": true
+        },
+        {
+          "defect_id": "D2",
+          "region": "face",
+          "observed": "The nose is broad as specified, but a heavy brow-to-root transition obscures the shallow bridge bump. The lips rely on a straight seam, and the cheek, jaw and neck blend into one broad surface in the oblique views.",
+          "expected_correction": "Reduce the forward brow-to-root bulge locally by about 0.002 m while preserving alar width and a shallow dorsal rise. Adjust lip projection and the cheek-to-jaw and under-jaw transitions by roughly 0.001\u20130.003 m to separate the planes without narrowing the tapered square jaw.",
+          "severity": "MAJOR",
+          "verification_criterion": "Clay profile isolates a shallow bridge bump and distinct lip and chin projections, while three-quarter lighting reveals separate cheek, jaw and under-jaw planes without a sharp groove.",
+          "category": "profile-and-facial-planes",
+          "object": null,
+          "reference_image": "zelda_front_side_back.png.jpg",
+          "reference_viewpoint": "side",
+          "structural": false
+        },
+        {
+          "defect_id": "D3",
+          "region": "ears",
+          "observed": "The visible ear has an angular lower contour, and a pointed temple lock crosses its upper attachment. Irregular hairline steps are visible in both clay and material.",
+          "expected_correction": "Round the lower helix and lobe over roughly 0.002\u20130.004 m, and trim or shift the overlapping lock superiorly and rearward by about 0.003\u20130.005 m. Blend the stepped temple edge into the tapered side hair without exposing a scalp gap.",
+          "severity": "MAJOR",
+          "verification_criterion": "Side and three-quarter show a continuous rounded ear outline and readable upper attachment, with contiguous temple coverage and no lock crossing the ear rim.",
+          "category": "ear-contour-and-temple-overlap",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": false
+        }
+      ]
+    },
+    {
+      "session_id": "ses_dd1df07c7ffe2W2A63hhbalOPw",
+      "score": 70.0,
+      "verdict": "FAIL",
+      "major_defects": [
+        {
+          "defect_id": "D1",
+          "region": "eyes",
+          "observed": "Both eye openings read as thin cutouts around the globes. In three-quarter view the near inner corner has an abrupt wall, and the lower lid lacks a continuous rounded margin into the cheek.",
+          "expected_correction": "Rebuild the lid rims and canthi around the existing globe curvature. Add roughly 0.001\u20130.002 m of rounded rim depth, roll the upper margin back onto the globe, and turn the lower rim into the cheek over roughly 0.003\u20130.005 m. Preserve the narrow opening and present eye spacing.",
+          "severity": "MAJOR",
+          "verification_criterion": "Front, three-quarter, and profile clay close-ups show continuous lid arcs seated against the globes, with clean canthi and no inset wall or open-looking seam.",
+          "category": "lid-wrap",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": true
+        },
+        {
+          "defect_id": "D2",
+          "region": "face",
+          "observed": "The brow pad reads as a broad swell, while a localized trough below the lower lid separates it too abruptly from the cheek in three-quarter light.",
+          "expected_correction": "Reduce brow-pad projection locally by roughly 0.001\u20130.003 m and bring the under-eye transition forward by roughly 0.002\u20130.003 m, blending it laterally into the cheekbone while retaining orbital recess.",
+          "severity": "MAJOR",
+          "verification_criterion": "Three-quarter clay shows distinct brow, orbital, and cheek planes without a deep isolated under-eye groove or loss of socket depth.",
+          "category": "orbital-planes",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": false
+        },
+        {
+          "defect_id": "D4",
+          "region": "head",
+          "observed": "The jaw remains square-tapered from the front, but in profile the underside blends into the neck and the high collar crowds the chin.",
+          "expected_correction": "Set the front neck contour back about 0.003\u20130.005 m directly beneath the mandible and lower the center-front collar edge by about 0.002\u20130.004 m if needed. Keep the collar high and preserve chin height and neck width.",
+          "severity": "MAJOR",
+          "verification_criterion": "Side and three-quarter clay show a clean turn beneath the jaw and a distinct collar edge without lengthening or thinning the neck.",
+          "category": "jaw-neck-clearance",
+          "object": null,
+          "reference_image": "zelda_front_side_back.png.jpg",
+          "reference_viewpoint": "side",
+          "structural": false
+        }
+      ]
+    }
+  ],
+  "review_evidence_recheck": {
+    "new_distinct_sessions": 3,
+    "new_production_views": 9,
+    "render_attachment_hashes_verified": true,
+    "total_sessions_since_ckpt_060": 132,
+    "total_views_since_ckpt_060": 396
+  },
+  "comparison": {
+    "sculpt_source_score": 68.0,
+    "trial_median_score": 70.0,
+    "changed_visual_iteration": true,
+    "remaining_major_regions": [
+      "ears",
+      "eyes",
+      "face",
+      "head"
+    ]
+  },
+  "approved_release": null
+}
