@@ -776,6 +776,13 @@ class Production:
                 prompt += self.base_context
                 images = [Path(work_review['sheet'])] if work_review and work_review.get('sheet') else (
                     [Path(best['sheet'])] if best and best.get('sheet') else [])
+                if native and stage in {'face', 'hair'}:
+                    for render in (work_review or best or {}).get('renders', []):
+                        if render['view'].startswith('face_'):
+                            path = Path(render['path'])
+                            if sha256_file(path) != render['sha256']:
+                                raise Blocked(f'Corrective close-up no longer matches its reviewed evidence: {path}')
+                            images.append(path)
                 try:
                     if stage == 'silhouette' and not decision and not work_checkpoint_id:
                         new_code = self.build_silhouette(ex, plan, d)
