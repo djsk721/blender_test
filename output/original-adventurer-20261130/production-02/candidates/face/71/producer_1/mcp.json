@@ -1,0 +1,26 @@
+{
+  "ok": false,
+  "error": "Object of type bool is not JSON serializable",
+  "traceback": "Traceback (most recent call last):\n  File \"<string>\", line 57, in <module>\n  File \"producer_script.py\", line 316, in <module>\n  File \"/home/jhkim/.local/opt/blender-5.3.0/5.3/python/lib/python3.13/json/__init__.py\", line 235, in dumps\n    return _default_encoder.encode(obj)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^\n  File \"/home/jhkim/.local/opt/blender-5.3.0/5.3/python/lib/python3.13/json/encoder.py\", line 202, in encode\n    chunks = self.iterencode(o, _one_shot=True)\n  File \"/home/jhkim/.local/opt/blender-5.3.0/5.3/python/lib/python3.13/json/encoder.py\", line 263, in iterencode\n    return _iterencode(o, 0)\n  File \"/home/jhkim/.local/opt/blender-5.3.0/5.3/python/lib/python3.13/json/encoder.py\", line 182, in default\n    raise TypeError(f'Object of type {o.__class__.__name__} '\n                    f'is not JSON serializable')\nTypeError: Object of type bool is not JSON serializable\n",
+  "rolled_back": true,
+  "scene_unchanged": true,
+  "needs_recovery": false,
+  "rollback_fingerprint": {
+    "before": "4f20a5ad7670c2b5d4757b6a9be68f0a9c7164f85822c210120db8fc62d598c3",
+    "restored": "4f20a5ad7670c2b5d4757b6a9be68f0a9c7164f85822c210120db8fc62d598c3"
+  },
+  "world_health": null,
+  "base_mesh_attempt": null,
+  "validation_warnings": [],
+  "provenance": {
+    "record_id": "prov_0109_b559e05b26",
+    "role": "producer",
+    "model_id": "openai/gpt-6.2-sol",
+    "session_id": "ses_dd2a59eb5ffeLhRplysfnVqSqG",
+    "work_order_id": "candidates/face/71/producer_1",
+    "prompt_sha256": "61dc5d4acb05b01b8c2831bfd011eb2a82e65c6356afc48127f134d44b7e1aa7",
+    "response_sha256": "6fb2abe775374a793d7d1d815c8dc3ecb57a1efd0df27a844bec010b84130b94",
+    "code_sha256": "b559e05b26fbdce09c970e46fa6ee787ad8dcd6f0791968fd0d0ba868a30e159",
+    "created_utc": "2026-11-30T16:51:15.614104+00:00"
+  }
+}
