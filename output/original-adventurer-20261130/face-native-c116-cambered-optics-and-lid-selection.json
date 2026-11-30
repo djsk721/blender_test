@@ -1,0 +1,113 @@
+{
+  "source_checkpoint": "ckpt_116",
+  "source_sha256": "94e069ba2cfde6a19ca3d13c14df74ec6501d72a515a8105db9a9652e7e9d0fa",
+  "preset": "balanced_radius",
+  "gain": 0.87,
+  "verified_control_counts": {
+    "SM_BaseBody": 201,
+    "SM_Eye_Seated_L": 552,
+    "SM_Eye_Seated_R": 552
+  },
+  "source_sections": {
+    "L": {
+      "upper": {
+        "count": 35,
+        "median_signed_depth_step_mm": 1.5209764242172241
+      },
+      "lower": {
+        "count": 31,
+        "median_signed_depth_step_mm": 1.4602690935134888
+      },
+      "corner": {
+        "count": 18,
+        "median_signed_depth_step_mm": 1.8073245882987976
+      }
+    },
+    "R": {
+      "upper": {
+        "count": 35,
+        "median_signed_depth_step_mm": 1.5096962451934814
+      },
+      "lower": {
+        "count": 31,
+        "median_signed_depth_step_mm": 1.2974590063095093
+      },
+      "corner": {
+        "count": 18,
+        "median_signed_depth_step_mm": 1.6980767250061035
+      }
+    }
+  },
+  "prototype_sections": {
+    "L": {
+      "upper": {
+        "count": 35,
+        "median_signed_depth_step_mm": 0.651627779006958
+      },
+      "lower": {
+        "count": 31,
+        "median_signed_depth_step_mm": 0.8924156427383423
+      },
+      "corner": {
+        "count": 18,
+        "median_signed_depth_step_mm": 0.4048645496368408
+      }
+    },
+    "R": {
+      "upper": {
+        "count": 35,
+        "median_signed_depth_step_mm": 0.6463378667831421
+      },
+      "lower": {
+        "count": 31,
+        "median_signed_depth_step_mm": 0.8783340454101562
+      },
+      "corner": {
+        "count": 18,
+        "median_signed_depth_step_mm": 0.42735040187835693
+      }
+    }
+  },
+  "min_native_eye_normal_dot": 0.6124963313341141,
+  "body_triangle_area_min": 0.6289151129977376,
+  "unchanged_original_iris_poles": true,
+  "new_body_pairs": [],
+  "visible_eye_areas": {
+    "1/front": [
+      202.66400000000002
+    ],
+    "1/near": [
+      171.46080000000003
+    ],
+    "1/far": [
+      114.93440000000001
+    ],
+    "1/side": [
+      48.76480000000001
+    ],
+    "-1/front": [
+      202.97760000000002
+    ],
+    "-1/near": [
+      169.97120000000004
+    ],
+    "-1/far": [
+      115.01280000000001
+    ],
+    "-1/side": [
+      49.07840000000001
+    ]
+  },
+  "witness_sha256": {
+    "face-native-c116-cambered-optics-and-lid-study.json": "5501b639b7cf4d544ac5617a2d9e322aabbd47d376db08ac334e0a0bc27577e5",
+    "face-native-c116-ocular-shape-and-contact-census.json": "bc48e88fdbca07bfa45c5a05449d44ad25870a0857eb416922760727a70052dd",
+    "face-native-c116-cambered-optics-and-lid-controls.json": "9ee7bcd1b93fbdec991c6ef1345d293e3e9ed55c719c183ddd4936035ca2f99a"
+  },
+  "matched_diagnostic_images_sha256": {
+    "diagnostics/c116-cambered-optics/balanced_radius_material_face_front.png": "ee9719d60e0d0333e05e42942490cc427163358eaf957b7e9e644b69807b43cd",
+    "diagnostics/c116-cambered-optics/balanced_radius_face_front.png": "65c3d8d2476a2e7c709426694d57d119638200e5411613520aadceab3887b6f5",
+    "diagnostics/c116-cambered-optics/balanced_radius_face_three_quarter.png": "76cf1c2251cdc6c510d50c8579271c305503453096d7c79811d386880e9cdb60",
+    "diagnostics/c116-cambered-optics/balanced_radius_material_face_three_quarter.png": "b9cdc541aa27fd4400df25ce6d5b34c21f483dae7fb59b867745aa5724b33468",
+    "diagnostics/c116-cambered-optics/balanced_radius_face_side.png": "dbd3012572358c4a381609d817289742ae50d1f69757004ba11ebe9fd40aa44d"
+  }
+}
