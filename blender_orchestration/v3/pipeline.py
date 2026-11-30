@@ -41,6 +41,8 @@ SKILLS = {
     'final': ['rendering', 'export-pipeline', 'qa-review'],
 }
 MAX_TECHNICAL_ATTEMPTS = 4
+FACE_MESH_PREFIXES = ('SM_BaseBody', 'SM_Body', 'SM_Head', 'SM_Face', 'SM_Eye', 'SM_Lid', 'SM_Brow',
+                      'SM_Lash', 'SM_Ear', 'SM_Nose', 'SM_Mouth', 'SM_Lip')
 BENCHMARK_POLICY = ('Design an original character according to the frozen design specification. Treat every attached '
                     'reference image as an execution quality benchmark for visual readability, anatomy, construction '
                     'and presentation. Use the design specification as the source of character identity, geometry, '
@@ -604,7 +606,7 @@ class Production:
         self.ledger.record_execution('plan', str(d / 'producer_plan' / 'response.json'))
         return plan
 
-    def edit(self, ex, stage, prompt, files, parent, rollback, *, step=None, protect_body=None):
+    def edit(self, ex, stage, prompt, files, parent, rollback, *, step=None, protect_body=None, protected_meshes=()):
         line_limit = 240 if step == 'assembly' and not self.attachment_guidance else 140
         original = (f'Keep the complete Python response under {line_limit} lines. Use reusable functions and compact data; '
                     'omit explanatory comments. Finish the closing code fence. Deliver the scoped stage, not later stages.\n\n'
@@ -633,7 +635,8 @@ class Production:
                 record = self.provenance.register_producer_output(model_id=self.roles.producer, session_id=r['session_id'],
                     work_order_id=str(directory.relative_to(self.run)), prompt=prompt, response_text=r['text'], code=code)
                 (directory / 'asset.py').write_text(code, encoding='utf-8')
-                protected = {'protected_meshes': self.preserve_silhouette_meshes} if step == 'assembly' and self.preserve_silhouette_meshes else {}
+                protected_meshes = self.preserve_silhouette_meshes if step == 'assembly' else protected_meshes
+                protected = {'protected_meshes': protected_meshes} if protected_meshes else {}
                 result = ex.execute_producer_script(code, record, phase=f'{stage}_{step}' if step else stage, **protected,
                     rollback_checkpoint_id=rollback, target_height=self.target_height,
                     protect_body=(bool(self.seed_checkpoint and self.base_source and step) if protect_body is None else protect_body))
@@ -782,6 +785,10 @@ class Production:
             measurement = ex.measure() if work_checkpoint_id else {}
             inventory = _format_compact_scene_inventory(measurement.get('audit', {}), measurement.get('anomalies'))
             findings = measurement.get('face', {}).get('findings', [])
+            face_protected = ()
+            if native and stage == 'face':
+                face_protected = tuple(mesh['name'] for mesh in measurement.get('audit', {}).get('meshes', [])
+                                       if not mesh['name'].startswith(FACE_MESH_PREFIXES))
             if decision:
                 prompt = build_correction_work_order(phase=stage, goal=self.goal, plan=plan, inventory=inventory,
                     strategy=decision.strategy.value, regions=decision.regions, defects=decision.defects,
@@ -809,6 +816,9 @@ class Production:
             else:
                 prompt = build_phase_work_order(phase=stage, goal=self.goal, plan=plan, inventory=inventory,
                     reference_lines=self.lines, automated_findings=findings)
+            if face_protected:
+                prompt += ('\nThe fitted hair and clothing meshes are locked for this facial pass. '
+                           'Keep their current geometry. Hair and costume have separate production stages.')
             if native and stage == 'modeling_gate' and not decision:
                 prompt += ('\nPerform the retopology pass now. Preserve the reviewed outline and primary forms. Establish '
                            'deformation edge loops at the face and joints, verify winding and face area, and record topology changes.')
@@ -841,7 +851,8 @@ class Production:
                             latest_defects=(last_review or {}).get('defects', ()),
                         )
                     else:
-                        new_code = self.edit(ex, stage, prompt, self.files + images, d, work_checkpoint_id)
+                        options = {'protected_meshes': face_protected} if face_protected else {}
+                        new_code = self.edit(ex, stage, prompt, self.files + images, d, work_checkpoint_id, **options)
                 except Blocked as exc:
                     gate.observe_technical_error(str(exc))
                     write_json_atomic(d / 'correction.json', gate.to_dict())
