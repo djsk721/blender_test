@@ -3224,6 +3224,24 @@ def create_cycle_animation(
     }
 
 
+def glb_export_objects(scene: Any, *, export_collection: str = "COL_Export",
+                       rig_collection: str = "COL_Rig") -> list[Any]:
+    """Return the character meshes and rigs selected for GLB export."""
+    _require_blender()
+    objects = {}
+    for name in (export_collection, rig_collection):
+        collection = bpy.data.collections.get(name)
+        if collection is not None:
+            for obj in collection.all_objects:
+                if (obj.type in {"MESH", "ARMATURE"} and obj.name in scene.objects
+                        and not obj.hide_render and not _is_studio_object(obj)):
+                    objects[obj.name] = obj
+    for obj in scene.objects:
+        if obj.type == "ARMATURE" and not obj.hide_render and not _is_studio_object(obj):
+            objects[obj.name] = obj
+    return list(objects.values())
+
+
 def export_and_verify_glb(
     scene: Any,
     glb_path: str,
@@ -3242,25 +3260,11 @@ def export_and_verify_glb(
         pass
 
     bpy.ops.object.select_all(action="DESELECT")
-    selected = []
-    selected_meshes = []
-    seen_sel: set[str] = set()
-    for cname in (export_collection, rig_collection):
-        col = bpy.data.collections.get(cname)
-        if col:
-            for obj in col.all_objects:
-                if obj.type in ("MESH", "ARMATURE") and not obj.hide_render and not _is_studio_object(obj):
-                    if obj.name not in seen_sel:
-                        obj.select_set(True)
-                        seen_sel.add(obj.name)
-                        selected.append(obj.name)
-                        if obj.type == "MESH":
-                            selected_meshes.append(obj.name)
-    for obj in scene.objects:
-        if obj.type == "ARMATURE" and not obj.hide_render and not _is_studio_object(obj) and obj.name not in seen_sel:
-            obj.select_set(True)
-            seen_sel.add(obj.name)
-            selected.append(obj.name)
+    objects = glb_export_objects(scene, export_collection=export_collection, rig_collection=rig_collection)
+    for obj in objects:
+        obj.select_set(True)
+    selected = [obj.name for obj in objects]
+    selected_meshes = [obj.name for obj in objects if obj.type == "MESH"]
 
     if not selected_meshes:
         return {
@@ -3306,7 +3310,11 @@ def export_and_verify_glb(
     try:
         if bpy.context.window:
             bpy.context.window.scene = tmp_scene
-        bpy.ops.import_scene.gltf(filepath=str(out))
+        import_gltf = bpy.ops.import_scene.gltf
+        options = {}
+        if "disable_bone_shape" in import_gltf.get_rna_type().properties:
+            options["disable_bone_shape"] = True
+        import_gltf(filepath=str(out), **options)
         mats: set[str] = set()
         for o in tmp_scene.objects:
             if o.type == "MESH":

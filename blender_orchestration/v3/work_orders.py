@@ -244,7 +244,8 @@ PHASES: dict[str, dict[str, Any]] = {
     "animation": {
         "title": "Phase 6b - Animation",
         "task": "On the approved armature, create the requested looping clips (idle, walk, run), using exact action names "
-                "ACT_Idle, ACT_Walk and ACT_Run. Ensure all actions are retained and exportable. Do not change mesh shapes or the rig.",
+                "ACT_Idle, ACT_Walk and ACT_Run. Keep each clip linked to the armature as a named NLA track so the editable scene "
+                "retains it and GLB reimport can verify it. Do not change mesh shapes or the rig.",
         "plan_keys": ["animation_requirements"],
     },
 }

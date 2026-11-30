@@ -534,14 +534,17 @@ def character_export_inventory(objects: Any) -> dict[str, Any]:
 def compare_character_export(source: dict[str, Any], imported: dict[str, Any], mode: str) -> dict[str, Any]:
     import re
 
-    actions = {re.sub(r'\.\d{3}$', '', name) for name in imported['actions']}
+    source_actions = {re.sub(r'\.\d{3}$', '', name) for name in source['actions']}
+    imported_actions = {re.sub(r'\.\d{3}$', '', name) for name in imported['actions']}
+    required_actions = {'ACT_Idle', 'ACT_Walk', 'ACT_Run'}
     checks = {
         'mesh': imported['mesh_count'] >= source['mesh_count'] > 0,
         'scale': source['height_m'] > 0 and abs(imported['height_m'] - source['height_m']) <= 0.05 * source['height_m'],
         'materials': imported['material_count'] > 0 and not imported['unmaterialed_meshes'],
         'textures': imported['texture_count'] >= source['texture_count'] and not imported['missing_images'],
-        'rig': mode == 'static' or (imported['rig_count'] == 1 and imported['skins'] > 0),
-        'animations': mode != 'animated' or {'ACT_Idle', 'ACT_Walk', 'ACT_Run'} <= actions,
+        'rig': mode == 'static' or (source['rig_count'] == imported['rig_count'] == 1
+                                    and imported['skins'] >= source['skins'] > 0),
+        'animations': mode != 'animated' or required_actions <= source_actions <= imported_actions,
     }
     return {'valid': all(checks.values()), 'checks': checks, 'source': source, 'reimported': imported}
 
@@ -568,20 +571,36 @@ def motion_review(scene: Any, directory: str, *, animation: bool, samples: int) 
                                          samples=samples, use_gpu=True)['renders']
         renders.extend([item | {'view': label} for item in items])
 
-    rig.data.pose_position = 'POSE'
     if animation:
         anim = rig.animation_data_create()
+        actions = []
         for name in ('ACT_Idle', 'ACT_Walk', 'ACT_Run'):
             action = bpy.data.actions.get(name)
             if not action or not action.slots or action.frame_range[1] <= action.frame_range[0]:
                 return {'ok': False, 'reason': f'Missing keyed action: {name}'}
-            anim.action = action
-            anim.action_slot = action.slots[0]
-            low, high = action.frame_range
-            for i, fraction in enumerate((0, .25, .5, 1)):
-                scene.frame_set(round(low + fraction * (high - low)))
-                capture(f'{name}_{i}')
+            actions.append(action)
+        original_action, original_slot, use_nla = anim.action, anim.action_slot, anim.use_nla
+        original_pose = rig.data.pose_position
+        frame, subframe = scene.frame_current, scene.frame_subframe
+        try:
+            rig.data.pose_position = 'POSE'
+            anim.use_nla = False
+            for action in actions:
+                anim.action = action
+                anim.action_slot = action.slots[0]
+                low, high = action.frame_range
+                for i, fraction in enumerate((0, .25, .5, 1)):
+                    scene.frame_set(round(low + fraction * (high - low)))
+                    capture(f'{action.name}_{i}')
+        finally:
+            anim.action = original_action
+            if original_action is not None:
+                anim.action_slot = original_slot
+            anim.use_nla = use_nla
+            rig.data.pose_position = original_pose
+            scene.frame_set(frame, subframe=subframe)
     else:
+        rig.data.pose_position = 'POSE'
         if not any(b.matrix_basis != Matrix.Identity(4) for b in rig.pose.bones):
             return {'ok': False, 'reason': 'Missing non-neutral deformation test pose'}
         capture('posed')

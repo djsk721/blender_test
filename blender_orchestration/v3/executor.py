@@ -350,7 +350,7 @@ class BlenderExecutor:
         return self.util(
             self._scene_expr()
             + "topology = bc.topology_defects(scene)\n"
-            "inventory = bc.character_export_inventory(bc._export_meshes(scene))\n"
+            "inventory = bc.character_export_inventory(bt.glb_export_objects(scene))\n"
             "print('__ORCH_JSON__:' + json.dumps({'topology': topology, 'export': inventory}))\n",
             label='production_inventory',
         )
@@ -372,12 +372,17 @@ class BlenderExecutor:
     def export_glb(self, path: Path, *, mode: str) -> dict[str, Any]:
         return self.util(
             self._scene_expr()
-            + "for o in scene.objects:\n    if o.type == 'ARMATURE':\n        o.data.pose_position = 'POSE'\n"
-            "bpy.context.view_layer.update()\n"
-            "source = bc.character_export_inventory(bc._export_meshes(scene))\n"
-            f"res = bt.export_and_verify_glb(scene, {str(path)!r}, verify_reimport=lambda fresh: "
+            + "objects = bt.glb_export_objects(scene)\n"
+            "poses = {o.data: o.data.pose_position for o in objects if o.type == 'ARMATURE'}\n"
+            "try:\n"
+            "    for armature in poses:\n        armature.pose_position = 'POSE'\n"
+            "    bpy.context.view_layer.update()\n"
+            "    source = bc.character_export_inventory(objects)\n"
+            f"    res = bt.export_and_verify_glb(scene, {str(path)!r}, verify_reimport=lambda fresh: "
             f"bc.compare_character_export(source, bc.character_export_inventory(fresh.objects), {mode!r}))\n"
-            "for o in scene.objects:\n    if o.type == 'ARMATURE':\n        o.data.pose_position = 'REST'\n"
+            "finally:\n"
+            "    for armature, pose in poses.items():\n        armature.pose_position = pose\n"
+            "    bpy.context.view_layer.update()\n"
             "print('__ORCH_JSON__:' + json.dumps(res, default=str))\n",
             label="export_glb")
 
