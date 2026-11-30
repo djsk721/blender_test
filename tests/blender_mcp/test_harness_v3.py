@@ -174,6 +174,20 @@ def test_head_neck_proportion_defect_retains_anatomical_repair_scope():
     assert batches['collar'] == [defect]
 
 
+def test_gpt_regional_edits_honor_correction_controller_scope():
+    p = Production.__new__(Production)
+    p.gpt_first = True
+    p.silhouette_repair_region = None
+    p.silhouette_defect_batches = Mock(return_value={})
+    active = {'region': 'torso', 'severity': 'MAJOR'}
+    exhausted = {'region': 'head', 'severity': 'MAJOR'}
+    decision = Mock(defects=[active], regions=['torso'])
+    with pytest.raises(RuntimeError, match='No actionable'):
+        p.repair_seeded_silhouette(None, {}, None, 'ckpt_001', decision, {'defects': [active, exhausted]}, [],
+                                   latest_defects=[exhausted])
+    p.silhouette_defect_batches.assert_called_once_with([active], latest_defects=[])
+
+
 def test_status_and_dependencies():
     ledger = StageLedger(['a', 'b', 'c'], {'b': ['a'], 'c': ['b']})
     with pytest.raises(StageLedgerError):

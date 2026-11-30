@@ -560,13 +560,13 @@ class Production:
                 renders = ex.render_motion(d / 'renders', animation=stage == 'animation', samples=self.samples)
                 if self.gpt_first:
                     renders += ex.render(d / 'renders', stage, mode='lookdev', res=(480, 600), samples=self.samples,
-                                         face=False, comparison_bounds=self.body_review_frame(plan))['render']['renders']
+                                         face=False, comparison_bounds=self.body_review_frame(self.target_height))['render']['renders']
             elif stage == 'silhouette' and self.guidance:
                 renders = self.comparison_renders(ex, d / 'renders', measurement)
             else:
                 renders = ex.render(d / 'renders', stage, mode='lookdev' if stage == 'materials' else 'clay',
                     res=(480, 600), samples=self.samples, face=stage != 'silhouette',
-                    **({'comparison_bounds': self.body_review_frame(plan), 'landmarks': measurement.get('anatomy')}
+                    **({'comparison_bounds': self.body_review_frame(self.target_height), 'landmarks': measurement.get('anatomy')}
                        if self.gpt_first else {}))['render']['renders']
             self.pending = {'stage': stage, 'index': index, 'checkpoint': candidate.checkpoint_id,
                             'renders': [r | {'sha256': sha256_file(Path(r['path']))} for r in renders],
@@ -694,7 +694,12 @@ class Production:
         return batches
 
     def repair_seeded_silhouette(self, ex, plan, directory, checkpoint, decision, best, images, *, latest_defects=()):
-        batches = self.silhouette_defect_batches(best['defects'], latest_defects=latest_defects)
+        defects = best['defects']
+        if self.gpt_first and self.silhouette_repair_region is None:
+            # Honor the correction controller's scope after failed or exhausted approaches.
+            defects = decision.defects
+            latest_defects = [defect for defect in latest_defects if defect.get('region') in decision.regions]
+        batches = self.silhouette_defect_batches(defects, latest_defects=latest_defects)
         if self.silhouette_repair_region is not None:
             region = self.silhouette_repair_region
             batches = {region: batches[region]}
@@ -783,9 +788,8 @@ class Production:
         return evidence
 
     @staticmethod
-    def body_review_frame(plan):
+    def body_review_frame(height):
         """Use the frozen plan scale so successive silhouette changes cannot reframe themselves."""
-        height = production_height(plan)
         half_width, half_depth = height * 0.30, height * 0.15
         return {'min': [-half_width, -half_depth, 0], 'max': [half_width, half_depth, height],
                 'center': [0, 0, height / 2], 'size': [2 * half_width, 2 * half_depth, height]}
@@ -925,7 +929,9 @@ class Production:
         return None
 
     def region_renders(self, ex, directory):
-        renders = ex.render(directory, 'region', mode='clay', res=(480, 600), samples=self.samples, face=False)['render']['renders']
+        frame = self.body_review_frame(self.target_height) if self.gpt_first else None
+        renders = ex.render(directory, 'region', mode='clay', res=(480, 600), samples=self.samples,
+                            face=False, comparison_bounds=frame)['render']['renders']
         evidence = [r | {'sha256': sha256_file(Path(r['path']))} for r in renders]
         verify_render_evidence(evidence, full_body=True)
         write_json_atomic(directory / 'evidence.json', evidence)
@@ -998,7 +1004,8 @@ class Production:
         else:
             directory.mkdir(exist_ok=True)
         renders = ex.render(directory / 'renders', 'final', mode='lookdev', res=(768, 960), samples=self.samples * 2,
-                            **({'comparison_bounds': self.body_review_frame(plan)} if self.gpt_first else {}))['render']['renders']
+                            **({'comparison_bounds': self.body_review_frame(production_height(plan))}
+                               if self.gpt_first else {}))['render']['renders']
         verify_render_evidence([r | {'sha256': sha256_file(Path(r['path']))} for r in renders], full_body=True)
         pending = directory / f'{self.asset}.glb'
         technical = ex.export_glb(pending, mode=self.mode)
