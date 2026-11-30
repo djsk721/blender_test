@@ -1,0 +1,63 @@
+{
+  "ok": false,
+  "error": "",
+  "traceback": "Traceback (most recent call last):\n  File \"<string>\", line 62, in <module>\n  File \"producer_script.py\", line 72, in <module>\nAssertionError\n",
+  "rolled_back": true,
+  "scene_unchanged": true,
+  "needs_recovery": false,
+  "rollback_fingerprint": {
+    "before": "8d0ee266ff5766416aa06a3bb123b233a2cd188211ec909fe31d57b5a92e4011",
+    "restored": "8d0ee266ff5766416aa06a3bb123b233a2cd188211ec909fe31d57b5a92e4011"
+  },
+  "world_health": null,
+  "base_mesh_attempt": {
+    "face_guide": {
+      "source": {
+        "verified": true,
+        "manifest_path": "/home/jhkim/tools/blender_test/assets/approved_base_meshes/blender_human_base_meshes/provenance.json",
+        "blend_path": "/home/jhkim/tools/blender_test/assets/approved_base_meshes/blender_human_base_meshes/human_base_meshes_bundle.blend",
+        "sha256": "660e245812ef56768bc71293bd4c8bc1fd19a63710e16aafc8258a7351cbc35e",
+        "bundle_id": "blender-human-base-meshes-v1.0.0",
+        "license": "CC0-1.0",
+        "publisher": "Blender Foundation / Blender Studio",
+        "archive_path": "/home/jhkim/tools/blender_test/assets/approved_base_meshes/blender_human_base_meshes/human-base-meshes-bundle-v1.0.0.zip",
+        "archive_sha256": "46a912c0524072ac3b78c35d5d2471df7b8df102394a050ca8cd7184e3393648",
+        "source_url": "https://download.blender.org/demo/bundles/bundles-3.6/human-base-meshes-bundle-v1.0.0.zip",
+        "official_source_page": "https://www.blender.org/download/demo-files/",
+        "manifest_sha256": "a36f890d572e93a501252923ef3bac361cd43a7b85b73986084f2e4db7670f9d",
+        "library_bytes": 62172376,
+        "recorded_library_bytes": 62506480,
+        "object_name": "GEO-head_animation_realistic"
+      },
+      "source_object_ids": [
+        "GEO-head_animation_realistic",
+        "GEO-head_animation_realistic.sclera.L",
+        "GEO-head_animation_realistic.sclera.R"
+      ],
+      "structure": {
+        "vertices": 3242,
+        "polygons": 3234,
+        "components": 1,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "inconsistent_winding_edges": 0,
+        "degenerate_faces": 0,
+        "shape_sha256": "497b0f56ba7b1d83146b6a7fc317a087cb772fbe67e5cb5a432efc4e6f95b0c9"
+      },
+      "uv_layer": "UVMap",
+      "blender_version": "5.3.0"
+    }
+  },
+  "validation_warnings": [],
+  "provenance": {
+    "record_id": "prov_0084_a0b53f2dc2",
+    "role": "producer",
+    "model_id": "openai/gpt-6.2-sol",
+    "session_id": "ses_dd353c0a2ffetBdBoXO9cJoqJI",
+    "work_order_id": "candidates/face/50/producer_1",
+    "prompt_sha256": "01368ca41c5d6f5747676b9e6439d4c8b6b2d2225c0cb0c8cb0be574f286b1db",
+    "response_sha256": "fe5fb0bd0110e12bbe4f5ac03adc9b9df23d69ff421fd0c5256266f1a92d5836",
+    "code_sha256": "a0b53f2dc292fb965e4f701770725d12a197062a5f851ca3cf9bea59ddbfd708",
+    "created_utc": "2026-11-30T13:41:15.416803+00:00"
+  }
+}
