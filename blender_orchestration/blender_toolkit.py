@@ -121,6 +121,26 @@ def evaluated_world_vertices(obj: Any, group_index: int | None = None) -> list[A
         evaluated.to_mesh_clear()
 
 
+def bake_static_decimation(obj: Any, modifier_name: str) -> dict[str, int]:
+    """Make a static mesh's sole visible Decimate modifier the source geometry."""
+    _require_blender()
+    if obj.type != 'MESH' or obj.data.shape_keys or obj.vertex_groups or len(obj.modifiers) != 1:
+        raise ValueError('Expected an unkeyed and unweighted mesh with only one modifier')
+    modifier = obj.modifiers.get(modifier_name)
+    if not modifier or modifier.type != 'DECIMATE' or not (modifier.show_viewport and modifier.show_render):
+        raise ValueError('Expected the named Decimate modifier enabled in viewport and render')
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    baked = bpy.data.meshes.new_from_object(obj.evaluated_get(depsgraph), preserve_all_data_layers=True,
+                                            depsgraph=depsgraph)
+    before = obj.data
+    before.calc_loop_triangles()
+    baked.calc_loop_triangles()
+    counts = {'source_triangles_before': len(before.loop_triangles), 'source_triangles_after': len(baked.loop_triangles)}
+    obj.data = baked
+    obj.modifiers.remove(modifier)
+    return counts
+
+
 def remove_object_if_exists(name: str) -> None:
     _require_blender()
     old = bpy.data.objects.get(name)

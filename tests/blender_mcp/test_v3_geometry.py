@@ -886,6 +886,16 @@ print('__ORCH_JSON__:' + json.dumps({'ok': True}))
         assert audit['source_triangles'] == 36 and audit['source_triangles_by_mesh']['SM_Body'] == 12
         rendered_body = next(mesh for mesh in audit['meshes'] if mesh['name'] == 'SM_Body')
         assert rendered_body['triangles'] < audit['source_triangles_by_mesh']['SM_Body']
+        baked = ex.util(ex._scene_expr() + '''
+body = scene.objects['SM_Body']
+before = bc.evaluated_mesh_fingerprint(body)
+counts = bt.bake_static_decimation(body, 'Evaluated triangle test')
+after = bc.evaluated_mesh_fingerprint(body)
+print('__ORCH_JSON__:' + json.dumps({'before': before, 'after': after, 'counts': counts,
+                                     'remaining_modifiers': len(body.modifiers)}))
+''', label='static_decimation_fixture')
+        assert baked['counts'] == {'source_triangles_before': 12, 'source_triangles_after': rendered_body['triangles']}
+        assert baked['before'] == baked['after'] and not baked['remaining_modifiers']
     finally:
         ex.close()
         BlenderSessionResetter(project_root=ROOT, runtime_dir=runtime, blender_port=port).reset_for_next_model(
