@@ -629,7 +629,13 @@ class Production:
              preserve_mesh_names=False):
         measured_face_repair = (stage == 'face' and self.native_gpt and self.repair_stage == stage
                                 and bool(self.repair_analysis))
-        line_limit = 240 if measured_face_repair or (step == 'assembly' and not self.attachment_guidance) else 140
+        line_limit = 140
+        if measured_face_repair:
+            line_limit = 320
+            prompt += ('\nComplete the scene edit inside the code fence. If you build a temporary BMesh or '
+                       'mesh copy, write its final data into the scoped scene mesh and verify its evaluated geometry.')
+        elif step == 'assembly' and not self.attachment_guidance:
+            line_limit = 240
         original = (f'Keep the complete Python response under {line_limit} lines. Use reusable functions and compact data; '
                     'omit explanatory comments. Finish the closing code fence. Deliver the scoped stage, not later stages.\n\n'
                     'Use explicit keyword arguments and named dictionary fields for toolkit data. Avoid variable-length '

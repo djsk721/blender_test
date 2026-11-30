@@ -370,6 +370,21 @@ print('__ORCH_JSON__:' + json.dumps({'points': len(after), 'movement': (after[0]
         )
         assert result['ok'] and result['base_mesh']['changed']
         assert result['base_mesh']['evaluated_geometry']['changed']
+        ex.load_checkpoint(pose.checkpoint_id)
+        result = ex.execute_producer_script(
+            'temporary_mesh = scene.objects["SM_BaseBody"].data.copy()', record,
+            phase='face', rollback_checkpoint_id=pose.checkpoint_id,
+            preserve_mesh_names=True, protected_meshes=('SM_CalibrationCompanion',),
+        )
+        assert not result['ok'] and 'left all evaluated mesh geometry unchanged' in result['error']
+        assert result['scene_unchanged'] and not result['needs_recovery']
+        result = ex.execute_producer_script(
+            'body = scene.objects["SM_BaseBody"]\n'
+            'body.data.shape_keys.key_blocks["FixturePose"].data[0].co.x += .01', record,
+            phase='face', rollback_checkpoint_id=pose.checkpoint_id,
+            preserve_mesh_names=True, protected_meshes=('SM_CalibrationCompanion',),
+        )
+        assert result['ok'] and result['scoped_face_meshes_changed'] == ['SM_BaseBody']
         ex.load_checkpoint(locked.checkpoint_id)
         ex.ledger = Mock(geometry={})
         fixture = ex.util(ex._scene_expr() + f'''
