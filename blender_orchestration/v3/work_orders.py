@@ -289,6 +289,18 @@ def _plan_excerpt(plan: dict[str, Any], keys: list[str], limit: int = 4500) -> s
     return json.dumps(subset, indent=1)[:limit]
 
 
+FACE_SHAPE_KEYS = (
+    "FACE DEFORMATION ON AN EXISTING BODY: Sample the evaluated head and the existing facial landmarks. "
+    "For an additive relative shape key, initialize all coordinates explicitly from its relative key. "
+    "For each vertex, set key.data[i].co = key.relative_key.data[i].co + local_delta, with a zero delta "
+    "outside the edited region. Raw mesh coordinates and the relative key can differ after fitting; "
+    "using += on a newly created key can undo the accepted body pose and head proportions. "
+    "After updating Blender's view layer, compare the evaluated vertex positions outside the face and "
+    "upper neck, and fit the eyes using the corrected orbital surface. Shade and inspect the actual "
+    "eyelid opening from front, side, and three-quarter before adding finer detail."
+)
+
+
 def build_phase_work_order(*, phase: str, goal: str, plan: dict[str, Any], inventory: str,
                            reference_lines: list[str], automated_findings: list[dict[str, Any]] | None = None) -> str:
     spec = PHASES[phase]
@@ -302,6 +314,8 @@ def build_phase_work_order(*, phase: str, goal: str, plan: dict[str, Any], inven
     ]
     if automated_findings:
         parts.append("AUTOMATED GEOMETRY FINDINGS (measured in Blender):\n" + json.dumps(automated_findings, indent=1)[:1800])
+    if phase == 'face':
+        parts.append(FACE_SHAPE_KEYS)
     parts += [EXECUTION_CONTRACT, TOOLKIT_REFERENCE]
     return "\n\n".join(parts)
 
@@ -331,6 +345,8 @@ def build_correction_work_order(*, phase: str, goal: str, plan: dict[str, Any], 
     ]
     if automated_findings:
         parts.append("AUTOMATED GEOMETRY FINDINGS:\n" + json.dumps(automated_findings, indent=1)[:1500])
+    if phase == 'face':
+        parts.append(FACE_SHAPE_KEYS)
     if previous_code:
         parts.append("YOUR PREVIOUS SCRIPT FOR THIS PHASE (already applied to the scene; do not re-run it blindly):\n```text\n"
                      + previous_code[:7000] + "\n```")
