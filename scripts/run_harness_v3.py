@@ -14,6 +14,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from blender_orchestration.base_mesh_ops import APPROVED_FACE_GUIDE
 from blender_orchestration.reference_manifest import load_reference_manifest
 from blender_orchestration.sequential_benchmark import BlenderSessionResetter
 from blender_orchestration.v3.agents import invoke_isolated, is_codex_model, verify_agy_models
@@ -73,6 +74,8 @@ def main():
                         help='Use a different independently reviewed checkpoint for the measured correction')
     parser.add_argument('--face-repair-mesh', action='append', default=[], metavar='NAME',
                         help='Limit a measured face repair to a named face or hair mesh')
+    parser.add_argument('--use-approved-face-guide', action='store_true',
+                        help='Expose the pinned generic anatomical head in a scoped native GPT face repair')
     source.add_argument('--silhouette-seed-run', type=Path,
                         help='Start a fresh review round from the best failed silhouette of a completed matching run')
     parser.add_argument('--silhouette-diagnostic-checkpoint', metavar='ID',
@@ -114,6 +117,10 @@ def main():
         parser.error('--stage-repair-analysis requires a native GPT stage extension')
     if args.stage_repair_checkpoint and not args.stage_repair_analysis:
         parser.error('--stage-repair-checkpoint requires measured stage repair analysis')
+    if args.use_approved_face_guide and not (native and args.extend_failed_stage == 'face'
+            and args.stage_repair_analysis and args.geometry_strategy == 'BASE_MESH'
+            and 'SM_BaseBody' in args.face_repair_mesh):
+        parser.error('--use-approved-face-guide requires a scoped native GPT BASE_MESH face repair')
     benchmark_spec = args.design_spec.read_text(encoding='utf-8') if args.design_spec else ''
     repair_analysis = args.stage_repair_analysis.read_text(encoding='utf-8') if args.stage_repair_analysis else ''
     roles = validate_model_roles(producer, reviewer, profile=args.production_profile)
@@ -168,13 +175,15 @@ def main():
         if oc_models:
             verify_registered_models(oc_models)
         resetter = BlenderSessionResetter(project_root=ROOT, runtime_dir=runtime, blender_port=args.blender_port)
+        face_guide = (production.base_source | {'object_name': APPROVED_FACE_GUIDE}
+                      if args.use_approved_face_guide else None)
         ex = BlenderExecutor(project_root=ROOT, scene_name='SCENE_' + args.asset_name, run_dir=run,
                              mcp_env={'BLENDER_HOST': '127.0.0.1', 'BLENDER_PORT': str(args.blender_port),
                                       'BLENDER_MCP_RUNTIME_DIR': str(runtime), 'BLENDER_MCP_AUTO_RESTORE': 'false',
                                       'BLENDER_MCP_IDLE_TIMEOUT': '900',
                                       'BLENDER_RENDER_DEVICE': render_device,
                                       'BLENDER_CPU_SOFTWARE_VIEWPORT': sw_viewport}, ledger=production.provenance,
-                             checkpoints=production.manager, rpc_timeout_sec=300)
+                             checkpoints=production.manager, rpc_timeout_sec=300, approved_face_guide=face_guide)
         try:
             return production.execute(ex)
         finally:

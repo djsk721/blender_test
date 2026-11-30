@@ -128,6 +128,39 @@ def test_gpt_profile_authorizes_only_registered_producer_code(tmp_path):
     assert executor.execute_producer_script('pass', record, phase='test', rollback_checkpoint_id=None)['ok']
 
 
+def test_gpt_face_guide_is_source_bound_and_scoped_to_face_checkpoint(tmp_path):
+    from blender_orchestration.base_mesh_ops import APPROVED_FACE_GUIDE
+
+    model = DEFAULT_GPT_MODEL_ID
+    profile = validate_model_roles(model, model, profile=GPT_FIRST_PROFILE)
+    source = {'object_name': 'GEO-body_male_stylized', 'manifest_path': 'pinned.json', 'sha256': 'pinned'}
+    guide = source | {'object_name': APPROVED_FACE_GUIDE}
+    ledger = ProvenanceLedger(profile, geometry={'base_mesh': source})
+    adapter = Mock()
+    adapter.execute_blender_json.return_value = {'parsed': {'ok': True}}
+    checkpoints = Mock()
+    checkpoints.verify.return_value.path = str(tmp_path / 'approved.blend')
+    kwargs = dict(project_root=tmp_path, scene_name='Test', run_dir=tmp_path, mcp_env={}, ledger=ledger,
+                  checkpoints=checkpoints, adapter=adapter)
+    with pytest.raises(ValueError, match='pinned to the verified body library'):
+        BlenderExecutor(**kwargs, approved_face_guide=guide | {'sha256': 'different bundle'})
+    executor = BlenderExecutor(**kwargs, approved_face_guide=guide)
+
+    def run(code, phase, checkpoint):
+        record = ledger.register_producer_output(model_id=model, session_id='producer', work_order_id='guide',
+                                                 prompt='work', response_text=code, code=code)
+        return executor.execute_producer_script(code, record, phase=phase, rollback_checkpoint_id=checkpoint)
+
+    assert not run('bmo.verify_and_read_face_guide(scene, {})', 'face', 'ckpt')['ok']
+    adapter.execute_blender_json.assert_not_called()
+    for phase, checkpoint, expected in [('face', None, False), ('hair', 'ckpt', False), ('face', 'ckpt', True)]:
+        assert run('pass', phase, checkpoint)['ok']
+        wrapper = adapter.execute_blender_json.call_args.args[0]
+        compile(wrapper, '<test-face-guide-wrapper>', 'exec')
+        assert ('def load_approved_face_guide():' in wrapper) is expected
+        assert ('_base_evidence["face_guide"] = _guide_evidence' in wrapper) is expected
+
+
 def test_gpt_profile_blind_review_receipts_bind_original_images_and_disallow_reused_context(tmp_path):
     ref = tmp_path / 'reference.png'
     Image.new('RGB', (12, 12), color='teal').save(ref)

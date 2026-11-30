@@ -267,6 +267,57 @@ def inspect_library_selection(blend_path: str, name: str) -> dict[str, Any]:
         bpy.data.batch_remove(ids=set(bpy.data.user_map()) - before)
 
 
+APPROVED_FACE_GUIDE = 'GEO-head_animation_realistic'
+
+
+def verify_and_read_face_guide(scene: Any, source: dict[str, Any]) -> dict[str, Any]:
+    """Return detached mesh data for a pinned generic head and remove its temporary Blender IDs."""
+    _require_blender()
+    name = source['object_name']
+    provenance = verify_approved_base_mesh_manifest(source['manifest_path'], require_archive=True)
+    if name != APPROVED_FACE_GUIDE or provenance | {'object_name': name} != source:
+        raise ValueError('Approved face guide changed after verification')
+    names = [name, f'{name}.sclera.L', f'{name}.sclera.R']
+    before = set(bpy.data.user_map())
+    try:
+        with bpy.data.libraries.load(source['blend_path'], link=False) as (available, loaded):
+            if any(object_name not in available.objects for object_name in names):
+                raise ValueError('Missing exact approved generic head or sclera objects')
+            loaded.objects = list(names)
+        if any(obj is None or obj.type != 'MESH' or not obj.data.vertices for obj in loaded.objects):
+            raise ValueError('Approved face guide requires three nonempty mesh objects')
+        for obj in loaded.objects:
+            scene.collection.objects.link(obj)
+        bpy.context.view_layer.update()
+        head, left, right = loaded.objects
+        structure = body_structure(head)
+        if structure['components'] != 1 or any(structure[key] for key in (
+            'boundary_edges', 'non_manifold_edges', 'inconsistent_winding_edges', 'degenerate_faces',
+        )):
+            raise ValueError('Approved face guide is not a watertight anatomical mesh')
+        if not head.data.uv_layers.active:
+            raise ValueError('Approved face guide has no UV layout')
+
+        def world_bounds(obj):
+            points = [obj.matrix_world @ Vector(point) for point in obj.bound_box]
+            return tuple(Vector(tuple(extreme(v[i] for v in points) for i in range(3))) for extreme in (min, max))
+
+        eye_bounds = {'L': world_bounds(left), 'R': world_bounds(right)}
+        uv = head.data.uv_layers.active.data
+        return {
+            'vertices': [head.matrix_world @ vert.co for vert in head.data.vertices],
+            'faces': [tuple(face.vertices) for face in head.data.polygons],
+            'face_uvs': [tuple(tuple(uv[i].uv) for i in face.loop_indices) for face in head.data.polygons],
+            'eye_centers': {side: (lo + hi) * 0.5 for side, (lo, hi) in eye_bounds.items()},
+            'eye_bounds': eye_bounds,
+            'evidence': {'source': source, 'source_object_ids': names, 'structure': structure,
+                         'uv_layer': head.data.uv_layers.active.name, 'blender_version': bpy.app.version_string},
+        }
+    finally:
+        bpy.data.batch_remove(ids=set(bpy.data.user_map()) - before)
+        bpy.context.view_layer.update()
+
+
 def body_structure(obj: Any) -> dict[str, Any]:
     """Measure raw topology and local shape, independent of object transforms and material edits."""
     _require_blender()

@@ -185,6 +185,8 @@ def validate_blender_script(code: str, *, max_lines: int = MAX_SCRIPT_LINES_DEFA
             leaf = target.rsplit(".", 1)[-1]
             if leaf == 'verify_and_load_base_mesh':
                 errors.append(f"line {node.lineno}: call the source-bound load_approved_body() in BASE_MESH instead")
+            if leaf == 'verify_and_read_face_guide':
+                errors.append(f"line {node.lineno}: use the pinned load_approved_face_guide() for an approved face repair")
             if leaf in FORBIDDEN_NAMES:
                 errors.append(f"line {node.lineno}: {leaf}() refused - external AI/asset generation is forbidden")
         elif isinstance(node, ast.Attribute):

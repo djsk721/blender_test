@@ -15,7 +15,7 @@ from typing import Any
 
 from ..mcp_adapter import MCPAdapter, MCPAdapterError, StdioMCPTransport
 from .checkpoints import CheckpointManager, is_blend_file
-from .provenance import ProvenanceLedger, ProvenanceRecord
+from .provenance import GPT_FIRST_PROFILE, ProvenanceLedger, ProvenanceRecord
 from .script_validator import validate_blender_script
 
 
@@ -94,13 +94,21 @@ _PRELUDE = (
 class BlenderExecutor:
     def __init__(self, *, project_root: Path, scene_name: str, run_dir: Path, mcp_env: dict[str, str],
                  ledger: ProvenanceLedger, checkpoints: CheckpointManager, rpc_timeout_sec: float = 900.0,
-                 adapter: MCPAdapter | None = None) -> None:
+                 adapter: MCPAdapter | None = None, approved_face_guide: dict[str, Any] | None = None) -> None:
         self.project_root = Path(project_root)
         self.scene_name = scene_name
         self.run_dir = Path(run_dir)
         self.mcp_env = dict(mcp_env)
         self.ledger = ledger
         self.checkpoints = checkpoints
+        if approved_face_guide:
+            from ..base_mesh_ops import APPROVED_FACE_GUIDE
+
+            body_source = ledger.geometry.get('base_mesh')
+            if (ledger.roles.profile != GPT_FIRST_PROFILE or not body_source
+                    or body_source | {'object_name': APPROVED_FACE_GUIDE} != approved_face_guide):
+                raise ValueError('The face guide must be pinned to the verified body library in GPT-first production')
+        self.approved_face_guide = approved_face_guide
         self.rpc_timeout_sec = rpc_timeout_sec
         self.adapter = adapter or self._new_adapter()
         self.calls: list[dict[str, Any]] = []
@@ -234,6 +242,23 @@ class BlenderExecutor:
             '            raise RuntimeError("Body source geometry changed but evaluated body geometry did not change. "\n'
             '                               "Check active shape keys and verify the intended deformation in evaluated coordinates.")\n'
         ) if source else ''
+        face_guide = self.approved_face_guide if phase == 'face' and ckpt_path else None
+        face_guide_setup = (
+            f'_guide_source = {face_guide!r}\n'
+            '_guide_evidence = {}\n'
+            'def load_approved_face_guide():\n'
+            '    if _guide_evidence:\n'
+            '        raise RuntimeError("The approved face guide can only be sampled once per edit")\n'
+            '    guide = bmo.verify_and_read_face_guide(scene, _guide_source)\n'
+            '    _guide_evidence.update(guide.pop("evidence"))\n'
+            '    return guide\n'
+            '_ns["load_approved_face_guide"] = load_approved_face_guide\n'
+        ) if face_guide else '_guide_evidence = {}\n'
+        face_guide_check = (
+            '    if not _guide_evidence:\n'
+            '        raise RuntimeError("The pinned anatomy repair must sample the approved face guide")\n'
+            '    _base_evidence["face_guide"] = _guide_evidence\n'
+        ) if face_guide else ''
         wrapper = (
             _PRELUDE.format(root=str(self.project_root))
             + self._scene_expr()
@@ -252,6 +277,7 @@ class BlenderExecutor:
             "       'Euler': Euler, 'Matrix': Matrix, 'scene': scene, 'col_export': col_export, 'col_rig': col_rig,\n"
             "       'SCENE_NAME': _SN, 'PHASE': PHASE}\n"
             + base_setup
+            + face_guide_setup
             + "_base_evidence = None\n_health = None\n"
             "_fingerprint = bc.scene_fingerprint(scene)\n"
             "_locked = bc.scene_fingerprint(scene, only={'SM_BaseBody'}, include_evaluated=True) if _protect_body else None\n"
@@ -282,6 +308,7 @@ class BlenderExecutor:
             "        if not _health['ok']:\n"
             "            raise RuntimeError('world geometry: ' + '; '.join(_health['problems']))\n"
             + base_check
+            + face_guide_check
             + "    print('__ORCH_JSON__:' + json.dumps({'ok': True, 'base_mesh': _base_evidence, 'audit': bt.get_scene_audit(scene), 'guard': _guard,\n"
             "          'world_health': _health, 'relinked': _moved, 'protected_meshes': list(_protected_meshes),\n"
             "          'protected_geometry_sha256': _protected,\n"
@@ -290,6 +317,8 @@ class BlenderExecutor:
             "    _base_attempt = _base_evidence\n"
             "    if _base_attempt is None and globals().get('_base', {}).get('loaded'):\n"
             "        _base_attempt = {'source': _source, 'loaded': True, 'before': _base['before']}\n"
+            "    if _guide_evidence:\n"
+            "        _base_attempt = dict(_base_attempt or {}, face_guide=_guide_evidence)\n"
             "    _tb = traceback.format_exc()[-1800:]\n"
             "    _rb = False\n"
             "    _same = False\n    _restored = None\n"
