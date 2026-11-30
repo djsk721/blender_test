@@ -638,7 +638,12 @@ class Production:
                         'to the original reference before adding secondary forms. Build a single readable opening '
                         'per eye and use the eye surface as support for both lid edges and corner joins. '
                         'Check the lower jaw from front and profile, then join it to the neck without an undercut seam. '
-                        'Preserve the approved body silhouette and evaluate the crown and the adjacent hair interface.'
+                        'Preserve the approved body silhouette and evaluate the crown and the adjacent hair interface. '
+                        'Use explicit aperture boundary loops with a bounded visible sclera patch. '
+                        'Join the upper and lower rims at both corners, transition the rim into the orbital skin, '
+                        'and use surface normals and depths to keep the eyeball from projecting as a separate bulb. '
+                        'Use matched, smoothly blended cross sections at the neck connection. '
+                        'Prioritize those structures and the reference eye, nose and lip outlines over extra detail.'
                     )
             else:
                 prompt = build_phase_work_order(phase=stage, goal=self.goal, plan=plan, inventory=inventory,
