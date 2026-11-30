@@ -289,7 +289,7 @@ def test_native_face_contact_repair_preserves_other_fitted_meshes(tmp_path):
     production.edit = Mock(side_effect=RuntimeError('stop before asset execution'))
     with pytest.raises(RuntimeError, match='stop before asset execution'):
         production.candidate(executor, 'face', {})
-    assert production.edit.call_args.kwargs['protected_meshes'] == ('SM_Hair_BrowRoll', 'SM_Top_Coat')
+    assert production.edit.call_args.kwargs['protected_meshes'] == ('SM_BaseBody', 'SM_Hair_BrowRoll', 'SM_Top_Coat')
     assert f'measured face contact on {scalp}' in production.edit.call_args.args[2]
 
 

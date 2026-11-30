@@ -811,8 +811,10 @@ class Production:
                 names = [mesh['name'] for mesh in measurement.get('audit', {}).get('meshes', [])]
                 if missing := set(face_contact_meshes).difference(names):
                     raise Blocked(f'Face contact mesh missing from the measured scene: {", ".join(sorted(missing))}')
-                face_protected = tuple(name for name in names if not name.startswith(FACE_MESH_PREFIXES)
-                                       and name not in face_contact_meshes)
+                if face_contact_meshes:
+                    face_protected = tuple(name for name in names if name not in face_contact_meshes)
+                else:
+                    face_protected = tuple(name for name in names if not name.startswith(FACE_MESH_PREFIXES))
             if decision:
                 prompt = build_correction_work_order(phase=stage, goal=self.goal, plan=plan, inventory=inventory,
                     strategy=decision.strategy.value, regions=decision.regions, defects=decision.defects,
@@ -841,9 +843,9 @@ class Production:
                 prompt = build_phase_work_order(phase=stage, goal=self.goal, plan=plan, inventory=inventory,
                     reference_lines=self.lines, automated_findings=findings)
             if face_contact_meshes:
-                prompt += ('\nLimit fitted hair geometry edits to the measured face contact on '
+                prompt += ('\nLimit this geometry edit to the measured face contact on '
                            + ', '.join(face_contact_meshes) + '. Keep its topology and unaffected vertices in place. '
-                           'Preserve all other fitted hair and clothing meshes.')
+                           'Use the measured contact work order as the scope for this attempt. Preserve all other meshes.')
             elif face_protected:
                 prompt += ('\nThe fitted hair and clothing meshes are locked for this facial pass. '
                            'Keep their current geometry. Hair and costume have separate production stages.')
