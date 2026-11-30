@@ -251,7 +251,7 @@ class Production:
             raise ValueError('Seed copy hash mismatch')
         self.seed_checkpoint = self.manager.register(path, stage='silhouette', label='seed', kind='diagnostic',
                                                      extra=self.geometry).checkpoint_id
-        self.diagnostic_seed = bool(diagnostic_checkpoint) or interrupted
+        self.diagnostic_seed = bool(diagnostic_checkpoint) or self.gpt_first
         self.plan_path.parent.mkdir(exist_ok=True)
         copyfile(plan, self.plan_path)
         self.sessions.update(state.get('producer_sessions', []))
@@ -830,6 +830,15 @@ class Production:
         defects = [d for d in best['defects'] if d['severity'] in {'CRITICAL', 'MAJOR'}][:8]
         feedback_path = self.run / 'silhouette_seed_feedback.json'
         previous = json.loads(feedback_path.read_text()) if feedback_path.is_file() else {}
+        recent = ''
+        if self.gpt_first:
+            reviews = sorted(directory.parent.glob('*/integrated/regional_qa/review.json'))
+            if reviews:
+                latest = json.loads(reviews[-1].read_text())
+                if latest.get('evidence') and all(sha256_file(Path(p['path'])) == p['sha256'] for p in latest['evidence']):
+                    recent = '\n\nLATEST SAME-RUN INDEPENDENT COMPARISON\n' + json.dumps({
+                        key: latest.get(key) for key in ('verdict', 'observed', 'next_correction', 'region_findings')
+                    })[:2400]
         measurement = ex.measure()
         if missing := set(self.preserve_silhouette_meshes) - {m['name'] for m in measurement['audit']['meshes']}:
             raise Blocked('Protected silhouette meshes missing from the measured baseline: ' + ', '.join(sorted(missing)))
@@ -872,7 +881,7 @@ class Production:
             attachment_context,
             'MEASURED WORLD INVENTORY\n' + regional_inventory(measurement, focus),
             'INDEPENDENT VISUAL FINDINGS\n' + findings if findings else '',
-            'PREVIOUS REVIEW EVIDENCE\n' + history if history else '',
+            'PREVIOUS REVIEW EVIDENCE\n' + history if history else '', recent,
             brief,
             'EXACT TOOLKIT SIGNATURES\n' + silhouette_api_signatures(api_regions, base_mesh=bool(self.base_source),
                                                                   focus=focus if self.attachment_guidance else None),
