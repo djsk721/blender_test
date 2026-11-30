@@ -1,0 +1,686 @@
+{
+  "status": "FACE_GATE_FAIL",
+  "recorded_utc": "2026-11-30T21:16:33.505036+00:00",
+  "recovered_preflight": "PASS",
+  "production_workflow": "Native OpenCode GPT-6.2 Sol and Blender MCP",
+  "stages": {
+    "plan": "PASS",
+    "silhouette": "PASS",
+    "face": "FAIL",
+    "hair": "NOT_STARTED",
+    "costume": "NOT_STARTED",
+    "modeling_gate": "NOT_STARTED",
+    "materials": "NOT_STARTED",
+    "rigging": "NOT_STARTED",
+    "animation": "NOT_STARTED",
+    "final": "NOT_STARTED"
+  },
+  "latest_reviewed_face": {
+    "checkpoint_id": "ckpt_106",
+    "file": "production-02/checkpoints/106_face_candidate_94.blend",
+    "sha256": "727321c9e07f087b39b0cb2864cf90de98b33bc24877a4fc2ff1a986a8226c82",
+    "candidate": 94,
+    "scores": [
+      69.0,
+      69.0,
+      72.0
+    ],
+    "score": 69.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/94/review.json",
+    "review_reports": [
+      "production-02/candidates/face/94/blind_review_01/review.json",
+      "production-02/candidates/face/94/blind_review_02/review.json",
+      "production-02/candidates/face/94/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/94/renders/evidence.json"
+  },
+  "retained_reviewed_face": {
+    "checkpoint_id": "ckpt_103",
+    "file": "production-02/checkpoints/103_face_candidate_91.blend",
+    "sha256": "980ffd1fd9b5d22962c07d60532c4226c2d49b540184778767dafc1eb6d2174b",
+    "candidate": 91,
+    "scores": [
+      72.0,
+      66.0,
+      70.0
+    ],
+    "score": 70.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/91/review.json",
+    "review_reports": [
+      "production-02/candidates/face/91/blind_review_01/review.json",
+      "production-02/candidates/face/91/blind_review_02/review.json",
+      "production-02/candidates/face/91/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/91/renders/evidence.json"
+  },
+  "repair": {
+    "active_stage": {
+      "name": "face",
+      "status": "FAIL"
+    },
+    "candidate": 94,
+    "checkpoint_id": "ckpt_106",
+    "working_checkpoint": "ckpt_105",
+    "retained_checkpoint": "ckpt_103",
+    "status": "FAIL",
+    "exit_code": 1,
+    "work_order": "face-native-almond-opening-and-canthal-fit.md",
+    "log": "production-02-resume-101.log",
+    "resume_archive": "production-02/resume_history/99/stage_extension.json",
+    "verified_protected_mesh_count": 42,
+    "scoped_meshes_changed": [
+      "SM_BaseBody"
+    ],
+    "producer_attempts": 2,
+    "rendered_views_with_pixel_differences": [
+      "face_front.png",
+      "face_three_quarter.png",
+      "face_side.png",
+      "face_rear.png",
+      "face_face_front.png",
+      "face_face_three_quarter.png",
+      "face_face_side.png",
+      "face_material_face_front.png",
+      "face_material_face_three_quarter.png"
+    ],
+    "retained_checkpoint_native_baseline": "face-native-eye-opening-design-span-study.json",
+    "saved_native_validation": "face-native-c106-actual-eye-canthus-production-validation.json",
+    "preceding_verified_mouth_production_audit": "production-review-continuation-52.json",
+    "native_opencode_producer": {
+      "session_id": "ses_dd1b4c5d7ffeZGwtVxAiu4SI9U",
+      "model_id": "openai/gpt-6.2-sol#high",
+      "verified_loaded_skills": [
+        "character-artist",
+        "sculpting"
+      ],
+      "supporting_skill_documents_read": [
+        "character-artist/references/body-proportions.md",
+        "character-artist/references/facial-topology.md",
+        "references/asset-pipeline.md",
+        "references/reference-image-match.md",
+        "references/validation-checklist.md",
+        "references/visual-match-checklist.md",
+        "sculpting/references/brush-guide.md"
+      ],
+      "asset_sha256": "4e053583f4de2a9501af836999ad839b626beb621b64468fc51c5f53183de64d",
+      "mcp_evidence": "production-02/candidates/face/94/producer_2/mcp.json"
+    }
+  },
+  "surface_validation": {
+    "prior_editable_body_keys_preserved": 24,
+    "new_editable_body_shape_keys": [
+      "Tarin_Orbital_CageFit_94"
+    ],
+    "unchanged_face_topology_and_material_fields": [
+      "evaluated_materials",
+      "evaluated_topology",
+      "native_basis",
+      "native_topology_and_slots",
+      "slots",
+      "transform",
+      "uv_layers"
+    ],
+    "globes_and_iris_geometry_unchanged": true,
+    "other_native_body_scope": {
+      "changed_control_count": 783,
+      "world_z_range_mm": [
+        1635.0830078125,
+        1677.927490234375
+      ],
+      "orbital_deformation_controls": 783,
+      "outside_face_indices": []
+    },
+    "max_world_delta_mm": 2.319379830999131,
+    "changed_vertices": 783,
+    "max_change_below_orbit_mm": 0,
+    "body_overlap_check": {
+      "source_oral_pairs": [],
+      "trial_oral_pairs": [],
+      "new_body_pair_list": [],
+      "removed_body_pairs": []
+    },
+    "verified_orbital_loop_triangle_intersections": {
+      "source": [],
+      "trial": [],
+      "new": []
+    },
+    "trial_strict_oral_pair_count": 0,
+    "oral_camera_checks": {
+      "independent_subpixel_phase": true,
+      "pitch_mm": 0.151,
+      "rays_against_baseline": 351675,
+      "new_deep_rays_by_angle": {
+        "front": 0,
+        "near_left": 0,
+        "near_right": 0,
+        "left_lower": 0,
+        "right_lower": 0,
+        "left_upper": 0,
+        "right_upper": 0,
+        "front_lower": 0,
+        "front_upper": 0,
+        "left_lower_side": 0,
+        "left_lower_near": 0,
+        "front_lower_shallow": 0
+      }
+    },
+    "technical_oral_clearance_verified": true,
+    "calibrated_native_optical_coverage": {
+      "front/-1": {
+        "source": {
+          "connected_area_mm2": 175.23360000000002,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            -46.17135226726532,
+            -21.536072716116905
+          ],
+          "world_width_mm": 24.635279551148415
+        },
+        "trial": {
+          "connected_area_mm2": 197.51040000000003,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            -46.69694975018501,
+            -19.30800825357437
+          ],
+          "world_width_mm": 27.38894149661064
+        }
+      },
+      "front/1": {
+        "source": {
+          "connected_area_mm2": 175.66560000000004,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            21.41842059791088,
+            46.30236700177193
+          ],
+          "world_width_mm": 24.883946403861046
+        },
+        "trial": {
+          "connected_area_mm2": 197.85600000000005,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            19.190246239304543,
+            46.701669692993164
+          ],
+          "world_width_mm": 27.51142345368862
+        }
+      },
+      "left_near/-1": {
+        "source": {
+          "connected_area_mm2": 96.85440000000003,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            -43.7505841255188,
+            -22.713959217071533
+          ],
+          "world_width_mm": 21.036624908447266
+        },
+        "trial": {
+          "connected_area_mm2": 104.41440000000003,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            -43.7505841255188,
+            -22.30250835418701
+          ],
+          "world_width_mm": 21.448075771331787
+        }
+      },
+      "left_near/1": {
+        "source": {
+          "connected_area_mm2": 140.88960000000003,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            21.18462324142456,
+            46.13208770751953
+          ],
+          "world_width_mm": 24.94746446609497
+        },
+        "trial": {
+          "connected_area_mm2": 148.69440000000003,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            19.266903400421143,
+            46.446919441223145
+          ],
+          "world_width_mm": 27.180016040802002
+        }
+      },
+      "right_near/-1": {
+        "source": {
+          "connected_area_mm2": 140.37120000000002,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            -46.07576131820679,
+            -21.085798740386963
+          ],
+          "world_width_mm": 24.989962577819824
+        },
+        "trial": {
+          "connected_area_mm2": 148.08960000000002,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            -46.39643430709839,
+            -19.15156841278076
+          ],
+          "world_width_mm": 27.244865894317627
+        }
+      },
+      "right_near/1": {
+        "source": {
+          "connected_area_mm2": 96.20640000000002,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            22.713065147399902,
+            43.8077449798584
+          ],
+          "world_width_mm": 21.094679832458496
+        },
+        "trial": {
+          "connected_area_mm2": 104.08320000000002,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            22.391855716705322,
+            43.8077449798584
+          ],
+          "world_width_mm": 21.415889263153076
+        }
+      },
+      "left_side/1": {
+        "source": {
+          "connected_area_mm2": 27.331200000000006,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            33.15162658691406,
+            44.86614465713501
+          ],
+          "world_width_mm": 11.714518070220947
+        },
+        "trial": {
+          "connected_area_mm2": 26.769600000000004,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            33.15162658691406,
+            44.76451873779297
+          ],
+          "world_width_mm": 11.612892150878906
+        }
+      },
+      "right_side/-1": {
+        "source": {
+          "connected_area_mm2": 27.820800000000006,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            -44.87144947052002,
+            -33.2028865814209
+          ],
+          "world_width_mm": 11.668562889099121
+        },
+        "trial": {
+          "connected_area_mm2": 27.417600000000007,
+          "detached_islands_mm2": [],
+          "world_x_span_mm": [
+            -44.86614465713501,
+            -33.2028865814209
+          ],
+          "world_width_mm": 11.663258075714111
+        }
+      },
+      "first_hit_gap_mm": {
+        "source": 42.954493314027786,
+        "trial": 38.498254492878914
+      }
+    },
+    "far_eye_preservation": {
+      "right": {
+        "source_far_mm2": 96.85440000000003,
+        "trial_far_mm2": 104.41440000000003
+      },
+      "left": {
+        "source_far_mm2": 96.20640000000002,
+        "trial_far_mm2": 104.08320000000002
+      }
+    },
+    "body_only_anatomical_aperture_no_globes": {
+      "source": {
+        "-44": {
+          "1": {
+            "x_range_abs_mm": [
+              21.439999999999998,
+              45.86
+            ],
+            "occupied_samples": 7916
+          },
+          "-1": {
+            "x_range_abs_mm": [
+              21.55,
+              45.75
+            ],
+            "occupied_samples": 7896
+          }
+        },
+        "-38": {
+          "1": {
+            "x_range_abs_mm": [
+              21.439999999999998,
+              45.86
+            ],
+            "occupied_samples": 7916
+          },
+          "-1": {
+            "x_range_abs_mm": [
+              21.55,
+              45.75
+            ],
+            "occupied_samples": 7896
+          }
+        },
+        "-34": {
+          "1": {
+            "x_range_abs_mm": [
+              21.439999999999998,
+              45.86
+            ],
+            "occupied_samples": 7916
+          },
+          "-1": {
+            "x_range_abs_mm": [
+              21.55,
+              45.75
+            ],
+            "occupied_samples": 7896
+          }
+        }
+      },
+      "trial": {
+        "-44": {
+          "1": {
+            "x_range_abs_mm": [
+              19.130000000000003,
+              46.74
+            ],
+            "occupied_samples": 8957
+          },
+          "-1": {
+            "x_range_abs_mm": [
+              19.240000000000002,
+              46.74
+            ],
+            "occupied_samples": 8942
+          }
+        },
+        "-38": {
+          "1": {
+            "x_range_abs_mm": [
+              19.130000000000003,
+              46.74
+            ],
+            "occupied_samples": 8957
+          },
+          "-1": {
+            "x_range_abs_mm": [
+              19.240000000000002,
+              46.74
+            ],
+            "occupied_samples": 8942
+          }
+        },
+        "-34": {
+          "1": {
+            "x_range_abs_mm": [
+              19.130000000000003,
+              46.74
+            ],
+            "occupied_samples": 8957
+          },
+          "-1": {
+            "x_range_abs_mm": [
+              19.240000000000002,
+              46.74
+            ],
+            "occupied_samples": 8942
+          }
+        }
+      }
+    },
+    "original_design_target_mm": {
+      "inner_canthal_gap": 31,
+      "opening_width": 33
+    },
+    "independent_visual_status": "FAIL"
+  },
+  "fixed_renders": [
+    {
+      "name": "front",
+      "file": "production-02/candidates/face/94/renders/face_front.png",
+      "sha256": "5749e542855dcfb31963c591e5db792f06bfbdf7deb30607ea5758e4c0b92a5d",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        116,
+        49,
+        383,
+        537
+      ]
+    },
+    {
+      "name": "three_quarter",
+      "file": "production-02/candidates/face/94/renders/face_three_quarter.png",
+      "sha256": "245fdd3e85b384c4199e600f68f9f7de026889a677f14731bf9003c7152d196a",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        142,
+        49,
+        354,
+        548
+      ]
+    },
+    {
+      "name": "side",
+      "file": "production-02/candidates/face/94/renders/face_side.png",
+      "sha256": "3cdc2ffc058b3c4d2d75cc1990d05a5ac3927cebdba27be9be49e0b0fa992d9d",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        206,
+        49,
+        272,
+        503
+      ]
+    },
+    {
+      "name": "rear",
+      "file": "production-02/candidates/face/94/renders/face_rear.png",
+      "sha256": "f058bd5e296017e228b2e764bd72a8ab7d13d88bda0d5cf4e64334fc54203f3b",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        175,
+        170,
+        176,
+        171
+      ]
+    },
+    {
+      "name": "face_front",
+      "file": "production-02/candidates/face/94/renders/face_face_front.png",
+      "sha256": "336be14ccbfca1823478e2c0cf8d7eb8e0302d10a3173dd9ffd697328cdb42a5",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        0,
+        77,
+        479,
+        600
+      ]
+    },
+    {
+      "name": "face_three_quarter",
+      "file": "production-02/candidates/face/94/renders/face_face_three_quarter.png",
+      "sha256": "4ac413474b4a009a68984fdcb360eb30e091e844a2593da2e31c4afc82d83dd0",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        0,
+        81,
+        480,
+        600
+      ]
+    },
+    {
+      "name": "face_side",
+      "file": "production-02/candidates/face/94/renders/face_face_side.png",
+      "sha256": "82eaf31c8dfa972c7453614dcd284dd0ebe3c71bc5f1acde405e09835f5c64eb",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        83,
+        96,
+        422,
+        599
+      ]
+    },
+    {
+      "name": "face_front_material",
+      "file": "production-02/candidates/face/94/renders/face_material_face_front.png",
+      "sha256": "7b10d3ff9eaa483d0029784fcfbed485390b40ff6db7dcc940d0b44adb6176b3",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        4,
+        3,
+        477,
+        600
+      ]
+    },
+    {
+      "name": "face_three_quarter_material",
+      "file": "production-02/candidates/face/94/renders/face_material_face_three_quarter.png",
+      "sha256": "f90a2a5c889b675db4b2a8a8d4a7ef6775238d54926a239c267205a991219b7c",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        5,
+        4,
+        477,
+        600
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "session_id": "ses_dd1b122b7ffe2ij5lJMd4WLkQB",
+      "score": 69.0,
+      "verdict": "FAIL",
+      "major_defects": [
+        {
+          "defect_id": "D1",
+          "region": "eyes",
+          "observed": "The upper lid reads as a narrow rim rather than a fold wrapping the globe. The near medial corner in clay three-quarter shows a dark slit, and the lower lid loses definition into the cheek.",
+          "expected_correction": "Rebuild the local lid rims around the existing globe positions. Bring the medial rim approximately 0.001\u20130.002 m toward the globe where the slit shows, then carry a continuous lower-lid shelf into both corners without opening up the narrow eye shape.",
+          "severity": "MAJOR",
+          "verification_criterion": "Front and three-quarter clay show continuous upper and lower lid contact with no detached-looking corner slit; amber iris visibility and forward gaze are retained in material.",
+          "category": "lid-globe-integration",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": true
+        },
+        {
+          "defect_id": "D2",
+          "region": "face",
+          "observed": "The projecting brow and deep nasal-root notch dominate the profile, making the shallow bridge bump hard to read. In three-quarter, the cheek transition pinches directly below the outer orbit.",
+          "expected_correction": "Bring the nasal root forward approximately 0.002\u20130.003 m and soften the brow-to-root turn while preserving a small convex bridge and the broad alar base. Spread the under-eye-to-cheek transition over roughly 0.005 m rather than leaving a localized pinch.",
+          "severity": "MAJOR",
+          "verification_criterion": "Side clay shows a shallow convex bridge distinct from the brow, and three-quarter clay shows a continuous cheek transition without narrowing the nose or rounding off the square jaw.",
+          "category": "profile-and-cheek-planes",
+          "object": null,
+          "reference_image": "zelda_front_side_back.png.jpg",
+          "reference_viewpoint": "side",
+          "structural": false
+        }
+      ]
+    },
+    {
+      "session_id": "ses_dd1b12315ffevuXbqdU5q1NVM2",
+      "score": 69.0,
+      "verdict": "FAIL",
+      "major_defects": [
+        {
+          "defect_id": "D1",
+          "region": "eyes",
+          "observed": "The near inner canthus shows a dark wedge in both three-quarter close-ups. The lower lid reads as a shallow rim rather than a continuous surface wrapping the globe.",
+          "expected_correction": "Refit the upper and lower margins to the globe locally by roughly 0.001\u20130.002 m, close the inner-corner wedge, and carry visible lower-lid thickness into both canthi without enlarging the aperture.",
+          "severity": "MAJOR",
+          "verification_criterion": "Front and three-quarter clay views show continuous lid-to-globe contact with no dark slit; the material views retain clear amber irises and a neutral gaze.",
+          "category": "lid-globe-fit",
+          "object": "not identifiable from render",
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": false
+        },
+        {
+          "defect_id": "D2",
+          "region": "face",
+          "observed": "The cheek rolls into the jaw without a distinct side-plane turn. In profile the mouth reads as a projecting ledge above an abrupt lip-to-chin break.",
+          "expected_correction": "Pull the plane below and behind each cheekbone inward about 0.002\u20130.003 m. Round the upper-lip support back toward the philtrum and soften the lip-to-chin break by about 0.001\u20130.002 m, preserving the broad nose, slight bridge break, and tapered square jaw.",
+          "severity": "MAJOR",
+          "verification_criterion": "Three-quarter clay shows distinct cheekbone and jaw planes, while profile shows a continuous philtrum-to-lip-to-chin transition with both lips still readable.",
+          "category": "facial-planes-profile",
+          "object": "not identifiable from render",
+          "reference_image": "zelda_official_art.png",
+          "reference_viewpoint": "3/4",
+          "structural": false
+        }
+      ]
+    },
+    {
+      "session_id": "ses_dd1b122a3ffexGIV4koQvCKQce",
+      "score": 72.0,
+      "verdict": "FAIL",
+      "major_defects": [
+        {
+          "defect_id": "D1",
+          "region": "eyes",
+          "observed": "The upper and lower rims do not read as continuous wraps around the globes in rotation. The near inner canthus becomes a dark wedge in clay, and the lower lid fades abruptly into the cheek.",
+          "expected_correction": "Rebuild the local orbital rims and canthi around the existing globes. Deepen the upper socket transition rearward by roughly 0.002\u20130.004 m and give the visible lid margins a rounded 0.001\u20130.002 m return that follows the sphere into both corners. Preserve the narrow almond aperture and forward gaze.",
+          "severity": "MAJOR",
+          "verification_criterion": "Front and three-quarter clay show continuous upper and lower rims turning around the globes with no abrupt corner gap; material views retain clear amber irises and a consistent forward gaze.",
+          "category": "orbital_lid_integration",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": true
+        },
+        {
+          "defect_id": "D2",
+          "region": "face",
+          "observed": "The brow-to-bridge transition cuts inward abruptly in profile, and the broad, soft cheek makes the cheekbone-to-muzzle break difficult to read in three-quarter.",
+          "expected_correction": "Bring the deepest part of the nasal root forward about 0.002\u20130.003 m and blend it into a shallow convex bridge. Reduce the mid-cheek below the cheekbone locally by about 0.002 m to distinguish the cheek and muzzle planes without narrowing the alar base or changing the lip line and jaw width.",
+          "severity": "MAJOR",
+          "verification_criterion": "Side clay shows a shallow bridge bump without a sharp notch below the brow; three-quarter clay separates cheekbone, muzzle and jaw while retaining the broad nose and tapered square chin.",
+          "category": "profile_and_planes",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": false
+        }
+      ]
+    }
+  ],
+  "review_evidence_recheck": {
+    "new_distinct_sessions": 3,
+    "new_production_views": 9,
+    "render_attachment_hashes_verified": true,
+    "total_sessions_since_ckpt_060": 141,
+    "total_views_since_ckpt_060": 423
+  },
+  "comparison": {
+    "sculpt_source_score": 68.0,
+    "trial_median_score": 69.0,
+    "changed_visual_iteration": true,
+    "remaining_major_regions": [
+      "eyes",
+      "face"
+    ]
+  },
+  "approved_release": null
+}
