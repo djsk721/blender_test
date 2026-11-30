@@ -659,9 +659,9 @@ class Production:
         seeded = stage == 'silhouette' and bool(self.seed_checkpoint)
         budget = self.stage_correction_budgets.get(stage, self.budget)
         native = getattr(self, 'native_gpt', False)
-        gate = CorrectionController(stage, max_attempts=budget,
-            max_defects_per_order=4 if (seeded or (stage == 'silhouette' and self.base_source)) else 3,
-            max_regions_per_order=3 if native else 2, distinct_regions=native)
+        max_defects = 4 if seeded or (stage == 'silhouette' and self.base_source) else 3
+        gate = CorrectionController(stage, max_attempts=budget, max_defects_per_order=max_defects,
+                                    max_regions_per_order=max_defects if native else 2, distinct_regions=native)
         best, last_code, last_review, decision = None, None, None, None
         checkpoint_id = self.approved
         work_checkpoint_id = self.approved
