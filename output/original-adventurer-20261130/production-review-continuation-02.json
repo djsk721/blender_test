@@ -1,0 +1,399 @@
+{
+  "recorded_utc": "2026-11-30T10:44:43.687484+00:00",
+  "status": "FACE_GATE_UNMET",
+  "previous_handoff": "production-review-handoff.json",
+  "run": "production-02",
+  "model": "openai/gpt-6.2-sol",
+  "producer_preset": "high",
+  "preflight_status": "PASS",
+  "silhouette": {
+    "checkpoint_id": "ckpt_014",
+    "file": "production-02/checkpoints/014_silhouette_candidate_08.blend",
+    "sha256": "a6ca4efb1e1d43da83388800eae12db4475f05e16b3baf6f5bafb4e15675c792",
+    "aggregate": "production-02/candidates/silhouette/08/review.json",
+    "reports": [
+      "production-02/candidates/silhouette/08/blind_review_01/review.json",
+      "production-02/candidates/silhouette/08/blind_review_02/review.json",
+      "production-02/candidates/silhouette/08/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/silhouette/08/renders/evidence.json",
+    "scores": [
+      80.0,
+      81.0,
+      79.0
+    ],
+    "median": 80.0,
+    "verdict": "PASS",
+    "critical_defects": 0
+  },
+  "stage_statuses": {
+    "plan": "PASS",
+    "silhouette": "PASS",
+    "face": "FAIL",
+    "hair": "NOT_STARTED",
+    "costume": "NOT_STARTED",
+    "modeling_gate": "NOT_STARTED",
+    "materials": "NOT_STARTED",
+    "rigging": "NOT_STARTED",
+    "animation": "NOT_STARTED",
+    "final": "NOT_STARTED"
+  },
+  "approved_glb": null,
+  "latest_reviewed_face": {
+    "checkpoint_id": "ckpt_045",
+    "file": "production-02/checkpoints/045_face_candidate_33.blend",
+    "sha256": "d9e436ffb2cbcea50b194a0b550b5a66c2c73682ae4d2970395f9893acf22b25",
+    "candidate": 33,
+    "scores": [
+      62.0,
+      62.0,
+      61.0
+    ],
+    "score": 62.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/33/review.json",
+    "review_reports": [
+      "production-02/candidates/face/33/blind_review_01/review.json",
+      "production-02/candidates/face/33/blind_review_02/review.json",
+      "production-02/candidates/face/33/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/33/renders/evidence.json"
+  },
+  "retained_reviewed_face": {
+    "checkpoint_id": "ckpt_043",
+    "file": "production-02/checkpoints/043_face_candidate_31.blend",
+    "sha256": "9360de99885249934041e14781f04fa692bee436ac9f5fb78bf73cb536c9f5ef",
+    "candidate": 31,
+    "scores": [
+      66.0,
+      66.0,
+      63.0
+    ],
+    "score": 66.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/31/review.json",
+    "review_reports": [
+      "production-02/candidates/face/31/blind_review_01/review.json",
+      "production-02/candidates/face/31/blind_review_02/review.json",
+      "production-02/candidates/face/31/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/31/renders/evidence.json"
+  },
+  "new_reviews": [
+    {
+      "checkpoint_id": "ckpt_038",
+      "file": "production-02/checkpoints/038_face_candidate_25.blend",
+      "sha256": "850f03bcd46003382e3899b74d347178287b0ab4f9976d2d5db22ea0759bf2bd",
+      "candidate": 25,
+      "scores": [
+        62.0,
+        59.0,
+        59.0
+      ],
+      "score": 59.0,
+      "verdict": "FAIL",
+      "critical_defects": 1,
+      "technical_passed": true,
+      "aggregate": "production-02/candidates/face/25/review.json",
+      "review_reports": [
+        "production-02/candidates/face/25/blind_review_01/review.json",
+        "production-02/candidates/face/25/blind_review_02/review.json",
+        "production-02/candidates/face/25/blind_review_03/review.json"
+      ],
+      "render_evidence": "production-02/candidates/face/25/renders/evidence.json"
+    },
+    {
+      "checkpoint_id": "ckpt_039",
+      "file": "production-02/checkpoints/039_face_candidate_26.blend",
+      "sha256": "edd4461f0a0b1e1ffee339f2b1eb3d01d203621647ec022d53f0e96365272e1e",
+      "candidate": 26,
+      "scores": [
+        59.0,
+        60.0,
+        62.0
+      ],
+      "score": 60.0,
+      "verdict": "FAIL",
+      "critical_defects": 0,
+      "technical_passed": true,
+      "aggregate": "production-02/candidates/face/26/review.json",
+      "review_reports": [
+        "production-02/candidates/face/26/blind_review_01/review.json",
+        "production-02/candidates/face/26/blind_review_02/review.json",
+        "production-02/candidates/face/26/blind_review_03/review.json"
+      ],
+      "render_evidence": "production-02/candidates/face/26/renders/evidence.json"
+    },
+    {
+      "checkpoint_id": "ckpt_040",
+      "file": "production-02/checkpoints/040_face_candidate_27.blend",
+      "sha256": "4993adf613bb81aad3edfc2bf2cd2974261ece7d453ae933e503c3d2cb3c9f07",
+      "candidate": 27,
+      "scores": [
+        62.0,
+        65.0,
+        65.0
+      ],
+      "score": 65.0,
+      "verdict": "FAIL",
+      "critical_defects": 0,
+      "technical_passed": true,
+      "aggregate": "production-02/candidates/face/27/review.json",
+      "review_reports": [
+        "production-02/candidates/face/27/blind_review_01/review.json",
+        "production-02/candidates/face/27/blind_review_02/review.json",
+        "production-02/candidates/face/27/blind_review_03/review.json"
+      ],
+      "render_evidence": "production-02/candidates/face/27/renders/evidence.json"
+    },
+    {
+      "checkpoint_id": "ckpt_041",
+      "file": "production-02/checkpoints/041_face_candidate_28.blend",
+      "sha256": "43ada018022329334c49c3f0c75f65c85c7cd0e4803fb8f7456243c3fd868137",
+      "candidate": 28,
+      "scores": [
+        58.0,
+        62.0,
+        62.0
+      ],
+      "score": 62.0,
+      "verdict": "FAIL",
+      "critical_defects": 0,
+      "technical_passed": true,
+      "aggregate": "production-02/candidates/face/28/review.json",
+      "review_reports": [
+        "production-02/candidates/face/28/blind_review_01/review.json",
+        "production-02/candidates/face/28/blind_review_02/review.json",
+        "production-02/candidates/face/28/blind_review_03/review.json"
+      ],
+      "render_evidence": "production-02/candidates/face/28/renders/evidence.json"
+    },
+    {
+      "checkpoint_id": "ckpt_042",
+      "file": "production-02/checkpoints/042_face_candidate_30.blend",
+      "sha256": "a7f592db61e7156fd1088cecf346f1e3d34671e59cca01fcee4cc36e1866692c",
+      "candidate": 30,
+      "scores": [
+        61.0,
+        63.0,
+        63.0
+      ],
+      "score": 63.0,
+      "verdict": "FAIL",
+      "critical_defects": 0,
+      "technical_passed": true,
+      "aggregate": "production-02/candidates/face/30/review.json",
+      "review_reports": [
+        "production-02/candidates/face/30/blind_review_01/review.json",
+        "production-02/candidates/face/30/blind_review_02/review.json",
+        "production-02/candidates/face/30/blind_review_03/review.json"
+      ],
+      "render_evidence": "production-02/candidates/face/30/renders/evidence.json"
+    },
+    {
+      "checkpoint_id": "ckpt_043",
+      "file": "production-02/checkpoints/043_face_candidate_31.blend",
+      "sha256": "9360de99885249934041e14781f04fa692bee436ac9f5fb78bf73cb536c9f5ef",
+      "candidate": 31,
+      "scores": [
+        66.0,
+        66.0,
+        63.0
+      ],
+      "score": 66.0,
+      "verdict": "FAIL",
+      "critical_defects": 0,
+      "technical_passed": true,
+      "aggregate": "production-02/candidates/face/31/review.json",
+      "review_reports": [
+        "production-02/candidates/face/31/blind_review_01/review.json",
+        "production-02/candidates/face/31/blind_review_02/review.json",
+        "production-02/candidates/face/31/blind_review_03/review.json"
+      ],
+      "render_evidence": "production-02/candidates/face/31/renders/evidence.json"
+    },
+    {
+      "checkpoint_id": "ckpt_044",
+      "file": "production-02/checkpoints/044_face_candidate_32.blend",
+      "sha256": "47850a79728dce9318c557a0a2ef7cc647bd3d32a5e9404a828036fbb432e6ae",
+      "candidate": 32,
+      "scores": [
+        65.0,
+        64.0,
+        61.0
+      ],
+      "score": 64.0,
+      "verdict": "FAIL",
+      "critical_defects": 0,
+      "technical_passed": true,
+      "aggregate": "production-02/candidates/face/32/review.json",
+      "review_reports": [
+        "production-02/candidates/face/32/blind_review_01/review.json",
+        "production-02/candidates/face/32/blind_review_02/review.json",
+        "production-02/candidates/face/32/blind_review_03/review.json"
+      ],
+      "render_evidence": "production-02/candidates/face/32/renders/evidence.json"
+    },
+    {
+      "checkpoint_id": "ckpt_045",
+      "file": "production-02/checkpoints/045_face_candidate_33.blend",
+      "sha256": "d9e436ffb2cbcea50b194a0b550b5a66c2c73682ae4d2970395f9893acf22b25",
+      "candidate": 33,
+      "scores": [
+        62.0,
+        62.0,
+        61.0
+      ],
+      "score": 62.0,
+      "verdict": "FAIL",
+      "critical_defects": 0,
+      "technical_passed": true,
+      "aggregate": "production-02/candidates/face/33/review.json",
+      "review_reports": [
+        "production-02/candidates/face/33/blind_review_01/review.json",
+        "production-02/candidates/face/33/blind_review_02/review.json",
+        "production-02/candidates/face/33/blind_review_03/review.json"
+      ],
+      "render_evidence": "production-02/candidates/face/33/renders/evidence.json"
+    }
+  ],
+  "remaining_visual_findings": [
+    "All three independent reviews report major eyelid integration defects.",
+    "All three independently report weak relief between lips and chin.",
+    "The nose profile is a major finding in one review and minor in two.",
+    "All three reduced the remaining ear interface finding to minor after the scalp correction."
+  ],
+  "measured_repair": {
+    "work_order": "face-retopologized-lid-roll.md",
+    "working_diagnostic": "ckpt_044",
+    "retained_checkpoint": "ckpt_043",
+    "resume_checkpoint": "ckpt_014",
+    "candidate": 33,
+    "log": "production-02-resume-40.log",
+    "recovery_archive": "production-02/resume_history/38/stage_extension.json",
+    "checkpoint_id": "ckpt_045",
+    "verdict": "FAIL",
+    "exit_code": 1
+  },
+  "mouth_profile_diagnostic": {
+    "file": "face-mouth-depth-profiles.json",
+    "near_corner_x_mm": 25,
+    "sample_z_mm": 1577,
+    "retained_first_hit_y_mm": -74.682,
+    "candidate_27_first_hit_y_mm": -81.548,
+    "candidate_27_delta_y_mm": -6.866,
+    "candidate_28": {
+      "file": "face-candidate-28-depth-profile.json",
+      "near_corner_first_hit_y_mm": -75.622,
+      "near_corner_delta_y_mm": -0.94,
+      "reviewed_render_finding": "Three independent reviews still see separate horizontal ridges and incomplete lower-face transitions."
+    }
+  },
+  "completed_mouth_repair": {
+    "work_order": "face-projection-valid-perioral-rebuild.md",
+    "mouth_cut": "face-retopology-disks.json",
+    "mouth_cut_visibility": "face-perioral-cut-occlusion.json",
+    "eye_visibility": "face-eye-exposure-at-review-views.json",
+    "source_checkpoint": "ckpt_027",
+    "resume_checkpoint": "ckpt_014",
+    "candidate": 28,
+    "log": "production-02-resume-35.log",
+    "checkpoint_id": "ckpt_041",
+    "verdict": "FAIL"
+  },
+  "evidence_audit": {
+    "checkpoints": [
+      "ckpt_014",
+      "ckpt_027",
+      "ckpt_038",
+      "ckpt_039",
+      "ckpt_040",
+      "ckpt_041",
+      "ckpt_042",
+      "ckpt_043",
+      "ckpt_044",
+      "ckpt_045"
+    ],
+    "verified_blender_renders": 85,
+    "distinct_model_review_sessions": 30,
+    "verified": [
+      "checkpoint IDs and SHA-256 hashes",
+      "render digests, format, framing and view coverage",
+      "review request and response attachment identities and SHA-256 hashes",
+      "three-review score aggregation"
+    ]
+  },
+  "interrupted_orbital_repair": {
+    "work_order": "face-projection-constrained-orbit.md",
+    "orbital_projection": "face-orbital-projection-audit.json",
+    "eye_visibility": "face-eye-exposure-at-review-views.json",
+    "source_checkpoint": "ckpt_027",
+    "resume_checkpoint": "ckpt_014",
+    "candidate": 29,
+    "log": "production-02-resume-36.log",
+    "status": "NOT_VERIFIED",
+    "crash_evidence": "face-orbital-rebuild-crash.json"
+  },
+  "completed_contour_repair": {
+    "work_order": "face-monotone-muzzle-and-chin.md",
+    "mouth_sections": "face-candidate-28-depth-profile.json",
+    "jaw_and_chin_contours": "face-jaw-chin-contours.json",
+    "source_checkpoint": "ckpt_027",
+    "resume_checkpoint": "ckpt_014",
+    "candidate": 30,
+    "log": "production-02-resume-37.log",
+    "recovery_archive": "production-02/resume_history/35/stage_extension.json",
+    "checkpoint_id": "ckpt_042",
+    "verdict": "FAIL",
+    "verification": "face-candidate-30-jaw-chin-contours.json"
+  },
+  "completed_scalp_contact_repair": {
+    "work_order": "face-ear-scalp-contact-repair.md",
+    "measured_contact": "face-ear-scalp-contact-diagnostic.json",
+    "mesh": "SM_Hair_CroppedScalp",
+    "source_checkpoint": "ckpt_042",
+    "resume_checkpoint": "ckpt_014",
+    "candidate": 31,
+    "log": "production-02-resume-38.log",
+    "recovery_archive": "production-02/resume_history/36/stage_extension.json",
+    "checkpoint_id": "ckpt_043",
+    "verdict": "FAIL",
+    "verification": "face-ear-repair-camera-validation.json",
+    "protected_mesh_count": 42,
+    "review_ear_severity": [
+      "MINOR",
+      "MINOR",
+      "MINOR"
+    ],
+    "near_side_camera_occlusion_samples_before": 20,
+    "near_side_camera_occlusion_samples_after": 0
+  },
+  "completed_eyelid_surface_repair": {
+    "work_order": "face-surface-only-orbital-support.md",
+    "retained_orbit_measurements": "face-retained-orbit-geometry.json",
+    "source_checkpoint": "ckpt_043",
+    "resume_checkpoint": "ckpt_014",
+    "candidate": 32,
+    "log": "production-02-resume-39.log",
+    "checkpoint_id": "ckpt_044",
+    "verdict": "FAIL",
+    "verification": "face-candidate-32-orbit-geometry.json",
+    "source_eye_exposure_height_mm": 9,
+    "after_eye_exposure_height_mm": 8,
+    "native_pose_copy_test": "face-data-copy-shape-key-restore.json",
+    "pose_drift_m_without_key_restoration": 0.154459423,
+    "pose_drift_m_after_key_restoration": 0
+  },
+  "completed_face_attempts": 34,
+  "accepted_checkpoint": "ckpt_014",
+  "iteration_report": "production-02/iteration_report.json",
+  "final_release": null,
+  "unit_tests": {
+    "passed": 44,
+    "deselected": 3
+  }
+}
