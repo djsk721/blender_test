@@ -20,6 +20,7 @@ from blender_orchestration.v3.provenance import (
 )
 from blender_orchestration.v3.reviewer import IndependentReviewer, parse_review
 from blender_orchestration.v3.status import StageLedger, StageLedgerError, StageStatus
+from blender_orchestration.v3.work_orders import build_retry_work_order
 from scripts.review_harness_v3_checkpoints import archived_candidate
 
 
@@ -263,6 +264,14 @@ def test_native_recovery_requires_matching_failed_mcp_receipt(tmp_path, rollback
     assert extension['diagnostic_checkpoint']['checkpoint_id'] == 'ckpt_003'
     assert production.stage_correction_budgets == {'face': 4}
     assert production.ledger.status('face') == StageStatus.NOT_VERIFIED
+
+
+def test_bmesh_reference_retry_explains_custom_data_order():
+    context = 'Create all required layers first.'
+    prompt = build_retry_work_order('Produce the measured face patch.', 'BMesh data of type BMVert has been removed', None)
+    assert context in prompt
+    assert 'reacquire BMVert, BMEdge and BMFace references afterward' in prompt
+    assert context not in build_retry_work_order('Produce the measured face patch.', 'Different error', None)
 
 
 @pytest.mark.parametrize('target', ['SM_Hair_CroppedScalp', 'SM_BaseBody'])

@@ -361,8 +361,13 @@ def build_retry_work_order(base_prompt: str, error: str, failed_code: str | None
     snippet = ""
     if failed_code:
         snippet = "\nFailed script:\n```text\n" + failed_code + "\n```"
+    recovery = ""
+    if "BMesh data of type" in error and "has been removed" in error:
+        recovery = ("\nAdding or verifying a BMesh custom data layer can invalidate stored element references. "
+                    "Create all required layers first. Refresh lookup tables and reacquire BMVert, BMEdge and BMFace "
+                    "references afterward. For deleted topology, keep only still-valid elements and copied indices or values.\n")
     return ("YOUR PREVIOUS SCRIPT FAILED AND THE SCENE WAS RESTORED TO ITS STATE BEFORE IT.\nError:\n```\n" + error[-1500:]
-            + "\n```" + snippet + "\nFix the exact failing statement first. Preserve the working code and avoid introducing new APIs. "
+            + "\n```" + snippet + recovery + "\nFix the exact failing statement first. Preserve the working code and avoid introducing new APIs. "
             "Check the rest of the script for repetitions of the same mistake. Return the complete corrected script "
             "(one ```python block).\n\n" + base_prompt)
 
