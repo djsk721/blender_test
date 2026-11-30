@@ -1,0 +1,81 @@
+{
+  "per_reference": [
+    {
+      "file": "zelda_front_side_back.png.jpg",
+      "observations": [
+        "The front, profile and rear drawings hold the shoulders, waist, knees and boot tops at similar heights. The profile adds chest, seat, calf and heel depth that the front widths alone cannot describe.",
+        "The rear view preserves the limb taper and shows which accessories project beyond the hips. Hair obscures much of the upper back; the separate costume study reveals construction the turnaround cannot."
+      ],
+      "views": [
+        "Full-body front, profile and rear",
+        "Posed three-quarter and construction insets"
+      ],
+      "quality_application": [
+        "Block Tarin's body before costume: show the athletic shoulder-to-hip taper in front, chest-to-back and seat depth in profile, and scapular and calf volume from behind. Keep the left guard outside the anatomical shoulder measurement.",
+        "Check the grounded heels, upper-thigh coat split and space between hands and waist in silhouette. Use a costume-only rear review to trace the harness and satchel attachments if the slung prop obscures them."
+      ]
+    },
+    {
+      "file": "zelda_face_hair.png",
+      "observations": [
+        "In three-quarter view, the near eye opens wider than the far eye; the upper lid defines the globe, and the brow and nose bridge separate the eye region from the forehead. The nose, mouth and chin remain distinct with few marks.",
+        "The crown braid, small temple locks and long rear mass have distinct scales. Broad highlights follow the direction of the hair rather than breaking it into uniform strands."
+      ],
+      "views": [
+        "Head-and-shoulders front three-quarter"
+      ],
+      "quality_application": [
+        "Recess Tarin's dark amber eyes beneath the brow and wrap both lids around the globes. In profile, check the broad nose and shallow bridge bump, separate lip projection from the chin, and preserve the tapered square jaw. Keep the pale right-brow scar subordinate to the eye.",
+        "Build a continuous aubergine scalp mass with tapered temples and nape. Layer a few broad curls high toward character right; check their overlap and root direction from front, profile and three-quarter, keeping the far-side rounded ear readable in profile."
+      ]
+    },
+    {
+      "file": "zelda_fieldwork_costume.jpg",
+      "observations": [
+        "The pale underlayer is visible at the collar, waist and cuffs. The top, broad leather waist wrap and pouch read as separate layers because their edges overlap and their attachments have clear routes.",
+        "The glove and garment breakdowns separate cuffs, trim and hardware. Heel and sole callouts distinguish the boot's construction from its leather upper."
+      ],
+      "views": [
+        "Posed full-body three-quarter",
+        "Rear costume study",
+        "Isolated glove and laid-flat top"
+      ],
+      "quality_application": [
+        "Make Tarin's charcoal collar, terracotta lapels and diagonal harness readable in front and profile. Give lapels, closures, rolled edges and split hems thickness at exposed edges; keep larger wool panels quiet.",
+        "Show three distinct overlapping iron lames on the left and soft wrap compression on the right, clear of the elbow. Show how belt loops, straps or rivets retain the reel and low rear satchel. Distinguish glove fingers, boot uppers, heel caps and sole layers without outlining every seam."
+      ]
+    },
+    {
+      "file": "zelda_official_art.png",
+      "observations": [
+        "Bright upper-body color and a pale underlayer set off the face and torso against dark trousers and a subdued cool backdrop. Small warm trim repeats the dominant accents without competing with the face.",
+        "Rim light separates overlapping hair and clothing. Broad cloth shading, localized highlights on worn leather and brighter metal edges make the materials distinct even at full-body scale."
+      ],
+      "views": [
+        "Full-body posed three-quarter presentation"
+      ],
+      "quality_application": [
+        "Keep iron oxide #A4503C dominant on the coat; group charcoal #29262B and aubergine #392C42 into dark masses while preserving their boundaries. Set umber leather #49352F off the cloth with burnished edges; reserve patinated copper #6B8677 and bottle green for small accents.",
+        "Keep wool matte, let oxidized iron #424950 catch a grazing highlight on the lame edges, and keep patina variation localized. Test the face, guard and coat split at thumbnail scale and in grayscale before adding surface detail."
+      ]
+    }
+  ],
+  "cross_view_checks": [
+    "Treat the images as quality benchmarks, not sources for Tarin's anatomy, colors, costume or pose. Review flat silhouettes and landmark overlays before material renders; fix mass and overlap before stitches and wear.",
+    "Review the empty-handed A-pose first. Preserve finger separation and visible gaps at the elbows, wrists and waist; check the boot contact and coat split from the rear as well as from the front.",
+    "Review idle, walk and run in a separate slung-prop pass. Sample stride extremes, passing poses and transitions for elbow, wrist, finger and hip deformation and for intersections among the coat, guard, harness, satchel, reel, slung sword and limbs. Log affected frame ranges rather than judging clearance from a still.",
+    "Keep release checks independent of visual review: inspect face and joint loop flow, UVs, texture maps, bone hierarchy and weights; reopen the Blender file and clean-reimport the GLB to verify pose, materials and all three clips."
+  ],
+  "camera_protocol": {
+    "views": [
+      "Orthographic body front, character-right profile, rear and front-right 45\u00b0: with the character facing \u2212Y and +Z up, use target-to-camera directions (0,\u22121,0), (\u22121,0,0), (0,+1,0) and (\u22121,\u22121,0), normalized. Level the cameras at Z=0.895 m with zero roll.",
+      "Set a common 2.10 m vertical frame span as a starting point. Check crown, soles, hands and equipment margins at blockout, then lock camera transforms, orthographic scale, resolution and crop. Do not auto-fit candidates.",
+      "After primary head forms are approved, lock orthographic face front, right profile and front-right three-quarter using the same azimuths and a shared crop that includes crown, ears, jaw and upper collar.",
+      "For each review mode, reuse the same neutral background, world-fixed key/fill/rim positions, light powers, exposure and color transform. Keep any beauty lighting separate from scored comparisons."
+    ],
+    "landmarks": [
+      "Frozen targets, not Blender measurements: sole contact Z=0.00 m; highest hair Z\u22481.79 m; about 7.2 heads; ankle Z=0.13 m, knee Z=0.49 m, hip Z=0.94 m, shoulder Z=1.47 m and chin Z=1.54 m.",
+      "Anatomical widths: shoulders \u22480.43 m and hips \u22480.30 m, excluding clothing and gear. Place bilateral joint markers and consistent chin, crown and sole markers. Record world-space measurements and deviations in Blender in the locked A-pose; this analysis precedes measurement."
+    ]
+  }
+}
