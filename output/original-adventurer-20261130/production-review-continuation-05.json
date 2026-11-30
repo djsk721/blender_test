@@ -1,6 +1,6 @@
 {
-  "status": "FACE_GATE_FAILED",
-  "recorded_utc": "2026-11-30T12:15:20.287932+00:00",
+  "status": "FACE_REPAIR_RUNNING",
+  "recorded_utc": "2026-11-30T12:18:03.651292+00:00",
   "previous_audit": "production-review-continuation-04.json",
   "run": "production-02",
   "model": "openai/gpt-6.2-sol",
@@ -141,7 +141,7 @@
   "stage_statuses": {
     "plan": "PASS",
     "silhouette": "PASS",
-    "face": "FAIL",
+    "face": "RUNNING",
     "hair": "NOT_STARTED",
     "costume": "NOT_STARTED",
     "modeling_gate": "NOT_STARTED",
@@ -163,16 +163,7 @@
     "geometry_evidence": "face-structural-curvature-summary.json",
     "mesh_fingerprints_protected": 40,
     "status": "FAIL",
-    "checkpoint_id": "ckpt_055",
-    "technical_passed": true,
-    "verified_protected_mesh_count": 40,
-    "first_script_rollback": "production-02/candidates/face/43/producer_1/mcp.json",
-    "first_script_edge_incidence_diagnostic": "face-weld-plan-incidence-diagnostic.json",
-    "successful_script_mcp_receipt": "production-02/candidates/face/43/producer_2/mcp.json",
-    "producer_skill_references_read": [
-      "character-artist/references/facial-topology.md",
-      "sculpting/references/brush-guide.md"
-    ]
+    "checkpoint_id": "ckpt_053"
   },
   "measured_repair": {
     "work_order": "face-welded-anterior-topology.md",
@@ -188,7 +179,20 @@
     ],
     "weld_selection": "face-anterior-weld-cut-search.json",
     "weld_selection_visibility": "face-anterior-weld-cut-visibility.json",
-    "recovery_archive": "production-02/resume_history/48/stage_extension.json"
+    "recovery_archive": "production-02/resume_history/48/stage_extension.json",
+    "technical_passed": true,
+    "verified_protected_mesh_count": 40,
+    "first_script_rollback": "production-02/candidates/face/43/producer_1/mcp.json",
+    "first_script_edge_incidence_diagnostic": "face-weld-plan-incidence-diagnostic.json",
+    "successful_script_mcp_receipt": "production-02/candidates/face/43/producer_2/mcp.json",
+    "producer_skill_references_read": [
+      "character-artist/references/facial-topology.md",
+      "sculpting/references/brush-guide.md"
+    ],
+    "status": "FAIL",
+    "checkpoint_id": "ckpt_055",
+    "optical_inspection": "face-welded-eye-material-depth.json",
+    "first_script_centerline_replay": "face-weld-physical-centerline-replay.json"
   },
   "approved_glb": null,
   "final_release": null,
@@ -226,5 +230,19 @@
     "requested_and_received_assets_match": true,
     "attachment_hashes_checked": true,
     "aggregate_reviews_recomputed": true
+  },
+  "lower_face_repair": {
+    "work_order": "face-lower-only-weld-with-retained-orbits.md",
+    "log": "production-02-resume-51.log",
+    "working_checkpoint": "ckpt_043",
+    "retained_checkpoint": "ckpt_043",
+    "resume_checkpoint": "ckpt_014",
+    "candidate": 44,
+    "scope_meshes": [
+      "SM_BaseBody"
+    ],
+    "weld_selection": "face-lower-only-weld-cut-search.json",
+    "weld_selection_visibility": "face-lower-only-weld-cut-visibility.json",
+    "recovery_archive": "production-02/resume_history/49/stage_extension.json"
   }
 }
