@@ -1,0 +1,26 @@
+{
+  "ok": false,
+  "error": "Invalid native index: source_checkpoint",
+  "traceback": "Traceback (most recent call last):\n  File \"<string>\", line 57, in <module>\n  File \"producer_script.py\", line 98, in <module>\n  File \"producer_script.py\", line 8, in require\nRuntimeError: Invalid native index: source_checkpoint\n",
+  "rolled_back": true,
+  "scene_unchanged": true,
+  "needs_recovery": false,
+  "rollback_fingerprint": {
+    "before": "9f2eeae1c44001f1aecf28bc5722199751d2fefb1e46da638af39e847236c0ee",
+    "restored": "9f2eeae1c44001f1aecf28bc5722199751d2fefb1e46da638af39e847236c0ee"
+  },
+  "world_health": null,
+  "base_mesh_attempt": null,
+  "validation_warnings": [],
+  "provenance": {
+    "record_id": "prov_0149_26cc429a35",
+    "role": "producer",
+    "model_id": "openai/gpt-6.2-sol",
+    "session_id": "ses_dd1419ed2ffeJ5vmAsNdY954jZ",
+    "work_order_id": "candidates/face/104/producer_2",
+    "prompt_sha256": "87e130a019f88b431e0092cdc23a96c7d27a61e12b090472bc6a645d4f6d08c4",
+    "response_sha256": "02210d233f7bba7607e543ede793f40ab945e99c9f8ce5aabc73e97757ce7820",
+    "code_sha256": "26cc429a351be5a23a3f6898b5a3a22dade7f1c60fbe13cd9ff20ec88fd87bcf",
+    "created_utc": "2026-11-30T23:17:48.301949+00:00"
+  }
+}
