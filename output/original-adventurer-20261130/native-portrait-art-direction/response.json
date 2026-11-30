@@ -1,0 +1,63 @@
+{
+  "session_id": "ses_dd23a412effeKpcoNJq5R9HxVy",
+  "text": "# Tarin Vey \u2014 Native Blender work order\n\n**Direction: let the cheekbone carry the socket.** Build a broad cheek plane that turns into the temple and supports a recessed, rounded lid wrap. Carry that plane down into a softer cheek, then turn it again around the mouth. Tarin should look quietly alert: steady eyes, relaxed inner brows, closed lips with a slight lift at his left corner. Use the artworks only as a bar for readable planes and soft highlights.\n\n### Branch decision\n\n| Visible sheet | Shape evidence |\n|---|---|\n| **057** | The cleanest forehead-to-cheek transitions and clearest lip projection in profile. The front still reads flat through the cheek, and the nose hangs low. |\n| **076** | The three-quarter cheek crest gives the orbit more structure, but the under-eye highlight isolates it as a pad. Take the crest placement, not the pad. |\n| **080** | The brow and lower pad frame the eye more heavily without giving the lid a readable roll. The mouth still reads mainly as a line. |\n| **081** | The same shelf and cheek-to-mouth blend remain in clay; the material view makes the eyes clearer without resolving those masses. |\n\n**Branch from 057 for shape, c091 for editable geometry.** The 069/088/092/093 sheets aren\u2019t visible here; the reported seating and seam fixes are engineering evidence, not shape evidence.\n\n### Producer sequence\n\n1. **Archive and baseline.** Keep the source `.blend` files untouched; deep-copy c091 into `COL_Tarin_FaceWork`. Record world landmarks, mesh counts, shape keys, UVs, weights and modifier state. Lock existing ortho front, right side and three-quarter cameras, crop, lights and exposure. Keep 1.79 m scale, adult proportions, chin/jaw silhouette, rounded ears, rightward hair sweep, warm umber, amber eyes and right-brow scar. No texture changes or base triangle increase on the preferred route.\n2. **Separate correction from distortion.** On the copy, pin c091\u2019s aperture, inner returns and all three repaired joins plus one support ring; feather over the next two rings. Keep both eye transforms and the coupled 2.10 mm seating as recorded, not as a new clearance target. If native IDs and connectivity match, blend toward 057 by vertex correspondence only outside that mask to retire the later shelf and lower-pad buildup. Otherwise use 057 as a visual target; no nearest-surface transfer across the sockets.\n3. **Sculpt primary masses on the cage**, using Grab, Clay and soft Scrape with X symmetry. Targets are world-mm starting deltas from the reset cage; \u2212Y is forward, +Z up. Over a **25\u201335 mm** falloff, ease the brow shelf **2\u20134 mm +Y** into forehead and temple. Set the cheek crest below and lateral to the outer canthus **3\u20135 mm \u2212Y**; take the medial pad **2\u20133 mm +Y**, blending down toward the mouth corner and back toward the ear root. Keep the cheek-to-mouth turn broad, not a groove. Raise tip and alar floor **3\u20134 mm** over a **15\u201320 mm** falloff; keep alar width and the shallow bridge break.\n4. **Resolve the roll and mouth.** Shape a convex upper lid into a recessed fold over **6\u20139 mm**; taper the lighter lower roll into the cheek over **8\u201312 mm**, without trenching either canthus. Build **1.5\u20133 mm** forward lip relief, fuller below, fading into the corners and chin over **10\u201315 mm**. Add corner asymmetry last. Use low subdivision for inspection; no global remesh. If loops pinch, redirect only the offending quad strip outside the protected joins; retain blink loops and three loops per lip. Preserve the exact source and patch boundary; transfer affected corner UVs, weights and key deltas locally and verify untouched data exactly.\n\n### Before blind review\n\nAfter primary and secondary passes, compare locked clay and unchanged-material sheets at full and thumbnail size. Maintain neutral gaze and far-eye occlusion in profile. In matched world sections, require **\u22654 mm more crest-to-pad depth contrast** than the reset cage and one continuous lower-lid turn without a second bulge. Verify seating using c091\u2019s measurement, unchanged seam connectivity, and zero unintended triangle intersections on evaluated skin, eyes and oral meshes. Require zero enamel first hits in all three views. Reopen the editable `.blend` and hand off sections, overlays and geometry logs.",
+  "errors": [],
+  "compactions": 0,
+  "tokens": {
+    "input": 14571,
+    "output": 958,
+    "reasoning": 828,
+    "cache": {
+      "read": 27264,
+      "write": 0
+    }
+  },
+  "returncode": 0,
+  "duration_sec": 71.218,
+  "quota_blocked": null,
+  "stderr": "",
+  "timed_out": false,
+  "attached_files": [
+    "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png",
+    "/home/jhkim/tools/blender_test/references/zelda/zelda_fieldwork_costume.jpg",
+    "/home/jhkim/tools/blender_test/references/zelda/zelda_front_side_back.png.jpg",
+    "/home/jhkim/tools/blender_test/references/zelda/zelda_official_art.png",
+    "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/57/blind_review_01/face_face_sheet.png",
+    "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/76/blind_review_01/face_face_sheet.png",
+    "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/80/blind_review_01/face_face_sheet.png",
+    "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/81/blind_review_01/face_face_sheet.png"
+  ],
+  "model_id": "openai/gpt-6.2-sol",
+  "effective_model_id": "openai/gpt-6.2-sol#high",
+  "effective_prompt_sha256": "7049f8257293a13e041a60a18a029688182b2f2d164d5a1660db76a2e7235230",
+  "native_skills_required": [
+    "blender-director",
+    "character-artist",
+    "sculpting",
+    "stylized-style"
+  ],
+  "native_skills_loaded": [
+    "blender-director",
+    "character-artist",
+    "sculpting",
+    "stylized-style"
+  ],
+  "native_skill_reads": [
+    "blender-director/references/skill-routing.md",
+    "character-artist/references/body-proportions.md",
+    "character-artist/references/facial-topology.md",
+    "references",
+    "references/asset-pipeline.md",
+    "references/mcp-integration.md",
+    "references/mcp-tools.md",
+    "references/naming-conventions.md",
+    "references/polycount-budgets.md",
+    "references/reference-analysis-template.md",
+    "references/reference-image-match.md",
+    "references/validation-checklist.md",
+    "references/visual-match-checklist.md",
+    "sculpting/references/brush-guide.md",
+    "stylized-style/references/npr-shaders.md",
+    "stylized-style/references/palette-examples.md"
+  ]
+}
