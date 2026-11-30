@@ -1,0 +1,556 @@
+{
+  "diagnostic_only": true,
+  "source_checkpoint": "ckpt_058",
+  "source_sha256": "100bb7af648dd828af7b1178b5f6402118412ef36a1a92481b2e762e4244fc54",
+  "guide_verification": {
+    "verified": true,
+    "manifest_path": "/home/jhkim/tools/blender_test/assets/approved_base_meshes/blender_human_base_meshes/provenance.json",
+    "blend_path": "/home/jhkim/tools/blender_test/assets/approved_base_meshes/blender_human_base_meshes/human_base_meshes_bundle.blend",
+    "sha256": "660e245812ef56768bc71293bd4c8bc1fd19a63710e16aafc8258a7351cbc35e",
+    "bundle_id": "blender-human-base-meshes-v1.0.0",
+    "license": "CC0-1.0",
+    "publisher": "Blender Foundation / Blender Studio",
+    "archive_path": "/home/jhkim/tools/blender_test/assets/approved_base_meshes/blender_human_base_meshes/human-base-meshes-bundle-v1.0.0.zip",
+    "archive_sha256": "46a912c0524072ac3b78c35d5d2471df7b8df102394a050ca8cd7184e3393648",
+    "source_url": "https://download.blender.org/demo/bundles/bundles-3.6/human-base-meshes-bundle-v1.0.0.zip",
+    "official_source_page": "https://www.blender.org/download/demo-files/",
+    "manifest_sha256": "a36f890d572e93a501252923ef3bac361cd43a7b85b73986084f2e4db7670f9d",
+    "library_bytes": 62172376,
+    "recorded_library_bytes": 62506480,
+    "object_name": "GEO-head_animation_realistic"
+  },
+  "measurements": {
+    "backend_blender": "5.3.0",
+    "base_body_structure": {
+      "vertices": 12502,
+      "polygons": 13612,
+      "components": 1,
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "inconsistent_winding_edges": 0,
+      "degenerate_faces": 0,
+      "shape_sha256": "c4e7b562d0002f8d98248d501c9bc88a657b7c3493430f1b8fcb6415c1abd3cc"
+    },
+    "approved_head_structure": {
+      "vertices": 3242,
+      "polygons": 3234,
+      "components": 1,
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "inconsistent_winding_edges": 0,
+      "degenerate_faces": 0,
+      "shape_sha256": "497b0f56ba7b1d83146b6a7fc317a087cb772fbe67e5cb5a432efc4e6f95b0c9"
+    },
+    "approved_head_uv_layers": [
+      "UVMap"
+    ],
+    "head_ids": [
+      "GEO-head_animation_realistic",
+      "GEO-head_animation_realistic.sclera.L",
+      "GEO-head_animation_realistic.sclera.R"
+    ],
+    "base_neck_sections": [
+      {
+        "z_mm": 1460,
+        "contours": [
+          {
+            "vertices": 74,
+            "closed": true,
+            "bounds_x_mm": [
+              -227.14,
+              227.14
+            ],
+            "bounds_y_mm": [
+              -33.69,
+              131.25
+            ],
+            "edge_degrees": {
+              "2": 74
+            },
+            "centroid_xy_mm": [
+              0.0,
+              38.15
+            ]
+          }
+        ]
+      },
+      {
+        "z_mm": 1470,
+        "contours": [
+          {
+            "vertices": 70,
+            "closed": true,
+            "bounds_x_mm": [
+              -213.82,
+              213.82
+            ],
+            "bounds_y_mm": [
+              -20.15,
+              126.99
+            ],
+            "edge_degrees": {
+              "2": 70
+            },
+            "centroid_xy_mm": [
+              -0.0,
+              40.86
+            ]
+          }
+        ]
+      },
+      {
+        "z_mm": 1480,
+        "contours": [
+          {
+            "vertices": 68,
+            "closed": true,
+            "bounds_x_mm": [
+              -194.1,
+              194.1
+            ],
+            "bounds_y_mm": [
+              -16.97,
+              122.72
+            ],
+            "edge_degrees": {
+              "2": 68
+            },
+            "centroid_xy_mm": [
+              -0.0,
+              44.45
+            ]
+          }
+        ]
+      },
+      {
+        "z_mm": 1490,
+        "contours": [
+          {
+            "vertices": 56,
+            "closed": true,
+            "bounds_x_mm": [
+              -145.74,
+              145.74
+            ],
+            "bounds_y_mm": [
+              -14.49,
+              117.94
+            ],
+            "edge_degrees": {
+              "2": 56
+            },
+            "centroid_xy_mm": [
+              0.0,
+              39.32
+            ]
+          }
+        ]
+      },
+      {
+        "z_mm": 1500,
+        "contours": [
+          {
+            "vertices": 50,
+            "closed": true,
+            "bounds_x_mm": [
+              -118.97,
+              118.97
+            ],
+            "bounds_y_mm": [
+              -13.17,
+              113.41
+            ],
+            "edge_degrees": {
+              "2": 50
+            },
+            "centroid_xy_mm": [
+              0.0,
+              41.42
+            ]
+          }
+        ]
+      },
+      {
+        "z_mm": 1510,
+        "contours": [
+          {
+            "vertices": 50,
+            "closed": true,
+            "bounds_x_mm": [
+              -102.69,
+              102.69
+            ],
+            "bounds_y_mm": [
+              -13.51,
+              109.84
+            ],
+            "edge_degrees": {
+              "2": 50
+            },
+            "centroid_xy_mm": [
+              0.0,
+              41.59
+            ]
+          }
+        ]
+      },
+      {
+        "z_mm": 1520,
+        "contours": [
+          {
+            "vertices": 50,
+            "closed": true,
+            "bounds_x_mm": [
+              -89.18,
+              89.18
+            ],
+            "bounds_y_mm": [
+              -15.63,
+              106.58
+            ],
+            "edge_degrees": {
+              "2": 50
+            },
+            "centroid_xy_mm": [
+              0.0,
+              41.05
+            ]
+          }
+        ]
+      },
+      {
+        "z_mm": 1530,
+        "contours": [
+          {
+            "vertices": 50,
+            "closed": true,
+            "bounds_x_mm": [
+              -79.65,
+              79.65
+            ],
+            "bounds_y_mm": [
+              -20.6,
+              103.55
+            ],
+            "edge_degrees": {
+              "2": 50
+            },
+            "centroid_xy_mm": [
+              0.0,
+              35.41
+            ]
+          }
+        ]
+      },
+      {
+        "z_mm": 1540,
+        "contours": [
+          {
+            "vertices": 52,
+            "closed": true,
+            "bounds_x_mm": [
+              -73.67,
+              73.67
+            ],
+            "bounds_y_mm": [
+              -34.66,
+              100.56
+            ],
+            "edge_degrees": {
+              "2": 52
+            },
+            "centroid_xy_mm": [
+              0.0,
+              31.35
+            ]
+          },
+          {
+            "vertices": 12,
+            "closed": true,
+            "bounds_x_mm": [
+              -13.18,
+              13.18
+            ],
+            "bounds_y_mm": [
+              -80.81,
+              -59.05
+            ],
+            "edge_degrees": {
+              "2": 12
+            },
+            "centroid_xy_mm": [
+              0.0,
+              -70.73
+            ]
+          }
+        ]
+      },
+      {
+        "z_mm": 1550,
+        "contours": [
+          {
+            "vertices": 165,
+            "closed": true,
+            "bounds_x_mm": [
+              -65.99,
+              65.99
+            ],
+            "bounds_y_mm": [
+              -85.05,
+              96.51
+            ],
+            "edge_degrees": {
+              "2": 165
+            },
+            "centroid_xy_mm": [
+              0.02,
+              -47.87
+            ]
+          }
+        ]
+      }
+    ],
+    "aligned_head_neck_sections": [
+      {
+        "z_mm": 1460,
+        "contours": [
+          {
+            "vertices": 96,
+            "closed": true,
+            "bounds_x_mm": [
+              -136.45,
+              136.43
+            ],
+            "bounds_y_mm": [
+              19.28,
+              154.33
+            ],
+            "edge_degrees": {
+              "2": 96
+            },
+            "centroid_xy_mm": [
+              0.01,
+              70.19
+            ]
+          }
+        ]
+      },
+      {
+        "z_mm": 1470,
+        "contours": [
+          {
+            "vertices": 98,
+            "closed": true,
+            "bounds_x_mm": [
+              -138.26,
+              138.58
+            ],
+            "bounds_y_mm": [
+              20.18,
+              148.69
+            ],
+            "edge_degrees": {
+              "2": 98
+            },
+            "centroid_xy_mm": [
+              -0.0,
+              72.77
+            ]
+          }
+        ]
+      },
+      {
+        "z_mm": 1480,
+        "contours": [
+          {
+            "vertices": 92,
+            "closed": true,
+            "bounds_x_mm": [
+              -125.97,
+              126.04
+            ],
+            "bounds_y_mm": [
+              16.45,
+              142.56
+            ],
+            "edge_degrees": {
+              "2": 92
+            },
+            "centroid_xy_mm": [
+              -0.02,
+              71.34
+            ]
+          }
+        ]
+      },
+      {
+        "z_mm": 1490,
+        "contours": [
+          {
+            "vertices": 90,
+            "closed": true,
+            "bounds_x_mm": [
+              -106.63,
+              106.62
+            ],
+            "bounds_y_mm": [
+              11.2,
+              135.9
+            ],
+            "edge_degrees": {
+              "2": 90
+            },
+            "centroid_xy_mm": [
+              -0.0,
+              66.97
+            ]
+          }
+        ]
+      },
+      {
+        "z_mm": 1500,
+        "contours": [
+          {
+            "vertices": 86,
+            "closed": true,
+            "bounds_x_mm": [
+              -88.63,
+              88.69
+            ],
+            "bounds_y_mm": [
+              6.11,
+              129.9
+            ],
+            "edge_degrees": {
+              "2": 86
+            },
+            "centroid_xy_mm": [
+              0.0,
+              61.23
+            ]
+          }
+        ]
+      },
+      {
+        "z_mm": 1510,
+        "contours": [
+          {
+            "vertices": 86,
+            "closed": true,
+            "bounds_x_mm": [
+              -72.63,
+              72.68
+            ],
+            "bounds_y_mm": [
+              0.95,
+              123.95
+            ],
+            "edge_degrees": {
+              "2": 86
+            },
+            "centroid_xy_mm": [
+              0.01,
+              57.44
+            ]
+          }
+        ]
+      },
+      {
+        "z_mm": 1520,
+        "contours": [
+          {
+            "vertices": 88,
+            "closed": true,
+            "bounds_x_mm": [
+              -62.08,
+              62.1
+            ],
+            "bounds_y_mm": [
+              -4.47,
+              117.57
+            ],
+            "edge_degrees": {
+              "2": 88
+            },
+            "centroid_xy_mm": [
+              0.01,
+              51.47
+            ]
+          }
+        ]
+      },
+      {
+        "z_mm": 1530,
+        "contours": [
+          {
+            "vertices": 88,
+            "closed": true,
+            "bounds_x_mm": [
+              -58.19,
+              58.25
+            ],
+            "bounds_y_mm": [
+              -10.9,
+              111.74
+            ],
+            "edge_degrees": {
+              "2": 88
+            },
+            "centroid_xy_mm": [
+              0.01,
+              44.11
+            ]
+          }
+        ]
+      },
+      {
+        "z_mm": 1540,
+        "contours": [
+          {
+            "vertices": 122,
+            "closed": true,
+            "bounds_x_mm": [
+              -57.37,
+              57.43
+            ],
+            "bounds_y_mm": [
+              -56.09,
+              107.35
+            ],
+            "edge_degrees": {
+              "2": 122
+            },
+            "centroid_xy_mm": [
+              0.01,
+              15.9
+            ]
+          }
+        ]
+      },
+      {
+        "z_mm": 1550,
+        "contours": [
+          {
+            "vertices": 132,
+            "closed": true,
+            "bounds_x_mm": [
+              -57.24,
+              57.33
+            ],
+            "bounds_y_mm": [
+              -65.78,
+              104.34
+            ],
+            "edge_degrees": {
+              "2": 132
+            },
+            "centroid_xy_mm": [
+              0.02,
+              4.66
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

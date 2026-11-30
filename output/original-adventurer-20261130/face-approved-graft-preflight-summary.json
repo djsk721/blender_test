@@ -1,0 +1,111 @@
+{
+  "host_checkpoint": "ckpt_043",
+  "host_sha256": "9360de99885249934041e14781f04fa692bee436ac9f5fb78bf73cb536c9f5ef",
+  "host_selection": {
+    "x_halfwidth_m": 0.064,
+    "z_halfheight_m": 0.077,
+    "far_y_m": -0.038,
+    "face_count": 2426,
+    "boundary_count": 86,
+    "focus_coverage": 6,
+    "disk_euler": 1,
+    "projected_crossings": 0,
+    "boundary_min_m": [
+      -0.059734,
+      -0.079747,
+      1.540717
+    ],
+    "boundary_max_m": [
+      0.059736,
+      -0.031588,
+      1.69236
+    ],
+    "face_ids_sha256": "bba8edeaa46e20723cdb837a97a8401324a497266196d53e54ba6fce79b352ba",
+    "boundary_ids_sha256": "c73f4d54a2cade8e88b4dd1959724b120923ca20c45488a729cb6bd6349cacf1"
+  },
+  "guide_selection": {
+    "x_halfwidth_m": 0.048,
+    "z_halfheight_m": 0.068,
+    "far_y_m": 0.005,
+    "face_count": 1624,
+    "boundary_count": 116,
+    "focus_coverage": 8,
+    "disk_euler": 1,
+    "projected_crossings": 0,
+    "inside_host_vertex_count": 116,
+    "inside_host_at_quarter_steps": true,
+    "approx_min_bridge_width_mm": 0.091,
+    "boundary_min_m": [
+      -0.050509,
+      -0.070578,
+      1.548164
+    ],
+    "boundary_max_m": [
+      0.050553,
+      -0.037018,
+      1.689547
+    ],
+    "face_ids_sha256": "d483c73154eb927255344d55394a127ba04dc464befdac164a66670bbd29617a",
+    "boundary_ids_sha256": "e7cab653c78e86fb66393f40658e22d7fb2076feb2943a7173d6ee6dc05d8979"
+  },
+  "guide_provenance_from_blender": {
+    "source": {
+      "verified": true,
+      "manifest_path": "/home/jhkim/tools/blender_test/assets/approved_base_meshes/blender_human_base_meshes/provenance.json",
+      "blend_path": "/home/jhkim/tools/blender_test/assets/approved_base_meshes/blender_human_base_meshes/human_base_meshes_bundle.blend",
+      "sha256": "660e245812ef56768bc71293bd4c8bc1fd19a63710e16aafc8258a7351cbc35e",
+      "bundle_id": "blender-human-base-meshes-v1.0.0",
+      "license": "CC0-1.0",
+      "publisher": "Blender Foundation / Blender Studio",
+      "archive_path": "/home/jhkim/tools/blender_test/assets/approved_base_meshes/blender_human_base_meshes/human-base-meshes-bundle-v1.0.0.zip",
+      "archive_sha256": "46a912c0524072ac3b78c35d5d2471df7b8df102394a050ca8cd7184e3393648",
+      "source_url": "https://download.blender.org/demo/bundles/bundles-3.6/human-base-meshes-bundle-v1.0.0.zip",
+      "official_source_page": "https://www.blender.org/download/demo-files/",
+      "manifest_sha256": "a36f890d572e93a501252923ef3bac361cd43a7b85b73986084f2e4db7670f9d",
+      "library_bytes": 62172376,
+      "recorded_library_bytes": 62506480,
+      "object_name": "GEO-head_animation_realistic"
+    },
+    "source_object_ids": [
+      "GEO-head_animation_realistic",
+      "GEO-head_animation_realistic.sclera.L",
+      "GEO-head_animation_realistic.sclera.R"
+    ],
+    "structure": {
+      "vertices": 3242,
+      "polygons": 3234,
+      "components": 1,
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "inconsistent_winding_edges": 0,
+      "degenerate_faces": 0,
+      "shape_sha256": "497b0f56ba7b1d83146b6a7fc317a087cb772fbe67e5cb5a432efc4e6f95b0c9"
+    },
+    "uv_layer": "UVMap",
+    "blender_version": "5.3.0"
+  },
+  "scale_to_baseline_eye_spacing": 1.0120359670189223,
+  "raw_diagnostics": [
+    {
+      "file": "face-anterior-weld-cut-search.json",
+      "sha256": "77ce2dac7574819c75c57c02ad9e415e1550a26f41630cca136b7d01c40a5f1e"
+    },
+    {
+      "file": "face-approved-guide-donor-disk-search.json",
+      "sha256": "a9eeadfe56d7115e8a5a13ee8c0ec0b443d33c2d8d89a3f6e40a5aeb3ecc6f54"
+    },
+    {
+      "file": "face-approved-head-neck-transition-inspection.json",
+      "sha256": "6d0e01a1503bb7854a840e255f55442fe4011e792ca4d1071fc2b3f76c0fe982"
+    },
+    {
+      "file": "face-temple-first-hit-diagnostic.json",
+      "sha256": "34f43b270cf202689eee6a19b63e33ec955422dd49b126125741627f97595b74"
+    }
+  ],
+  "native_loader_contract_test": {
+    "file": "face-approved-guide-loader-live-test.json",
+    "sha256": "a30aa2c45e26cdb83da62fd9f0dd9419f6f7f2b8bcd46b933370a2ab80816891"
+  },
+  "status": "Verified viable native Blender face patch topology and pinned guide loading. The artistic candidate still requires production and three independent reviews."
+}
