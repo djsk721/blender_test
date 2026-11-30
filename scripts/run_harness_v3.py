@@ -66,6 +66,8 @@ def main():
     source.add_argument('--resume-checkpoint', type=Path)
     parser.add_argument('--extend-failed-stage', choices=STAGES[1:-1],
                         help='Allow one further correction from a verified failed GPT-first stage')
+    parser.add_argument('--stage-repair-analysis', type=Path,
+                        help='Measured findings for the next native GPT recovery correction')
     source.add_argument('--silhouette-seed-run', type=Path,
                         help='Start a fresh review round from the best failed silhouette of a completed matching run')
     parser.add_argument('--silhouette-diagnostic-checkpoint', metavar='ID',
@@ -101,7 +103,10 @@ def main():
         parser.error('--design-spec requires gpt-first and an explicit registered OpenCode GPT producer model')
     if native and args.silhouette_seed_run:
         parser.error('Original character production starts from a fresh scene or a verified checkpoint in the same run')
+    if args.stage_repair_analysis and not (native and args.extend_failed_stage):
+        parser.error('--stage-repair-analysis requires a native GPT stage extension')
     benchmark_spec = args.design_spec.read_text(encoding='utf-8') if args.design_spec else ''
+    repair_analysis = args.stage_repair_analysis.read_text(encoding='utf-8') if args.stage_repair_analysis else ''
     roles = validate_model_roles(producer, reviewer, profile=args.production_profile)
     run = args.run_dir.resolve()
     runtime = run.with_name(run.name + '_mcp_runtime')
@@ -129,7 +134,8 @@ def main():
                                 silhouette_guide=args.silhouette_guide, silhouette_hypothesis=args.silhouette_hypothesis,
                                 preserve_silhouette_meshes=args.preserve_silhouette_mesh,
                                 silhouette_attachments=args.silhouette_attachments,
-                                extend_stage=args.extend_failed_stage, benchmark_spec=benchmark_spec)
+                                extend_stage=args.extend_failed_stage, benchmark_spec=benchmark_spec,
+                                repair_analysis=repair_analysis)
         if args.silhouette_seed_run:
             seed = args.silhouette_seed_run.resolve()
             with (seed.with_name(seed.name + '.lock').open() if args.interrupted_silhouette_seed else nullcontext()) as seed_lock:

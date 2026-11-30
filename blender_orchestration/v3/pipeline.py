@@ -80,7 +80,8 @@ class Production:
                  timeout, samples, resume=None, asset='Character', port=None, geometry_strategy='FROM_SCRATCH',
                  base_mesh_manifest=None, base_mesh_name=None, silhouette_repair_region=None,
                  anchor_proportion_repair=False, silhouette_guide=None, silhouette_hypothesis=None,
-                 preserve_silhouette_meshes=(), silhouette_attachments=None, extend_stage=None, benchmark_spec=''):
+                 preserve_silhouette_meshes=(), silhouette_attachments=None, extend_stage=None, benchmark_spec='',
+                 repair_analysis=''):
         self.run, self.root, self.goal, self.roles = run, root, goal, roles
         self.gpt_first = roles.profile == GPT_FIRST_PROFILE
         self.native_gpt = self.gpt_first and is_opencode_gpt_model(roles.producer)
@@ -90,6 +91,10 @@ class Production:
         if self.native_gpt and (silhouette_guide or silhouette_repair_region):
             raise ValueError('Original character production uses its own design landmarks and correction work orders')
         self.resume_budget_limit = 4 if self.native_gpt else 3
+        self.repair_analysis = repair_analysis.strip()
+        self.repair_stage = extend_stage
+        if self.repair_analysis and not (self.native_gpt and extend_stage):
+            raise ValueError('Measured repair analysis requires a native GPT stage extension')
         if not goal.strip():
             raise ValueError('Empty production goal')
         self.mode, self.invoke, self.budget = mode, invoke, budget
@@ -188,7 +193,8 @@ class Production:
                 raise ValueError('Reference snapshot differs from source manifest')
             self.attempts = state['attempts']
             self.stage_correction_budgets = state.get('stage_correction_budgets', {})
-            if any(stage not in STAGES[1:-1] or type(limit) is not int or not budget < limit <= self.resume_budget_limit
+            if any(stage not in STAGES[1:-1] or type(limit) is not int or limit <= budget
+                   or (not self.native_gpt and limit > self.resume_budget_limit)
                    for stage, limit in self.stage_correction_budgets.items()):
                 raise ValueError('Invalid persisted stage correction limits')
             self.sessions = set(state.get('producer_sessions', []))
@@ -270,13 +276,20 @@ class Production:
 
     def archive_resume(self, extend_stage):
         extension = None
+        analysis = getattr(self, 'repair_analysis', '')
+        history = self.run / 'resume_history'
         if extend_stage:
             current = self.stage_correction_budgets.get(extend_stage, self.budget)
             used = self.attempts.get(extend_stage, 0)
             if (self.pending or self.ledger.status(extend_stage) != StageStatus.FAIL
                     or self.ledger.unmet_prerequisites(extend_stage) or used != current + 1
-                    or current >= getattr(self, 'resume_budget_limit', 3)):
+                    or (current >= getattr(self, 'resume_budget_limit', 3) and not analysis)):
                 raise ValueError('The previous reviewed correction budget must be exhausted before extending it')
+            analysis_sha = sha256_text(analysis) if analysis else None
+            if analysis_sha:
+                archived = (json.loads(p.read_text()) for p in history.glob('*/stage_extension.json'))
+                if any(r.get('stage') == extend_stage and r.get('repair_analysis_sha256') == analysis_sha for r in archived):
+                    raise ValueError('This measured repair analysis has already been used for the stage')
             last = self.run / 'candidates' / extend_stage / f'{used - 1:02d}' / 'correction.json'
             events = json.loads(last.read_text())['events']
             if not events or events[-1].get('action') != 'EXHAUSTED':
@@ -298,7 +311,8 @@ class Production:
             self.stage_correction_budgets[extend_stage] = current + 1
             extension = {'stage': extend_stage, 'old_budget': current, 'new_budget': current + 1,
                          'diagnostic_checkpoint': entry.to_dict(), 'last_correction_sha256': sha256_file(last)}
-        history = self.run / 'resume_history'
+            if analysis_sha:
+                extension['repair_analysis_sha256'] = analysis_sha
         history.mkdir(exist_ok=True)
         archive = history / f'{1 + len(list(history.iterdir())):02d}'
         archive.mkdir()
@@ -308,6 +322,8 @@ class Production:
                 copyfile(source, archive / name)
         if extension:
             write_json_atomic(archive / 'stage_extension.json', extension)
+            if analysis:
+                (archive / 'stage_repair_analysis.txt').write_text(analysis, encoding='utf-8')
 
     def import_silhouette_seed(self, source, *, allow_reviewer_change: bool = False, diagnostic_checkpoint=None,
                                interrupted: bool = False, allow_gpt_producer_change: bool = False):
@@ -729,6 +745,8 @@ class Production:
                     prompt += ('\nPreserve proportions and structures that cleared review in the saved working candidate. '
                                'Scope a remodel to the named defective shapes. If the head is continuous with SM_BaseBody, '
                                'refine its surface in place and only rebuild separate meshes that require it.')
+                    if stage == getattr(self, 'repair_stage', None) and self.repair_analysis:
+                        prompt += '\n\nMeasured repair analysis for this checkpoint:\n' + self.repair_analysis
                 if stage == 'face' and stage in self.stage_correction_budgets:
                     prompt += (
                         '\nFACE REBUILD CHECKS\nCompare eyelid opening width and height, jaw width, and chin depth '
