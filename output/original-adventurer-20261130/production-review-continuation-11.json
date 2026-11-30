@@ -1,0 +1,243 @@
+{
+  "status": "FACE_GATE_FAILED",
+  "recorded_utc": "2026-11-30T14:05:29.412696+00:00",
+  "previous_audit": "production-review-continuation-10.json",
+  "model": "openai/gpt-6.2-sol",
+  "producer_preset": "high",
+  "run": "production-02",
+  "stage_statuses": {
+    "plan": "PASS",
+    "silhouette": "PASS",
+    "face": "FAIL",
+    "hair": "NOT_STARTED",
+    "costume": "NOT_STARTED",
+    "modeling_gate": "NOT_STARTED",
+    "materials": "NOT_STARTED",
+    "rigging": "NOT_STARTED",
+    "animation": "NOT_STARTED",
+    "final": "NOT_STARTED"
+  },
+  "silhouette": {
+    "checkpoint_id": "ckpt_014",
+    "file": "production-02/checkpoints/014_silhouette_candidate_08.blend",
+    "sha256": "a6ca4efb1e1d43da83388800eae12db4475f05e16b3baf6f5bafb4e15675c792",
+    "aggregate": "production-02/candidates/silhouette/08/review.json",
+    "reports": [
+      "production-02/candidates/silhouette/08/blind_review_01/review.json",
+      "production-02/candidates/silhouette/08/blind_review_02/review.json",
+      "production-02/candidates/silhouette/08/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/silhouette/08/renders/evidence.json",
+    "scores": [
+      80.0,
+      81.0,
+      79.0
+    ],
+    "median": 80.0,
+    "verdict": "PASS",
+    "critical_defects": 0
+  },
+  "retained_reviewed_face": {
+    "checkpoint_id": "ckpt_064",
+    "file": "production-02/checkpoints/064_face_candidate_52.blend",
+    "sha256": "a03e2968cb5bd08a39c6f21b2b2ddfff0c87981f0f249862403b1d121024fc67",
+    "candidate": 52,
+    "scores": [
+      67.0,
+      65.0,
+      67.0
+    ],
+    "score": 67.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/52/review.json",
+    "review_reports": [
+      "production-02/candidates/face/52/blind_review_01/review.json",
+      "production-02/candidates/face/52/blind_review_02/review.json",
+      "production-02/candidates/face/52/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/52/renders/evidence.json"
+  },
+  "latest_reviewed_face": {
+    "checkpoint_id": "ckpt_064",
+    "file": "production-02/checkpoints/064_face_candidate_52.blend",
+    "sha256": "a03e2968cb5bd08a39c6f21b2b2ddfff0c87981f0f249862403b1d121024fc67",
+    "candidate": 52,
+    "scores": [
+      67.0,
+      65.0,
+      67.0
+    ],
+    "score": 67.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/52/review.json",
+    "review_reports": [
+      "production-02/candidates/face/52/blind_review_01/review.json",
+      "production-02/candidates/face/52/blind_review_02/review.json",
+      "production-02/candidates/face/52/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/52/renders/evidence.json"
+  },
+  "repair": {
+    "candidate": 52,
+    "status": "FAIL",
+    "working_checkpoint": "ckpt_063",
+    "retained_checkpoint": "ckpt_064",
+    "resume_checkpoint": "ckpt_014",
+    "recovery_archive": "production-02/resume_history/57/stage_extension.json",
+    "scope_meshes": [
+      "SM_BaseBody",
+      "SM_Brow_HealedCut_R",
+      "SM_Ear_ConchaHelix_L",
+      "SM_Ear_ConchaHelix_R",
+      "SM_Hair_CroppedScalp"
+    ],
+    "work_order": "face-connected-lid-volume-mandible-refinement.md",
+    "log": "production-02-resume-59.log",
+    "geometric_basis": "face-neck-refined-lid-and-jaw-sections.json",
+    "independent_optic_baseline": "face-neck-refined-eyelid-camera-depth.json",
+    "independent_scalp_baseline": "face-neck-refined-cap-validation.json",
+    "checkpoint_id": "ckpt_064",
+    "exit_code": 1,
+    "verified_protected_mesh_count": 38,
+    "independent_cap_and_native_sections": "face-native-mandible-lid-section-validation.json",
+    "independent_saved_optic_contact": "face-native-mandible-lid-camera-validation.json",
+    "nasal_root_measurement": "face-native-dorsal-profile-curvature-diagnostic.json"
+  },
+  "approved_glb": null,
+  "final_release": null,
+  "review_evidence_recheck": {
+    "newly_audited_checkpoints": {
+      "ckpt_060": {
+        "checkpoint_id": "ckpt_060",
+        "file": "production-02/checkpoints/060_face_candidate_48.blend",
+        "sha256": "11b4bc01ae5e742267e0b99668c413f7f8d5d31647c04d684ca0389422043359",
+        "candidate": 48,
+        "scores": [
+          62.0,
+          60.0,
+          60.0
+        ],
+        "score": 60.0,
+        "verdict": "FAIL",
+        "critical_defects": 0,
+        "technical_passed": true,
+        "aggregate": "production-02/candidates/face/48/review.json",
+        "review_reports": [
+          "production-02/candidates/face/48/blind_review_01/review.json",
+          "production-02/candidates/face/48/blind_review_02/review.json",
+          "production-02/candidates/face/48/blind_review_03/review.json"
+        ],
+        "render_evidence": "production-02/candidates/face/48/renders/evidence.json"
+      },
+      "ckpt_061": {
+        "checkpoint_id": "ckpt_061",
+        "file": "production-02/checkpoints/061_face_candidate_49.blend",
+        "sha256": "befa21f23cd800101d464630279ae5022c9254d859c3f8061209ff3f76ffe9db",
+        "candidate": 49,
+        "scores": [
+          55.0,
+          58.0,
+          55.0
+        ],
+        "score": 55.0,
+        "verdict": "FAIL",
+        "critical_defects": 2,
+        "technical_passed": true,
+        "aggregate": "production-02/candidates/face/49/review.json",
+        "review_reports": [
+          "production-02/candidates/face/49/blind_review_01/review.json",
+          "production-02/candidates/face/49/blind_review_02/review.json",
+          "production-02/candidates/face/49/blind_review_03/review.json"
+        ],
+        "render_evidence": "production-02/candidates/face/49/renders/evidence.json"
+      },
+      "ckpt_062": {
+        "checkpoint_id": "ckpt_062",
+        "file": "production-02/checkpoints/062_face_candidate_50.blend",
+        "sha256": "99a96fd3ab3416e6f076c5751ab05f89804d5eab4cc376a7cf70886cc7f98483",
+        "candidate": 50,
+        "scores": [
+          61.0,
+          62.0,
+          66.0
+        ],
+        "score": 62.0,
+        "verdict": "FAIL",
+        "critical_defects": 0,
+        "technical_passed": true,
+        "aggregate": "production-02/candidates/face/50/review.json",
+        "review_reports": [
+          "production-02/candidates/face/50/blind_review_01/review.json",
+          "production-02/candidates/face/50/blind_review_02/review.json",
+          "production-02/candidates/face/50/blind_review_03/review.json"
+        ],
+        "render_evidence": "production-02/candidates/face/50/renders/evidence.json"
+      },
+      "ckpt_063": {
+        "checkpoint_id": "ckpt_063",
+        "file": "production-02/checkpoints/063_face_candidate_51.blend",
+        "sha256": "075fe0d52144a0ff3ff4d4181558a5962188477152da8165012c86af5492b324",
+        "candidate": 51,
+        "scores": [
+          65.0,
+          69.0,
+          65.0
+        ],
+        "score": 65.0,
+        "verdict": "FAIL",
+        "critical_defects": 0,
+        "technical_passed": true,
+        "aggregate": "production-02/candidates/face/51/review.json",
+        "review_reports": [
+          "production-02/candidates/face/51/blind_review_01/review.json",
+          "production-02/candidates/face/51/blind_review_02/review.json",
+          "production-02/candidates/face/51/blind_review_03/review.json"
+        ],
+        "render_evidence": "production-02/candidates/face/51/renders/evidence.json"
+      },
+      "ckpt_064": {
+        "checkpoint_id": "ckpt_064",
+        "file": "production-02/checkpoints/064_face_candidate_52.blend",
+        "sha256": "a03e2968cb5bd08a39c6f21b2b2ddfff0c87981f0f249862403b1d121024fc67",
+        "candidate": 52,
+        "scores": [
+          67.0,
+          65.0,
+          67.0
+        ],
+        "score": 67.0,
+        "verdict": "FAIL",
+        "critical_defects": 0,
+        "technical_passed": true,
+        "aggregate": "production-02/candidates/face/52/review.json",
+        "review_reports": [
+          "production-02/candidates/face/52/blind_review_01/review.json",
+          "production-02/candidates/face/52/blind_review_02/review.json",
+          "production-02/candidates/face/52/blind_review_03/review.json"
+        ],
+        "render_evidence": "production-02/candidates/face/52/renders/evidence.json"
+      }
+    },
+    "unique_openai_review_sessions": 15,
+    "verified_production_views": 45,
+    "render_attachment_hashes_verified": true
+  },
+  "key_comparison": {
+    "previous_retained_face": "ckpt_043",
+    "previous_retained_score": 66,
+    "saved_scalp_vertices_beyond_cap": 0,
+    "front_aperture_area_left_mm2": 178.64,
+    "front_aperture_area_right_mm2": 178.32,
+    "near_quarter_max_eye_to_skin_step_mm": 2.286,
+    "far_quarter_max_eye_to_skin_step_mm": 8.272,
+    "remaining_visual_blockers": [
+      "thin lid wrapping and canthi",
+      "deep nasal-root break beneath the brow",
+      "soft cheek-jaw and lip transitions"
+    ]
+  }
+}
