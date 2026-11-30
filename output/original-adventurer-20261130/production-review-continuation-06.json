@@ -1,7 +1,7 @@
 {
   "status": "FACE_GATE_FAILED",
   "previous_audit": "production-review-continuation-05.json",
-  "recorded_utc": "2026-11-30T12:57:13.918723+00:00",
+  "recorded_utc": "2026-11-30T13:04:55.981309+00:00",
   "model": "openai/gpt-6.2-sol",
   "producer_preset": "high",
   "run": "production-02",
@@ -60,26 +60,26 @@
     "render_evidence": "production-02/candidates/face/31/renders/evidence.json"
   },
   "latest_reviewed_face": {
-    "checkpoint_id": "ckpt_058",
-    "file": "production-02/checkpoints/058_face_candidate_46.blend",
-    "sha256": "100bb7af648dd828af7b1178b5f6402118412ef36a1a92481b2e762e4244fc54",
-    "candidate": 46,
+    "checkpoint_id": "ckpt_059",
+    "file": "production-02/checkpoints/059_face_candidate_47.blend",
+    "sha256": "115e6f8301057d16427a5c501db55f0388cee860bba6e3bb276088d649a30965",
+    "candidate": 47,
     "scores": [
-      61.0,
-      61.0,
-      64.0
+      63.0,
+      60.0,
+      60.0
     ],
-    "score": 61.0,
+    "score": 60.0,
     "verdict": "FAIL",
     "critical_defects": 0,
     "technical_passed": true,
-    "aggregate": "production-02/candidates/face/46/review.json",
+    "aggregate": "production-02/candidates/face/47/review.json",
     "review_reports": [
-      "production-02/candidates/face/46/blind_review_01/review.json",
-      "production-02/candidates/face/46/blind_review_02/review.json",
-      "production-02/candidates/face/46/blind_review_03/review.json"
+      "production-02/candidates/face/47/blind_review_01/review.json",
+      "production-02/candidates/face/47/blind_review_02/review.json",
+      "production-02/candidates/face/47/blind_review_03/review.json"
     ],
-    "render_evidence": "production-02/candidates/face/46/renders/evidence.json"
+    "render_evidence": "production-02/candidates/face/47/renders/evidence.json"
   },
   "latest_retained_body_image_comparison": "face-lower-weld-turnaround-registration.json",
   "repair": {
@@ -117,10 +117,11 @@
       "ckpt_055",
       "ckpt_056",
       "ckpt_057",
-      "ckpt_058"
+      "ckpt_058",
+      "ckpt_059"
     ],
-    "unique_openai_sessions": 24,
-    "render_framing_and_hashes": 67,
+    "unique_openai_sessions": 27,
+    "render_framing_and_hashes": 76,
     "requested_and_received_assets_match": true,
     "attachment_hashes_checked": true,
     "aggregate_reviews_recomputed": true
@@ -218,5 +219,53 @@
     "second_script_order_replay": "face-anatomical-second-script-order-diagnostic.json",
     "full_key_restoration_replay": "face-anatomical-fixed-and-new-key-replay.json",
     "full_key_restoration_replay_status": "isolated, unsaved, measured"
+  },
+  "fairing_run": {
+    "candidate": 47,
+    "status": "FAIL",
+    "working_checkpoint": "ckpt_058",
+    "retained_checkpoint": "ckpt_043",
+    "resume_checkpoint": "ckpt_014",
+    "recovery_archive": "production-02/resume_history/52/stage_extension.json",
+    "scope_meshes": [
+      "SM_BaseBody",
+      "SM_Ear_ConchaHelix_L",
+      "SM_Ear_ConchaHelix_R",
+      "SM_Hair_CroppedScalp"
+    ],
+    "work_order": "face-anatomical-boundary-and-chin-fairing.md",
+    "log": "production-02-resume-54.log",
+    "profile_and_ear_measures": "face-anatomy-ear-and-jaw-measurements.json",
+    "checkpoint_id": "ckpt_059",
+    "exit_code": 1,
+    "verified_protected_mesh_count": 39,
+    "producer_skill_references_read": [
+      "character-artist/references/facial-topology.md",
+      "sculpting/references/brush-guide.md"
+    ],
+    "weld_measurement": "face-faired-weld-continuity.json",
+    "optical_measurement": "face-faired-eye-depth.json",
+    "ear_and_chin_post_measurement": "face-faired-ear-and-jaw-measurements.json",
+    "side_effect_validation": {
+      "mouth_outer_weld_max_normal_break_deg": {
+        "ckpt_058": 29.4721,
+        "ckpt_059": 84.5314
+      },
+      "mouth_outer_weld_p90_normal_break_deg": {
+        "ckpt_058": 12.8841,
+        "ckpt_059": 42.4252
+      },
+      "welded_orbital_peak_normal_break_deg": {
+        "ckpt_058": [
+          83.5356,
+          53.8066
+        ],
+        "ckpt_059": [
+          58.5945,
+          47.6015
+        ]
+      },
+      "conclusion": "The revision smoothed several sharp temporal joins while producing an oral rim regression. Do not use it as the release or best reviewed branch."
+    }
   }
 }
