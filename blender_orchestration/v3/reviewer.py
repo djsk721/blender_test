@@ -115,7 +115,10 @@ def build_review_prompt(*, phase: str, goal_excerpt: str, plan_excerpt: str, ren
     focus = PHASE_FOCUS.get(phase, PHASE_FOCUS["modeling_gate"])
     if benchmark_spec:
         focus = {
-            'face': 'Check orbital and lid integration, profile, facial planes, and the original facial landmarks.',
+            'face': ('Check orbital and lid integration, profile, facial planes, and the original facial landmarks. '
+                     'Report regression in the approved silhouette or any overlap that obscures the face. '
+                     'Record observations about individual hair locks and clothing construction in the view notes '
+                     'for their upcoming production stages.'),
             'hair': 'Check scalp coverage, unique overall shape, directional forms, silhouette, and face or ear intersections.',
             'costume': 'Check garment construction, support for every accessory, thickness, intersections, seams, and fit.',
             'modeling_gate': 'Inspect anatomy, facial forms, hands, hair, layered clothing, footwear, and attached equipment.',
