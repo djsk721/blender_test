@@ -1,0 +1,26 @@
+# Tarin Vey oriented medial lid turn and glabellar profile
+
+Use original editable `ckpt_106`, SHA-256 `727321c9e07f087b39b0cb2864cf90de98b33bc24877a4fc2ff1a986a8226c82`, through the installed native OpenCode character-artist and sculpting Skills and Blender MCP. Scope `SM_BaseBody` only. Preserve every existing shape key and strength, source topology and UVs, actual editable mouth closure, globe surfaces, amber gaze, ear geometry, scar, display lighting and file inventory. The actual earlier nose fill and uniform forward canthus attempt left the stripe visible at 66/100. This new branch starts from the wider eye variant with 69/100 and changes the angle of the original visible orbital surface using a physically faired displacement.
+
+The darkest clay strip comes from near-tangent inner orbital skin around positive-X faces 6091, 6092, 6099, 6100 and their mirrored counterparts 7363, 7364, 7357 and 7372. It lies behind neighboring visible globe hits in the fixed right-three-quarter camera. In native Blender, applying a depth-dependent X offset changes the tangent plane and transitions through connected topology. A deliberately fairer combination passed actual recalculated polygon/triangle tests and retained at least 104 mm² connected far-eye coverage. The scene and material rendering stayed physically unchanged. The exact locked studio rerender evidence is `face-native-c106-medial-surface-render-selection.json` and the selected actual Blender crop is `diagnostics/medial-orbit-matched-c106/orientation_01_face_three_quarter.png`. On the 24 sampled pixels where the stripe was strongest, mean gray rose from 22.25 to 36.79 out of 255. Counts below 32 fell from 19 to 12. The surrounding 204-pixel box still contains 17 dark pixels, so this is a more legible surface and a real modeling starting point. It remains a correctable form rather than an approved eye finish.
+
+## Apply the selected 44 controls
+
+Write the tested displacements in a single editable active Basis-relative shape key. Explicitly copy Basis coordinates to every other point before setting key value to 1. The integers are vertex ID and signed world X,Y,Z offsets in micrometres. Convert to world metres and apply the inverse body world linear transform before writing the key. Retain every prior key, current ocular span and near/side appearance.
+
+```text
+8644,540,-72,0 8645,97,-92,0 8646,-900,-115,0 8647,-1263,-81,0 8648,-70,-4,0 8654,1243,-165,0 8655,212,-243,0 8656,-2088,-250,0
+8657,-2238,-144,0 8658,-66,-4,0 8665,705,-94,0 8666,-45,-243,0 8667,-2192,-229,0 8668,-2304,-148,0 8669,-120,-8,0 8676,75,-10,0
+8677,-30,-14,0 8902,271,-36,0 9944,832,-111,0 9950,206,-27,0 9961,218,-29,0 9968,558,-74,0 10002,-560,-74,0 10003,-97,-87,0
+10004,874,-113,0 10005,1257,-81,0 10006,74,-5,0 10012,-1330,-177,0 10013,-224,-239,0 10014,2077,-250,0 10015,2260,-146,0 10016,69,-4,0
+10023,-903,-120,0 10024,38,-244,0 10025,2204,-231,0 10026,2343,-151,0 10027,124,-8,0 10034,-70,-9,0 10035,31,-15,0 10260,-227,-30,0
+11300,-771,-102,0 11399,-531,-71,0 11410,-196,-26,0 11417,-865,-115,0
+```
+
+## Address the profile and the remaining lid continuity
+
+With that key active, assess upper lid turn and the lower outer transition. Preserve the existing quiet original iris and avoid more global eye stretching. Extend the lower transition into the cheek over about 3–5 mm of actual surface distance, fairly turning near the existing wrap and leaving the current canthus physically close to the globe. Give the upper margin a controlled broad rollover. Any optional eye refinement must remain a genuinely soft anatomical silhouette from all directions. Keep the tested key separate so it can be confirmed in the saved body. Cross-check actual geometry and retinal exposure. Avoid increasing any supported thin-triangle risk and avoid restoring the dark vertical cut geometry.
+
+The most difficult face profile feedback still concerns the glabella ledge and the crease above the nasal root. In c106 the central first-hit skin at Z1656, 1660, 1672 and 1676 mm is Y−71.78, −71.33, −75.96 and −78.83 mm. The earlier C107 approach only advanced the low root, and reviewers still called the upper brow too projecting. With a separate editable facial shape key, soften the projecting midline glabella toward +Y, reaching a tested starting shift of about 2.2–2.7 mm near Z1674–1680 and absolute X0–10 mm, then easing into the correct upper orbital planes. Blend a smaller 0.7–1.2 mm anterior support into the deepest join near Z1658–1664, adjusting for the actual midline first-hit spline instead of drawing a crease. Preserve alar width, tip and eye fit. The desired profile is shallow, original and readable. Keep open the option of a small posterior turn below the malar support if actual face sections show the cheek fades into the oral and jaw plane, but do not alter the mandible, lip line or ear shell. Use separate sampled measurements and actual gain choices.
+
+Perform real recalculated Blender triangle/contact tests, near and far connected eye-area checks (minimum 90 mm² connected far) and preservations of the original editable mouth and saved keys. Produce all nine fixed renders and archive three new independent GPT-6.2 Sol reviews of this actual changed Blender candidate. The locked original design and references remain the quality criteria.
