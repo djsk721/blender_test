@@ -1,0 +1,1455 @@
+{
+  "status": "FACE_GATE_FAIL",
+  "recorded_utc": "2026-11-30T19:33:58.751435+00:00",
+  "recovered_preflight": "PASS",
+  "production_workflow": "Native OpenCode GPT-6.2 Sol and Blender MCP",
+  "stages": {
+    "plan": "PASS",
+    "silhouette": "PASS",
+    "face": "FAIL",
+    "hair": "NOT_STARTED",
+    "costume": "NOT_STARTED",
+    "modeling_gate": "NOT_STARTED",
+    "materials": "NOT_STARTED",
+    "rigging": "NOT_STARTED",
+    "animation": "NOT_STARTED",
+    "final": "NOT_STARTED"
+  },
+  "latest_reviewed_face": {
+    "checkpoint_id": "ckpt_098",
+    "file": "production-02/checkpoints/098_face_candidate_86.blend",
+    "sha256": "2093cf54eb354c0be38e7ecbc7b66fd5222c3cff6ffbdfb3f997fc2f85f21c19",
+    "candidate": 86,
+    "scores": [
+      65.0,
+      64.0,
+      66.0
+    ],
+    "score": 65.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/86/review.json",
+    "review_reports": [
+      "production-02/candidates/face/86/blind_review_01/review.json",
+      "production-02/candidates/face/86/blind_review_02/review.json",
+      "production-02/candidates/face/86/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/86/renders/evidence.json"
+  },
+  "retained_reviewed_face": {
+    "checkpoint_id": "ckpt_069",
+    "file": "production-02/checkpoints/069_face_candidate_57.blend",
+    "sha256": "53dc0c2ad795e58880b7d2ed45c59751251844d363fdca2393fb7616259e52be",
+    "candidate": 57,
+    "scores": [
+      69.0,
+      69.0,
+      66.0
+    ],
+    "score": 69.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/57/review.json",
+    "review_reports": [
+      "production-02/candidates/face/57/blind_review_01/review.json",
+      "production-02/candidates/face/57/blind_review_02/review.json",
+      "production-02/candidates/face/57/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/57/renders/evidence.json"
+  },
+  "retained_face_equivalent_with_last_changed_geometry": {
+    "checkpoint_id": "ckpt_065",
+    "file": "production-02/checkpoints/065_face_candidate_53.blend",
+    "sha256": "099b41a305d8659aca1731a8f0198eb6fa043460945eb9ce2ca6eebb4a959384",
+    "candidate": 53,
+    "scores": [
+      69.0,
+      68.0,
+      69.0
+    ],
+    "score": 69.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/53/review.json",
+    "review_reports": [
+      "production-02/candidates/face/53/blind_review_01/review.json",
+      "production-02/candidates/face/53/blind_review_02/review.json",
+      "production-02/candidates/face/53/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/53/renders/evidence.json"
+  },
+  "repair": {
+    "active_stage": {
+      "name": "face",
+      "status": "FAIL"
+    },
+    "candidate": 86,
+    "checkpoint_id": "ckpt_098",
+    "retained_checkpoint": "ckpt_069",
+    "working_checkpoint": "ckpt_097",
+    "status": "FAIL",
+    "exit_code": 1,
+    "work_order": "face-native-orbital-crease-and-optical-finish.md",
+    "log": "production-02-resume-93.log",
+    "resume_archive": "production-02/resume_history/91/stage_extension.json",
+    "verified_protected_mesh_count": 40,
+    "producer_attempts": 1,
+    "new_editable_body_keys": [
+      "Face_Palpebral_OrbitalFold"
+    ],
+    "new_keys_with_zero_vertex_delta": [],
+    "actual_native_corner_controls": "face-native-optical-finish-sections-and-keys.json",
+    "paired_packed_optical_validation": "face-native-optical-finish-active-packed-eye-validation.json",
+    "source_native_eye_material_and_ear_contact": "face-native-optical-material-and-upper-helix-contact.json",
+    "source_eyelid_ray_sections": "face-native-medial-labial-sections-and-keys.json",
+    "scoped_geometry_and_source_validation": {
+      "SM_BaseBody": {
+        "geometry_changed": true,
+        "new_editable_keys": [
+          "Face_Palpebral_OrbitalFold"
+        ],
+        "measured_bounds_mm": [
+          [
+            [
+              -509.7909,
+              -148.94229,
+              0.0
+            ],
+            [
+              509.79096,
+              148.86819,
+              1759.16743
+            ]
+          ],
+          [
+            [
+              -509.7909,
+              -148.94229,
+              0.0
+            ],
+            [
+              509.79096,
+              148.86819,
+              1759.16743
+            ]
+          ]
+        ]
+      },
+      "SM_Eye_Seated_L": {
+        "geometry_changed": false,
+        "new_editable_keys": [],
+        "measured_bounds_mm": [
+          [
+            [
+              16.09905,
+              -56.93099,
+              1640.7057
+            ],
+            [
+              47.68294,
+              -22.93693,
+              1671.26751
+            ]
+          ],
+          [
+            [
+              16.09905,
+              -56.93099,
+              1640.7057
+            ],
+            [
+              47.68294,
+              -22.93693,
+              1671.26751
+            ]
+          ]
+        ]
+      },
+      "SM_Eye_Seated_R": {
+        "geometry_changed": false,
+        "new_editable_keys": [],
+        "measured_bounds_mm": [
+          [
+            [
+              -47.6744,
+              -56.91993,
+              1640.69295
+            ],
+            [
+              -16.09905,
+              -22.93191,
+              1671.28205
+            ]
+          ],
+          [
+            [
+              -47.6744,
+              -56.91993,
+              1640.69295
+            ],
+            [
+              -16.09905,
+              -22.93191,
+              1671.28205
+            ]
+          ]
+        ]
+      },
+      "SM_Hair_CroppedScalp": {
+        "geometry_changed": false,
+        "new_editable_keys": [],
+        "measured_bounds_mm": [
+          [
+            [
+              -77.48158,
+              -77.93728,
+              1613.21235
+            ],
+            [
+              77.47871,
+              113.04721,
+              1760.99992
+            ]
+          ],
+          [
+            [
+              -77.48158,
+              -77.93728,
+              1613.21235
+            ],
+            [
+              77.47871,
+              113.04721,
+              1760.99992
+            ]
+          ]
+        ]
+      },
+      "SM_Hair_BrowRoll": {
+        "geometry_changed": false,
+        "new_editable_keys": [],
+        "measured_bounds_mm": [
+          [
+            [
+              -88.95567,
+              -73.3165,
+              1687.61885
+            ],
+            [
+              63.7026,
+              14.82299,
+              1772.30799
+            ]
+          ],
+          [
+            [
+              -88.95567,
+              -73.3165,
+              1687.61885
+            ],
+            [
+              63.7026,
+              14.82299,
+              1772.30799
+            ]
+          ]
+        ]
+      },
+      "SM_Hair_NapeRoll": {
+        "geometry_changed": false,
+        "new_editable_keys": [],
+        "measured_bounds_mm": [
+          [
+            [
+              -66.56899,
+              61.11927,
+              1673.24996
+            ],
+            [
+              60.57239,
+              112.15343,
+              1774.15371
+            ]
+          ],
+          [
+            [
+              -66.56899,
+              61.11927,
+              1673.24996
+            ],
+            [
+              60.57239,
+              112.15343,
+              1774.15371
+            ]
+          ]
+        ]
+      },
+      "SM_Hair_CrownRoll": {
+        "geometry_changed": false,
+        "new_editable_keys": [],
+        "measured_bounds_mm": [
+          [
+            [
+              -78.18808,
+              0.92798,
+              1689.66329
+            ],
+            [
+              68.78781,
+              65.93037,
+              1789.99996
+            ]
+          ],
+          [
+            [
+              -78.18808,
+              0.92798,
+              1689.66329
+            ],
+            [
+              68.78781,
+              65.93037,
+              1789.99996
+            ]
+          ]
+        ]
+      },
+      "SM_Ear_ConchaHelix_L": {
+        "geometry_changed": false,
+        "new_editable_keys": [],
+        "measured_bounds_mm": [
+          [
+            [
+              53.30554,
+              15.54331,
+              1626.61946
+            ],
+            [
+              76.08797,
+              43.84689,
+              1671.77129
+            ]
+          ],
+          [
+            [
+              53.30554,
+              15.54331,
+              1626.61946
+            ],
+            [
+              76.08797,
+              43.84689,
+              1671.77129
+            ]
+          ]
+        ]
+      },
+      "SM_Ear_ConchaHelix_R": {
+        "geometry_changed": false,
+        "new_editable_keys": [],
+        "measured_bounds_mm": [
+          [
+            [
+              -76.08451,
+              15.54326,
+              1626.63043
+            ],
+            [
+              -53.18505,
+              43.84684,
+              1671.77129
+            ]
+          ],
+          [
+            [
+              -76.08451,
+              15.54326,
+              1626.63043
+            ],
+            [
+              -53.18505,
+              43.84684,
+              1671.77129
+            ]
+          ]
+        ]
+      },
+      "SM_Brow_HealedCut_R": {
+        "geometry_changed": false,
+        "new_editable_keys": [],
+        "measured_bounds_mm": [
+          [
+            [
+              -38.48827,
+              -72.74896,
+              1671.80002
+            ],
+            [
+              -34.51174,
+              -61.5016,
+              1682.19995
+            ]
+          ],
+          [
+            [
+              -38.48827,
+              -72.74896,
+              1671.80002
+            ],
+            [
+              -34.51174,
+              -61.5016,
+              1682.19995
+            ]
+          ]
+        ]
+      }
+    },
+    "previous_editable_keys_preserved": 48,
+    "blender_body_geometry_changed": true,
+    "rendered_views_with_pixel_differences": [
+      "face_front.png",
+      "face_three_quarter.png",
+      "face_side.png",
+      "face_face_front.png",
+      "face_face_three_quarter.png",
+      "face_face_side.png",
+      "face_material_face_front.png",
+      "face_material_face_three_quarter.png"
+    ],
+    "actual_perspective_contact_and_facial_plane_validation": "face-native-optical-finish-plane-validation.json",
+    "source_optic_breakthrough_probe": "face-native-medial-labial-occlusion-validation.json",
+    "optic_breakthrough_after_sculpt": "face-native-optical-finish-occlusion-validation.json",
+    "prior_frontier_reference": "face-native-medial-labial-frontier-validation.json",
+    "saved_frontier_measurements": "face-native-optical-finish-frontier-validation.json",
+    "starting_eye_and_jaw_cross_sections": "face-native-medial-labial-plane-validation.json",
+    "original_patch_tangent_reference": "face-native-original-orbital-transition-references.json"
+  },
+  "review_evidence_recheck": {
+    "new_distinct_sessions": 3,
+    "new_production_views": 9,
+    "render_attachment_hashes_verified": true,
+    "total_sessions_since_ckpt_060": 117,
+    "total_views_since_ckpt_060": 351
+  },
+  "comparison": {
+    "retained_median_score": 69,
+    "trial_median_score": 65.0,
+    "changed_visual_iteration": true,
+    "aperture_area_mm2": {
+      "front/L": [
+        169.04,
+        169.04
+      ],
+      "front/R": [
+        169.36,
+        169.36
+      ],
+      "left_oblique/L": [
+        128.96,
+        128.96
+      ],
+      "left_oblique/R": [
+        92.92,
+        92.92
+      ],
+      "right_oblique/L": [
+        92.72,
+        92.72
+      ],
+      "right_oblique/R": [
+        129.24,
+        129.24
+      ],
+      "left_profile/L": [
+        34.16,
+        34.16
+      ],
+      "right_profile/R": [
+        33.96,
+        33.96
+      ]
+    },
+    "per_camera_connected_aperture_and_breakthrough": {
+      "front/L": [
+        {
+          "main_mm2": 169.11,
+          "disconnected_mm2": 0,
+          "islands_at_least_0_02_mm2": 0
+        },
+        {
+          "main_mm2": 169.11,
+          "disconnected_mm2": 0,
+          "islands_at_least_0_02_mm2": 0
+        }
+      ],
+      "front/R": [
+        {
+          "main_mm2": 169.47,
+          "disconnected_mm2": 0,
+          "islands_at_least_0_02_mm2": 0
+        },
+        {
+          "main_mm2": 169.47,
+          "disconnected_mm2": 0,
+          "islands_at_least_0_02_mm2": 0
+        }
+      ],
+      "left_oblique/L": [
+        {
+          "main_mm2": 128.9,
+          "disconnected_mm2": 0,
+          "islands_at_least_0_02_mm2": 0
+        },
+        {
+          "main_mm2": 128.9,
+          "disconnected_mm2": 0,
+          "islands_at_least_0_02_mm2": 0
+        }
+      ],
+      "left_oblique/R": [
+        {
+          "main_mm2": 93.03,
+          "disconnected_mm2": 0,
+          "islands_at_least_0_02_mm2": 0
+        },
+        {
+          "main_mm2": 93.03,
+          "disconnected_mm2": 0,
+          "islands_at_least_0_02_mm2": 0
+        }
+      ],
+      "right_oblique/L": [
+        {
+          "main_mm2": 92.83,
+          "disconnected_mm2": 0,
+          "islands_at_least_0_02_mm2": 0
+        },
+        {
+          "main_mm2": 92.83,
+          "disconnected_mm2": 0,
+          "islands_at_least_0_02_mm2": 0
+        }
+      ],
+      "right_oblique/R": [
+        {
+          "main_mm2": 129.23,
+          "disconnected_mm2": 0,
+          "islands_at_least_0_02_mm2": 0
+        },
+        {
+          "main_mm2": 129.23,
+          "disconnected_mm2": 0,
+          "islands_at_least_0_02_mm2": 0
+        }
+      ],
+      "left_profile/L": [
+        {
+          "main_mm2": 33.79,
+          "disconnected_mm2": 0,
+          "islands_at_least_0_02_mm2": 0
+        },
+        {
+          "main_mm2": 33.79,
+          "disconnected_mm2": 0,
+          "islands_at_least_0_02_mm2": 0
+        }
+      ],
+      "left_profile/R": [
+        {
+          "main_mm2": 0,
+          "disconnected_mm2": 0,
+          "islands_at_least_0_02_mm2": 0
+        },
+        {
+          "main_mm2": 0,
+          "disconnected_mm2": 0,
+          "islands_at_least_0_02_mm2": 0
+        }
+      ],
+      "right_profile/L": [
+        {
+          "main_mm2": 0,
+          "disconnected_mm2": 0,
+          "islands_at_least_0_02_mm2": 0
+        },
+        {
+          "main_mm2": 0,
+          "disconnected_mm2": 0,
+          "islands_at_least_0_02_mm2": 0
+        }
+      ],
+      "right_profile/R": [
+        {
+          "main_mm2": 33.71,
+          "disconnected_mm2": 0,
+          "islands_at_least_0_02_mm2": 0
+        },
+        {
+          "main_mm2": 33.71,
+          "disconnected_mm2": 0,
+          "islands_at_least_0_02_mm2": 0
+        }
+      ]
+    },
+    "lower_lid_to_cheek_world_y_mm": {
+      "-38": {
+        "1642": [
+          -59.03505,
+          -59.02712
+        ],
+        "1644.6": [
+          -57.48071,
+          -56.96738
+        ],
+        "1645.4": [
+          -57.28847,
+          -56.84708
+        ],
+        "1646.2": [
+          -57.09626,
+          -56.72678
+        ],
+        "1647.0": [
+          -56.90405,
+          -56.60652
+        ],
+        "1647.8": [
+          -56.74152,
+          -56.52088
+        ],
+        "1648.6": [
+          -56.85124,
+          -56.75757
+        ],
+        "1649.4": [
+          -56.76869,
+          -56.76869
+        ],
+        "1650.2": [
+          -56.07723,
+          -56.07723
+        ]
+      },
+      "-32": {
+        "1642": [
+          -58.03861,
+          -58.03861
+        ],
+        "1644.6": [
+          -57.70923,
+          -57.70923
+        ],
+        "1645.4": [
+          -57.69977,
+          -57.69977
+        ],
+        "1646.2": [
+          -57.83153,
+          -57.83153
+        ],
+        "1647.0": [
+          -57.87355,
+          -57.87355
+        ],
+        "1647.8": [
+          -57.96522,
+          -57.96522
+        ],
+        "1648.6": [
+          -57.91873,
+          -57.91873
+        ],
+        "1649.4": [
+          -57.32886,
+          -57.32886
+        ],
+        "1650.2": [
+          -56.00648,
+          -56.00648
+        ]
+      },
+      "-29": {
+        "1642": [
+          -57.3049,
+          -57.3049
+        ],
+        "1644.6": [
+          -57.37883,
+          -57.37883
+        ],
+        "1645.4": [
+          -57.34317,
+          -57.34317
+        ],
+        "1646.2": [
+          -57.40781,
+          -57.40781
+        ],
+        "1647.0": [
+          -57.6327,
+          -57.6327
+        ],
+        "1647.8": [
+          -57.6081,
+          -57.6081
+        ],
+        "1648.6": [
+          -57.52195,
+          -57.52195
+        ],
+        "1649.4": [
+          -57.05984,
+          -57.05984
+        ],
+        "1650.2": [
+          -55.89981,
+          -55.89981
+        ]
+      },
+      "29": {
+        "1642": [
+          -57.24388,
+          -57.24388
+        ],
+        "1644.6": [
+          -57.40122,
+          -57.40122
+        ],
+        "1645.4": [
+          -57.42164,
+          -57.42164
+        ],
+        "1646.2": [
+          -57.54739,
+          -57.54739
+        ],
+        "1647.0": [
+          -57.65837,
+          -57.65837
+        ],
+        "1647.8": [
+          -57.61354,
+          -57.61354
+        ],
+        "1648.6": [
+          -57.51936,
+          -57.51936
+        ],
+        "1649.4": [
+          -57.06096,
+          -57.06096
+        ],
+        "1650.2": [
+          -55.89819,
+          -55.89819
+        ]
+      },
+      "32": {
+        "1642": [
+          -58.07786,
+          -58.07786
+        ],
+        "1644.6": [
+          -57.8009,
+          -57.8009
+        ],
+        "1645.4": [
+          -57.80253,
+          -57.80253
+        ],
+        "1646.2": [
+          -57.80834,
+          -57.80834
+        ],
+        "1647.0": [
+          -57.86185,
+          -57.86185
+        ],
+        "1647.8": [
+          -57.94312,
+          -57.94312
+        ],
+        "1648.6": [
+          -57.91073,
+          -57.91073
+        ],
+        "1649.4": [
+          -57.33949,
+          -57.33949
+        ],
+        "1650.2": [
+          -56.02196,
+          -56.02196
+        ]
+      },
+      "38": {
+        "1642": [
+          -59.05437,
+          -59.0421
+        ],
+        "1644.6": [
+          -57.53453,
+          -56.94038
+        ],
+        "1645.4": [
+          -57.45202,
+          -57.05051
+        ],
+        "1646.2": [
+          -57.36697,
+          -57.15607
+        ],
+        "1647.0": [
+          -57.01846,
+          -56.79007
+        ],
+        "1647.8": [
+          -56.72303,
+          -56.49304
+        ],
+        "1648.6": [
+          -56.81515,
+          -56.69756
+        ],
+        "1649.4": [
+          -56.78745,
+          -56.78745
+        ],
+        "1650.2": [
+          -56.08283,
+          -56.08283
+        ]
+      }
+    },
+    "packed_eye_material_and_pixels": {
+      "SM_Eye_Seated_L": {
+        "before": {
+          "material": "Tarin amber eye enamel",
+          "image": "Tarin_Painted_Amber",
+          "roughness": 0.27000001072883606,
+          "direct_principled_base_color": true,
+          "material_slot_link": "DATA",
+          "source_format": "PNG"
+        },
+        "after": {
+          "material": "Tarin amber eye enamel - warm ivory",
+          "image": "Tarin_Painted_Amber_Ivory",
+          "roughness": 0.36500000953674316,
+          "direct_principled_base_color": true,
+          "material_slot_link": "OBJECT",
+          "source_format": "PNG"
+        },
+        "pixel_statistics": {
+          "iris_rgb_max_delta": 0.0,
+          "sclera_pixels": 12360,
+          "sclera_mean_before": 0.7536921,
+          "sclera_mean_after": 0.6639026,
+          "alpha_max_delta": 0.0
+        }
+      },
+      "SM_Eye_Seated_R": {
+        "before": {
+          "material": "Tarin amber eye enamel",
+          "image": "Tarin_Painted_Amber",
+          "roughness": 0.27000001072883606,
+          "direct_principled_base_color": true,
+          "material_slot_link": "DATA",
+          "source_format": "PNG"
+        },
+        "after": {
+          "material": "Tarin amber eye enamel - warm ivory",
+          "image": "Tarin_Painted_Amber_Ivory",
+          "roughness": 0.36500000953674316,
+          "direct_principled_base_color": true,
+          "material_slot_link": "OBJECT",
+          "source_format": "PNG"
+        },
+        "pixel_statistics": {
+          "iris_rgb_max_delta": 0.0,
+          "sclera_pixels": 12360,
+          "sclera_mean_before": 0.7536921,
+          "sclera_mean_after": 0.6639026,
+          "alpha_max_delta": 0.0
+        }
+      }
+    },
+    "native_upper_and_lower_sections_mm": {
+      "upper": {
+        "1.35": [
+          -58.3714,
+          -58.3714
+        ],
+        "2.1": [
+          -58.80895,
+          -58.80569
+        ],
+        "3.2": [
+          -58.41484,
+          -58.38517
+        ],
+        "4.8": [
+          -57.02404,
+          -56.6052
+        ],
+        "5.7": [
+          -56.53784,
+          -55.9117
+        ],
+        "6.5": [
+          -56.29528,
+          -55.52065
+        ],
+        "8.0": [
+          -56.04267,
+          -55.07317
+        ]
+      },
+      "lower": {
+        "1.35": [
+          -57.86566,
+          -57.86566
+        ],
+        "2.1": [
+          -57.983,
+          -57.983
+        ],
+        "3.2": [
+          -57.8237,
+          -57.8237
+        ],
+        "4.8": [
+          -57.63005,
+          -57.63005
+        ],
+        "5.7": [
+          -57.71288,
+          -57.71288
+        ],
+        "6.5": [
+          -57.79094,
+          -57.79094
+        ],
+        "8.0": [
+          -58.03305,
+          -58.03305
+        ]
+      }
+    },
+    "lateral_lower_lid_y_mm": {
+      "37": {
+        "2.1": [
+          -57.16843,
+          -57.12285
+        ],
+        "3.2": [
+          -57.03358,
+          -56.82726
+        ],
+        "4.8": [
+          -57.28805,
+          -56.76709
+        ],
+        "5.7": [
+          -57.43119,
+          -56.73325
+        ],
+        "6.5": [
+          -57.63536,
+          -56.85823
+        ],
+        "8.0": [
+          -58.62416,
+          -58.60505
+        ]
+      },
+      "42": {
+        "2.1": [
+          -54.36459,
+          -54.31664
+        ],
+        "3.2": [
+          -54.60873,
+          -54.15705
+        ],
+        "4.8": [
+          -55.52758,
+          -55.09398
+        ],
+        "5.7": [
+          -55.80825,
+          -55.50922
+        ],
+        "6.5": [
+          -56.09279,
+          -55.8994
+        ],
+        "8.0": [
+          -56.88246,
+          -56.68022
+        ]
+      }
+    },
+    "measured_lip_peak_projection_mm": {
+      "-8": [
+        {
+          "lower": {
+            "y_mm": -81.3545,
+            "z_mm": 1577.0
+          },
+          "upper": {
+            "y_mm": -82.817,
+            "z_mm": 1589.0
+          },
+          "lower_minus_upper_projection_mm": -1.4625
+        },
+        {
+          "lower": {
+            "y_mm": -81.3545,
+            "z_mm": 1577.0
+          },
+          "upper": {
+            "y_mm": -82.817,
+            "z_mm": 1589.0
+          },
+          "lower_minus_upper_projection_mm": -1.4625
+        }
+      ],
+      "0": [
+        {
+          "lower": {
+            "y_mm": -82.0894,
+            "z_mm": 1576.0
+          },
+          "upper": {
+            "y_mm": -82.5444,
+            "z_mm": 1586.0
+          },
+          "lower_minus_upper_projection_mm": -0.455
+        },
+        {
+          "lower": {
+            "y_mm": -82.0894,
+            "z_mm": 1576.0
+          },
+          "upper": {
+            "y_mm": -82.5444,
+            "z_mm": 1586.0
+          },
+          "lower_minus_upper_projection_mm": -0.455
+        }
+      ],
+      "8": [
+        {
+          "lower": {
+            "y_mm": -81.3049,
+            "z_mm": 1577.0
+          },
+          "upper": {
+            "y_mm": -82.9588,
+            "z_mm": 1589.0
+          },
+          "lower_minus_upper_projection_mm": -1.6539
+        },
+        {
+          "lower": {
+            "y_mm": -81.3049,
+            "z_mm": 1577.0
+          },
+          "upper": {
+            "y_mm": -82.9588,
+            "z_mm": 1589.0
+          },
+          "lower_minus_upper_projection_mm": -1.6539
+        }
+      ]
+    },
+    "native_fold_angles_and_width": {
+      "(8788, 8789)": [
+        {
+          "angle_degrees": 28.88269,
+          "signed_side_width_mm": [
+            0.50964,
+            0.88695
+          ]
+        },
+        {
+          "angle_degrees": 28.88269,
+          "signed_side_width_mm": [
+            0.50964,
+            0.88695
+          ]
+        }
+      ],
+      "(10461, 10521)": [
+        {
+          "angle_degrees": 20.65387,
+          "signed_side_width_mm": [
+            0.35966
+          ]
+        },
+        {
+          "angle_degrees": 20.65387,
+          "signed_side_width_mm": [
+            0.35966
+          ]
+        }
+      ],
+      "(9106, 9166)": [
+        {
+          "angle_degrees": 20.14461,
+          "signed_side_width_mm": [
+            0.32265
+          ]
+        },
+        {
+          "angle_degrees": 20.14461,
+          "signed_side_width_mm": [
+            0.32265
+          ]
+        }
+      ]
+    },
+    "native_frontiers_at_or_above_100_degrees": [
+      [],
+      []
+    ],
+    "malar_first_hit_skin_y_mm": {
+      "x-52_z1612": [
+        -45.1999,
+        -45.1999
+      ],
+      "x-52_z1620": [
+        -50.9031,
+        -50.9031
+      ],
+      "x-52_z1628": [
+        -58.126,
+        -58.126
+      ],
+      "x-52_z1634": [
+        -59.335,
+        -59.335
+      ],
+      "x-52_z1640": [
+        -56.3604,
+        -56.3604
+      ],
+      "x-46_z1612": [
+        -52.8115,
+        -52.8115
+      ],
+      "x-46_z1620": [
+        -56.65,
+        -56.65
+      ],
+      "x-46_z1628": [
+        -62.4085,
+        -62.4085
+      ],
+      "x-46_z1634": [
+        -62.8347,
+        -62.8347
+      ],
+      "x-46_z1640": [
+        -59.984,
+        -59.984
+      ],
+      "x46_z1612": [
+        -52.9825,
+        -52.9825
+      ],
+      "x46_z1620": [
+        -56.6879,
+        -56.6879
+      ],
+      "x46_z1628": [
+        -62.4346,
+        -62.4346
+      ],
+      "x46_z1634": [
+        -62.8496,
+        -62.8496
+      ],
+      "x46_z1640": [
+        -59.8815,
+        -59.8815
+      ],
+      "x52_z1612": [
+        -45.2272,
+        -45.2272
+      ],
+      "x52_z1620": [
+        -50.9783,
+        -50.9783
+      ],
+      "x52_z1628": [
+        -58.0902,
+        -58.0902
+      ],
+      "x52_z1634": [
+        -59.4014,
+        -59.4014
+      ],
+      "x52_z1640": [
+        -56.5142,
+        -56.5142
+      ]
+    },
+    "ocular_boundary_gap_comparison": {
+      "front/L": [
+        {
+          "adjacent_face_pairs_over_2_mm": 0,
+          "maximum_depth_step_mm": 0.2377
+        },
+        {
+          "adjacent_face_pairs_over_2_mm": 0,
+          "maximum_depth_step_mm": 0.2377
+        }
+      ],
+      "front/R": [
+        {
+          "adjacent_face_pairs_over_2_mm": 0,
+          "maximum_depth_step_mm": 0.23335
+        },
+        {
+          "adjacent_face_pairs_over_2_mm": 0,
+          "maximum_depth_step_mm": 0.23335
+        }
+      ],
+      "left_oblique/L": [
+        {
+          "adjacent_face_pairs_over_2_mm": 0,
+          "maximum_depth_step_mm": 1.84709
+        },
+        {
+          "adjacent_face_pairs_over_2_mm": 0,
+          "maximum_depth_step_mm": 1.84709
+        }
+      ],
+      "left_oblique/R": [
+        {
+          "adjacent_face_pairs_over_2_mm": 18,
+          "maximum_depth_step_mm": 4.55916
+        },
+        {
+          "adjacent_face_pairs_over_2_mm": 18,
+          "maximum_depth_step_mm": 4.55916
+        }
+      ],
+      "right_oblique/L": [
+        {
+          "adjacent_face_pairs_over_2_mm": 19,
+          "maximum_depth_step_mm": 4.53424
+        },
+        {
+          "adjacent_face_pairs_over_2_mm": 19,
+          "maximum_depth_step_mm": 4.53424
+        }
+      ],
+      "right_oblique/R": [
+        {
+          "adjacent_face_pairs_over_2_mm": 0,
+          "maximum_depth_step_mm": 1.91468
+        },
+        {
+          "adjacent_face_pairs_over_2_mm": 0,
+          "maximum_depth_step_mm": 1.91468
+        }
+      ],
+      "left_profile/L": [
+        {
+          "adjacent_face_pairs_over_2_mm": 13,
+          "maximum_depth_step_mm": 20.87891
+        },
+        {
+          "adjacent_face_pairs_over_2_mm": 13,
+          "maximum_depth_step_mm": 20.87891
+        }
+      ],
+      "right_profile/R": [
+        {
+          "adjacent_face_pairs_over_2_mm": 15,
+          "maximum_depth_step_mm": 20.88511
+        },
+        {
+          "adjacent_face_pairs_over_2_mm": 15,
+          "maximum_depth_step_mm": 20.88511
+        }
+      ]
+    },
+    "mandibular_surface_lateral_x_mm": {
+      "z1543_y-30": [
+        26.6327,
+        26.6327
+      ],
+      "z1543_y-20": [
+        30.0064,
+        30.0064
+      ],
+      "z1543_y-10": [
+        35.5426,
+        35.5426
+      ],
+      "z1543_y0": [
+        44.0095,
+        44.0095
+      ],
+      "z1553_y-30": [
+        40.4715,
+        40.4715
+      ],
+      "z1553_y-20": [
+        42.4846,
+        42.4846
+      ],
+      "z1553_y-10": [
+        42.9197,
+        42.9197
+      ],
+      "z1553_y0": [
+        46.3501,
+        46.3501
+      ],
+      "z1558_y-30": [
+        46.4897,
+        46.4897
+      ],
+      "z1558_y-20": [
+        50.0303,
+        50.0303
+      ],
+      "z1558_y-10": [
+        51.1217,
+        51.1217
+      ],
+      "z1558_y0": [
+        52.4914,
+        52.4914
+      ],
+      "z1563_y-30": [
+        49.9581,
+        49.9581
+      ],
+      "z1563_y-20": [
+        55.2356,
+        55.2356
+      ],
+      "z1563_y-10": [
+        57.201,
+        57.201
+      ],
+      "z1563_y0": [
+        55.8158,
+        55.8158
+      ],
+      "z1568_y-30": [
+        51.8856,
+        51.8856
+      ],
+      "z1568_y-20": [
+        58.1236,
+        58.1236
+      ],
+      "z1568_y-10": [
+        61.2203,
+        61.2203
+      ],
+      "z1568_y0": [
+        60.3122,
+        60.3122
+      ],
+      "z1573_y-30": [
+        52.8214,
+        52.8214
+      ],
+      "z1573_y-20": [
+        58.9024,
+        58.9024
+      ],
+      "z1573_y-10": [
+        62.0741,
+        62.0741
+      ],
+      "z1573_y0": [
+        62.0524,
+        62.0524
+      ],
+      "z1588_y-30": [
+        56.1719,
+        56.1719
+      ],
+      "z1588_y-20": [
+        60.9936,
+        60.9936
+      ],
+      "z1588_y-10": [
+        64.0584,
+        64.0584
+      ],
+      "z1588_y0": [
+        65.1486,
+        65.1486
+      ]
+    },
+    "actual_lip_surface_y_mm": {
+      "x0_z1576": [
+        -82.0894,
+        -82.0894
+      ],
+      "x0_z1579": [
+        -81.7401,
+        -81.7401
+      ],
+      "x0_z1582": [
+        -78.7172,
+        -78.7172
+      ],
+      "x0_z1587": [
+        -82.1692,
+        -82.1692
+      ],
+      "x8_z1576": [
+        -80.7916,
+        -80.7916
+      ],
+      "x8_z1579": [
+        -80.9189,
+        -80.9189
+      ],
+      "x8_z1582": [
+        -78.5452,
+        -78.5452
+      ],
+      "x8_z1587": [
+        -81.9053,
+        -81.9053
+      ],
+      "x-8_z1576": [
+        -80.8684,
+        -80.8684
+      ],
+      "x-8_z1579": [
+        -81.0371,
+        -81.0371
+      ],
+      "x-8_z1582": [
+        -78.619,
+        -78.619
+      ],
+      "x-8_z1587": [
+        -81.6614,
+        -81.6614
+      ]
+    },
+    "remaining_major_regions": [
+      "eyes",
+      "face"
+    ]
+  },
+  "approved_release": null
+}
