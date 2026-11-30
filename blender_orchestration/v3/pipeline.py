@@ -190,7 +190,7 @@ class Production:
         self.persist()
 
     def import_silhouette_seed(self, source, *, allow_reviewer_change: bool = False, diagnostic_checkpoint=None,
-                               interrupted: bool = False):
+                               interrupted: bool = False, allow_gpt_producer_change: bool = False):
         """Copy a failed/interrupted diagnostic silhouette into a new run; copy no visual approval."""
         state = json.loads((source / 'production_state.json').read_text())
         sil_status = StageLedger.from_dict(state['ledger']).status('silhouette')
@@ -207,16 +207,22 @@ class Production:
                     or sil_status not in {StageStatus.FAIL, StageStatus.NOT_VERIFIED}
                     or (sil_status == StageStatus.FAIL and state.get('pending_review'))):
                 raise ValueError('Seed must be a blocked or interrupted run at silhouette')
-        prior_reviewer = (state['identity'].get('models') or {}).get('reviewer')
+        prior_models = state['identity'].get('models') or {}
+        prior_reviewer = prior_models.get('reviewer')
+        if allow_gpt_producer_change and not (self.gpt_first
+                and state['identity'].get('production_profile') == GPT_FIRST_PROFILE
+                and str(prior_models.get('producer', '')).startswith('codex/gpt-')):
+            raise ValueError('Producer changes are restricted to GPT-first diagnostic lineage')
         for k, v in self.identity.items():
             if k in {'blender_port', 'correction_budget', 'silhouette_repair_region', 'anchor_proportion_repair',
                      'silhouette_guide_sha256', 'silhouette_hypothesis', 'preserve_silhouette_meshes',
                      'silhouette_attachments_sha256'}:
                 continue
-            if k == 'models' and allow_reviewer_change:
-                src_models = state['identity'].get('models') or {}
-                if src_models.get('producer') != v.get('producer'):
+            if k == 'models' and (allow_reviewer_change or allow_gpt_producer_change):
+                if prior_models.get('producer') != v.get('producer') and not allow_gpt_producer_change:
                     raise ValueError('Seed producer model identity mismatch')
+                if prior_reviewer != v.get('reviewer') and not allow_reviewer_change:
+                    raise ValueError('Seed reviewer model identity mismatch')
                 continue
             if state['identity'].get(k) != v:
                 raise ValueError('Seed production identity mismatch')
@@ -255,6 +261,8 @@ class Production:
         self.plan_path.parent.mkdir(exist_ok=True)
         copyfile(plan, self.plan_path)
         self.sessions.update(state.get('producer_sessions', []))
+        if self.gpt_first:
+            self.review_sessions.update(state.get('reviewer_sessions', []))
         evidence = self.run / 'silhouette_seed.json'
         write_json_atomic(evidence, {
             'source_run': str(source), 'checkpoint': entry.to_dict(),
@@ -264,6 +272,9 @@ class Production:
             'reviewer_changed': bool(allow_reviewer_change and prior_reviewer != self.roles.reviewer),
             'diagnostic_proposal': self.diagnostic_seed,
             **({'supervisor_interrupted_source': True} if interrupted else {}),
+            **({'previous_producer_model_id': prior_models.get('producer'), 'producer_model_id': self.roles.producer,
+                'producer_changed': prior_models.get('producer') != self.roles.producer}
+               if allow_gpt_producer_change else {}),
         })
         accepted_reviewers = {self.roles.reviewer} | ({prior_reviewer} if allow_reviewer_change and prior_reviewer else set())
         handoff = {}

@@ -220,6 +220,15 @@ def test_interrupted_gpt_seed_requires_terminal_receipt_and_valid_failed_render(
     copied = target.manager.verify(target.seed_checkpoint)
     assert copied.sha256 == entry.sha256 and copied.kind == 'diagnostic'
     assert target.diagnostic_seed and target.approved is None
+    replacement = 'codex/gpt-6.2-astra'
+    roles_for_retry = validate_model_roles(replacement, model, profile=GPT_FIRST_PROFILE)
+    changed = Production(run=tmp_path / 'changed', **(options | {'roles': roles_for_retry}))
+    with pytest.raises(ValueError, match='Seed production identity mismatch'):
+        changed.import_silhouette_seed(source.run, interrupted=True)
+    changed.import_silhouette_seed(source.run, interrupted=True, allow_gpt_producer_change=True)
+    receipt = json.loads((changed.run / 'silhouette_seed.json').read_text())
+    assert receipt['previous_producer_model_id'] == model and receipt['producer_model_id'] == replacement
+    assert receipt['producer_changed'] and changed.approved is None
 
 
 def test_status_and_dependencies():

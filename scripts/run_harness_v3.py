@@ -69,6 +69,8 @@ def main():
                         help='Allow --silhouette-seed-run from a run with a different reviewer model ID (preserves producer, goal, references, and geometry checks)')
     parser.add_argument('--interrupted-silhouette-seed', action='store_true',
                         help='Use a verified failed review from a deliberately interrupted GPT-first run')
+    parser.add_argument('--allow-gpt-producer-change', action='store_true',
+                        help='Track an explicit GPT producer change on a failed GPT diagnostic seed')
     args = parser.parse_args()
     if args.silhouette_diagnostic_checkpoint and not args.silhouette_seed_run:
         parser.error('--silhouette-diagnostic-checkpoint requires --silhouette-seed-run')
@@ -79,6 +81,8 @@ def main():
     gpt_first = args.production_profile == GPT_FIRST_PROFILE
     if args.interrupted_silhouette_seed and not (gpt_first and args.silhouette_seed_run):
         parser.error('--interrupted-silhouette-seed requires --production-profile gpt-first and --silhouette-seed-run')
+    if args.allow_gpt_producer_change and not (gpt_first and args.silhouette_seed_run):
+        parser.error('--allow-gpt-producer-change requires --production-profile gpt-first and --silhouette-seed-run')
     if gpt_first and args.max_stage_corrections > 3:
         parser.error('GPT-first production supports at most three visual correction rounds per stage')
     producer = args.producer_model_id or (DEFAULT_GPT_MODEL_ID if gpt_first else REQUIRED_PRODUCER_MODEL_ID)
@@ -119,6 +123,7 @@ def main():
                     seed, allow_reviewer_change=args.allow_reviewer_change,
                     diagnostic_checkpoint=args.silhouette_diagnostic_checkpoint,
                     interrupted=args.interrupted_silhouette_seed,
+                    allow_gpt_producer_change=args.allow_gpt_producer_change,
                 )
         all_models = set(roles.to_dict().values())
         agy_models = {m for m in all_models if is_agy_model(m)}
