@@ -107,7 +107,8 @@ class Decision:
 class CorrectionController:
     def __init__(self, scope: str, *, max_attempts: int = 4, max_technical_errors: int = 4,
                  stagnation_limit: int = 2, min_improvement: float = 2.0, max_defects_per_order: int = 3,
-                 max_strategy_escalations: int = 2) -> None:
+                 max_strategy_escalations: int = 2, max_regions_per_order: int = 2,
+                 distinct_regions: bool = False) -> None:
         if max_attempts < 0:
             raise ValueError("max_attempts must be >= 0")
         self.scope = scope
@@ -116,6 +117,8 @@ class CorrectionController:
         self.stagnation_limit = int(stagnation_limit)
         self.min_improvement = float(min_improvement)
         self.max_defects_per_order = int(max_defects_per_order)
+        self.max_regions_per_order = int(max_regions_per_order)
+        self.distinct_regions = distinct_regions
         self.max_strategy_escalations = int(max_strategy_escalations)
         self.attempts = 0
         self.reviews = 0
@@ -193,12 +196,14 @@ class CorrectionController:
         if not candidates:
             return self._log(Decision("BLOCKED", "the gate failed but no correctable defect remains (all unresolved or none reported)"))
         candidates.sort(key=defect_impact, reverse=True)
-        # Focus: the highest-impact region first, at most two regions per work order.
+        # Prioritize the highest-impact regions and preserve the independent reports verbatim.
         regions: list[str] = []
         chosen: list[dict[str, Any]] = []
         for d in candidates:
             r = str(d.get("region") or "technical").lower()
-            if r not in regions and len(regions) >= 2:
+            if r in regions and self.distinct_regions:
+                continue
+            if r not in regions and len(regions) >= self.max_regions_per_order:
                 continue
             if r not in regions:
                 regions.append(r)

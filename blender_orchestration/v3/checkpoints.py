@@ -158,7 +158,8 @@ class CheckpointManager:
         cid = self.best_reviewed.get(scope)
         return self.verify(cid) if cid else None
 
-    def consider_promotion(self, scope: str, checkpoint_id: str, *, min_delta: float = 0.5) -> dict[str, Any]:
+    def consider_promotion(self, scope: str, checkpoint_id: str, *, min_delta: float = 0.5,
+                           prefer_fewer_major_regions: bool = False) -> dict[str, Any]:
         """Promote ``checkpoint_id`` to best-reviewed for ``scope`` only if it is not a regression.
 
         Better = fewer critical defects, or the same number with a score at least ``min_delta`` higher.
@@ -179,6 +180,14 @@ class CheckpointManager:
             better, reason = True, "fewer critical defects"
         elif cand.critical_defects == (cur.critical_defects or 0) and delta >= min_delta:
             better, reason = True, f"score improved by {delta}"
+        elif (prefer_fewer_major_regions and cand.critical_defects == cur.critical_defects and delta == 0
+              and cand.review_path and cur.review_path):
+            def major_regions(entry):
+                review = json.loads(Path(entry.review_path).read_text(encoding="utf-8"))
+                return {defect["region"] for defect in review["defects"] if defect.get("severity") == "MAJOR"}
+
+            better = major_regions(cand) < major_regions(cur)
+            reason = "same score and fewer major defect regions" if better else "same score with unresolved major defect regions"
         else:
             better, reason = False, f"regression or no improvement (delta {delta}, critical {cand.critical_defects} vs {cur.critical_defects})"
         if better:

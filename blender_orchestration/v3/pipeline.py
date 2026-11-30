@@ -87,8 +87,9 @@ class Production:
         self.benchmark_spec = benchmark_spec.strip()
         if self.native_gpt != bool(self.benchmark_spec):
             raise ValueError('Native OpenCode GPT production requires a frozen original design specification')
-        if self.native_gpt and (silhouette_guide or silhouette_repair_region or extend_stage):
+        if self.native_gpt and (silhouette_guide or silhouette_repair_region):
             raise ValueError('Original character production uses its own design landmarks and correction work orders')
+        self.resume_budget_limit = 4 if self.native_gpt else 3
         if not goal.strip():
             raise ValueError('Empty production goal')
         self.mode, self.invoke, self.budget = mode, invoke, budget
@@ -172,7 +173,10 @@ class Production:
                     raise ValueError(f'Resume checkpoint geometry identity mismatch: {cid}')
             self.approved = state.get('approved_checkpoint_id', state['resume_checkpoint_id'])
             self.pending = state.get('pending_review')
-            if Path(self.manager.verify(state['resume_checkpoint_id']).path) != resume.resolve():
+            resume_id = state['resume_checkpoint_id']
+            if resume_id is None and self.native_gpt and extend_stage:
+                resume_id = state['best_reviewed'].get(extend_stage)
+            if not resume_id or Path(self.manager.verify(resume_id).path) != resume.resolve():
                 raise ValueError('Not the recorded resume checkpoint')
             self.ledger = StageLedger.from_dict(state['ledger'])
             if self.ledger.validate_consistency() or self.ledger.order != STAGES or self.ledger.prerequisites != PREREQUISITES:
@@ -184,7 +188,7 @@ class Production:
                 raise ValueError('Reference snapshot differs from source manifest')
             self.attempts = state['attempts']
             self.stage_correction_budgets = state.get('stage_correction_budgets', {})
-            if any(stage not in STAGES[1:-1] or type(limit) is not int or not budget < limit <= 3
+            if any(stage not in STAGES[1:-1] or type(limit) is not int or not budget < limit <= self.resume_budget_limit
                    for stage, limit in self.stage_correction_budgets.items()):
                 raise ValueError('Invalid persisted stage correction limits')
             self.sessions = set(state.get('producer_sessions', []))
@@ -225,23 +229,43 @@ class Production:
         if entry.stage != stage or not path.is_relative_to(self.run / 'candidates' / stage):
             raise ValueError('Failed checkpoint lacks review evidence in this run')
         review = json.loads(path.read_text())
-        receipt = json.loads(path.with_name('review_response.json').read_text())
-        request = json.loads(path.with_name('review_request.json').read_text())
-        sid = receipt.get('session_id')
         renders = review.get('renders') or []
         expected = [{'path': item['path'], 'sha256': item['sha256']} for item in renders]
         expected.extend({'path': item['review_copy'], 'sha256': item['copy_sha256']} for item in self.copies)
         if (review.get('phase') != stage or review.get('verdict') != 'FAIL' or review.get('passed') is not False
-                or review.get('score') != entry.score or response_failure(receipt, self.roles.reviewer)
-                or review.get('critical_defects') != entry.critical_defects
-                or sid not in self.review_sessions or sid != review.get('reviewer_session_id')
-                or any(model != self.roles.reviewer for model in (
-                    request.get('model_id'), receipt.get('model_id'), review.get('reviewer_model_id')))
-                or receipt.get('attached_files') != [item['path'] for item in request['images']]
-                or review.get('evidence') != request['images'] or expected != request['images']
+                or review.get('score') != entry.score or review.get('critical_defects') != entry.critical_defects
+                or review.get('evidence') != expected
                 or not {'front', 'side', 'three_quarter', 'rear'} <= {item['view'] for item in renders}
-                or any(sha256_file(Path(item['path'])) != item['sha256'] for item in request['images'])):
+                or any(sha256_file(Path(item['path'])) != item['sha256'] for item in expected)):
             raise ValueError('Failed checkpoint review receipts do not match the established evidence')
+
+        def verify_receipt(directory, judgment):
+            receipt = json.loads((directory / 'review_response.json').read_text())
+            request = json.loads((directory / 'review_request.json').read_text())
+            sid = receipt.get('session_id')
+            if (response_failure(receipt, self.roles.reviewer) or sid not in self.review_sessions
+                    or sid != judgment.get('reviewer_session_id')
+                    or any(model != self.roles.reviewer for model in (
+                        request.get('model_id'), receipt.get('model_id'), judgment.get('reviewer_model_id')))
+                    or receipt.get('attached_files') != [item['path'] for item in expected]
+                    or judgment.get('evidence') != expected or request.get('images') != expected):
+                raise ValueError('Failed checkpoint review receipts do not match the established evidence')
+
+        if getattr(self, 'native_gpt', False):
+            judgments = []
+            for index in range(1, 4):
+                directory = path.parent / f'blind_review_{index:02d}'
+                judgment = json.loads((directory / 'review.json').read_text())
+                verify_receipt(directory, judgment)
+                judgments.append(judgment)
+            aggregate = aggregate_blind_reviews(judgments, review['candidate_id'])
+            if (aggregate['verdict'] == 'NOT_VERIFIED'
+                    or aggregate['verdict'] != review.get('visual_verdict', review['verdict'])
+                    or any(aggregate.get(key) != review.get(key) for key in
+                           ('reviewer_session_ids', 'scores', 'verdicts', 'score'))):
+                raise ValueError('Failed checkpoint aggregate does not match its three blind reviews')
+        else:
+            verify_receipt(path.parent, review)
         return review
 
     def archive_resume(self, extend_stage):
@@ -250,7 +274,8 @@ class Production:
             current = self.stage_correction_budgets.get(extend_stage, self.budget)
             used = self.attempts.get(extend_stage, 0)
             if (self.pending or self.ledger.status(extend_stage) != StageStatus.FAIL
-                    or self.ledger.unmet_prerequisites(extend_stage) or used != current + 1 or current >= 3):
+                    or self.ledger.unmet_prerequisites(extend_stage) or used != current + 1
+                    or current >= getattr(self, 'resume_budget_limit', 3)):
                 raise ValueError('The previous reviewed correction budget must be exhausted before extending it')
             last = self.run / 'candidates' / extend_stage / f'{used - 1:02d}' / 'correction.json'
             events = json.loads(last.read_text())['events']
@@ -258,6 +283,18 @@ class Production:
                 raise ValueError('Only an exhausted review can receive another correction')
             entry = self.manager.best_reviewed_entry(extend_stage)
             self.failed_stage_review(extend_stage, entry)
+            if getattr(self, 'native_gpt', False):
+                for alternative in tuple(self.manager.entries.values()):
+                    if (alternative.stage != extend_stage or alternative.kind != 'reviewed' or not alternative.review_path
+                            or alternative.score != entry.score or alternative.critical_defects != entry.critical_defects):
+                        continue
+                    alternate_review = json.loads(Path(alternative.review_path).read_text())
+                    if alternate_review.get('verdict') != 'FAIL':
+                        continue
+                    self.failed_stage_review(extend_stage, alternative)
+                    self.manager.consider_promotion(extend_stage, alternative.checkpoint_id,
+                        prefer_fewer_major_regions=True)
+                entry = self.manager.best_reviewed_entry(extend_stage)
             self.stage_correction_budgets[extend_stage] = current + 1
             extension = {'stage': extend_stage, 'old_budget': current, 'new_budget': current + 1,
                          'diagnostic_checkpoint': entry.to_dict(), 'last_correction_sha256': sha256_file(last)}
@@ -615,12 +652,16 @@ class Production:
         if self.pending.get('retained_regions') == 0:
             return {'promoted': False, 'reason': 'No regional repair was retained', 'delta': None,
                     'previous_best': self.manager.best_reviewed.get(stage)}
-        return self.manager.consider_promotion(stage, self.pending['checkpoint'])
+        return self.manager.consider_promotion(stage, self.pending['checkpoint'],
+                                               prefer_fewer_major_regions=getattr(self, 'native_gpt', False))
 
     def candidate(self, ex, stage, plan, edit=True):
         seeded = stage == 'silhouette' and bool(self.seed_checkpoint)
         budget = self.stage_correction_budgets.get(stage, self.budget)
-        gate = CorrectionController(stage, max_attempts=budget, max_defects_per_order=4 if (seeded or (stage == 'silhouette' and self.base_source)) else 3)
+        native = getattr(self, 'native_gpt', False)
+        gate = CorrectionController(stage, max_attempts=budget,
+            max_defects_per_order=4 if (seeded or (stage == 'silhouette' and self.base_source)) else 3,
+            max_regions_per_order=3 if native else 2, distinct_regions=native)
         best, last_code, last_review, decision = None, None, None, None
         checkpoint_id = self.approved
         work_checkpoint_id = self.approved
@@ -684,6 +725,10 @@ class Production:
                     strategy=decision.strategy.value, regions=decision.regions, defects=decision.defects,
                     reference_lines=self.lines, previous_code=last_code, automated_findings=findings,
                     attempt=index, budget=budget)
+                if native:
+                    prompt += ('\nPreserve proportions and structures that cleared review in the saved working candidate. '
+                               'Scope a remodel to the named defective shapes. If the head is continuous with SM_BaseBody, '
+                               'refine its surface in place and only rebuild separate meshes that require it.')
                 if stage == 'face' and stage in self.stage_correction_budgets:
                     prompt += (
                         '\nFACE REBUILD CHECKS\nCompare eyelid opening width and height, jaw width, and chin depth '
@@ -700,7 +745,6 @@ class Production:
             else:
                 prompt = build_phase_work_order(phase=stage, goal=self.goal, plan=plan, inventory=inventory,
                     reference_lines=self.lines, automated_findings=findings)
-            native = getattr(self, 'native_gpt', False)
             if native and stage == 'modeling_gate' and not decision:
                 prompt += ('\nPerform the retopology pass now. Preserve the reviewed outline and primary forms. Establish '
                            'deformation edge loops at the face and joints, verify winding and face area, and record topology changes.')

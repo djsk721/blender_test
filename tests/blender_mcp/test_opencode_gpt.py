@@ -4,6 +4,8 @@ import subprocess
 
 import pytest
 
+from blender_orchestration.v3.checkpoints import CheckpointManager
+from blender_orchestration.v3.correction import CorrectionController
 from blender_orchestration.v3.opencode_gpt import REQUIRED_SKILLS, invoke_opencode_gpt
 from blender_orchestration.v3.provenance import GPT_FIRST_PROFILE, RoleViolationError, validate_model_roles
 from blender_orchestration.v3.reviewer import aggregate_blind_reviews, build_review_prompt
@@ -90,3 +92,34 @@ def test_consensus_rejects_incomplete_or_duplicate_evidence_and_reports_disagree
     assert aggregate_blind_reviews([reviews[0], reviews[0], reviews[1]], '12ab34')['verdict'] == 'NOT_VERIFIED'
     reviews[1]['defects'] = [{'defect_id': 'D1', 'severity': 'MAJOR'}]
     assert aggregate_blind_reviews(reviews, '12ab34')['verdict'] == 'FAIL'
+
+
+def test_native_correction_keeps_each_distinct_blocking_region_in_scope():
+    regions = ['proportions', 'head', 'proportions', 'head', 'torso']
+    defects = [dict(region=region, severity='MAJOR', defect_id=f'D{i}') for i, region in enumerate(regions)]
+    controller = CorrectionController('silhouette', max_regions_per_order=3, distinct_regions=True)
+    controller.observe_review(score=73, passed=False, defects=defects, accepted=True)
+    decision = controller.decide(passed=False, defects=defects)
+    assert decision.action == 'CORRECT'
+    assert decision.regions == ['proportions', 'head', 'torso']
+    assert len(decision.defects) == 3
+
+
+def test_native_promotion_keeps_equal_score_when_a_blocking_region_clears(tmp_path):
+    manager = CheckpointManager(tmp_path)
+
+    def reviewed(label, regions):
+        checkpoint = manager.new_path('silhouette', label)
+        checkpoint.write_bytes(b'BLENDER' + bytes(4096))
+        entry = manager.register(checkpoint, stage='silhouette', label=label)
+        report = tmp_path / f'{label}.json'
+        report.write_text(json.dumps({'defects': [dict(region=region, severity='MAJOR') for region in regions]}))
+        manager.attach_review(entry.checkpoint_id, score=73, critical_defects=0, review_path=str(report))
+        return entry.checkpoint_id
+
+    baseline = reviewed('baseline', ['proportions', 'head', 'torso'])
+    improved = reviewed('improved', ['head', 'torso'])
+    replacement = reviewed('replacement', ['torso', 'arms'])
+    assert manager.consider_promotion('silhouette', baseline)['promoted']
+    assert manager.consider_promotion('silhouette', improved, prefer_fewer_major_regions=True)['promoted']
+    assert not manager.consider_promotion('silhouette', replacement, prefer_fewer_major_regions=True)['promoted']
