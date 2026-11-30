@@ -2,6 +2,7 @@ import json
 from dataclasses import replace
 from pathlib import Path
 import subprocess
+from threading import Barrier, current_thread
 from unittest.mock import Mock
 
 import pytest
@@ -172,6 +173,36 @@ def test_head_neck_proportion_defect_retains_anatomical_repair_scope():
     batches = p.silhouette_defect_batches([defect])
     assert batches['proportions'] == [defect]
     assert batches['collar'] == [defect]
+
+
+def test_native_blind_review_saves_three_concurrent_independent_receipts(tmp_path):
+    ref = tmp_path / 'reference.png'
+    render = tmp_path / 'front.png'
+    Image.new('RGB', (12, 12), color='teal').save(ref)
+    Image.new('RGB', (12, 12), color='gray').save(render)
+    model = 'openai/gpt-6.2-sol'
+    barrier = Barrier(3, timeout=5)
+
+    def invoke(model_id, prompt, *, files, **kwargs):
+        barrier.wait()
+        return {'returncode': 0, 'session_id': current_thread().name, 'model_id': model_id,
+                'attached_files': [str(path) for path in files], 'text': json.dumps({
+                    'stage_score_100': 83, 'passed': True, 'observations_by_view': {'front': ['Grounded boots']},
+                })}
+
+    production = Production(run=tmp_path / 'run', root=Path(__file__).resolve().parents[2], goal='Private work order',
+                            manifest=build_manifest_with_primary(tmp_path, ref.name),
+                            roles=validate_model_roles(model, model, profile=GPT_FIRST_PROFILE), mode='static',
+                            invoke=invoke, budget=3, timeout=10, samples=1, benchmark_spec='Original adventurer')
+    out = production.run / 'review'
+    review = production.review_original_design('silhouette', [{'view': 'front', 'path': render}], out)
+    assert review['verdict'] == 'PASS'
+    assert len(set(review['reviewer_session_ids'])) == 3
+    assert json.loads(production.state_path.read_text())['reviewer_sessions'] == sorted(review['reviewer_session_ids'])
+    for index in range(1, 4):
+        request = json.loads((out / f'blind_review_{index:02d}' / 'review_request.json').read_text())
+        assert request['images'] == review['evidence']
+        assert 'Private work order' not in request['prompt']
 
 
 def test_gpt_regional_edits_honor_correction_controller_scope():

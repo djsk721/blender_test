@@ -1,11 +1,13 @@
 """Reference-guided character production. Model calls and scene dispatch are separate."""
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import json
 import math
 from pathlib import Path
 import re
 from shutil import copyfile
+from threading import Lock
 from uuid import uuid4
 
 from ..autonomous_harness import _format_compact_scene_inventory
@@ -160,6 +162,7 @@ class Production:
         self._skill_text = {}
         self.sessions = set()
         self.review_sessions = set()
+        self._review_session_lock = Lock()
         self.attempts = {}
         self.stage_correction_budgets = {}
         self.ledger = StageLedger(STAGES, PREREQUISITES)
@@ -516,11 +519,12 @@ class Production:
                 sha256_file(Path(item['path'])) != item['sha256'] for item in recorded):
             return raw | {'returncode': 1, 'errors': ['Reviewer attachment identity or image digest mismatch']}
         sid = raw.get('session_id')
-        if sid and sid in (self.sessions | self.review_sessions):
-            return raw | {'returncode': 1, 'errors': ['GPT reviewer reused an existing production or review context']}
         if sid:
-            self.review_sessions.add(sid)
-            self.persist()
+            with self._review_session_lock:
+                if sid in self.sessions or sid in self.review_sessions:
+                    return raw | {'returncode': 1, 'errors': ['GPT reviewer reused an existing production or review context']}
+                self.review_sessions.add(sid)
+                self.persist()
         return raw
 
     def preflight_native_skills(self):
@@ -817,6 +821,11 @@ class Production:
                     res=(480, 600), samples=self.samples, face=stage != 'silhouette',
                     **({'comparison_bounds': self.body_review_frame(self.target_height), 'landmarks': measurement.get('anatomy')}
                        if self.gpt_first else {}))['render']['renders']
+                if native and stage == 'face':
+                    material_views = ex.render(d / 'renders', 'face_material', mode='lookdev', res=(480, 600),
+                                               samples=self.samples, face=False,
+                                               body_views=('face_three_quarter',))['render']['renders']
+                    renders.extend(r | {'view': 'face_three_quarter_material'} for r in material_views)
             self.pending = {'stage': stage, 'index': index, 'checkpoint': candidate.checkpoint_id,
                             'renders': [r | {'sha256': sha256_file(Path(r['path']))} for r in renders],
                             'measurement': measurement}
@@ -1199,8 +1208,8 @@ class Production:
 
     def review_original_design(self, stage, renders, directory):
         candidate_id = uuid4().hex[:12]
-        reviews = []
-        for index in range(1, 4):
+
+        def run_review(index):
             out = directory / f'blind_review_{index:02d}'
 
             def invoke(model, prompt, **kwargs):
@@ -1211,9 +1220,10 @@ class Production:
                                      plan_excerpt='', out_dir=out, producer_session_ids=self.sessions,
                                      benchmark_spec=self.benchmark_spec, candidate_id=candidate_id)
             write_json_atomic(out / 'review.json', review)
-            reviews.append(review)
-            if review['verdict'] == 'NOT_VERIFIED':
-                break
+            return review
+
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            reviews = list(pool.map(run_review, range(1, 4)))
         return aggregate_blind_reviews(reviews, candidate_id)
 
     def review_candidate(self, stage, plan, renders, directory, best, candidate):
