@@ -607,7 +607,9 @@ class Production:
         return plan
 
     def edit(self, ex, stage, prompt, files, parent, rollback, *, step=None, protect_body=None, protected_meshes=()):
-        line_limit = 240 if step == 'assembly' and not self.attachment_guidance else 140
+        measured_face_repair = (stage == 'face' and self.native_gpt and self.repair_stage == stage
+                                and bool(self.repair_analysis))
+        line_limit = 240 if measured_face_repair or (step == 'assembly' and not self.attachment_guidance) else 140
         original = (f'Keep the complete Python response under {line_limit} lines. Use reusable functions and compact data; '
                     'omit explanatory comments. Finish the closing code fence. Deliver the scoped stage, not later stages.\n\n'
                     'Use explicit keyword arguments and named dictionary fields for toolkit data. Avoid variable-length '
