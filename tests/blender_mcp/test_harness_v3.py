@@ -446,12 +446,28 @@ def test_resume_pending_review_never_marks_stage_passed(tmp_path):
     file = p.manager.new_path('silhouette', 'candidate')
     file.write_bytes(b'BLENDER' + b'x' * 2000)
     entry = p.manager.register(file, stage='silhouette', label='candidate')
-    p.pending = {'stage': 'silhouette', 'checkpoint': entry.checkpoint_id, 'renders': []}
+    p.pending = {'stage': 'silhouette', 'index': 0, 'checkpoint': entry.checkpoint_id, 'renders': []}
     p.persist()
     resumed = Production(**options, resume=file)
     assert resumed.pending == p.pending
     assert resumed.approved is None
     assert resumed.ledger.status('rigging') == StageStatus.NOT_STARTED
+
+    def fail_review(stage, plan, renders, directory, best, candidate):
+        directory.mkdir(parents=True)
+        path = directory / 'review.json'
+        review = {'score': 73, 'passed': False, 'verdict': 'FAIL', 'defects': []}
+        path.write_text(json.dumps(review))
+        resumed.manager.attach_review(candidate.checkpoint_id, score=73, critical_defects=0, review_path=str(path))
+        return review
+
+    resumed.review_candidate = fail_review
+    resumed.attempts['silhouette'] = 4
+    with pytest.raises(RuntimeError, match='correction budget'):
+        resumed.candidate(Mock(), 'silhouette', {})
+    assert resumed.ledger.status('silhouette') == StageStatus.FAIL
+    correction = resumed.run / 'candidates/silhouette/00/correction.json'
+    assert json.loads(correction.read_text())['events'][-1]['action'] == 'EXHAUSTED'
     file.unlink()
     with pytest.raises(ValueError, match='checkpoint'):
         Production(**options, resume=file)

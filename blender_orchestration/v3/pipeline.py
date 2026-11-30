@@ -736,8 +736,18 @@ class Production:
             ex.load_checkpoint(checkpoint_id)
             self.pending = None
             gate.attempts = max(0, used - 1)
-            gate.observe_review(score=best['score'], passed=False, defects=best['defects'], accepted=True)
+            gate.observe_review(score=review['score'], passed=False, defects=review['defects'],
+                                accepted=promotion['promoted'])
             decision = gate.decide(passed=False, defects=best['defects'])
+            correction = d / 'correction.json'
+            if correction.exists():
+                correction = review_dir / 'correction.json'
+            write_json_atomic(correction, gate.to_dict() | {'promotion': promotion, 'resumed_review': str(review_dir)})
+            print(f"{stage} {pending['index']} resumed review: {review['score']}/100 "
+                  f"{review['verdict']}; {decision.action}", flush=True)
+            if decision.action == 'EXHAUSTED':
+                self.ledger.finish(stage, StageStatus.FAIL, reason='Review gate did not pass within the correction budget',
+                                   score=best['score'])
             if decision.action != 'CORRECT':
                 raise Blocked(decision.reason)
         elif used and stage in self.stage_correction_budgets and used <= budget:
