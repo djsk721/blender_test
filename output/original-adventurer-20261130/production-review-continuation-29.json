@@ -1,0 +1,281 @@
+{
+  "status": "FACE_GATE_FAILED",
+  "recorded_utc": "2026-11-30T16:44:42.159762+00:00",
+  "recovered_preflight": "PASS",
+  "production_workflow": "Native OpenCode GPT-6.2 Sol and Blender MCP",
+  "stages": {
+    "plan": "PASS",
+    "silhouette": "PASS",
+    "face": "FAIL",
+    "hair": "NOT_STARTED",
+    "costume": "NOT_STARTED",
+    "modeling_gate": "NOT_STARTED",
+    "materials": "NOT_STARTED",
+    "rigging": "NOT_STARTED",
+    "animation": "NOT_STARTED",
+    "final": "NOT_STARTED"
+  },
+  "latest_reviewed_face": {
+    "checkpoint_id": "ckpt_082",
+    "file": "production-02/checkpoints/082_face_candidate_70.blend",
+    "sha256": "f62fb1e42f733f0c739bf1225d306449e2449661cb04d0bb3e534dd3c0c2741d",
+    "candidate": 70,
+    "scores": [
+      67.0,
+      63.0,
+      69.0
+    ],
+    "score": 67.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/70/review.json",
+    "review_reports": [
+      "production-02/candidates/face/70/blind_review_01/review.json",
+      "production-02/candidates/face/70/blind_review_02/review.json",
+      "production-02/candidates/face/70/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/70/renders/evidence.json"
+  },
+  "retained_reviewed_face": {
+    "checkpoint_id": "ckpt_069",
+    "file": "production-02/checkpoints/069_face_candidate_57.blend",
+    "sha256": "53dc0c2ad795e58880b7d2ed45c59751251844d363fdca2393fb7616259e52be",
+    "candidate": 57,
+    "scores": [
+      69.0,
+      69.0,
+      66.0
+    ],
+    "score": 69.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/57/review.json",
+    "review_reports": [
+      "production-02/candidates/face/57/blind_review_01/review.json",
+      "production-02/candidates/face/57/blind_review_02/review.json",
+      "production-02/candidates/face/57/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/57/renders/evidence.json"
+  },
+  "retained_face_equivalent_with_last_changed_geometry": {
+    "checkpoint_id": "ckpt_065",
+    "file": "production-02/checkpoints/065_face_candidate_53.blend",
+    "sha256": "099b41a305d8659aca1731a8f0198eb6fa043460945eb9ce2ca6eebb4a959384",
+    "candidate": 53,
+    "scores": [
+      69.0,
+      68.0,
+      69.0
+    ],
+    "score": 69.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/53/review.json",
+    "review_reports": [
+      "production-02/candidates/face/53/blind_review_01/review.json",
+      "production-02/candidates/face/53/blind_review_02/review.json",
+      "production-02/candidates/face/53/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/53/renders/evidence.json"
+  },
+  "repair": {
+    "active_stage": {
+      "name": "face",
+      "status": "FAIL"
+    },
+    "candidate": 70,
+    "checkpoint_id": "ckpt_082",
+    "retained_checkpoint": "ckpt_069",
+    "working_checkpoint": "ckpt_078",
+    "status": "FAIL",
+    "exit_code": 1,
+    "work_order": "face-commit-native-annular-reconstruction.md",
+    "log": "production-02-resume-77.log",
+    "resume_archive": "production-02/resume_history/75/stage_extension.json",
+    "verified_protected_mesh_count": 41,
+    "blender_body_geometry_changed": true,
+    "rendered_views_with_pixel_differences": [
+      "face_front.png",
+      "face_three_quarter.png",
+      "face_side.png",
+      "face_face_front.png",
+      "face_face_three_quarter.png",
+      "face_face_side.png",
+      "face_material_face_front.png",
+      "face_material_face_three_quarter.png"
+    ],
+    "actual_perspective_and_section_validation": "face-native-welded-annular-lid-validation.json",
+    "original_keys_preserved_on_all_surviving_controls": true,
+    "scoped_face_meshes_changed": [
+      "SM_BaseBody"
+    ],
+    "optics_uv_material_and_polygon_hashes_match": true,
+    "retopology_key_restoration_probe": "face-native-orbital-mesh-key-restoration-probe.json"
+  },
+  "review_evidence_recheck": {
+    "new_distinct_sessions": 3,
+    "new_production_views": 9,
+    "render_attachment_hashes_verified": true,
+    "total_sessions_since_ckpt_060": 69,
+    "total_views_since_ckpt_060": 207
+  },
+  "comparison": {
+    "retained_median_score": 69,
+    "trial_median_score": 67.0,
+    "changed_visual_iteration": true,
+    "front_aperture_mm2": {
+      "L": [
+        179.56,
+        175.4
+      ],
+      "R": [
+        179.44,
+        175.4
+      ]
+    },
+    "actual_near_quarter_area_mm2": [
+      146.68,
+      134.36
+    ],
+    "actual_far_quarter_max_positive_step_mm": [
+      7.457,
+      6.435
+    ],
+    "actual_far_quarter_p90_positive_step_mm": [
+      3.057,
+      1.708
+    ],
+    "actual_left_globe_anterior_bound_y_mm": [
+      -59.031,
+      -59.031
+    ],
+    "actual_central_nose_section_y_mm": {
+      "1554": [
+        -69.442,
+        -69.442
+      ],
+      "1576": [
+        -83.217,
+        -83.217
+      ],
+      "1586": [
+        -83.582,
+        -83.582
+      ],
+      "1640": [
+        -84.129,
+        -84.129
+      ],
+      "1660": [
+        -73.997,
+        -73.997
+      ],
+      "1662": [
+        -74.05,
+        -74.05
+      ],
+      "1678": [
+        -79.955,
+        -79.955
+      ]
+    },
+    "left_front_open_height_at_x_32_mm": [
+      9.2,
+      8.8
+    ],
+    "evaluated_native_topology": [
+      {
+        "vertices": 11904,
+        "faces": 12024,
+        "edges": 23926,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "inconsistent_winding_edges": 0,
+        "degenerate_faces": 0
+      },
+      {
+        "vertices": 11896,
+        "faces": 12149,
+        "edges": 24043,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "inconsistent_winding_edges": 0,
+        "degenerate_faces": 0
+      }
+    ],
+    "unmodified_original_shape_keys": 18,
+    "lower_lid_left_centerline_y_mm": {
+      "1644.6": [
+        -60.227,
+        -59.024
+      ],
+      "1647.0": [
+        -59.671,
+        -57.309
+      ],
+      "1648.6": [
+        -59.016,
+        -59.518
+      ],
+      "1649.4": [
+        -58.586,
+        -59.396
+      ]
+    },
+    "front_aperture_gap_between_eyes_mm2": [
+      0.12,
+      0.0
+    ],
+    "native_vertex_transfer": {
+      "basis_vertices_retained": 11128,
+      "basis_vertices_replaced": 776,
+      "new_basis_vertices": 768,
+      "retained_faces_with_uv_compared": 11215
+    },
+    "old_boundary_angle_maximum_degrees": {
+      "L/outer": [
+        62.6608,
+        165.6743
+      ],
+      "L/socket": [
+        55.6992,
+        148.5142
+      ],
+      "R/outer": [
+        65.4499,
+        160.3123
+      ],
+      "R/socket": [
+        54.961,
+        148.7186
+      ]
+    },
+    "old_boundary_angle_p90_degrees": {
+      "L/outer": [
+        36.3467,
+        54.0062
+      ],
+      "L/socket": [
+        19.3593,
+        97.8933
+      ],
+      "R/outer": [
+        37.0588,
+        50.8099
+      ],
+      "R/socket": [
+        18.1785,
+        94.5482
+      ]
+    },
+    "optical_surfaces_remain_identical": true,
+    "remaining_major_regions": [
+      "eyes",
+      "face"
+    ]
+  },
+  "approved_release": null
+}
