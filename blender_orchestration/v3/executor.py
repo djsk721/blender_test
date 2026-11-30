@@ -181,7 +181,8 @@ class BlenderExecutor:
     # -- producer execution -------------------------------------------------
     def execute_producer_script(self, code: str, record: ProvenanceRecord, *, phase: str,
                                 rollback_checkpoint_id: str | None, target_height: float | None = None,
-                                protect_body: bool = False, protected_meshes: tuple[str, ...] = ()) -> dict[str, Any]:
+                                protect_body: bool = False, protected_meshes: tuple[str, ...] = (),
+                                preserve_mesh_names: bool = False) -> dict[str, Any]:
         """Validate, authorize and run producer code; on any failure restore and verify the pre-step scene."""
         self.ledger.authorize_execution(code, record)
         validation = validate_blender_script(code)
@@ -243,6 +244,8 @@ class BlenderExecutor:
             f"_H = {target_height!r}\n"
             f"_protect_body = {protect_body!r}\n"
             f"_protected_meshes = {tuple(protected_meshes)!r}\n"
+            f"_preserve_mesh_names = {preserve_mesh_names!r}\n"
+            "_mesh_names = {o.name for o in scene.objects if o.type == 'MESH'} if _preserve_mesh_names else None\n"
             "_before = bc.snapshot(scene)\n"
             f"_user_code = {json.dumps(code)}\n"
             "_ns = {'bpy': bpy, 'bmesh': bmesh, 'bt': bt, 'math': math, 'json': json, 'Vector': Vector,\n"
@@ -258,6 +261,8 @@ class BlenderExecutor:
             "try:\n"
             "    exec(compile(_user_code, 'producer_script.py', 'exec'), _ns)\n"
             "    scene = bpy.data.scenes[_SN]\n"
+            "    if _preserve_mesh_names and {o.name for o in scene.objects if o.type == 'MESH'} != _mesh_names:\n"
+            "        raise RuntimeError('geometry guard: scoped edit changed the mesh inventory')\n"
             "    if _locked and bc.scene_fingerprint(scene, only={'SM_BaseBody'}, include_evaluated=True) != _locked:\n"
             "        raise RuntimeError('Protected body mesh or pose changed during regional repair')\n"
             "    if _protected and bc.scene_fingerprint(scene, only=_protected_meshes, include_evaluated=True) != _protected:\n"

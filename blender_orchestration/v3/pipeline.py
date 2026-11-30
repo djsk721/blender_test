@@ -44,6 +44,7 @@ MAX_TECHNICAL_ATTEMPTS = 4
 GPT_TECHNICAL_ATTEMPTS = 3
 FACE_MESH_PREFIXES = ('SM_BaseBody', 'SM_Body', 'SM_Head', 'SM_Face', 'SM_Eye', 'SM_Lid', 'SM_Brow',
                       'SM_Lash', 'SM_Ear', 'SM_Nose', 'SM_Mouth', 'SM_Lip')
+FACE_REPAIR_MESH_PREFIXES = (*FACE_MESH_PREFIXES, 'SM_Hair_')
 BENCHMARK_POLICY = ('Design an original character according to the frozen design specification. Treat every attached '
                     'reference image as an execution quality benchmark for visual readability, anatomy, construction '
                     'and presentation. Use the design specification as the source of character identity, geometry, '
@@ -105,8 +106,8 @@ class Production:
         if repair_checkpoint and not self.repair_analysis:
             raise ValueError('An alternate repair checkpoint requires measured stage repair analysis')
         if self.face_repair_meshes and (extend_stage != 'face' or not self.repair_analysis or
-                                       any(not name.startswith('SM_Hair_') for name in self.face_repair_meshes)):
-            raise ValueError('Face contact repairs require measured analysis and exact SM_Hair_ mesh names')
+                                       any(not name.startswith(FACE_REPAIR_MESH_PREFIXES) for name in self.face_repair_meshes)):
+            raise ValueError('Scoped face repairs require measured analysis and exact face or hair mesh names')
         if not goal.strip():
             raise ValueError('Empty production goal')
         self.mode, self.invoke, self.budget = mode, invoke, budget
@@ -624,7 +625,8 @@ class Production:
         self.ledger.record_execution('plan', str(d / 'producer_plan' / 'response.json'))
         return plan
 
-    def edit(self, ex, stage, prompt, files, parent, rollback, *, step=None, protect_body=None, protected_meshes=()):
+    def edit(self, ex, stage, prompt, files, parent, rollback, *, step=None, protect_body=None, protected_meshes=(),
+             preserve_mesh_names=False):
         measured_face_repair = (stage == 'face' and self.native_gpt and self.repair_stage == stage
                                 and bool(self.repair_analysis))
         line_limit = 240 if measured_face_repair or (step == 'assembly' and not self.attachment_guidance) else 140
@@ -657,6 +659,8 @@ class Production:
                 (directory / 'asset.py').write_text(code, encoding='utf-8')
                 protected_meshes = self.preserve_silhouette_meshes if step == 'assembly' else protected_meshes
                 protected = {'protected_meshes': protected_meshes} if protected_meshes else {}
+                if preserve_mesh_names:
+                    protected['preserve_mesh_names'] = True
                 result = ex.execute_producer_script(code, record, phase=f'{stage}_{step}' if step else stage, **protected,
                     rollback_checkpoint_id=rollback, target_height=self.target_height,
                     protect_body=(bool(self.seed_checkpoint and self.base_source and step) if protect_body is None else protect_body))
@@ -826,7 +830,7 @@ class Production:
                                'refine its surface in place and only rebuild separate meshes that require it.')
                     if stage == getattr(self, 'repair_stage', None) and self.repair_analysis:
                         prompt += '\n\nMeasured repair analysis for this checkpoint:\n' + self.repair_analysis
-                if stage == 'face' and stage in self.stage_correction_budgets:
+                if stage == 'face' and stage in self.stage_correction_budgets and not face_contact_meshes:
                     prompt += (
                         '\nFACE REBUILD CHECKS\nCompare eyelid opening width and height, jaw width, and chin depth '
                         'to the original reference before adding secondary forms. Build a single readable opening '
@@ -842,11 +846,7 @@ class Production:
             else:
                 prompt = build_phase_work_order(phase=stage, goal=self.goal, plan=plan, inventory=inventory,
                     reference_lines=self.lines, automated_findings=findings)
-            if face_contact_meshes:
-                prompt += ('\nLimit this geometry edit to the measured face contact on '
-                           + ', '.join(face_contact_meshes) + '. Keep its topology and unaffected vertices in place. '
-                           'Use the measured contact work order as the scope for this attempt. Preserve all other meshes.')
-            elif face_protected:
+            if face_protected and not face_contact_meshes:
                 prompt += ('\nThe fitted hair and clothing meshes are locked for this facial pass. '
                            'Keep their current geometry. Hair and costume have separate production stages.')
             if native and stage == 'modeling_gate' and not decision:
@@ -860,6 +860,11 @@ class Production:
                                 and not native)
             if decision or (edit and (native or stage != 'modeling_gate') and not (seeded and index == 0)):
                 prompt += self.base_context
+                if face_contact_meshes:
+                    prompt += ('\nThe measured work order defines the scope for this attempt. '
+                               'Edit only ' + ', '.join(face_contact_meshes) + ' within the requested region. '
+                               'Preserve all other meshes and the complete mesh-object inventory. '
+                               'Any defects outside the measured region remain in the independent review.')
                 images = [Path(work_review['sheet'])] if work_review and work_review.get('sheet') else (
                     [Path(best['sheet'])] if best and best.get('sheet') else [])
                 if native and stage in {'face', 'hair'}:
@@ -882,6 +887,8 @@ class Production:
                         )
                     else:
                         options = {'protected_meshes': face_protected} if face_protected else {}
+                        if face_contact_meshes:
+                            options['preserve_mesh_names'] = True
                         new_code = self.edit(ex, stage, prompt, self.files + images, d, work_checkpoint_id, **options)
                 except Blocked as exc:
                     gate.observe_technical_error(str(exc))

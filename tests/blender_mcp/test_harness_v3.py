@@ -265,7 +265,8 @@ def test_native_recovery_requires_matching_failed_mcp_receipt(tmp_path, rollback
     assert production.ledger.status('face') == StageStatus.NOT_VERIFIED
 
 
-def test_native_face_contact_repair_preserves_other_fitted_meshes(tmp_path):
+@pytest.mark.parametrize('target', ['SM_Hair_CroppedScalp', 'SM_BaseBody'])
+def test_native_scoped_face_repair_preserves_other_meshes(tmp_path, target):
     ref = tmp_path / 'reference.png'
     Image.new('RGB', (12, 12), color='teal').save(ref)
     model = 'openai/gpt-6.2-sol'
@@ -274,23 +275,22 @@ def test_native_face_contact_repair_preserves_other_fitted_meshes(tmp_path):
                    roles=validate_model_roles(model, model, profile=GPT_FIRST_PROFILE),
                    mode='static', invoke=Mock(), budget=3, timeout=10, samples=1,
                    benchmark_spec='Original adventurer')
-    scalp = 'SM_Hair_CroppedScalp'
-    with pytest.raises(ValueError, match='Face contact repairs require measured analysis'):
-        Production(**options, face_repair_meshes=[scalp])
+    with pytest.raises(ValueError, match='Scoped face repairs require measured analysis'):
+        Production(**options, face_repair_meshes=[target])
     production = Production(**options)
     production.repair_stage = 'face'
-    production.face_repair_meshes = (scalp,)
+    production.face_repair_meshes = (target,)
     production.approved = 'ckpt_001'
     production.persist = Mock()
     executor = Mock()
-    executor.measure.return_value = {'audit': {'meshes': [
-        {'name': name} for name in ('SM_BaseBody', scalp, 'SM_Hair_BrowRoll', 'SM_Top_Coat')
-    ]}}
+    meshes = ('SM_BaseBody', 'SM_Hair_CroppedScalp', 'SM_Hair_BrowRoll', 'SM_Top_Coat', 'SM_Eye_Seated_R')
+    executor.measure.return_value = {'audit': {'meshes': [{'name': name} for name in meshes]}}
     production.edit = Mock(side_effect=RuntimeError('stop before asset execution'))
     with pytest.raises(RuntimeError, match='stop before asset execution'):
         production.candidate(executor, 'face', {})
-    assert production.edit.call_args.kwargs['protected_meshes'] == ('SM_BaseBody', 'SM_Hair_BrowRoll', 'SM_Top_Coat')
-    assert f'measured face contact on {scalp}' in production.edit.call_args.args[2]
+    assert production.edit.call_args.kwargs['protected_meshes'] == tuple(name for name in meshes if name != target)
+    assert production.edit.call_args.kwargs['preserve_mesh_names'] is True
+    assert f'Edit only {target} within the requested region' in production.edit.call_args.args[2]
 
 
 def test_gpt_regional_edits_honor_correction_controller_scope():

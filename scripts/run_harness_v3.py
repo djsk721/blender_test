@@ -72,7 +72,7 @@ def main():
     parser.add_argument('--stage-repair-checkpoint',
                         help='Use a different independently reviewed checkpoint for the measured correction')
     parser.add_argument('--face-repair-mesh', action='append', default=[], metavar='NAME',
-                        help='Permit a measured face contact repair to a named SM_Hair_ mesh')
+                        help='Limit a measured face repair to a named face or hair mesh')
     source.add_argument('--silhouette-seed-run', type=Path,
                         help='Start a fresh review round from the best failed silhouette of a completed matching run')
     parser.add_argument('--silhouette-diagnostic-checkpoint', metavar='ID',
