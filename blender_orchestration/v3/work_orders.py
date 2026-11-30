@@ -19,7 +19,8 @@ EXECUTION CONTRACT (harness rules, not design guidance):
   col_export (link every asset mesh here), col_rig (armatures), PHASE (str).
 - Units metres. -Y is the character's FRONT (faces the camera), +X is the character's LEFT, +Z up, ground z=0.
 - Name every asset mesh SM_<Region>_<Part> with Region in: Body, Head, Eye, Brow, Lash, Ear, Nose, Mouth,
-  Hair, Top, Sleeve, Collar, Bottom, Belt, Glove, Hand, Boot, Acc. The head mesh must start with SM_Head.
+  Hair, Top, Sleeve, Collar, Bottom, Belt, Glove, Hand, Boot, Acc. A standalone head uses SM_Head.
+  A continuous body uses SM_Body with an ANAT_Head vertex group for just the head region.
 - Before rebuilding a part, delete the old object first (bt.remove_object_if_exists(name)); duplicate
   `.001` objects, unnamed default primitives, >40 new objects per script or >90 export meshes are rejected.
 - Never render, save, open or reset files, never add cameras/lights/scenes, never import or download meshes,

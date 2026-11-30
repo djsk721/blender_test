@@ -896,6 +896,19 @@ print('__ORCH_JSON__:' + json.dumps({'before': before, 'after': after, 'counts':
 ''', label='static_decimation_fixture')
         assert baked['counts'] == {'source_triangles_before': 12, 'source_triangles_after': rendered_body['triangles']}
         assert baked['before'] == baked['after'] and not baked['remaining_modifiers']
+        grouped_head = ex.util(ex._scene_expr() + '''
+combined = bt.join_objects([scene.objects['SM_Body'], scene.objects['SM_Head']],
+                           'SM_Head_CombinedFixture', collection=bpy.data.collections['COL_Export'])
+group = combined.vertex_groups.new(name='Head')
+indices = [v.index for v in combined.data.vertices if (combined.matrix_world @ v.co).z > 1.05]
+group.add(indices, 1., 'REPLACE')
+bpy.context.view_layer.update()
+head = bc.head_region(scene)
+print('__ORCH_JSON__:' + json.dumps({'head': head, 'proportions': bc.proportion_report(scene)}))
+''', label='combined_head_measurement_fixture')
+        assert grouped_head['head']['source'] == 'SM_Head_CombinedFixture/Head'
+        assert grouped_head['head']['height'] == pytest.approx(.16, abs=1e-6)
+        assert grouped_head['proportions']['estimated_head_height_m'] == pytest.approx(.16)
     finally:
         ex.close()
         BlenderSessionResetter(project_root=ROOT, runtime_dir=runtime, blender_port=port).reset_for_next_model(

@@ -360,10 +360,24 @@ def _bbox(verts: list[Any]) -> tuple[list[float], list[float]]:
     return ([min(v[i] for v in verts) for i in range(3)], [max(v[i] for v in verts) for i in range(3)])
 
 
-def _base_head(meshes: list[Any]) -> tuple[Any, list[Any]]:
-    body = next((o for o in meshes if o.name == 'SM_BaseBody'), None)
-    group = body.vertex_groups.get('ANAT_Head') if body else None
-    return body, _world_verts(body, group.index) if group else []
+def _head_group(obj: Any) -> tuple[list[Any], str]:
+    for name in ('ANAT_Head', 'Head'):
+        group = obj.vertex_groups.get(name)
+        if group is not None:
+            points = _world_verts(obj, group.index)
+            if points:
+                return points, f'{obj.name}/{name}'
+    return [], ''
+
+
+def _base_head(meshes: list[Any]) -> tuple[Any, list[Any], str]:
+    bodies = sorted((o for o in meshes if o.name == 'SM_BaseBody' or o.name.startswith('SM_Body')),
+                    key=lambda obj: obj.name != 'SM_BaseBody')
+    for body in bodies:
+        points, source = _head_group(body)
+        if points:
+            return body, points, source
+    return None, [], ''
 
 
 def head_region(scene: Any) -> dict[str, Any]:
@@ -371,12 +385,14 @@ def head_region(scene: Any) -> dict[str, Any]:
     meshes = _export_meshes(scene)
     heads = [o for o in meshes if o.name.lower().startswith("sm_head")]
     verts: list[Any] = []
-    for o in heads:
-        verts.extend(_world_verts(o))
     source = "SM_Head"
+    for obj in heads:
+        points, group_source = _head_group(obj)
+        verts.extend(points or _world_verts(obj))
+        if len(heads) == 1 and group_source:
+            source = group_source
     if not verts:
-        _, verts = _base_head(meshes)
-        source = 'SM_BaseBody/ANAT_Head'
+        _, verts, source = _base_head(meshes)
     if not verts:
         source = "top_slice"
         allv: list[Any] = []
@@ -415,11 +431,11 @@ def face_report(scene: Any) -> dict[str, Any]:
     findings: list[dict[str, Any]] = []
     if heads:
         head = heads[0]
-        hv = _world_verts(head)
+        hv = _head_group(head)[0] or _world_verts(head)
     else:
-        head, hv = _base_head(meshes)
+        head, hv, _ = _base_head(meshes)
     if not hv:
-        return {"checked": False, "reason": "no SM_Head* mesh or continuous-body ANAT_Head region", "findings": findings}
+        return {"checked": False, "reason": "no standalone head mesh or designated head vertex group", "findings": findings}
     tree = _bvh(head)
     hmn, hmx = _bbox(hv)
     hc = [(hmn[i] + hmx[i]) / 2 for i in range(3)]
@@ -483,7 +499,7 @@ def proportion_report(scene: Any) -> dict[str, Any]:
     if hr.get("found") and hr["source"] == "SM_Head" and hr["height"] > 0:
         out["head_height_m"] = round(hr["height"], 4)
         out["heads_tall"] = round(total / hr["height"], 2)
-    elif hr.get('found') and hr['source'] == 'SM_BaseBody/ANAT_Head' and hr['height'] > 0:
+    elif hr.get('found') and hr['source'].endswith(('/ANAT_Head', '/Head')) and hr['height'] > 0:
         out['head_measurement_source'] = hr['source']
         out['estimated_head_height_m'] = round(hr['height'], 4)
         out['estimated_heads_tall'] = round(total / hr['height'], 2)
