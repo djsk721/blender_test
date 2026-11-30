@@ -25,6 +25,8 @@ EXECUTION CONTRACT (harness rules, not design guidance):
 - Never render, save, open or reset files, never add cameras/lights/scenes, never import or download meshes,
   never use network/subprocess. The harness renders and checkpoints after your script.
 - Blender 4.x/5.x API only (no bone.layers, no use_auto_smooth, use Matrix.decompose()).
+- Plan source and evaluated triangle counts separately. Unapplied Decimate reduces evaluated count only;
+  density in the underlying mesh still counts toward the execution guard. Prefer lean fitted surfaces.
 - Use `Vector.angle(other_vector)` for angles. `bpy.ops.object.mode_set(mode='OBJECT')` is an operator, not a Blender Object method.
 - For spatial queries use `from mathutils.kdtree import KDTree` (never `from mathutils import KDTree`): `kd = KDTree(n); kd.insert(co, idx); kd.balance(); co, idx, dist = kd.find(pt)` (never `kd.insert(co)`, `kd.build()`, or `kd.find_nearest(...)`); `Object.closest_point_on_mesh(origin, distance=...)` takes no `normal_space` kwarg and returns 4 values `(hit, loc, norm, index)`; `VertexGroup` has no `.vertices` attribute (query membership via `[v for v in mesh.vertices if any(g.group == vg.index for g in v.groups)]`); `ShrinkwrapModifier` has no `use_relative_offset` attribute (use `mod.offset` only); prefer supplied Stage API helpers.
 - No top-level return. Use normal imports, never __import__. When calling make_pbr_material,

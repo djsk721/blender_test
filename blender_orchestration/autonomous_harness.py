@@ -157,6 +157,12 @@ def _format_compact_scene_inventory(audit: dict[str, Any], anomalies: dict[str, 
         f"Mats: {audit.get('material_count', 0)} | UVMissing: {len(audit.get('uv_missing_objects') or [])} | "
         f"Armatures: {audit.get('armatures') or []}"
     ]
+    if 'source_triangles' in audit:
+        by_mesh = audit.get('source_triangles_by_mesh') or {}
+        heaviest = sorted(by_mesh, key=by_mesh.get, reverse=True)[:6]
+        lines.append(f"Triangle budgets: {audit['source_triangles']} raw source triangles, "
+                     f"{audit.get('total_triangles', 0)} evaluated. "
+                     f"Largest source meshes: {', '.join(f'{name}={by_mesh[name]}' for name in heaviest)}.")
     if anomalies:
         flags = []
         if anomalies.get("floating_orphans"):

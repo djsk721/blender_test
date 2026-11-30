@@ -330,7 +330,11 @@ class BlenderExecutor:
             + ("from blender_orchestration import base_mesh_ops as bmo\n"
                "body = scene.objects.get('SM_BaseBody')\n"
                "if body:\n    anatomy = bmo.inspect_anatomical_regions(body, assign_vertex_groups=False)['landmarks']\n" if base else '')
-            + "print('__ORCH_JSON__:' + json.dumps({'audit': bt.get_scene_audit(scene), 'anomalies': bt.audit_geometry_anomalies(scene),\n"
+            + "audit = bt.get_scene_audit(scene)\n"
+            "source = bc.snapshot(scene)\n"
+            "audit.update(source_triangles=source['export_triangles_base'],\n"
+            "             source_triangles_by_mesh=source['export_triangles_base_by_mesh'])\n"
+            "print('__ORCH_JSON__:' + json.dumps({'audit': audit, 'anomalies': bt.audit_geometry_anomalies(scene),\n"
             "      'face': bc.face_report(scene), 'head': bc.head_region(scene), 'anatomy': anatomy, 'proportions': bc.proportion_report(scene)}, default=str))\n",
             label="measure")
 

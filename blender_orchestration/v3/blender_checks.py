@@ -156,11 +156,9 @@ def attachment_report(scene, pairs):
 
 def snapshot(scene: Any) -> dict[str, Any]:
     meshes = _export_meshes(scene)
-    tris = 0
-    for o in meshes:
-        tris += sum(max(0, len(p.vertices) - 2) for p in o.data.polygons)
+    tris = {obj.name: sum(max(0, len(p.vertices) - 2) for p in obj.data.polygons) for obj in meshes}
     return {"objects": sorted(o.name for o in scene.objects), "export_meshes": sorted(o.name for o in meshes),
-            "export_triangles_base": tris}
+            "export_triangles_base": sum(tris.values()), "export_triangles_base_by_mesh": tris}
 
 
 def _hash_mesh_geometry(digest, mesh: Any) -> None:
