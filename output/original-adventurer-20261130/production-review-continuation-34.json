@@ -1,0 +1,531 @@
+{
+  "status": "FACE_GATE_FAIL",
+  "recorded_utc": "2026-11-30T17:37:39.937233+00:00",
+  "recovered_preflight": "PASS",
+  "production_workflow": "Native OpenCode GPT-6.2 Sol and Blender MCP",
+  "stages": {
+    "plan": "PASS",
+    "silhouette": "PASS",
+    "face": "FAIL",
+    "hair": "NOT_STARTED",
+    "costume": "NOT_STARTED",
+    "modeling_gate": "NOT_STARTED",
+    "materials": "NOT_STARTED",
+    "rigging": "NOT_STARTED",
+    "animation": "NOT_STARTED",
+    "final": "NOT_STARTED"
+  },
+  "latest_reviewed_face": {
+    "checkpoint_id": "ckpt_087",
+    "file": "production-02/checkpoints/087_face_candidate_75.blend",
+    "sha256": "11fa35222ca540bfdd99963a4871138ea5c2af7bf38b63b83cfa43eee311bfbb",
+    "candidate": 75,
+    "scores": [
+      67.0,
+      65.0,
+      63.0
+    ],
+    "score": 65.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/75/review.json",
+    "review_reports": [
+      "production-02/candidates/face/75/blind_review_01/review.json",
+      "production-02/candidates/face/75/blind_review_02/review.json",
+      "production-02/candidates/face/75/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/75/renders/evidence.json"
+  },
+  "retained_reviewed_face": {
+    "checkpoint_id": "ckpt_069",
+    "file": "production-02/checkpoints/069_face_candidate_57.blend",
+    "sha256": "53dc0c2ad795e58880b7d2ed45c59751251844d363fdca2393fb7616259e52be",
+    "candidate": 57,
+    "scores": [
+      69.0,
+      69.0,
+      66.0
+    ],
+    "score": 69.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/57/review.json",
+    "review_reports": [
+      "production-02/candidates/face/57/blind_review_01/review.json",
+      "production-02/candidates/face/57/blind_review_02/review.json",
+      "production-02/candidates/face/57/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/57/renders/evidence.json"
+  },
+  "retained_face_equivalent_with_last_changed_geometry": {
+    "checkpoint_id": "ckpt_065",
+    "file": "production-02/checkpoints/065_face_candidate_53.blend",
+    "sha256": "099b41a305d8659aca1731a8f0198eb6fa043460945eb9ce2ca6eebb4a959384",
+    "candidate": 53,
+    "scores": [
+      69.0,
+      68.0,
+      69.0
+    ],
+    "score": 69.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "aggregate": "production-02/candidates/face/53/review.json",
+    "review_reports": [
+      "production-02/candidates/face/53/blind_review_01/review.json",
+      "production-02/candidates/face/53/blind_review_02/review.json",
+      "production-02/candidates/face/53/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/53/renders/evidence.json"
+  },
+  "repair": {
+    "active_stage": {
+      "name": "face",
+      "status": "FAIL"
+    },
+    "candidate": 75,
+    "checkpoint_id": "ckpt_087",
+    "retained_checkpoint": "ckpt_069",
+    "working_checkpoint": "ckpt_086",
+    "status": "FAIL",
+    "exit_code": 1,
+    "work_order": "face-native-orbital-hood-and-lid-wrapped-globe.md",
+    "log": "production-02-resume-82.log",
+    "resume_archive": "production-02/resume_history/80/stage_extension.json",
+    "verified_protected_mesh_count": 40,
+    "producer_attempts": 1,
+    "new_editable_body_keys": [
+      "Corrective_075_OrbitalHood"
+    ],
+    "scoped_geometry_and_source_validation": {
+      "SM_BaseBody": {
+        "geometry_changed": true,
+        "new_editable_keys": [
+          "Corrective_075_OrbitalHood"
+        ],
+        "measured_bounds_mm": [
+          [
+            [
+              -509.7909,
+              -148.94229,
+              0.0
+            ],
+            [
+              509.79096,
+              148.86819,
+              1759.16743
+            ]
+          ],
+          [
+            [
+              -509.7909,
+              -148.94229,
+              0.0
+            ],
+            [
+              509.79096,
+              148.86819,
+              1759.16743
+            ]
+          ]
+        ]
+      },
+      "SM_Eye_Seated_L": {
+        "geometry_changed": true,
+        "new_editable_keys": [
+          "Basis",
+          "Corrective_075_OrbitalHood"
+        ],
+        "measured_bounds_mm": [
+          [
+            [
+              16.09905,
+              -59.03099,
+              1640.7057
+            ],
+            [
+              47.68294,
+              -25.03693,
+              1671.26751
+            ]
+          ],
+          [
+            [
+              16.09905,
+              -58.34099,
+              1640.7057
+            ],
+            [
+              47.68294,
+              -25.03693,
+              1671.26751
+            ]
+          ]
+        ]
+      },
+      "SM_Eye_Seated_R": {
+        "geometry_changed": true,
+        "new_editable_keys": [
+          "Basis",
+          "Corrective_075_OrbitalHood"
+        ],
+        "measured_bounds_mm": [
+          [
+            [
+              -47.6744,
+              -59.01993,
+              1640.69295
+            ],
+            [
+              -16.09905,
+              -25.03191,
+              1671.28205
+            ]
+          ],
+          [
+            [
+              -47.6744,
+              -58.32993,
+              1640.69295
+            ],
+            [
+              -16.09905,
+              -25.03191,
+              1671.28205
+            ]
+          ]
+        ]
+      }
+    },
+    "previous_editable_keys_preserved": 22,
+    "blender_body_geometry_changed": true,
+    "rendered_views_with_pixel_differences": [
+      "face_front.png",
+      "face_three_quarter.png",
+      "face_side.png",
+      "face_face_front.png",
+      "face_face_three_quarter.png",
+      "face_face_side.png",
+      "face_material_face_front.png",
+      "face_material_face_three_quarter.png"
+    ],
+    "actual_perspective_contact_and_upper_lid_validation": "face-native-orbital-hood-globe-validation.json",
+    "starting_eye_and_jaw_cross_sections": "face-native-optical-contact-and-jaw-sculpt-validation.json",
+    "original_patch_tangent_reference": "face-native-original-orbital-transition-references.json"
+  },
+  "review_evidence_recheck": {
+    "new_distinct_sessions": 3,
+    "new_production_views": 9,
+    "render_attachment_hashes_verified": true,
+    "total_sessions_since_ckpt_060": 84,
+    "total_views_since_ckpt_060": 252
+  },
+  "comparison": {
+    "retained_median_score": 69,
+    "trial_median_score": 65.0,
+    "changed_visual_iteration": true,
+    "aperture_area_mm2": {
+      "front/L": [
+        164.6,
+        177.44
+      ],
+      "front/R": [
+        165.0,
+        178.16
+      ],
+      "left_oblique/L": [
+        122.24,
+        129.2
+      ],
+      "left_oblique/R": [
+        94.88,
+        95.52
+      ],
+      "right_oblique/L": [
+        94.52,
+        95.44
+      ],
+      "right_oblique/R": [
+        122.68,
+        127.4
+      ],
+      "left_profile/L": [
+        28.04,
+        33.96
+      ],
+      "right_profile/R": [
+        28.04,
+        30.12
+      ]
+    },
+    "frontal_aperture_scope": {
+      "target_mm2": [
+        171,
+        182
+      ],
+      "within_target": true
+    },
+    "near_aperture_scope": {
+      "target_mm2": [
+        128,
+        141
+      ],
+      "within_target": false
+    },
+    "ocular_boundary_gap_comparison": {
+      "front/L": [
+        {
+          "adjacent_face_pairs_over_2_mm": 0,
+          "maximum_depth_step_mm": 0.20188
+        },
+        {
+          "adjacent_face_pairs_over_2_mm": 0,
+          "maximum_depth_step_mm": 0.21172
+        }
+      ],
+      "front/R": [
+        {
+          "adjacent_face_pairs_over_2_mm": 0,
+          "maximum_depth_step_mm": 0.19687
+        },
+        {
+          "adjacent_face_pairs_over_2_mm": 0,
+          "maximum_depth_step_mm": 0.16248
+        }
+      ],
+      "left_oblique/L": [
+        {
+          "adjacent_face_pairs_over_2_mm": 1,
+          "maximum_depth_step_mm": 2.271
+        },
+        {
+          "adjacent_face_pairs_over_2_mm": 13,
+          "maximum_depth_step_mm": 6.20347
+        }
+      ],
+      "left_oblique/R": [
+        {
+          "adjacent_face_pairs_over_2_mm": 13,
+          "maximum_depth_step_mm": 5.58144
+        },
+        {
+          "adjacent_face_pairs_over_2_mm": 33,
+          "maximum_depth_step_mm": 9.57829
+        }
+      ],
+      "right_oblique/L": [
+        {
+          "adjacent_face_pairs_over_2_mm": 15,
+          "maximum_depth_step_mm": 5.64206
+        },
+        {
+          "adjacent_face_pairs_over_2_mm": 30,
+          "maximum_depth_step_mm": 9.3919
+        }
+      ],
+      "right_oblique/R": [
+        {
+          "adjacent_face_pairs_over_2_mm": 1,
+          "maximum_depth_step_mm": 2.271
+        },
+        {
+          "adjacent_face_pairs_over_2_mm": 10,
+          "maximum_depth_step_mm": 6.80375
+        }
+      ],
+      "left_profile/L": [
+        {
+          "adjacent_face_pairs_over_2_mm": 4,
+          "maximum_depth_step_mm": 20.64174
+        },
+        {
+          "adjacent_face_pairs_over_2_mm": 3,
+          "maximum_depth_step_mm": 20.51944
+        }
+      ],
+      "right_profile/R": [
+        {
+          "adjacent_face_pairs_over_2_mm": 4,
+          "maximum_depth_step_mm": 20.66094
+        },
+        {
+          "adjacent_face_pairs_over_2_mm": 3,
+          "maximum_depth_step_mm": 20.46764
+        }
+      ]
+    },
+    "mandibular_surface_lateral_x_mm": {
+      "z1543_y-30": [
+        26.6327,
+        26.6327
+      ],
+      "z1543_y-20": [
+        30.0064,
+        30.0064
+      ],
+      "z1543_y-10": [
+        35.5426,
+        35.5426
+      ],
+      "z1543_y0": [
+        44.0095,
+        44.0095
+      ],
+      "z1553_y-30": [
+        40.4715,
+        40.4715
+      ],
+      "z1553_y-20": [
+        42.4846,
+        42.4846
+      ],
+      "z1553_y-10": [
+        42.9197,
+        42.9197
+      ],
+      "z1553_y0": [
+        46.3501,
+        46.3501
+      ],
+      "z1558_y-30": [
+        46.4897,
+        46.4897
+      ],
+      "z1558_y-20": [
+        50.0303,
+        50.0303
+      ],
+      "z1558_y-10": [
+        51.1217,
+        51.1217
+      ],
+      "z1558_y0": [
+        52.4914,
+        52.4914
+      ],
+      "z1563_y-30": [
+        49.9581,
+        49.9581
+      ],
+      "z1563_y-20": [
+        55.2356,
+        55.2356
+      ],
+      "z1563_y-10": [
+        57.201,
+        57.201
+      ],
+      "z1563_y0": [
+        55.8158,
+        55.8158
+      ],
+      "z1568_y-30": [
+        51.8856,
+        51.8856
+      ],
+      "z1568_y-20": [
+        58.1236,
+        58.1236
+      ],
+      "z1568_y-10": [
+        61.2203,
+        61.2203
+      ],
+      "z1568_y0": [
+        60.3122,
+        60.3122
+      ],
+      "z1573_y-30": [
+        52.8214,
+        52.8214
+      ],
+      "z1573_y-20": [
+        58.9024,
+        58.9024
+      ],
+      "z1573_y-10": [
+        62.0741,
+        62.0741
+      ],
+      "z1573_y0": [
+        62.0524,
+        62.0524
+      ],
+      "z1588_y-30": [
+        56.178,
+        56.178
+      ],
+      "z1588_y-20": [
+        60.9936,
+        60.9936
+      ],
+      "z1588_y-10": [
+        64.0584,
+        64.0584
+      ],
+      "z1588_y0": [
+        65.1486,
+        65.1486
+      ]
+    },
+    "actual_lip_surface_y_mm": {
+      "x0_z1576": [
+        -83.8245,
+        -83.8245
+      ],
+      "x0_z1579": [
+        -82.5632,
+        -82.5632
+      ],
+      "x0_z1582": [
+        -79.2282,
+        -79.2282
+      ],
+      "x0_z1587": [
+        -83.9906,
+        -83.9906
+      ],
+      "x8_z1576": [
+        -81.4502,
+        -81.4502
+      ],
+      "x8_z1579": [
+        -80.7318,
+        -80.7318
+      ],
+      "x8_z1582": [
+        -77.6122,
+        -77.6122
+      ],
+      "x8_z1587": [
+        -82.4331,
+        -82.4331
+      ],
+      "x-8_z1576": [
+        -81.5678,
+        -81.5678
+      ],
+      "x-8_z1579": [
+        -80.8378,
+        -80.8378
+      ],
+      "x-8_z1582": [
+        -77.6705,
+        -77.6705
+      ],
+      "x-8_z1587": [
+        -82.1903,
+        -82.1903
+      ]
+    },
+    "remaining_major_regions": [
+      "eyes",
+      "face",
+      "head"
+    ]
+  },
+  "approved_release": null
+}
