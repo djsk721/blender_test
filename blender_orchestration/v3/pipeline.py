@@ -1250,6 +1250,7 @@ class Production:
 
     def review_original_design(self, stage, renders, directory):
         candidate_id = uuid4().hex[:12]
+        print(f'Blind review: {directory.relative_to(self.run)} ({len(renders)} views, three sessions)', flush=True)
 
         def run_review(index):
             out = directory / f'blind_review_{index:02d}'
