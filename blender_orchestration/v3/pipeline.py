@@ -41,6 +41,7 @@ SKILLS = {
     'final': ['rendering', 'export-pipeline', 'qa-review'],
 }
 MAX_TECHNICAL_ATTEMPTS = 4
+GPT_TECHNICAL_ATTEMPTS = 3
 FACE_MESH_PREFIXES = ('SM_BaseBody', 'SM_Body', 'SM_Head', 'SM_Face', 'SM_Eye', 'SM_Lid', 'SM_Brow',
                       'SM_Lash', 'SM_Ear', 'SM_Nose', 'SM_Mouth', 'SM_Lip')
 BENCHMARK_POLICY = ('Design an original character according to the frozen design specification. Treat every attached '
@@ -304,15 +305,26 @@ class Production:
             events = json.loads(last.read_text())['events']
             technical_receipt = None
             if recovering_mcp:
-                if not events or events[-1] != {'event': 'technical_error', 'class': 'ROLLBACK_FAILED'}:
-                    raise ValueError('Technical recovery requires an archived Blender rollback failure')
+                event = events[-1] if events else {}
                 reason = self.ledger.get(extend_stage).reason
-                for path in last.parent.glob('producer_*/mcp.json'):
-                    receipt = json.loads(path.read_text())
-                    if (receipt.get('ok') is False and receipt.get('needs_recovery') is True
-                            and (error := receipt.get('error')) and error in reason):
-                        technical_receipt = path
-                        break
+                if event == {'event': 'technical_error', 'class': 'ROLLBACK_FAILED'}:
+                    for path in last.parent.glob('producer_*/mcp.json'):
+                        receipt = json.loads(path.read_text())
+                        if (receipt.get('ok') is False and receipt.get('needs_recovery') is True
+                                and (error := receipt.get('error')) and error in reason):
+                            technical_receipt = path
+                            break
+                elif event == {'event': 'technical_error', 'class': 'BLENDER_RUNTIME_ERROR'}:
+                    path = last.parent / f'producer_{GPT_TECHNICAL_ATTEMPTS}' / 'mcp.json'
+                    if path.is_file():
+                        receipt = json.loads(path.read_text())
+                        fingerprint = receipt.get('rollback_fingerprint') or {}
+                        if (receipt.get('ok') is False and receipt.get('needs_recovery') is False
+                                and receipt.get('scene_unchanged') is True and receipt.get('rolled_back') is True
+                                and fingerprint.get('before') and fingerprint['before'] == fingerprint.get('restored')
+                                and 'File "producer_script.py"' in (receipt.get('traceback') or '')
+                                and reason == f'{extend_stage}: bounded technical retries exhausted: {receipt.get("error")}'):
+                            technical_receipt = path
                 if technical_receipt is None:
                     raise ValueError('Technical recovery requires a matching Blender execution receipt')
             elif not events or events[-1].get('action') != 'EXHAUSTED':
@@ -619,7 +631,7 @@ class Production:
         code = None
         failures = []
         retried_timeout = False
-        attempts = 3 if self.gpt_first else MAX_TECHNICAL_ATTEMPTS
+        attempts = GPT_TECHNICAL_ATTEMPTS if self.gpt_first else MAX_TECHNICAL_ATTEMPTS
         for retry in range(1, attempts + 1):
             directory = parent / f'producer_{retry}'
             try:

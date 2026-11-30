@@ -205,7 +205,8 @@ def test_native_blind_review_saves_three_concurrent_independent_receipts(tmp_pat
         assert 'Private work order' not in request['prompt']
 
 
-def test_native_recovery_requires_matching_failed_mcp_receipt(tmp_path):
+@pytest.mark.parametrize('rollback_failed', [True, False])
+def test_native_recovery_requires_matching_failed_mcp_receipt(tmp_path, rollback_failed):
     ref = tmp_path / 'reference.png'
     Image.new('RGB', (12, 12), color='teal').save(ref)
     model = 'openai/gpt-6.2-sol'
@@ -218,16 +219,27 @@ def test_native_recovery_requires_matching_failed_mcp_receipt(tmp_path):
         production.ledger.record_execution(stage, str(ref))
         production.ledger.finish(stage, StageStatus.PASS)
     production.ledger.start('face')
-    production.ledger.finish('face', StageStatus.NOT_VERIFIED, reason='Blender execution failed: target scene missing')
+    reason = ('Blender execution failed: target scene missing' if rollback_failed
+              else 'face: bounded technical retries exhausted: ')
+    production.ledger.finish('face', StageStatus.NOT_VERIFIED, reason=reason)
     production.attempts['face'] = 4
     production.repair_analysis = 'Reopen the verified checkpoint and sample a copied surface.'
     candidate = production.run / 'candidates' / 'face' / '03'
-    producer = candidate / 'producer_1'
+    producer = candidate / ('producer_1' if rollback_failed else 'producer_3')
     producer.mkdir(parents=True)
     correction = candidate / 'correction.json'
-    correction.write_text(json.dumps({'events': [{'event': 'technical_error', 'class': 'ROLLBACK_FAILED'}]}))
+    error_class = 'ROLLBACK_FAILED' if rollback_failed else 'BLENDER_RUNTIME_ERROR'
+    correction.write_text(json.dumps({'events': [{'event': 'technical_error', 'class': error_class}]}))
     receipt = producer / 'mcp.json'
-    receipt.write_text(json.dumps({'ok': False, 'needs_recovery': True, 'error': 'other failure'}))
+    if rollback_failed:
+        attempt = {'ok': False, 'needs_recovery': True, 'error': 'target scene missing'}
+        rejected = attempt | {'error': 'other failure'}
+    else:
+        attempt = {'ok': False, 'needs_recovery': False, 'error': '', 'scene_unchanged': True, 'rolled_back': True,
+                   'traceback': 'File "producer_script.py", line 157\nAssertionError',
+                   'rollback_fingerprint': {'before': 'a' * 64, 'restored': 'a' * 64}}
+        rejected = attempt | {'rollback_fingerprint': {'before': 'a' * 64, 'restored': 'b' * 64}}
+    receipt.write_text(json.dumps(rejected))
     with pytest.raises(ValueError, match='matching Blender execution receipt'):
         production.archive_resume('face')
 
@@ -242,7 +254,7 @@ def test_native_recovery_requires_matching_failed_mcp_receipt(tmp_path):
     production.repair_checkpoint = 'ckpt_003'
     production.manager.verify = Mock(return_value=alternate)
     production.failed_stage_review = Mock(return_value={'technical_passed': True})
-    receipt.write_text(json.dumps({'ok': False, 'needs_recovery': True, 'error': 'target scene missing'}))
+    receipt.write_text(json.dumps(attempt))
     production.archive_resume('face')
     assert [call.args for call in production.failed_stage_review.call_args_list] == [('face', verified_diagnostic), ('face', alternate)]
     extension = json.loads((production.run / 'resume_history' / '01' / 'stage_extension.json').read_text())
