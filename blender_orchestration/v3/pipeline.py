@@ -189,15 +189,24 @@ class Production:
         self.reviewer = IndependentReviewer(roles.reviewer, invoke, timeout_sec=timeout)
         self.persist()
 
-    def import_silhouette_seed(self, source, *, allow_reviewer_change: bool = False, diagnostic_checkpoint=None):
+    def import_silhouette_seed(self, source, *, allow_reviewer_change: bool = False, diagnostic_checkpoint=None,
+                               interrupted: bool = False):
         """Copy a failed/interrupted diagnostic silhouette into a new run; copy no visual approval."""
         state = json.loads((source / 'production_state.json').read_text())
-        report = json.loads((source / 'iteration_report.json').read_text())
         sil_status = StageLedger.from_dict(state['ledger']).status('silhouette')
-        if (report['status'] != 'BLOCKED' or report['export_approved']
-                or sil_status not in {StageStatus.FAIL, StageStatus.NOT_VERIFIED}
-                or (sil_status == StageStatus.FAIL and state.get('pending_review'))):
-            raise ValueError('Seed must be a blocked or interrupted run at silhouette')
+        report_path = source / 'iteration_report.json'
+        if interrupted:
+            exit_path = source.with_name(source.name + '.exit')
+            if (not self.gpt_first or report_path.exists() or not exit_path.is_file()
+                    or exit_path.read_text().strip() != '130' or sil_status != StageStatus.RUNNING
+                    or state.get('pending_review') or state.get('approved_checkpoint_id')):
+                raise ValueError('Interrupted seed requires a stopped GPT run with a completed failed review')
+        else:
+            report = json.loads(report_path.read_text())
+            if (report['status'] != 'BLOCKED' or report['export_approved']
+                    or sil_status not in {StageStatus.FAIL, StageStatus.NOT_VERIFIED}
+                    or (sil_status == StageStatus.FAIL and state.get('pending_review'))):
+                raise ValueError('Seed must be a blocked or interrupted run at silhouette')
         prior_reviewer = (state['identity'].get('models') or {}).get('reviewer')
         for k, v in self.identity.items():
             if k in {'blender_port', 'correction_budget', 'silhouette_repair_region', 'anchor_proportion_repair',
@@ -216,6 +225,17 @@ class Production:
         if (not entry or entry.extra != self.geometry or state['best_reviewed'].get('silhouette') != entry.checkpoint_id
                 or state['checkpoint_hashes'].get(entry.checkpoint_id) != entry.sha256):
             raise ValueError('Seed checkpoint identity mismatch')
+        if interrupted:
+            if not entry.review_path:
+                raise ValueError('Interrupted seed has no archived silhouette review')
+            review = json.loads(Path(entry.review_path).read_text())
+            renders = review.get('renders') or []
+            if (review['verdict'] != 'FAIL' or review['score'] != entry.score
+                    or {r['view'] for r in renders} != {'front', 'side', 'three_quarter', 'rear'}):
+                raise ValueError('Interrupted seed must have archived failed silhouette evidence')
+            for render in renders:
+                if sha256_file(Path(render['path'])) != render['sha256']:
+                    raise ValueError('Interrupted seed review render hash mismatch')
         if diagnostic_checkpoint:
             entry = manager.verify(diagnostic_checkpoint)
             if (entry.stage != 'silhouette' or entry.kind != 'diagnostic' or entry.extra != self.geometry
@@ -231,7 +251,7 @@ class Production:
             raise ValueError('Seed copy hash mismatch')
         self.seed_checkpoint = self.manager.register(path, stage='silhouette', label='seed', kind='diagnostic',
                                                      extra=self.geometry).checkpoint_id
-        self.diagnostic_seed = bool(diagnostic_checkpoint)
+        self.diagnostic_seed = bool(diagnostic_checkpoint) or interrupted
         self.plan_path.parent.mkdir(exist_ok=True)
         copyfile(plan, self.plan_path)
         self.sessions.update(state.get('producer_sessions', []))
@@ -243,6 +263,7 @@ class Production:
             'reviewer_model_id': self.roles.reviewer,
             'reviewer_changed': bool(allow_reviewer_change and prior_reviewer != self.roles.reviewer),
             'diagnostic_proposal': self.diagnostic_seed,
+            **({'supervisor_interrupted_source': True} if interrupted else {}),
         })
         accepted_reviewers = {self.roles.reviewer} | ({prior_reviewer} if allow_reviewer_change and prior_reviewer else set())
         handoff = {}

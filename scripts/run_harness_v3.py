@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run a V3 character production profile against an approved reference manifest."""
 import argparse
+from contextlib import nullcontext
 import fcntl
 from functools import partial
 import os
@@ -66,6 +67,8 @@ def main():
                         help='Use this archived diagnostic proposal from --silhouette-seed-run for the next correction')
     parser.add_argument('--allow-reviewer-change', action='store_true',
                         help='Allow --silhouette-seed-run from a run with a different reviewer model ID (preserves producer, goal, references, and geometry checks)')
+    parser.add_argument('--interrupted-silhouette-seed', action='store_true',
+                        help='Use a verified failed review from a deliberately interrupted GPT-first run')
     args = parser.parse_args()
     if args.silhouette_diagnostic_checkpoint and not args.silhouette_seed_run:
         parser.error('--silhouette-diagnostic-checkpoint requires --silhouette-seed-run')
@@ -74,6 +77,8 @@ def main():
     if not 10 <= args.stage_timeout <= 900:
         parser.error('Stage timeout must be 10–900 seconds')
     gpt_first = args.production_profile == GPT_FIRST_PROFILE
+    if args.interrupted_silhouette_seed and not (gpt_first and args.silhouette_seed_run):
+        parser.error('--interrupted-silhouette-seed requires --production-profile gpt-first and --silhouette-seed-run')
     if gpt_first and args.max_stage_corrections > 3:
         parser.error('GPT-first production supports at most three visual correction rounds per stage')
     producer = args.producer_model_id or (DEFAULT_GPT_MODEL_ID if gpt_first else REQUIRED_PRODUCER_MODEL_ID)
@@ -106,11 +111,15 @@ def main():
                                 preserve_silhouette_meshes=args.preserve_silhouette_mesh,
                                 silhouette_attachments=args.silhouette_attachments)
         if args.silhouette_seed_run:
-            production.import_silhouette_seed(
-                args.silhouette_seed_run.resolve(),
-                allow_reviewer_change=args.allow_reviewer_change,
-                diagnostic_checkpoint=args.silhouette_diagnostic_checkpoint,
-            )
+            seed = args.silhouette_seed_run.resolve()
+            with (seed.with_name(seed.name + '.lock').open() if args.interrupted_silhouette_seed else nullcontext()) as seed_lock:
+                if seed_lock:
+                    fcntl.flock(seed_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                production.import_silhouette_seed(
+                    seed, allow_reviewer_change=args.allow_reviewer_change,
+                    diagnostic_checkpoint=args.silhouette_diagnostic_checkpoint,
+                    interrupted=args.interrupted_silhouette_seed,
+                )
         all_models = set(roles.to_dict().values())
         agy_models = {m for m in all_models if is_agy_model(m)}
         codex_models = {m for m in all_models if is_codex_model(m)}

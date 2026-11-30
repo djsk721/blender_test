@@ -188,6 +188,40 @@ def test_gpt_regional_edits_honor_correction_controller_scope():
     p.silhouette_defect_batches.assert_called_once_with([active], latest_defects=[])
 
 
+def test_interrupted_gpt_seed_requires_terminal_receipt_and_valid_failed_render(tmp_path):
+    ref = tmp_path / 'reference.png'
+    Image.new('RGB', (12, 12), color='teal').save(ref)
+    model = DEFAULT_GPT_MODEL_ID
+    options = dict(root=tmp_path, goal='goal', manifest=build_manifest_with_primary(tmp_path, ref.name),
+                   roles=validate_model_roles(model, model, profile=GPT_FIRST_PROFILE), mode='static',
+                   invoke=Mock(), budget=3, timeout=20, samples=1)
+    source = Production(run=tmp_path / 'source', **options)
+    source.plan_path.parent.mkdir()
+    source.plan_path.write_text('{"target_proportions": {"height_m": 1.7}}')
+    source.ledger.start('plan')
+    source.ledger.record_execution('plan', str(source.plan_path))
+    source.ledger.finish('plan', StageStatus.PASS)
+    source.ledger.start('silhouette')
+    blend = source.manager.new_path('silhouette', 'failed')
+    blend.write_bytes(b'BLENDER' + b'x' * 4096)
+    entry = source.manager.register(blend, stage='silhouette', label='failed', extra=source.geometry)
+    review = source.run / 'review.json'
+    review.write_text(json.dumps({'score': 69, 'verdict': 'FAIL',
+        'renders': [{'view': view, 'path': str(ref), 'sha256': sha256_file(ref)}
+                    for view in ('front', 'three_quarter', 'side', 'rear')]}))
+    source.manager.attach_review(entry.checkpoint_id, score=69, critical_defects=0, review_path=str(review))
+    source.manager.consider_promotion('silhouette', entry.checkpoint_id)
+    source.persist()
+    target = Production(run=tmp_path / 'target', **options)
+    with pytest.raises(ValueError, match='stopped GPT run'):
+        target.import_silhouette_seed(source.run, interrupted=True)
+    (tmp_path / 'source.exit').write_text('130\n')
+    target.import_silhouette_seed(source.run, interrupted=True)
+    copied = target.manager.verify(target.seed_checkpoint)
+    assert copied.sha256 == entry.sha256 and copied.kind == 'diagnostic'
+    assert target.diagnostic_seed and target.approved is None
+
+
 def test_status_and_dependencies():
     ledger = StageLedger(['a', 'b', 'c'], {'b': ['a'], 'c': ['b']})
     with pytest.raises(StageLedgerError):
