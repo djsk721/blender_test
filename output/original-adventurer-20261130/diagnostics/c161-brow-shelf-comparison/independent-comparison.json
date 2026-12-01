@@ -1,0 +1,141 @@
+{
+  "checkpoint": "ckpt_161",
+  "source_sha256": "4d2945abb7eba3a18ecb5171fc2130b586ab1a557c94f7c2f2fb61a362c5107d",
+  "variants": {
+    "A": "more_open_supraorbital_contour_with_preserved_aperture",
+    "B": "saved_checkpoint_161_face",
+    "C": "distinct_upper_tarsal_roll_under_a_lighter_brow"
+  },
+  "comparison_images": {
+    "face_front_lookdev": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c161-brow-shelf/more_open_supraorbital_contour_with_preserved_aperture_material_face_front.png",
+        "sha256": "a3f89253f455980d93b52abfb401112b3f4ffff3e3b171807ee507741ea9b038"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c161-brow-shelf/saved_checkpoint_161_face_material_face_front.png",
+        "sha256": "59a628bbaf58476b7bbec6310276531298b8b34f6a39e2ffa16ca6a5e4683264"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c161-brow-shelf/distinct_upper_tarsal_roll_under_a_lighter_brow_material_face_front.png",
+        "sha256": "f3f4e73f95ac1b6c77ecbedfc1683796198e74505466c47fc5e2b05e582fefcc"
+      }
+    ],
+    "face_three_quarter_lookdev": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c161-brow-shelf/more_open_supraorbital_contour_with_preserved_aperture_material_face_three_quarter.png",
+        "sha256": "914203c4c1635f4370e732de772f8f6c2ce8ee9e63dc0851ff067442997d4465"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c161-brow-shelf/saved_checkpoint_161_face_material_face_three_quarter.png",
+        "sha256": "50d265a485c0fdfffdd4a032f0505099d1d41ce2c1e7c08cdbfbf056f4795806"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c161-brow-shelf/distinct_upper_tarsal_roll_under_a_lighter_brow_material_face_three_quarter.png",
+        "sha256": "8b2943a00613c0c24765606f15b5043ff28bf6835a9a9bb6a3d7384cf49f39dc"
+      }
+    ],
+    "eyes_front_lookdev": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c161-brow-shelf/more_open_supraorbital_contour_with_preserved_aperture_detail_lookdev_eyes_front.png",
+        "sha256": "79d7d53d70775b482a06856fe4a76ec0ee09b5688fbfde907fefb06deb0e4b0e"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c161-brow-shelf/saved_checkpoint_161_face_detail_lookdev_eyes_front.png",
+        "sha256": "a710e62cecde7cda61b38d0e4e3a481bace03e091d395fd3518116c2b34f7e13"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c161-brow-shelf/distinct_upper_tarsal_roll_under_a_lighter_brow_detail_lookdev_eyes_front.png",
+        "sha256": "d208d52e4b4ff0ca1a922e9f67fd8b03d5ac0f786457673c1533ad922177a2a3"
+      }
+    ],
+    "eyes_other_three_quarter_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c161-brow-shelf/more_open_supraorbital_contour_with_preserved_aperture_detail_clay_eyes_other_three_quarter.png",
+        "sha256": "f6d2a9a6f390c5bce4a7a0d7b9372152e0321674d6bd6d908a4ecc2053a45169"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c161-brow-shelf/saved_checkpoint_161_face_detail_clay_eyes_other_three_quarter.png",
+        "sha256": "89a48d6cdbe4cfd488a03c8fc5a6da0b8a8cafd7f5a6af80bf64fe96260d20f8"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c161-brow-shelf/distinct_upper_tarsal_roll_under_a_lighter_brow_detail_clay_eyes_other_three_quarter.png",
+        "sha256": "8721ac22e9ef6a77b23d54c85ecb48232165114e33e5750f6ef344fa2efc526e"
+      }
+    ],
+    "eyes_skimming_profile_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c161-brow-shelf/more_open_supraorbital_contour_with_preserved_aperture_detail_clay_eyes_skimming_profile.png",
+        "sha256": "df8ed6efa4b8a9fe64ea0c0aaec94a799551eed77cd8baff258ec27c2f62bf11"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c161-brow-shelf/saved_checkpoint_161_face_detail_clay_eyes_skimming_profile.png",
+        "sha256": "ff2c1b097ca1858780fa5fb758404b632ecf0fa7acd7cf31f8cea71bfaaa7cc7"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c161-brow-shelf/distinct_upper_tarsal_roll_under_a_lighter_brow_detail_clay_eyes_skimming_profile.png",
+        "sha256": "efeebe968cc3ccf105433d6983a343ba79b8baa48fd7836ae68aff25d2c5c79e"
+      }
+    ]
+  },
+  "prompt": "Compare three actual matched Blender render series of the same original stylized young adult fantasy adventurer. The source candidate is intentionally withheld. Look for a readable upper lid roll with a brow underside that no longer casts an oversized socket pocket. Check a clean connection from brow into upper lid in the full face and clay close-up. Assess original scar, gaze and iris readability and rule out a hollow upper lid, visible cut or strained expression. Name which differences are seen at full-head scale and which are visible only in the crops. Use the final reference only as a quality benchmark for stylized clarity. This is a diagnostic comparison. Return JSON with preferred_candidate, second_choice, visibly_meaningful_difference, evidence_by_view, and remaining_defect. Compare what is actually visible rather than inferring which Blender operation occurred.",
+  "diagnostic_only": true,
+  "failure": null,
+  "results": {
+    "session_id": "ses_dcf760807ffe04FeuEUeea7m0B",
+    "text": "{\n  \"preferred_candidate\": \"B\",\n  \"second_choice\": \"A\",\n  \"visibly_meaningful_difference\": \"Small but meaningful in the crops. B keeps a readable upper-lid roll while giving the brow underside the smoothest transition into it. A defines the roll a little more crisply, but the shadow above it reads more like a separate recess. C retains the heaviest socket read in the front color crop. At full-head scale, the difference is a slight change in eye-area shadow, not a change in gaze or expression.\",\n  \"evidence_by_view\": {\n    \"face_front_lookdev.png\": \"At full-head scale, B's brow-to-lid shading reads slightly softer. The original brow scar, forward gaze, and amber irises read consistently across A, B, and C. None looks noticeably strained.\",\n    \"face_three_quarter_lookdev.png\": \"At full-head scale, all three still show some socket shadow. B's brow underside blends a little more cleanly into the upper lid, but the difference is subtle. The near iris stays readable in all three.\",\n    \"eyes_front_lookdev.png\": \"The crop separates the lid roll from the socket shadow. A has the crispest highlight along the roll; B keeps that rounded edge legible without as strong a break above it; C leaves a broader dark area beneath the brow. The scar, pupil placement, and iris detail remain readable.\",\n    \"eyes_other_three_quarter_clay.png\": \"B shows the cleanest brow-to-lid connection, particularly above the farther eye, where A and C show a more distinct short crease. B's upper lid still reads as a rounded form rather than a hollow.\",\n    \"eyes_skimming_profile_clay.png\": \"B retains a rounded lip over the eye opening, with a softer transition back into the brow. The short notch-like mark above the eye is more apparent in A and C. No obvious open cut is visible along B's lid roll.\",\n    \"zelda_face_hair.png\": \"Used only as a clarity benchmark: the upper-lid contour and iris should read without a broad socket shadow competing with them.\"\n  },\n  \"remaining_defect\": \"B still has a soft but noticeable under-brow shadow, especially in three-quarter view. It is less distracting, not gone. Beyond the original scar, the supplied views show no obvious lid cut, hollow upper lid, or strained expression in B.\"\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 8585,
+      "output": 511,
+      "reasoning": 345,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 43.017,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c161-brow-shelf-comparison/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c161-brow-shelf-comparison/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c161-brow-shelf-comparison/eyes_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c161-brow-shelf-comparison/eyes_other_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c161-brow-shelf-comparison/eyes_skimming_profile_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "8a295cf6a8d2c58996ec702489f66ca1b4556feb2add40434669ceec1a92195d",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "submitted_images": {
+    "face_front_lookdev.png": "5ed5154439df213789081e9aa245fc17906418130513895601d34916e79fe7a7",
+    "face_three_quarter_lookdev.png": "4715d94f2ebc46187e22059dee7935755eaea26f32b2013aa5f2b61abeed6a2a",
+    "eyes_front_lookdev.png": "0a8a3583b351c0e7db7e8913d456eacc1d3aa59a63c1fdc2d7b5621f50601cfb",
+    "eyes_other_three_quarter_clay.png": "7424c9f2e73724bb6f0dfe1bd8118fd8a88afa774d27e9ade0614635c86ae29f",
+    "eyes_skimming_profile_clay.png": "7da68e929cc3362b89792412203c565fd92de0dbbda4658ad55de492bc1f7bf6",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}
