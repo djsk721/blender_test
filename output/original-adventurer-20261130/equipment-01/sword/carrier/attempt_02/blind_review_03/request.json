@@ -1,0 +1,34 @@
+{
+  "model": "openai/gpt-6.2-sol",
+  "images": [
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/equipment-01/sword/carrier/attempt_02/renders/carrier_rear.png",
+      "sha256": "915e3be7eede2816630307c74b681c98f4c9e45ea8a63f6de268ff587839ff8c"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/equipment-01/sword/carrier/attempt_02/renders/carrier_side.png",
+      "sha256": "ddaa83a9ce1672d149a825d28ed585b119013002b4c86cdd33f641d57792feaa"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/equipment-01/sword/carrier/attempt_02/renders/carrier_carrier_rear_close.png",
+      "sha256": "518851d23a36cef5f6306161917d77d03dd4e4f69e158b1201a7c56860b34a16"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/equipment-01/sword/carrier/attempt_02/renders/carrier_carrier_threequarter_close.png",
+      "sha256": "13d786aae81fe06499fc523575388c47b6cea279f21357c72a462a9fc1520483"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/equipment-01/sword/carrier/attempt_02/renders/carrier_carrier_left_close.png",
+      "sha256": "d052c3ef50f2ca09121727d1d8ebcd39ea819862cb5608c3fbe36aca2f110315"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/references/zelda/zelda_front_side_back.png.jpg",
+      "sha256": "5ff804834e75772a3656157afe4136bf10329427104dc1119f3150c1fe12efe1"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/references/zelda/zelda_fieldwork_costume.jpg",
+      "sha256": "e901a64630e277686c343cd0f5443bbcf7f1fa4c345aa1a5ce094245062fb37b"
+    }
+  ],
+  "prompt": "Evaluate a young bridge warden\u2019s sword carrier in five actual independent Blender views of Tarin Vey in a neutral pose. Form your own judgment from only these attachments. Do not call tools. The subject of this visual gate is the mounted carrier and its visible integration with the approved sword and existing costume. Judge the character and sword wherever they interact visually with the carrier. The separate face and whole-character approval stages remain outside the scope of this report.\n\nThe proposed design is a broad hooked bronze and steel sword carried diagonally at the rear by two compact, shaped dark leather rests. Each cuff should partially enclose the correct blade section, read as physically attached by a short web to the crossbody harness, provide sensible clearance from the coat, and carry limited copper anchors and edge decoration. A restrained amount of weathering should help the leather, fabric and metal read separately. Visibility may vary naturally when the blade occludes a rest. Use the two final Zelda reference attachments only as quality benchmarks in material definition, silhouette clarity and consistency. The design is original.\n\nThe first five images are rear, side, carrier_rear_close, carrier_threequarter_close, carrier_left_close in that order. Discuss each one using the exact view name. Evaluate scale and silhouette, modeled junctions, material and texture definition, modeled mechanical details, front-facing side and rear consistency, apparent fit and clearance in this neutral pose, and visible game-prop quality. Identify any alignment, visual gap, clipping, or conspicuously unfinished detail when visible. For each major or critical flaw give location, precise change, and verification view. Label improvements that leave a believable component as MINOR. Do not infer internals, UV quality, animation clearance or rigging from still images. Provide a reasoned 0\u2013100 score and an independent pass/fail for the demonstrated neutral-pose carrier assembly.\n\nReturn exactly one JSON object with score, passed, summary, observations_by_view (view name keys with non-empty strings), and defects (a list of objects with severity, view, observation, correction, and verify fields)."
+}

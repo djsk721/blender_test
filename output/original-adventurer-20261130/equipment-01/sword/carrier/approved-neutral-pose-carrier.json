@@ -1,0 +1,160 @@
+{
+  "carrier_gate": "PASS",
+  "approval_scope": "Fitted original sword carrier in the saved Blender neutral pose",
+  "working_source_checkpoint": {
+    "id": "ckpt_128",
+    "sha256": "4597360162562b1f64480185655c431cede895d8871fee514cdcefad1af3935c"
+  },
+  "mounted_assembly_blend": {
+    "path": "carrier/attempt_02/Tarin_Neutral_Pose_Sword_Assembly.blend",
+    "sha256": "49909f718e116fa89b4bb62ab776e6db14ee2688ac701badd0fda75fe538c5df"
+  },
+  "carrier_library_blend": {
+    "path": "carrier/attempt_02/Tarin_Fitted_Leather_Sword_Carrier.blend",
+    "sha256": "d5e9e18038106fc3307b1e5dfd4ce41334ec0a193f86672c8cd6f3cd88bb662e"
+  },
+  "standalone_sword": {
+    "path": "approved-standalone.json",
+    "sha256": "cf0393550304c6b358336ee92bed1e3147e89c8bf2adfa00a5c818fe476d425e"
+  },
+  "scores": [
+    85,
+    86,
+    86
+  ],
+  "median": 86,
+  "independent_reviews": [
+    {
+      "path": "carrier/attempt_02/blind_review_01/review.json",
+      "sha256": "30bb4d698a39a836515ee68338d8ddbfab253d6fdb21b65a9fc79bc210da5889",
+      "score": 85,
+      "review_session": "ses_dd0b225b8ffedhslo8q5gz3Vpb"
+    },
+    {
+      "path": "carrier/attempt_02/blind_review_02/review.json",
+      "sha256": "68527236bb049ae3de622cee299a66eba9ec6595a002d9da8d6d7202421262a4",
+      "score": 86,
+      "review_session": "ses_dd0b227bdffenE1qh3nsiQXOlX"
+    },
+    {
+      "path": "carrier/attempt_02/blind_review_03/review.json",
+      "sha256": "c51e035a2ceff77b043722cc5d6c6c8493368e6635f057b2c7ed54d2e4288298",
+      "score": 86,
+      "review_session": "ses_dd0b2266bffeHdr2K1XQcJkRmP"
+    }
+  ],
+  "critical_and_major_defects": 0,
+  "verified_unchanged_original_meshes": 52,
+  "contacts": {
+    "Upper": {
+      "blade_clearance_mm": 1.8534887349233031,
+      "harness_triangle_contacts_for_lining_and_studs": {
+        "SM_Tarin_SwordCarrier_Upper_Copper_Stud_1": 24,
+        "SM_Tarin_SwordCarrier_Upper_Copper_Stud_2": 24,
+        "SM_Tarin_SwordCarrier_Upper_Foot_Lining": 46
+      }
+    },
+    "Lower": {
+      "blade_clearance_mm": 1.8562513869255781,
+      "harness_triangle_contacts_for_lining_and_studs": {
+        "SM_Tarin_SwordCarrier_Lower_Copper_Stud_1": 24,
+        "SM_Tarin_SwordCarrier_Lower_Copper_Stud_2": 24,
+        "SM_Tarin_SwordCarrier_Lower_Foot_Lining": 46
+      }
+    }
+  },
+  "technical_validation": {
+    "path": "carrier/attempt_02/validation.json",
+    "sha256": "7d69acacf6a1e49f518ca8507c00f4b10ab522ff8a9e793c35af73b56c226ef4"
+  },
+  "native_reopen_validation": {
+    "path": "carrier/attempt_02/native_reopen_validation.json",
+    "sha256": "c64c4192bb932847ae488ca408e4757640b863020523b0c1cf8a1da287278bbe"
+  },
+  "render_evidence": [
+    {
+      "path": "carrier/attempt_02/renders/carrier_rear.png",
+      "sha256": "915e3be7eede2816630307c74b681c98f4c9e45ea8a63f6de268ff587839ff8c",
+      "view": "rear"
+    },
+    {
+      "path": "carrier/attempt_02/renders/carrier_side.png",
+      "sha256": "ddaa83a9ce1672d149a825d28ed585b119013002b4c86cdd33f641d57792feaa",
+      "view": "side"
+    },
+    {
+      "path": "carrier/attempt_02/renders/carrier_carrier_rear_close.png",
+      "sha256": "518851d23a36cef5f6306161917d77d03dd4e4f69e158b1201a7c56860b34a16",
+      "view": "carrier_rear_close"
+    },
+    {
+      "path": "carrier/attempt_02/renders/carrier_carrier_threequarter_close.png",
+      "sha256": "13d786aae81fe06499fc523575388c47b6cea279f21357c72a462a9fc1520483",
+      "view": "carrier_threequarter_close"
+    },
+    {
+      "path": "carrier/attempt_02/renders/carrier_carrier_left_close.png",
+      "sha256": "d052c3ef50f2ca09121727d1d8ebcd39ea819862cb5608c3fbe36aca2f110315",
+      "view": "carrier_left_close"
+    }
+  ],
+  "producer": {
+    "model_id": "openai/gpt-6.2-sol#high",
+    "session_id": "ses_dd0b7da9dffeih7KPDXUlexeHS",
+    "native_skills": [
+      "hard-surface",
+      "materials",
+      "prop-artist",
+      "uv-workflow"
+    ],
+    "source": {
+      "path": "carrier/attempt_02/asset.py",
+      "sha256": "d01f8b737ab54174bcaaf5fc783b50cedb975d80c0ee6856a5d753446464c12d"
+    },
+    "blender_mcp_execution": {
+      "path": "carrier/attempt_02/mcp_execution.json",
+      "sha256": "4cec11229f1d9f05e26586b87a4468404a3dec2ad5ddaa7ae7de025a5ddd77f3"
+    }
+  },
+  "iterations": [
+    {
+      "attempt": "attempt_01",
+      "visual_scores": [
+        67,
+        67,
+        68
+      ],
+      "visual_verdict": "FAIL",
+      "issue": "The blade mostly occluded both carrier attachment webs and their fasteners.",
+      "technical_validation": {
+        "path": "carrier/attempt_01/validation.json",
+        "sha256": "24dba2781fccc80f9893c0d0e814f18931132a879a4fc427c5f6fb6dffd82eb2"
+      },
+      "review": {
+        "path": "carrier/attempt_01/review.json",
+        "sha256": "5ad29fdd06d5d85b3f7b8dfb2900adfce5b5e0d8433b56bf50a7a2dabeb75325"
+      }
+    },
+    {
+      "attempt": "attempt_02",
+      "visual_scores": [
+        85,
+        86,
+        86
+      ],
+      "visual_verdict": "PASS",
+      "correction": "Moved both strap landings and routed the leather webs to the exposed side of each cuff. Added pressed edge lines and visible copper fasteners.",
+      "measured_attachment_routes": {
+        "path": "carrier-visible-attachment-measurements-128.json",
+        "sha256": "2efa4e26f44d098ff6e3ed391a19ccd8c9621aff5c3d984c7b2e507f5886c092"
+      },
+      "review": {
+        "path": "carrier/attempt_02/review.json",
+        "sha256": "7b81a9c86197af2724a84899392784792218397b984886c366c1004c67e82a09"
+      }
+    }
+  ],
+  "character_release": "PENDING",
+  "animation_clearance": "PENDING",
+  "associated_costume_defect": "The crossbody harness tail beside the satchel remains pale and angular."
+}

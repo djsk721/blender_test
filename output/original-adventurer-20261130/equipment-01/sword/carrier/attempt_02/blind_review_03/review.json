@@ -1,0 +1,61 @@
+{
+  "score": 86,
+  "passed": true,
+  "summary": "The neutral-pose carrier passes. The sword keeps a clear diagonal silhouette, and both compact cuffs visibly turn around their respective blade sections and connect to the harness through short, copper-fastened webs. The side view shows a slim stand-off from the coat, with no definite clipping at either rest. The score reflects strong fit and consistent construction across views, with deductions for the conspicuous harness tail beside the pouch and for material definition that falls short of the Zelda benchmarks at close range. The front-facing harness is visible only in profile; there is no direct front view.",
+  "observations_by_view": {
+    "rear": "The broad blade and hooked guard dominate the silhouette without making the carrier look bulky. Both rests read as narrow bands at distinct blade widths, and the short links tie them into the diagonal harness. The tip and pouch read as separate shapes, and there is no obvious collision at this scale.",
+    "side": "The harness can be followed from the visible front-facing chest segment over the shoulder toward the rear mount. The sword stays close to the back without appearing flush against the coat; a narrow separation is most legible toward the lower blade. The cuffs compress to small projections in profile, so this view supports overall fit more than it confirms individual junctions.",
+    "carrier_rear_close": "The upper cuff spans the broad blade section and the shorter lower cuff sits across the taper. Both webs land on small tabs with paired copper heads, and the inset edge lines decorate the cuff faces without competing with the blade. The steel bevel, dark leather and rust-colored coat separate clearly, though the leather and cloth surfaces are still quite even.",
+    "carrier_threequarter_close": "The near-side returns show that the cuffs turn around the blade rather than stopping as flat strips on its face. The upper web-to-cuff transition reads cleanly, and the lower web remains traceable to its anchor despite partial blade occlusion. The blade casts a distinct shadow down the coat without an obvious tip intersection. Beside the pouch, the projecting harness tail ends in a conspicuous bright edge.",
+    "carrier_left_close": "The opposite angle confirms the upper edge return and the lower cuff wrapping the narrower blade section. The lower web emerges cleanly from the cuff and meets its copper-fastened tab; the upper web is partly masked by the blade, consistent with the viewing angle. Neither cuff shows a clear gap across its visible blade face. The pale triangular underside at the harness tail stands out more here than in the rear view."
+  },
+  "defects": [
+    {
+      "severity": "MINOR",
+      "view": "carrier_left_close",
+      "observation": "Just below the lower anchor, the projecting harness tail exposes a pale triangular underside beside the pouch. It reads like an unfinished edge, but the lower anchor itself still reads as attached.",
+      "correction": "Bring the tail closer to the harness at that junction and match its exposed cut edge and underside to the surrounding leather finish. Keep the pouch hanger visually distinct.",
+      "verify": "carrier_left_close and carrier_threequarter_close"
+    },
+    {
+      "severity": "MINOR",
+      "view": "carrier_rear_close",
+      "observation": "The cuff faces, webs and broad harness are similarly smooth and even. Copper highlights and steel bevels establish the material hierarchy, but the leather and coat lack the distinct surface response of the benchmarks.",
+      "correction": "Add subtle cut-edge burnishing and localized rub at the cuff returns and anchor tabs. Give the adjacent coat a softer, more diffuse response without adding broad scuffing or busier trim.",
+      "verify": "carrier_rear_close and carrier_threequarter_close"
+    }
+  ],
+  "reviewer_session_id": "ses_dd0b2266bffeHdr2K1XQcJkRmP",
+  "reviewer_model_id": "openai/gpt-6.2-sol",
+  "actual_render_evidence": [
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/equipment-01/sword/carrier/attempt_02/renders/carrier_rear.png",
+      "sha256": "915e3be7eede2816630307c74b681c98f4c9e45ea8a63f6de268ff587839ff8c"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/equipment-01/sword/carrier/attempt_02/renders/carrier_side.png",
+      "sha256": "ddaa83a9ce1672d149a825d28ed585b119013002b4c86cdd33f641d57792feaa"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/equipment-01/sword/carrier/attempt_02/renders/carrier_carrier_rear_close.png",
+      "sha256": "518851d23a36cef5f6306161917d77d03dd4e4f69e158b1201a7c56860b34a16"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/equipment-01/sword/carrier/attempt_02/renders/carrier_carrier_threequarter_close.png",
+      "sha256": "13d786aae81fe06499fc523575388c47b6cea279f21357c72a462a9fc1520483"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/equipment-01/sword/carrier/attempt_02/renders/carrier_carrier_left_close.png",
+      "sha256": "d052c3ef50f2ca09121727d1d8ebcd39ea819862cb5608c3fbe36aca2f110315"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/references/zelda/zelda_front_side_back.png.jpg",
+      "sha256": "5ff804834e75772a3656157afe4136bf10329427104dc1119f3150c1fe12efe1"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/references/zelda/zelda_fieldwork_costume.jpg",
+      "sha256": "e901a64630e277686c343cd0f5443bbcf7f1fa4c345aa1a5ce094245062fb37b"
+    }
+  ],
+  "critical_or_major": []
+}

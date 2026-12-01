@@ -1,0 +1,83 @@
+{
+  "score": 68,
+  "passed": false,
+  "summary": "The neutral-pose assembly has a clean diagonal silhouette, compact rests, and plausible stand-off from the coat. It fails because the close views show the cuffs wrapping the blade more clearly than they show the cuffs attaching to the harness. The sword, leather, and coat separate at character scale, but the cuff edges, hardware, and finish fall short of the reference benchmark at close range. The five views support rear-to-side consistency; the front-facing harness is only partly visible in profile.",
+  "observations_by_view": {
+    "rear": "The hilt clears the shoulder silhouette and the point ends above the coat split, beside rather than over the pouch. The two narrow rests cross the blade at distinct stations without obscuring its shape. At this scale they read as simple bands; their links to the diagonal harness are not legible.",
+    "side": "The sword and both cuff positions remain consistent with the rear view. The blade follows the back closely, with a narrow visible stand-off along the lower blade and point. No definite coat penetration is visible in this pose. The harness can be followed over the shoulder toward the chest, but the side view neither resolves the cuff junctions nor substitutes for a straight-on front view.",
+    "carrier_rear_close": "The upper cuff spans the broad blade body and the lower cuff sits just above the taper to the point. Their positions look deliberate, but the nearly identical flat faces and squared returns make them read more as strips than individually shaped rests. The blade hides most of the attachment area; no clear copper anchor or edge treatment is visible here. The blade bevels read more distinctly than the leather or cloth surfaces.",
+    "carrier_threequarter_close": "The oblique angle reveals cuff thickness and a small brown sliver between the upper cuff area and the harness, but not a clearly seated junction. The lower link is harder to distinguish behind the blade. The lower blade casts a distinct shadow on the coat, and its point reads clear of both coat and pouch. A thin harness tail projects above the pouch.",
+    "carrier_left_close": "Both cuffs visibly turn around the blade edges, confirming partial enclosure rather than flat strips laid over the blade. Small dark pockets at the returns make the fit look slightly loose in places, but do not establish clipping. The reversed angle still does not clearly show the lower cuff joining the harness. Pale angular faces at the harness end above the pouch look unfinished beside the otherwise clean silhouette."
+  },
+  "defects": [
+    {
+      "severity": "MAJOR",
+      "view": "carrier_threequarter_close",
+      "observation": "Neither cuff has a consistently readable connection to the harness. The upper junction is suggested by a small side sliver, while the lower cuff appears to wrap the sword without a visible harness tie-in. Blade occlusion is expected from the rear, but the two oblique views do not resolve both junctions.",
+      "correction": "Seat a short modeled leather web from the back of each cuff onto the harness. Make each web visibly overlap the harness with a small stitch line or low-profile copper anchor, and expose just enough of each junction from one oblique angle to show the connection. Preserve the current blade stand-off.",
+      "verify": "Check carrier_threequarter_close for the upper junction and carrier_left_close for the lower junction. Recheck side for coat clearance and rear for a compact silhouette."
+    },
+    {
+      "severity": "MINOR",
+      "view": "carrier_left_close",
+      "observation": "The returns enclose the blade, but the two cuffs share nearly the same rectangular profile and leave small dark pockets at the edges, most noticeably at the lower cuff.",
+      "correction": "Contour the upper and lower returns to their local blade sections and soften the outer corners. Reduce the conspicuous gaps without making the leather appear to intersect the steel.",
+      "verify": "Compare carrier_left_close and carrier_rear_close for distinct cuff profiles, even seating, and intact blade edges."
+    },
+    {
+      "severity": "MINOR",
+      "view": "carrier_rear_close",
+      "observation": "The overall colors separate leather, cloth, and steel, but the cuff faces are uniformly smooth and the requested edge decoration is not legible at close range.",
+      "correction": "Add a fine pressed edge line and restrained burnish at the cuff bends. Keep leather sheen broader and softer than the steel highlights or copper accents, and leave the coat comparatively matte.",
+      "verify": "Compare carrier_rear_close and carrier_threequarter_close for material separation, then check rear to ensure the finish does not add visual clutter."
+    },
+    {
+      "severity": "MINOR",
+      "view": "carrier_left_close",
+      "observation": "The harness termination directly above the pouch has a projecting flap and conspicuously pale, angular faces. It reads as an unfinished edge, not a confirmed intersection.",
+      "correction": "Settle the flap against the harness and give the exposed edge a consistent thickness and leather finish while keeping it separate from the pouch loop.",
+      "verify": "Check carrier_left_close and carrier_threequarter_close for a clean termination with no pale sliver or overlap with the pouch loop."
+    }
+  ],
+  "reviewer_session_id": "ses_dd0bba529ffeh8uTicCS5FsXly",
+  "reviewer_model_id": "openai/gpt-6.2-sol",
+  "actual_render_evidence": [
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/equipment-01/sword/carrier/attempt_01/renders/carrier_rear.png",
+      "sha256": "ac946df47f5113c5799c1d4c29a3f203ebd23c8d1db68324fa347cfeb462cb46"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/equipment-01/sword/carrier/attempt_01/renders/carrier_side.png",
+      "sha256": "95216ef64c31382bb202e93eb0d46b4b274d1c7ad78f0273b025ca746cba43c9"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/equipment-01/sword/carrier/attempt_01/renders/carrier_carrier_rear_close.png",
+      "sha256": "d48ba2b977453b554cd90beb9354b1261762488447a26904944aecb46742463b"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/equipment-01/sword/carrier/attempt_01/renders/carrier_carrier_threequarter_close.png",
+      "sha256": "98cd4a55d1e7b7f11787c81923325e1a27edf3599fcfeb3e304def32bbe81e24"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/equipment-01/sword/carrier/attempt_01/renders/carrier_carrier_left_close.png",
+      "sha256": "c4a686185c565f66cb25ce2e9ef04fe92883610fa630e783cd58f88ae3dc3cdf"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/references/zelda/zelda_front_side_back.png.jpg",
+      "sha256": "5ff804834e75772a3656157afe4136bf10329427104dc1119f3150c1fe12efe1"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/references/zelda/zelda_fieldwork_costume.jpg",
+      "sha256": "e901a64630e277686c343cd0f5443bbcf7f1fa4c345aa1a5ce094245062fb37b"
+    }
+  ],
+  "critical_or_major": [
+    {
+      "severity": "MAJOR",
+      "view": "carrier_threequarter_close",
+      "observation": "Neither cuff has a consistently readable connection to the harness. The upper junction is suggested by a small side sliver, while the lower cuff appears to wrap the sword without a visible harness tie-in. Blade occlusion is expected from the rear, but the two oblique views do not resolve both junctions.",
+      "correction": "Seat a short modeled leather web from the back of each cuff onto the harness. Make each web visibly overlap the harness with a small stitch line or low-profile copper anchor, and expose just enough of each junction from one oblique angle to show the connection. Preserve the current blade stand-off.",
+      "verify": "Check carrier_threequarter_close for the upper junction and carrier_left_close for the lower junction. Recheck side for coat clearance and rear for a compact silhouette."
+    }
+  ]
+}
