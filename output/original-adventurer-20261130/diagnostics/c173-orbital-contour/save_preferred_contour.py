@@ -2,6 +2,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import socket
+import sys
 import tempfile
 
 from blender_orchestration.sequential_benchmark import BlenderSessionResetter
@@ -15,6 +16,18 @@ from blender_orchestration.v3.reviewer import _extract_json
 root = Path.cwd()
 base = root / 'output/original-adventurer-20261130'
 directory = Path(__file__).resolve().parent
+kind = sys.argv[1] if len(sys.argv) == 2 else 'contour'
+settings = {
+    'contour': ('c173-orbital-contour', 'Tarin_Vey_eyelid_contour_revision.blend', 'Tarin dry eyelid and cheek contour'),
+    'brow_malar': ('c173-brow-malar', 'Tarin_Vey_brow_and_cheekbone.blend', 'Tarin connected brow and cheekbone'),
+    'brow_malar_refined': ('c173-brow-malar-refined', 'Tarin_Vey_brow_and_cheekbone.blend',
+                           'Tarin connected brow and cheekbone'),
+    'brow_malar_contact': ('c173-brow-malar-contact', 'Tarin_Vey_brow_and_cheekbone.blend',
+                           'Tarin connected brow and cheekbone'),
+}
+assert kind in settings and len(sys.argv) <= 2
+diagnostic_directory, filename, key_name = settings[kind]
+directory = directory.with_name(diagnostic_directory)
 study_path = directory / 'blender-revision-validation.json'
 record = json.loads(study_path.read_text())
 review_path = directory / 'blind-comparison/independent-comparison.json'
@@ -34,10 +47,10 @@ selected = min(trials, key=lambda row: max(sum(x * x for x in offset) for offset
 assert selected['technical_pass'] and selected['aperture'] == record['form']['source_apertures']
 source = base / record['source']
 assert sha256(source.read_bytes()).hexdigest() == record['source_sha256']
-artifact = directory / 'Tarin_Vey_eyelid_contour_revision.blend'
+artifact = directory / filename
 result = directory / 'reopened-validation.json'
 assert not artifact.exists() and not result.exists()
-workspace = Path(tempfile.mkdtemp(prefix='tarin-dry-lid-shape-reopen-'))
+workspace = Path(tempfile.mkdtemp(prefix=f'tarin-{kind}-reopen-'))
 before_path = workspace / 'original.json'
 fans_path = base / 'face-native-c173-orbital-stitch-fans-study.json'
 fans = json.loads(fans_path.read_text())['ckpt_173']['form']['stitch_fans']
@@ -50,7 +63,7 @@ shared_source = base / 'diagnostics/c173-tangent-stitch-repair/blender_save_veri
 blender_code = shared_source.read_text()
 old_key_name = "key_name = 'Tarin orbital stitch fan repair'"
 assert blender_code.count(old_key_name) == 1
-blender_code = blender_code.replace(old_key_name, "key_name = 'Tarin dry eyelid and cheek contour'")
+blender_code = blender_code.replace(old_key_name, f"key_name = {key_name!r}")
 
 def run_blender_pass(label, mode, filepath):
     runtime = workspace / mode
@@ -87,12 +100,12 @@ def run_blender_pass(label, mode, filepath):
             start_fresh_blender=False,
         )
 
-run_blender_pass('save_native_tarin_eyelid_contour', 'save', source)
-verified = run_blender_pass('independent_reopen_tarin_eyelid_contour', 'verify', artifact)
+run_blender_pass(f'save_native_tarin_{kind}', 'save', source)
+verified = run_blender_pass(f'independent_reopen_tarin_{kind}', 'verify', artifact)
 assert verified['gate'] == 'PASS' and verified['edited_vertices'] == selected['changed_vertices']
 with result.open('x') as report:
     json.dump({
-        'scope': 'Editable eyelid contour candidate for the face stage',
+        'scope': 'Editable candidate for the face stage', 'revision_kind': kind,
         'source': record['source'], 'source_sha256': record['source_sha256'],
         'scene_file': artifact.name, 'scene_sha256': sha256(artifact.read_bytes()).hexdigest(),
         'model_author_session': record['model_author_session'],

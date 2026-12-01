@@ -17,17 +17,56 @@ root = Path.cwd()
 base = root / 'output/original-adventurer-20261130'
 program_directory = Path(__file__).resolve().parent
 kind = sys.argv[1] if len(sys.argv) == 2 else 'aperture'
-assert kind in {'aperture', 'contour'} and len(sys.argv) <= 2
-directory = program_directory if kind == 'aperture' else program_directory.with_name('c173-orbital-contour')
-receipt_path = directory / ('native-orbital-author-response.json' if kind == 'aperture' else 'native-contour-author-response.json')
+settings = {
+    'aperture': ('c173-orbital-volume-design', 'native-orbital-author-response.json', 'plan_compound_orbit'),
+    'contour': ('c173-orbital-contour', 'native-contour-author-response.json', 'plan_redistributed_orbit'),
+    'brow_malar': ('c173-brow-malar', 'native-author-response.json', 'plan_brow_malar_form'),
+    'brow_malar_refined': ('c173-brow-malar-refined', 'native-author-response.json', 'plan_brow_malar_form'),
+    'brow_malar_contact': ('c173-brow-malar-contact', 'native-author-response.json', 'plan_brow_malar_form'),
+}
+assert kind in settings and len(sys.argv) <= 2
+directory_name, receipt_name, entry_point = settings[kind]
+broad_structure = kind.startswith('brow_malar')
+directory = program_directory.with_name(directory_name)
+author_directory = directory.with_name('c173-brow-malar-refined') if kind == 'brow_malar_contact' else directory
+receipt_path = author_directory / receipt_name
+directory.mkdir(exist_ok=True)
 receipt = json.loads(receipt_path.read_text())
-measurement_path = program_directory / 'reopened-orbital-sections.json'
+sections_path = program_directory / 'reopened-orbital-sections.json'
+measurement_path = (directory.with_name('c173-orbital-contour') / 'reopened-head-structure-measurements.json'
+                    if broad_structure else sections_path)
 measurements = json.loads(measurement_path.read_text())
 source = base / measurements['source']
 source_hash = sha256(source.read_bytes()).hexdigest()
 assert source_hash == receipt['source_sha256']
 assert source_hash == measurements['source_sha256']
-assert sha256(measurement_path.read_bytes()).hexdigest() == receipt['source_measurements_sha256']
+receipt_hash_key = 'measurements_sha256' if broad_structure else 'source_measurements_sha256'
+assert sha256(measurement_path.read_bytes()).hexdigest() == receipt[receipt_hash_key]
+if broad_structure:
+    reopened = json.loads((measurement_path.parent / 'reopened-validation.json').read_text())
+    review = measurement_path.parent / 'independent-head-structure.json'
+    assert reopened['verification']['gate'] == 'PASS' and reopened['scene_sha256'] == source_hash
+    assert sha256(review.read_bytes()).hexdigest() == receipt['visual_direction_sha256']
+    if kind in {'brow_malar_refined', 'brow_malar_contact'}:
+        previous_trial = directory.with_name('c173-brow-malar') / 'blender-revision-validation.json'
+        assert sha256(previous_trial.read_bytes()).hexdigest() == receipt['rejected_trial_sha256']
+scar_triangles = []
+if kind == 'brow_malar_contact':
+    failed_contact_path = author_directory / 'blender-revision-validation.json'
+    failed_contact = json.loads(failed_contact_path.read_text())
+    assert failed_contact['source_sha256'] == source_hash
+    assert failed_contact['author_response_sha256'] == sha256(receipt_path.read_bytes()).hexdigest()
+    edited = [row for row in failed_contact['form']['variants'] if row['label'] != 'source']
+    assert len(edited) == 2
+    for row in edited:
+        assert {key for key, passed in row['gates'].items() if not passed} == {'no_new_overlap_with_existing_head_components'}
+        assert all(name == 'SM_Brow_HealedCut_R' for name, check in row['nearby_component_contacts'].items()
+                   if check['added_polygon_pairs'])
+        contact = row['nearby_component_contacts']['SM_Brow_HealedCut_R']
+        assert not contact['source_pair_count'] and not contact['lost_polygon_pairs']
+        scar_triangles.extend(pair[0] for pair in contact['added_polygon_pairs'])
+    scar_triangles = sorted(set(scar_triangles))
+    assert scar_triangles
 skills = {'character-artist', 'stylized-style', 'sculpting', 'retopology'}
 producer = receipt['response']
 assert not receipt['failure'] and producer['effective_model_id'] == 'openai/gpt-6.2-sol#high'
@@ -36,13 +75,12 @@ payload = _extract_json(producer['text'])
 assert payload is not None and isinstance(payload.get('operation_code'), str)
 operation = payload['operation_code']
 tree = ast.parse(operation)
-entry_point = 'plan_compound_orbit' if kind == 'aperture' else 'plan_redistributed_orbit'
 assert any(isinstance(n, ast.FunctionDef) and n.name == entry_point for n in tree.body)
 for node in ast.walk(tree):
     if isinstance(node, ast.Import):
-        assert all(a.name in {'math', 'mathutils', 'collections', 'statistics', 'bisect'} for a in node.names)
+        assert all(a.name in {'math', 'mathutils', 'collections', 'statistics', 'bisect', 'heapq'} for a in node.names)
     if isinstance(node, ast.ImportFrom):
-        assert node.level == 0 and node.module in {'math', 'mathutils', 'collections', 'statistics', 'bisect'}
+        assert node.level == 0 and node.module in {'math', 'mathutils', 'collections', 'statistics', 'bisect', 'heapq'}
     if isinstance(node, ast.Name):
         assert not node.id.startswith('__') and node.id not in {'bpy', 'eval', 'exec', 'open', 'getattr', 'setattr', 'globals', 'locals'}
     if isinstance(node, ast.Attribute):
@@ -78,7 +116,7 @@ try:
     executor.util(
         f'bpy.ops.wm.open_mainfile(filepath={str(source.resolve())!r}, use_scripts=False, load_ui=False)\n'
         "print('__ORCH_JSON__:' + json.dumps({'opened': bpy.data.filepath}))",
-        label='open_verified_stitch_repair_for_compound_revision',
+        label='open_verified_face_source_for_revision',
     )
     local_report = temp / 'report.json'
     variables = {
@@ -86,7 +124,10 @@ try:
         'stitch_path': str(base / 'face-native-c173-orbital-stitch-fans-study.json'),
         'prior_path': str(base / 'face-native-c173-tangent-stitch-repair-study.json'),
         'report_path': str(local_report), 'render_directory': str(directory / 'renders'),
-        'revision_kind': kind, 'sections_path': str(measurement_path),
+        'revision_kind': 'brow_malar' if broad_structure else kind,
+        'lock_stitch_neighborhood': kind in {'brow_malar_refined', 'brow_malar_contact'},
+        'scar_contact_faces': scar_triangles, 'sections_path': str(sections_path),
+        'broad_structure_measurement_path': str(measurement_path) if broad_structure else '',
     }
     code = executor._scene_expr() + '\n'.join(f'{k}={v!r}' for k, v in variables.items()) + '\n'
     code += '\n\n'.join((shared, operation, (program_directory / 'blender_compound_revision.py').read_text()))
@@ -100,6 +141,8 @@ try:
             'model_author_session': producer['session_id'], 'model_id': producer['effective_model_id'],
             'author_response_sha256': sha256(receipt_path.read_bytes()).hexdigest(),
             'source_measurements_sha256': sha256(measurement_path.read_bytes()).hexdigest(),
+            'scar_contact_faces_pinned': scar_triangles,
+            'source_failed_contact_report_sha256': sha256(failed_contact_path.read_bytes()).hexdigest() if scar_triangles else None,
             'form': info,
         }, transfer, separators=(',', ':'))
         transfer.write('\n')

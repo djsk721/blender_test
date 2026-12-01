@@ -9,6 +9,8 @@ from mathutils.bvhtree import BVHTree
 
 body = scene.objects['SM_BaseBody']
 assert 'Tarin orbital stitch fan repair' in body.data.shape_keys.key_blocks
+if revision_kind == 'brow_malar':
+    assert body.data.shape_keys.key_blocks['Tarin dry eyelid and cheek contour'].value == 1.
 
 def measure_mesh(obj):
     evaluated = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
@@ -43,7 +45,16 @@ orbit_index = {i: (side, col, rail) for side, rows in orbits.items()
 stitch_core = {int(i) for i in stitch_repair['offsets_world_um']}
 stitch_core.update(i for fan in stitch_fans.values() for i in fan['central_vertices'])
 locked = stitch_core | set(stitch_repair['original_scar_support_ids'])
-pinned_rails = (0, 12) if revision_kind == 'aperture' else (0, 7, 8, 9, 10, 11, 12)
+locked.update(i for face_index in scar_contact_faces for i in faces[face_index])
+if lock_stitch_neighborhood:
+    for fan in stitch_fans.values():
+        adjacent_faces = {fan['central_face'], *(edge['neighbor'] for edge in fan['shared_edges'])}
+        locked.update(i for f in adjacent_faces for i in faces[f])
+pinned_rails = {
+    'aperture': (0, 12),
+    'contour': (0, 7, 8, 9, 10, 11, 12),
+    'brow_malar': (4, 5, 6, 7, 8, 9, 10, 11, 12),
+}[revision_kind]
 locked.update(row[rail] for rows in orbits.values() for row in rows for rail in pinned_rails)
 section_measurements = json.loads(Path(sections_path).read_text())['measurements']['eyes']
 section_columns = {
@@ -52,6 +63,62 @@ section_columns = {
     for section, sections in eye['mid_and_lateral_cross_sections'].items()
     for margin, data in sections.items()
 }
+forward = Vector((0., 1., 0.))
+visible = set(orbit_index)
+adjacency = {}
+broad_stations = (
+    ('high_malar', 44., 1642.), ('malar_outer', 50., 1643.), ('malar_apex', 48., 1646.),
+    ('midcheek', 42., 1629.), ('lateral_recovery', 50., 1632.),
+    ('brow_center', 32., 1671.), ('outer_brow', 50., 1668.), ('temple', 57., 1671.),
+)
+if revision_kind == 'brow_malar':
+    visible = set()
+    for i, q in enumerate(p):
+        x, y, z = q
+        if not (.013 <= abs(x) <= .069 and 1.617 <= z <= 1.687 and y < -.020):
+            continue
+        hit = original_tree.ray_cast(Vector((x, -.25, z)), forward, .24)[0]
+        if hit is not None and abs(hit.y - y) <= .0025:
+            visible.add(i)
+    adjacency = {i: set() for i in range(len(p))}
+    for face in faces:
+        for a, b in zip(face, (*face[1:], face[0])):
+            adjacency[a].add(b)
+            adjacency[b].add(a)
+    assert len(visible - locked) > 100
+    measured_structure = json.loads(Path(broad_structure_measurement_path).read_text())
+    assert len(measured_structure['measurements']['hemisphere_sections']) == 2
+
+def measured_portrait_planes(tree):
+    return {
+        side: {
+            name: (None if hit is None else {'y_mm': hit.y * 1000., 'normal': list(normal)})
+            for name, x, z in broad_stations
+            for hit, normal, _, _ in [tree.ray_cast(Vector((sign*x*.001, -.25, z*.001)), forward, .24)]
+        }
+        for side, sign in (('L', 1), ('R', -1))
+    }
+
+nearby_component_samples = {}
+if revision_kind == 'brow_malar':
+    for obj in scene.objects:
+        if obj.type == 'MESH' and obj.name.startswith(('SM_Brow_', 'SM_Hair_', 'SM_Ear_')):
+            nearby_component_samples[obj.name] = measure_mesh(obj)
+
+def component_contacts(body_sample):
+    _, _, body_owners, _, tree = body_sample
+    return {
+        name: {(body_owners[i], details[2][j]) for i, j in tree.overlap(details[-1])}
+        for name, details in nearby_component_samples.items()
+    }
+
+base_contacts = component_contacts(original)
+if revision_kind == 'brow_malar':
+    # Keep the body triangles that physically seat the existing small scar.
+    for name, pairs in base_contacts.items():
+        if name.startswith('SM_Brow_'):
+            locked.update(i for face, _ in pairs for i in faces[face])
+
 focus = bc.face_focus_boxes(scene)
 frame = {'min': [-.537, -.2685, 0.], 'max': [.537, .2685, 1.79],
          'center': [0., 0., .895], 'size': [1.074, .537, 1.79]}
@@ -130,6 +197,7 @@ def repaired_stitches(points):
 
 base_apertures = {side: aperture(p, side) for side in orbits}
 base_stitches = repaired_stitches(p)
+base_planes = measured_portrait_planes(original_tree) if revision_kind == 'brow_malar' else {}
 base_signed = {i: signed_clearance(globes[side], p[i])[0] for i, (side, _, rail) in orbit_index.items() if 1 <= rail <= 10}
 key_name = 'Temporary compound orbital trial'
 basis = body.data.shape_keys.reference_key
@@ -154,13 +222,15 @@ def measure_variant(label, strength):
         authored, diagnostics = {}, {}
     elif revision_kind == 'aperture':
         authored, diagnostics = plan_compound_orbit(dict(enumerate(p)), orbits, locked, project_contact, strength)
-    else:
+    elif revision_kind == 'contour':
         authored, diagnostics = plan_redistributed_orbit(dict(enumerate(p)), orbits, locked, strength)
+    else:
+        authored, diagnostics = plan_brow_malar_form(dict(enumerate(p)), adjacency, visible, orbit_index, locked, strength)
     assert isinstance(authored, dict) and isinstance(diagnostics, dict)
-    assert set(authored) <= orbit_index.keys() and not set(authored) & locked
+    assert set(authored) <= visible and not set(authored) & locked
     moves = {i: Vector(round(v * 1e6) * 1e-6 for v in delta)
              for i, delta in authored.items() if Vector(delta).length > 5e-7}
-    maximum_offset = .003102 if revision_kind == 'aperture' else .002502
+    maximum_offset = {'aperture': .003102, 'contour': .002502, 'brow_malar': .004502}[revision_kind]
     assert all(v.length <= maximum_offset and all(isfinite(value) for value in v) for v in moves.values())
     evaluated = apply_field(moves)
     moved, _, _, topology, tree = evaluated
@@ -191,6 +261,12 @@ def measure_variant(label, strength):
                         or max(data['components'][1:], default=0) <= 3)
                    for name, data in visual_rays.items())
     overlaps = sorted(independent_overlaps(evaluated) - prior_overlaps)
+    component_contact_changes = {
+        name: {'source_pair_count': len(base_contacts[name]), 'candidate_pair_count': len(pairs),
+               'added_polygon_pairs': sorted(pairs - base_contacts[name]),
+               'lost_polygon_pairs': sorted(base_contacts[name] - pairs)}
+        for name, pairs in component_contacts(evaluated).items()
+    }
     quality = triangle_integrity(moved, moves.keys())
     mouth = oral_counts(tree)
     target_ok = all(.45 <= aperture_now[side]['width_mm'] - old['width_mm'] <= 2.0
@@ -207,13 +283,21 @@ def measure_variant(label, strength):
             for i in range(8)
         }
         sampled_contours[f'{side}/{section}/{margin}'] = profile
-    if revision_kind == 'contour':
+    if revision_kind != 'aperture':
         target_ok = aperture_now == base_apertures
+    planes = measured_portrait_planes(tree) if revision_kind == 'brow_malar' else {}
+    delta_planes = {
+        side: {
+            key: item['y_mm'] - base_planes[side][key]['y_mm']
+            for key, item in rows.items() if item is not None and base_planes[side][key] is not None
+        }
+        for side, rows in planes.items()
+    }
     profile_ok = all(rails[5]['delta_world_mm'][1] >= .35
                      for name, rails in sampled_contours.items() if name.endswith('/lower'))
     gates = {
         'target_aperture': not strength or target_ok,
-        'lower_ridge_projection_reduced': not strength or revision_kind == 'aperture' or profile_ok,
+        'lower_ridge_projection_reduced': not strength or revision_kind != 'contour' or profile_ok,
         'fixed_eyes_and_other_vertices': True,
         'mouth_aperture_preserved': prior_mouth == mouth,
         'wet_and_posterior_signed_depth_within_0_15_mm': contact <= .15,
@@ -221,12 +305,16 @@ def measure_variant(label, strength):
         'no_new_nonadjacent_overlaps': not overlaps,
         'no_new_reversed_or_collapsed_triangles': not quality['reversed'] and not quality['collapsed'],
         'stitch_repairs_preserved': healed, 'no_new_detached_globe_visibility': sight_ok,
+        'no_new_overlap_with_existing_head_components': not any(change['added_polygon_pairs']
+                                                                  for change in component_contact_changes.values()),
     }
     result = {
         'label': label, 'technical_pass': all(gates.values()), 'gates': gates, 'native_diagnostics': diagnostics,
         'changed_vertices': len(moves), 'aperture': aperture_now, 'stitches': stitches, 'oral_aperture': mouth,
+        'portrait_plane_samples': planes, 'portrait_plane_delta_y_mm': delta_planes,
         'max_outside_drift_m': max_unscoped, 'max_contact_drift_mm': contact,
         'new_dry_penetrations': new_dry_penetrations, 'new_nonadjacent_overlaps': overlaps,
+        'nearby_component_contacts': component_contact_changes,
         'triangle_quality': quality, 'sight': visual_rays, 'sampled_contours': sampled_contours,
         'offsets_world_um': {i: [round(x * 1e6) for x in delta] for i, delta in moves.items()},
     }
@@ -258,5 +346,5 @@ assert list(body.data.shape_keys.key_blocks.keys()) == inherited_keys
 assert measure_mesh(body)[0] == p
 with Path(report_path).open('x') as output:
     json.dump({'source_restored': True, 'source_apertures': base_apertures, 'source_repaired_stitches': base_stitches,
-               'locked_vertices': sorted(locked), 'variants': results}, output, separators=(',', ':'))
+               'locked_vertices': sorted(locked), 'approved_scope_vertices': len(visible), 'variants': results}, output, separators=(',', ':'))
 print('__ORCH_JSON__:' + json.dumps({'variants': len(results), 'passes': [r['label'] for r in results if r['technical_pass']]}))

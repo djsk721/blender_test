@@ -1,0 +1,68 @@
+{
+  "source": "diagnostics/c173-orbital-contour/Tarin_Vey_eyelid_contour_revision.blend",
+  "source_sha256": "7e2f38e4ca401f45648297e42cb9b26522dd12c1cb50086655834b243e0e268a",
+  "measurements_sha256": "4feb39c63029cda99343c4bcaf7ef07e453c0b23c651fb77336b4e5c840085f7",
+  "visual_direction_sha256": "2a97010b0fd2e8bb14fb5f005f95ff56a36d04d1e21a4f534e0b502821633973",
+  "rejected_trial_sha256": "75fc39846e442d901bf9b28809cc62e42118f562552b4154abd83c1a5bfbd55f",
+  "prompt": "Load native character-artist, stylized-style, sculpting and retopology. Author one corrected Blender field for original Tarin Vey. The first image is his reopened working face and the second is an execution quality benchmark only. The first operation moved temples back 2.2 mm and midcheek back 2.4 mm, but high malar scarcely moved. It pinned the entire indexed eye patch, and an outer stitch edge angle still worsened from 48.67 to 53.65 degrees because a facing neighbor triangle moved. The new Blender harness pins the full adjacent triangle neighborhoods and all existing stitches. Preserve those locks and use a mesh-edge weighted falloff. The orbital rail numbering is explicitly row 0 outer skin join, rows 1\u20133 dry outer transition, 4\u20136 preserved dry rim, 7 aperture, 8 posterior wet return, 9\u201312 interior return. Move rows 0\u20133 where they belong to the broader skin, with a gradual reduction toward fixed row 4, including at the upper cheek and brow. Rows 4\u201312, globes, nose center, lips, scar and stitch neighborhoods remain fixed. The new field should lift the high malar around |X| 46\u201354 and Z 1642\u20131648 mm forward by about 2\u20133 mm where supported, ease out laterally around X 57\u201360, and preserve the measured lower-cheek posterior recovery around |X| 42, Z 1629 and the temple posterior turn near |X| 57, Z 1671. Avoid a step from moving both sides of a local region coherently around the narrow socket. The change must affect the whole portrait. Return only JSON with operation_code and rationale. Use plan_brow_malar_form(points, adjacency, visible, orbital_index, locked, strength) returning (dict[int, Vector metre offsets], JSON-friendly diagnostics). points is dict[int, evaluated world Vector], adjacency maps each vertex to a set of neighbors, visible is the Blender front-surface ROI, orbital_index maps int to (side, column, row), locked has scar, repaired triangle neighborhoods, dry rims and wet returns. Only edit visible unlocked points, with limit 4.5 mm and two strengths .7 and 1.0. Pure Python and mathutils Vector, no scene data or I/O. Keep the formulation compact, about 100 lines or fewer. Here are the actual before/after Blender facts from the rejected variants, in mm and degrees: [{\"label\":\"source\",\"stitches\":{\"near_outer_cheek_mark\":{\"signed_area_mm2\":0.9899527135814878,\"maximum_edge_angle_degrees\":60.18379523002798},\"outer_orbit_mark\":{\"signed_area_mm2\":1.043983388626657,\"maximum_edge_angle_degrees\":48.66705468553806},\"nasal_cheek_mark\":{\"signed_area_mm2\":2.226566152785381,\"maximum_edge_angle_degrees\":67.46480420601826}},\"plane_delta\":{\"L\":{\"high_malar\":0.0,\"malar_outer\":0.0,\"midcheek\":0.0,\"lateral_recovery\":0.0,\"brow_center\":0.0,\"outer_brow\":0.0,\"temple\":0.0},\"R\":{\"high_malar\":0.0,\"malar_outer\":0.0,\"midcheek\":0.0,\"lateral_recovery\":0.0,\"brow_center\":0.0,\"outer_brow\":0.0,\"temple\":0.0}}},{\"label\":\"moderate\",\"stitches\":{\"near_outer_cheek_mark\":{\"signed_area_mm2\":0.9899527135814878,\"maximum_edge_angle_degrees\":58.518595110378875},\"outer_orbit_mark\":{\"signed_area_mm2\":1.043983388626657,\"maximum_edge_angle_degrees\":52.20625722285815},\"nasal_cheek_mark\":{\"signed_area_mm2\":2.226566152785381,\"maximum_edge_angle_degrees\":67.46480420601826}},\"plane_delta\":{\"L\":{\"high_malar\":0.0,\"malar_outer\":-0.1325756311416626,\"midcheek\":1.6573518514633179,\"lateral_recovery\":1.0656267404556274,\"brow_center\":0.0,\"outer_brow\":0.24776160717010498,\"temple\":1.6064047813415527},\"R\":{\"high_malar\":0.0,\"malar_outer\":-0.4409998655319214,\"midcheek\":1.6482174396514893,\"lateral_recovery\":1.0595768690109253,\"brow_center\":0.0,\"outer_brow\":0.1449286937713623,\"temple\":1.5215426683425903}}},{\"label\":\"full\",\"stitches\":{\"near_outer_cheek_mark\":{\"signed_area_mm2\":0.9899527135814878,\"maximum_edge_angle_degrees\":57.85255604365425},\"outer_orbit_mark\":{\"signed_area_mm2\":1.043983388626657,\"maximum_edge_angle_degrees\":53.654414421251765},\"nasal_cheek_mark\":{\"signed_area_mm2\":2.226566152785381,\"maximum_edge_angle_degrees\":67.46480420601826}},\"plane_delta\":{\"L\":{\"high_malar\":0.0,\"malar_outer\":-0.20237267017364502,\"midcheek\":2.3604631423950195,\"lateral_recovery\":1.5475749969482422,\"brow_center\":0.0,\"outer_brow\":0.350072979927063,\"temple\":2.2861063480377197},\"R\":{\"high_malar\":0.0,\"malar_outer\":-0.664934515953064,\"midcheek\":2.3482441902160645,\"lateral_recovery\":1.5455782413482666,\"brow_center\":0.0,\"outer_brow\":0.20517408847808838,\"temple\":2.1537840366363525}}}]",
+  "failure": null,
+  "response": {
+    "session_id": "ses_dce5d3e80ffegDL1rCv0F3upSh",
+    "text": "{\n  \"operation_code\": \"from heapq import heapify, heappop, heappush\\nfrom mathutils import Vector\\n\\n\\ndef plan_brow_malar_form(points, adjacency, visible, orbital_index, locked, strength):\\n    strength = float(strength)\\n    if strength not in (0.7, 1.0):\\n        raise ValueError('strength must be 0.7 or 1.0')\\n    roi = set(visible).intersection(points)\\n    fixed = set(locked) | {i for i, (_, _, r) in orbital_index.items() if r >= 4}\\n    # When indexed skin is present, exclude disconnected islands such as globes.\\n    skin = {i for i, (_, _, r) in orbital_index.items() if i in points and 0 <= r <= 3}\\n    if skin:\\n        todo = list(skin)\\n        while todo:\\n            for j in adjacency.get(todo.pop(), ()):\\n                if j in points and j not in skin:\\n                    skin.add(j)\\n                    todo.append(j)\\n        roi &= skin\\n    xz = {i: (points[i].x * 1000.0, points[i].z * 1000.0) for i in roi}\\n    free = {i for i, (x, z) in xz.items() if i not in fixed\\n            and 18.0 < abs(x) < 72.0 and 1616.0 < z < 1700.0}\\n    edges, wall = {i: [] for i in free}, {}\\n    inf = float('inf')\\n    for i in free:\\n        for j in adjacency.get(i, ()):\\n            if j not in points:\\n                continue\\n            w = (points[i] - points[j]).length * 1000.0\\n            if j in free:\\n                edges[i].append((j, w))\\n            else:\\n                wall[i] = min(w, wall.get(i, inf))\\n\\n    def march(seed, rate):\\n        d = dict(seed)\\n        heap = [(v, i) for i, v in d.items()]\\n        heapify(heap)\\n        while heap:\\n            v, i = heappop(heap)\\n            if v != d[i]:\\n                continue\\n            for j, w in edges[i]:\\n                u = v + rate * w\\n                if u < d.get(j, inf):\\n                    d[j] = u\\n                    heappush(heap, (u, j))\\n        return d\\n\\n    def ease(t):\\n        t = min(1.0, max(0.0, t))\\n        return t**3 * (10.0 + t * (-15.0 + 6.0 * t))\\n\\n    def band(v, a, b, c, d):\\n        return ease((v-a)/(b-a)) * ease((d-v)/(d-c))\\n\\n    clearance = march(wall, 1.0)\\n    target = {}\\n    for i in free:\\n        x, z = xz[i]\\n        x = abs(x)\\n        malar = 2.90 * band(x, 26, 46, 52, 62) * band(z, 1631, 1642, 1648, 1661)\\n        lower = 2.36 * band(x, 27, 39, 48, 70) * band(z, 1616, 1627, 1632, 1642)\\n        lower *= 1.0 - (1.0 - ease((x-32)/8)) * (1.0 - ease((z-1620)/6))\\n        brow = 1.18 * band(x, 18, 29, 43, 60) * band(z, 1653, 1666, 1678, 1696)\\n        temple = 2.28 * band(x, 45, 55, 60, 72) * band(z, 1650, 1667, 1675, 1700)\\n        row = orbital_index.get(i, (None, None, 0))[2]\\n        fade = min(ease(clearance.get(i, inf)/7.0), ease((4-row)/4.0))\\n        target[i] = (lower + temple - malar - brow) * fade  # +Y is posterior\\n\\n    def limit(sign):\\n        # Shrink toward zero only; split sign-changing edges at their zero crossing.\\n        slope = 0.60\\n        caps = {}\\n        for i, dy in target.items():\\n            v = sign * dy\\n            cap = min(4.5, max(0.0, v), slope * clearance.get(i, inf))\\n            if cap > 0.0:\\n                for j, w in edges[i]:\\n                    u = sign * target[j]\\n                    if u < 0.0:\\n                        cap = min(cap, slope * w * v / (v-u))\\n            caps[i] = cap\\n        return march(caps, slope)\\n\\n    back, forward = limit(1.0), limit(-1.0)\\n    dy = {i: strength * (back[i] - forward[i]) for i in free}\\n    offsets = {i: Vector((0.0, v*0.001, 0.0)) for i, v in dy.items() if v != 0.0}\\n\\n    def measure(ids):\\n        v = [dy.get(i, 0.0) for i in ids]\\n        return {'n': len(v), 'moved': sum(a != 0.0 for a in v),\\n                'mean_dy_mm': round(sum(v)/len(v), 4) if v else None,\\n                'peak_abs_mm': round(max(map(abs, v), default=0.0), 4)}\\n\\n    windows = {'high_malar': (46, 54, 1642, 1648), 'malar_outer': (57, 60, 1642, 1648),\\n               'midcheek': (39, 45, 1627, 1632), 'lateral_recovery': (55, 60, 1627, 1632),\\n               'brow_center': (29, 43, 1666, 1678), 'outer_brow': (47, 54, 1666, 1678),\\n               'temple': (55, 60, 1668, 1674)}\\n    planes = {label: {name: measure(i for i, (x, z) in xz.items() if a <= sign*x <= b and c <= z <= d)\\n                      for name, (a, b, c, d) in windows.items()}\\n              for label, sign in (('negative_x', -1), ('positive_x', 1))}\\n    rows = {str(r): measure(i for i, idx in orbital_index.items() if i in roi and idx[2] == r)\\n            for r in range(13)}\\n    return offsets, {'strength': strength, 'overall': measure(roi), 'planes': planes, 'orbital_rows': rows}\",\n  \"rationale\": \"The field targets 2\u20133 mm of forward lift on supported high malar skin, eases it out at |X| 57\u201360 mm, and retains the roughly 2.4 mm lower-cheek recovery and 2.2 mm temple turn at full strength. A separate, softer brow lift gives the whole portrait a clearer brow\u2013socket\u2013cheek relationship without copying the benchmark\u2019s likeness. Rows 0\u20133 follow the surrounding skin and fade toward fixed row 4. Mesh-edge distances and a per-edge slope cap prevent a step across the narrow socket. All supplied locks and rows 4\u201312 receive no offsets, so neither the stitch triangles nor their pinned facing neighbors move. The 0.7 pass scales the same field; diagnostics report per-side plane and orbital-row deltas for Blender review.\"\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 8563,
+      "output": 1808,
+      "reasoning": 1552,
+      "cache": {
+        "read": 16384,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 290.566,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c173-orbital-contour/renders/moderate_lookdev_face_three_quarter.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol#high",
+    "effective_prompt_sha256": "012be6982f68483053563c7e5f5a9866d1ceb4937860dff18d784f9165752f8e",
+    "native_skills_required": [
+      "character-artist",
+      "stylized-style",
+      "sculpting",
+      "retopology"
+    ],
+    "native_skills_loaded": [
+      "character-artist",
+      "retopology",
+      "sculpting",
+      "stylized-style"
+    ],
+    "native_skill_reads": [
+      "character-artist/references/body-proportions.md",
+      "character-artist/references/facial-topology.md",
+      "references",
+      "references/asset-pipeline.md",
+      "references/polycount-budgets.md",
+      "references/reference-analysis-template.md",
+      "references/reference-image-match.md",
+      "references/validation-checklist.md",
+      "references/visual-match-checklist.md",
+      "retopology/references/facial-retopo.md",
+      "retopology/references/game-cinematic-topo.md",
+      "sculpting/references/brush-guide.md",
+      "stylized-style/references/npr-shaders.md",
+      "stylized-style/references/palette-examples.md"
+    ]
+  },
+  "images": {
+    "output/original-adventurer-20261130/diagnostics/c173-orbital-contour/renders/moderate_lookdev_face_three_quarter.png": "1b98e7fde14ad9e03599026e2e2e3ce28ebc417f2e0709500f2cc2a00a01549c",
+    "references/zelda/zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}

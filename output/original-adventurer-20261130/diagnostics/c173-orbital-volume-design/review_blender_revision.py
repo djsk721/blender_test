@@ -11,8 +11,13 @@ from blender_orchestration.v3.reviewer import compose_sheet
 root = Path.cwd()
 base = root / 'output/original-adventurer-20261130'
 directory = Path(__file__).resolve().parent
-if len(sys.argv) == 2 and sys.argv[1] == 'contour':
-    directory = directory.with_name('c173-orbital-contour')
+kind = sys.argv[1] if len(sys.argv) == 2 else 'aperture'
+directories = {
+    'aperture': 'c173-orbital-volume-design', 'contour': 'c173-orbital-contour', 'brow_malar': 'c173-brow-malar',
+    'brow_malar_refined': 'c173-brow-malar-refined',
+    'brow_malar_contact': 'c173-brow-malar-contact',
+}
+directory = directory.with_name(directories[kind])
 study = json.loads((directory / 'blender-revision-validation.json').read_text())
 assert sha256((base / study['source']).read_bytes()).hexdigest() == study['source_sha256']
 options = {row['label']: row for row in study['form']['variants'] if row['technical_pass'] and row.get('renders')}
@@ -47,8 +52,19 @@ prompt = (
     'view, regression_concerns, and remaining_face_gate_defects. Keep close-up observations distinct from full-head improvements. '
     'Ties are allowed. Compare what the images show without guessing their construction.'
 )
+if kind.startswith('brow_malar'):
+    prompt = (
+        'Independently review these anonymized camera-matched Blender renders of the same original stylized young adult fantasy adventurer. '
+        'Use the last image only as an execution quality benchmark for sculpted clarity. Evaluate at normal portrait scale whether the '
+        'brow wraps into the temple and whether a raised upper cheekbone supports the lower eye socket before turning into the side cheek. '
+        'Assess whether the eyes now appear seated within one connected brow, socket and cheek volume. '
+        'Check the front, three quarter and profile. Then check the two close quarters for a new groove, hard seam, tissue bump, '
+        'identity change, loss of the scar, altered eyes, changes around mouth or broad nose, or exaggerated gauntness. '
+        'Return only strict JSON with preferred_candidate, second_choice, improvement_at_full_head as a boolean, independent_evidence by view, '
+        'regression_concerns, and remaining_face_gate_defects. Ties are allowed. Score no formal production gate and infer no mesh operation.'
+    )
 model = 'openai/gpt-6.2-sol'
-reply = invoke_opencode_gpt(model, prompt, files=attachments, timeout_sec=300, title='Tarin Vey orbital form blind comparison')
+reply = invoke_opencode_gpt(model, prompt, files=attachments, timeout_sec=300, title=f'Tarin Vey {kind.replace(chr(95), chr(32))} blind comparison')
 failure = response_failure(reply, model)
 assert reply['session_id'] != study['model_author_session']
 with (output / 'independent-comparison.json').open('x') as review:
