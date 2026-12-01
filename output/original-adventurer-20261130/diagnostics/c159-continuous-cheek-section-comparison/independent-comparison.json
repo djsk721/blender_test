@@ -1,0 +1,141 @@
+{
+  "checkpoint": "ckpt_159",
+  "source_sha256": "b6c11f3ec7e4922f7dc8ba98ca58559dffb8cd179aa018c84cb353c0507c094e",
+  "variants": {
+    "A": "stronger_cheek_contour_with_softened_bone_ridge",
+    "B": "continuous_cheek_through_measured_cross_sections",
+    "C": "saved_checkpoint_159_face"
+  },
+  "comparison_images": {
+    "face_front_lookdev": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c159-continuous-cheek-section/stronger_cheek_contour_with_softened_bone_ridge_material_face_front.png",
+        "sha256": "e246821420e898a7eb4cfab5d269d7f9e655cdd3aa604e255d6625b25ce3153d"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c159-continuous-cheek-section/continuous_cheek_through_measured_cross_sections_material_face_front.png",
+        "sha256": "5632529d651163b4c8ec883ceeadcfbb499313bf74ae36789ffa576d30f31dba"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c159-continuous-cheek-section/saved_checkpoint_159_face_material_face_front.png",
+        "sha256": "fb94bbc8b730cb6169f9566f6ac316f85439bb2f38e435307f3dc797f8b6bf38"
+      }
+    ],
+    "face_three_quarter_lookdev": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c159-continuous-cheek-section/stronger_cheek_contour_with_softened_bone_ridge_material_face_three_quarter.png",
+        "sha256": "5ed1030366b76ed6c25dc8cc2ff836e0ac7e1e326a5045bdd40c02432877420d"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c159-continuous-cheek-section/continuous_cheek_through_measured_cross_sections_material_face_three_quarter.png",
+        "sha256": "3f688b22576f90a7060ea29c588170b674ba0ac271d07b8f3a52f1da59a9ea5a"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c159-continuous-cheek-section/saved_checkpoint_159_face_material_face_three_quarter.png",
+        "sha256": "0f39e5bb88b789bd546130e506730271e01235cef01f1e021e91804f41145670"
+      }
+    ],
+    "muzzle_front_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c159-continuous-cheek-section/stronger_cheek_contour_with_softened_bone_ridge_detail_clay_muzzle_front.png",
+        "sha256": "db27e29c43e5ed28872a0c71cc65f83fb98dc61c61cc1ee7773c6bc884e30dd6"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c159-continuous-cheek-section/continuous_cheek_through_measured_cross_sections_detail_clay_muzzle_front.png",
+        "sha256": "0112e312107ab0088d41ea7fab5ba10576950c44fb0ce81b328a646813d3eb93"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c159-continuous-cheek-section/saved_checkpoint_159_face_detail_clay_muzzle_front.png",
+        "sha256": "1526754525f8326392aeb1a689143f21301ec7ce29c9c9919a455c0fd4f72e59"
+      }
+    ],
+    "muzzle_three_quarter_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c159-continuous-cheek-section/stronger_cheek_contour_with_softened_bone_ridge_detail_clay_muzzle_three_quarter.png",
+        "sha256": "aea910ecb91b7b79efc49059b39a4fac0ead97e426217f8aade735c713c01f57"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c159-continuous-cheek-section/continuous_cheek_through_measured_cross_sections_detail_clay_muzzle_three_quarter.png",
+        "sha256": "4342be7c22a5ce16f6b46d1c6687422366d195199d865dd8e6783ae061f7215b"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c159-continuous-cheek-section/saved_checkpoint_159_face_detail_clay_muzzle_three_quarter.png",
+        "sha256": "be4cd2c03d05bf77bf5d724b4db18754d8efd5429c6496d60f77a7ed41ea4a2e"
+      }
+    ],
+    "muzzle_profile_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c159-continuous-cheek-section/stronger_cheek_contour_with_softened_bone_ridge_detail_clay_muzzle_profile.png",
+        "sha256": "6d9d1df16589fa335ce1d4f8c7dc0d64fe54889880b6153b4d42ca5af105d413"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c159-continuous-cheek-section/continuous_cheek_through_measured_cross_sections_detail_clay_muzzle_profile.png",
+        "sha256": "8c058143ddaa95554d959d29fb8f58a595981a6a3dfe360abdc325dac96cb7ad"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c159-continuous-cheek-section/saved_checkpoint_159_face_detail_clay_muzzle_profile.png",
+        "sha256": "f5b4e3f6e47b32b01fe9ef7f3e8e456dca43ca87aaaeb37d06d5a3bfcd550b87"
+      }
+    ]
+  },
+  "prompt": "Compare three labeled native Blender facial sculpt variants of this same original stylized adventurer. The source label is withheld. Determine whether the cheek soft tissue reads as one continuous natural plane beneath the cheekbone and from outer eye down into the muzzle. Identify whether cheek volume has become inflated or flattening the side turn. Look also for distinct upper and lower lip curves with a credible closed seam, and retained tapered-square shape. Use the front portrait, full oblique, clay lips and side. Look for true full-face visible improvement, pinch, or collapse, and say which flaws remain. The reference is a benchmark of clear stylized facial forms only. Diagnostic only. Return JSON with preferred_candidate, second_choice, visibly_meaningful_difference, evidence_by_view, and remaining_defect.",
+  "diagnostic_only": true,
+  "failure": null,
+  "results": {
+    "session_id": "ses_dcf8ba6f9ffeW9oarku7hlkG4H",
+    "text": "{\n  \"preferred_candidate\": \"A\",\n  \"second_choice\": \"B\",\n  \"visibly_meaningful_difference\": \"Yes for the cheeks, not for the lips or silhouette. A and B are close, but A blends the cheek into the muzzle a little more continuously in both full-face views. C's under-cheek hollow is visible at portrait scale, not just in the clay crops.\",\n  \"evidence_by_view\": {\n    \"front_portrait\": \"A has the least interrupted transition from the outer eye down into the muzzle. B is close, with a slightly sharper break beneath the cheekbone. C shows a localized hollow that makes the cheekbone above it look like a separate bulge. All three retain the tapered-square jaw and chin.\",\n    \"full_oblique\": \"A carries the cheek into the muzzle without an obvious pinch or collapse, though the broad side plane is slightly soft. B shows a somewhat clearer side turn at the cost of a firmer under-cheek break. C has the strongest highlight-to-shadow break and reads as pinched beneath the cheekbone rather than simply more defined.\",\n    \"front_clay_lips\": \"All three show a shallow upper-lip bow and a fuller, separately readable lower-lip curve. The seam reads as closed, though it is thin and slightly uneven toward the corners. There is no clear lip improvement between variants.\",\n    \"oblique_clay_lips\": \"A and B blend the mouth surround into the cheek more evenly than C. The lower lip retains its roll, but the upper-lip border and mouth-corner transitions remain soft in all three.\",\n    \"side_clay\": \"The upper lip projects slightly ahead of the lower, and the seam reads as contact rather than an open gap. The lip and chin silhouettes are nearly identical. C's apparent cheek bulk reads more as contrast against the hollow than as visible overall inflation.\",\n    \"reference\": \"Used only as a benchmark for clearly separated stylized forms: a readable cheek turn and distinct lip curves, not a matching face shape.\"\n  },\n  \"remaining_defect\": \"A's cheek is continuous but still broad and slightly flat through the side turn, without obvious puffiness. The upper-lip border and mouth corners are underdefined, and the profile shows slight faceting at the nose-to-muzzle junction. C's localized under-cheek pinch is the clearest defect across the set.\"\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 8580,
+      "output": 499,
+      "reasoning": 99,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 21.357,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c159-continuous-cheek-section-comparison/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c159-continuous-cheek-section-comparison/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c159-continuous-cheek-section-comparison/muzzle_front_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c159-continuous-cheek-section-comparison/muzzle_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c159-continuous-cheek-section-comparison/muzzle_profile_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "f9f184042fd40891855345bf5991ba734e4785a892ab6395058b04121dd7c913",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "submitted_images": {
+    "face_front_lookdev.png": "8c0f297c3ac6d87c85a4a458e37f0688c574d7ee105ff9a3459c927ddb92adbf",
+    "face_three_quarter_lookdev.png": "272eccbe4862585c957be2cec2ec6457b26ed092e65ae108b2c0c6e45365aaeb",
+    "muzzle_front_clay.png": "d55c98a9a2de8cca1c6aad81c4b061ad8caab768c752f5cc6b3ca5174e22c0bf",
+    "muzzle_three_quarter_clay.png": "c5857b29e0895419742d337685c6f25ee0126410d8699e2cb005f329aed12ecf",
+    "muzzle_profile_clay.png": "f0826b856d99683b5c541b4fa3e3a205096d4358bbdc82b6b6ef7a9c19fac468",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}
