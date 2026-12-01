@@ -47,11 +47,12 @@ visible = set(dry)
 mobile_contact = {}
 full_wet_reseat = structural_orbital_frame or facial_reblock
 moving_optics = reseat or full_wet_reseat
-if moving_optics:
+changing_optics = moving_optics or eye_shape_warp
+if changing_optics:
     visible.update(wet)
     locked.difference_update(wet)
     locked.update(rim_support)
-    contact_end = 13 if full_wet_reseat else 9
+    contact_end = 13 if full_wet_reseat or eye_shape_warp else 9
     mobile_contact = {i: side for side, rows in orbits.items() for row in rows for i in row[7:contact_end]}
 if midface:
     # Refit only at the inner and outer attachments of each lid.
@@ -71,8 +72,8 @@ if contacting_lids or tapered_aperture:
     mobile_contact = {i: side for side, rows in orbits.items() for row in rows for i in row[7:last_mobile_rail]}
     locked.difference_update(mobile_contact.keys() - rim_support)
     visible.update(mobile_contact)
-if (midface or moving_optics or muzzle or contacting_lids or bridge_flanks or lower_orbit_flow or
-        upper_orbit_form or outer_orbit_fan or lid_junction_form or tapered_aperture or lacrimal_transition):
+if (midface or changing_optics or muzzle or contacting_lids or bridge_flanks or lower_orbit_flow or
+        upper_orbit_form or outer_orbit_fan or lid_junction_form or tapered_aperture or lacrimal_transition or lamella):
     for name, (_, _, _, _, tree) in secondary.items():
         if not name.startswith('SM_Brow_'):
             continue
@@ -153,7 +154,7 @@ for i, pos in enumerate(p):
         in_scope = abs(x) <= .063 and -.109 < y < -.016 and 1.572 < z < 1.682
     else:
         in_scope = .010 <= abs(x) <= .063 and -.109 < y < -.016 and 1.620 < z < 1.682
-    if tapered_aperture or not in_scope:
+    if tapered_aperture or lamella or eye_shape_warp or not in_scope:
         continue
     if not (midface or facial_reblock or muzzle or bridge_flanks or lower_orbit_flow or upper_orbit_form or outer_orbit_fan or
             structural_orbital_frame or lid_junction_form or lacrimal_transition) and abs(x) < .016 and y < -.071:
@@ -179,6 +180,12 @@ if muzzle or facial_reblock:
 elif bridge_flanks:
     scope_measurements = {'bridge_flank_vertices': len(visible-locked)}
     assert visible-locked
+elif eye_shape_warp:
+    scope_measurements = {'registered_editable_lid': len(visible-locked), 'wet_vertices': len(wet)}
+    assert wet <= visible-locked and visible == (wet | dry)
+elif lamella:
+    scope_measurements = {'registered_editable_lid': len(visible-locked)}
+    assert len(visible-locked) >= 700 and visible <= dry
 elif lacrimal_transition:
     scope_measurements = {'registered_dry': len((visible-locked) & dry),
                           'visible_support': len((visible-locked) - dry)}
@@ -207,7 +214,7 @@ if midface or muzzle or facial_reblock:
     detail_focus['muzzle_three_quarter'] = {'target': [0., -.068, 1.596], 'offset': [.159, -.267, .012], 'lens': 77.}
 if bridge_flanks:
     detail_focus['nose_profile'] = {'target': [0., -.078, 1.637], 'offset': [.31, -.017, .01], 'lens': 83.}
-if structural_orbital_frame or lid_junction_form or facial_reblock:
+if structural_orbital_frame or lid_junction_form or facial_reblock or lamella or eye_shape_warp:
     detail_focus['orbital_profile'] = {'target': [.033, -.055, 1.657], 'offset': [.32, -.028, .01], 'lens': 77.}
 if mandibular_turn:
     detail_focus['mandible_three_quarter'] = {'target': [0., -.036, 1.574], 'offset': [.226, -.215, .013], 'lens': 77.}
@@ -233,7 +240,10 @@ baseline_wet = {i: signed_clearance(eye_trees[side], p[i])[0] for i, side in mob
 old_key_names = tuple(body.data.shape_keys.key_blocks.keys())
 expected_key = ('Tarin Vey shaped midface and seated canthi' if reseat or muzzle else
                 'Tarin Vey rounded eyelid wrap' if midface else 'Tarin Vey neutral lip contact')
-if lid_junction_form:
+if lamella or eye_shape_warp:
+    assert old_key_names[-1] == 'Tarin Vey shaped orbits and connected facial planes' and len(old_key_names) == 45
+    base_snapshot = ear_foundation_snapshot(scene) if save_path else None
+elif lid_junction_form:
     assert old_key_names[-1] == 'Tarin Vey continuous orbital frame' and len(old_key_names) == 45
     base_snapshot = ear_foundation_snapshot(scene) if save_path else None
 elif contacting_lids or bridge_flanks or lower_orbit_flow or upper_orbit_form or outer_orbit_fan or expected_temple_uv:
@@ -528,6 +538,102 @@ def fair_reblock_offsets(moves, control=None):
             for i, delta in moves.items() if delta.length > 1e-6}, history
 
 
+def checked_warp(side, point, amount):
+    bounds = optical_patches[side]['iris_rect']
+    delta = Vector(tarin_eye_shape_offset(side, point, bounds, amount)) if amount else Vector()
+    assert all(map(isfinite, delta))
+    assert abs(delta.x) <= .002301 and abs(delta.z) <= .000901 and abs(delta.y) < 1e-8
+    if bounds[0] <= point.x <= bounds[1] and bounds[2] <= point.z <= bounds[3]:
+        assert delta.length < 1e-8
+    return delta
+
+
+def warped_lid_offsets(amount):
+    falloff = (0., .03, .13, .30, .48, .69, .88, 1., 1., 1., 1., 1., 1.)
+    return {i: checked_warp(side, p[i], amount) * falloff[rail]
+            for side, rows in orbits.items() for row in rows for rail, i in enumerate(row)
+            if i in visible-locked and falloff[rail]}
+
+
+def iris_texture_faces(obj):
+    mesh = obj.data
+    material = obj.material_slots[0].material
+    image_node = material.node_tree.nodes['Principled BSDF'].inputs['Base Color'].links[0].from_node
+    image = image_node.image
+    assert image.name == 'Tarin_Painted_Amber' and tuple(image.size) == (128, 128) and image.packed_file
+    assert not image_node.inputs['Vector'].is_linked and mesh.uv_layers.active.name == 'UVMap'
+    uv = mesh.uv_layers.active.data
+    width, height = .036, .020
+    radius = .00574 + hypot(width, height) / 128.
+    protected = set()
+    for face in mesh.polygons:
+        coords = [((uv[i].uv.x-.5) * width, (uv[i].uv.y-.5) * height) for i in face.loop_indices]
+        nearest = []
+        for axis in (0, 1):
+            low, high = min(q[axis] for q in coords), max(q[axis] for q in coords)
+            nearest.append(max(low, -high, 0.))
+        if hypot(*nearest) <= radius:
+            protected.update(face.vertices)
+    assert protected
+    return protected, image
+
+
+optical_patches = {}
+if eye_shape_warp:
+    for side, obj in eyes.items():
+        mesh = obj.data
+        points = secondary[obj.name][0]
+        assert len(points) == len(mesh.vertices)
+        protected, image = iris_texture_faces(obj)
+        xmin, xmax = min(points[i].x for i in protected), max(points[i].x for i in protected)
+        zmin, zmax = min(points[i].z for i in protected), max(points[i].z for i in protected)
+        assert 0.003 < xmax-xmin < 0.016 and .003 < zmax-zmin < .016
+        original_basis = obj.data.shape_keys is None
+        if original_basis:
+            obj.shape_key_add(name='Basis', from_mix=False)
+        eye_basis = obj.data.shape_keys.reference_key
+        eye_key = obj.shape_key_add(name='Temporary Tarin coupled eye-shape test', from_mix=False)
+        eye_key.relative_key = eye_basis
+        eye_key.value = 1.
+        optical_patches[side] = {
+            'iris_rect': (xmin, xmax, zmin, zmax), 'protected_ids': sorted(protected), 'basis_added': original_basis,
+            'basis': eye_basis, 'shape_key': eye_key,
+            'packed_texture': image, 'packed_texture_sha256': sha256(image.packed_file.data).hexdigest(),
+            'uv_sha256': sha256(repr([tuple(x.uv) for x in mesh.uv_layers.active.data]).encode()).hexdigest(),
+        }
+
+
+def apply_optic_warp(amount):
+    diagnostics = {}
+    for side, obj in eyes.items():
+        patch = optical_patches[side]
+        native = secondary[obj.name]
+        to_local = obj.matrix_world.to_3x3().inverted()
+        shifts = [checked_warp(side, q, amount) for q in native[0]]
+        for i, d in enumerate(shifts):
+            patch['shape_key'].data[i].co = patch['basis'].data[i].co + to_local @ d
+        obj.update_tag(refresh={'DATA'})
+        bpy.context.view_layer.update()
+        actual = measure_mesh(obj)
+        assert tuple(slot.material for slot in obj.material_slots) == eye_materials[side]
+        assert sha256(patch['packed_texture'].packed_file.data).hexdigest() == patch['packed_texture_sha256']
+        assert sha256(repr([tuple(x.uv) for x in obj.data.uv_layers.active.data]).encode()).hexdigest() == patch['uv_sha256']
+        assert actual[3] == native[3] and obj.matrix_world == eye_origins[side]
+        max_error = max((old + shift - q).length for old, shift, q in zip(native[0], shifts, actual[0], strict=True))
+        support_error = max((actual[0][i]-native[0][i]).length for i in patch['protected_ids'])
+        assert max(max_error, support_error) < 7e-7
+        diagnostics[side] = {
+            'translated_mesh': actual,
+            'iris_rect_mm': [value * 1000. for value in patch['iris_rect']],
+            'protected_vertex_count': len(patch['protected_ids']),
+            'packed_texture_sha256': patch['packed_texture_sha256'], 'uv_sha256': patch['uv_sha256'],
+            'maximum_iris_vertex_drift_mm': support_error * 1000.,
+            'maximum_pair_mapping_error_mm': max_error * 1000.,
+            'maximum_xz_change_mm': [max(abs(d[axis])*1000. for d in shifts) for axis in (0, 2)],
+        }
+    return diagnostics
+
+
 def trial(label, amount):
     setback = amount if reseat else 0.
     if save_path:
@@ -555,6 +661,9 @@ def trial(label, amount):
                 diagnostics['localized_overlap_fairing'] = history
             moves = {i: Vector(round(value * 1e6) * 1e-6 for value in delta)
                      for i, delta in moves.items() if delta.length > 1e-6}
+    elif eye_shape_warp:
+        moves, diagnostics = warped_lid_offsets(amount), {}
+        moves = {i: Vector(round(v * 1e6) * 1e-6 for v in d) for i, d in moves.items() if d.length >= 1e-6}
     elif amount:
         if lid_junction_form:
             authored, diagnostics = plan_c140_lid_junction(
@@ -568,6 +677,10 @@ def trial(label, amount):
             setback = round(setback * 1e6) * 1e-6
             expected_delta = Vector((0., setback, 0.))
             assert all((Vector(authored.get(i, Vector()))-expected_delta).length < 5.1e-7 for i in wet)
+        elif lamella:
+            authored, diagnostics = plan_tarin_lamella(
+                dict(enumerate(p)), orbits, adjacency, visible-locked, locked, globe_signed, amount,
+            )
         elif lacrimal_transition:
             authored, diagnostics = plan_c140_lacrimal_transition(
                 dict(enumerate(p)), orbits, adjacency, visible-locked, locked, globe_signed, amount,
@@ -623,7 +736,7 @@ def trial(label, amount):
             authored, diagnostics = plan_c140_lid_form(dict(enumerate(p)), orbits, visible, locked, adjacency, amount)
         assert isinstance(authored, dict) and isinstance(diagnostics, dict)
         assert (authored or outer_orbit_fan or structural_orbital_frame or mandibular_turn or lid_junction_form
-                or tapered_aperture or lacrimal_transition or facial_reblock), diagnostics
+                or tapered_aperture or lacrimal_transition or facial_reblock or lamella), diagnostics
         assert set(authored) <= visible-locked
         bound = (.003601 if lid_junction_form else .004201 if mandibular_turn else .007001 if full_wet_reseat else
                  .002101 if outer_orbit_fan else .002801 if bridge_flanks else
@@ -632,6 +745,8 @@ def trial(label, amount):
         assert all(Vector(v).length <= bound and all(map(isfinite, v)) for v in authored.values())
         if facial_reblock:
             assert all(hypot(v[0], v[2]) <= .003001 for v in authored.values() if v is not None)
+        if lamella:
+            assert all(Vector(v).length <= .003101 and hypot(v[0], v[2]) <= .001501 for v in authored.values())
         if lacrimal_transition:
             assert all(Vector(v).length <= .002901 and hypot(v[0], v[2]) <= .001001 for v in authored.values())
         if bridge_flanks:
@@ -680,6 +795,8 @@ def trial(label, amount):
             assert tuple(slot.material for slot in obj.material_slots) == eye_materials[side]
             optical[side] = {'translated_mesh': actual, 'max_rigid_fit_delta_mm': drift*1000.,
                              'matrix_world': [list(row) for row in obj.matrix_world]}
+    if eye_shape_warp:
+        optical = apply_optic_warp(amount)
     trial_eye_trees = {side: data['translated_mesh'][-1] for side, data in optical.items()} if optical else eye_trees
     sample = evaluate(moves)
     moved = sample[0]
@@ -687,12 +804,12 @@ def trial(label, amount):
     assert all((a-b).length < 7e-7 for i, (a,b) in enumerate(zip(moved,p)) if i not in moves)
     assert all((moved[i]-p[i]).length < 7e-7 for i in locked)
     assert all(bc.evaluated_mesh_fingerprint(scene.objects[name]) == value
-               for name, value in other_mesh_facts.items() if not (moving_optics and name.startswith('SM_Eye_Seated_')))
+               for name, value in other_mesh_facts.items() if not (changing_optics and name.startswith('SM_Eye_Seated_')))
     crossings = sorted(independent_overlaps(sample) - baseline_skin_crossings)
     triangles = triangle_integrity(moved, set(moves))
     component_crossings = {}
     for name, part in secondary.items():
-        if moving_optics and name.startswith('SM_Eye_Seated_'):
+        if changing_optics and name.startswith('SM_Eye_Seated_'):
             part = optical[name.rsplit('_', 1)[1]]['translated_mesh']
         added = component_pairs(sample, part) - baseline_contacts[name]
         if name.startswith('SM_Eye_Seated_'):
@@ -774,6 +891,20 @@ def trial(label, amount):
                 original_corners[side][station] - corner_height[side][station] >= .35
                 for side in orbits for station in (.1, .9)
             )
+    if eye_shape_warp:
+        contact_errors = {}
+        depth_sign_ok = True
+        for i, side in mobile_contact.items():
+            current = signed_clearance(trial_eye_trees[side], moved[i])[0]
+            contact_errors[i] = abs(current-baseline_wet[i])*1000.
+            depth_sign_ok &= abs(baseline_wet[i]) <= .00005 or current * baseline_wet[i] > 0.
+        aperture_widths = {side: aperture_now[side]['width_mm']-baseline_openings[side]['width_mm'] for side in orbits}
+        aperture_ok = depth_sign_ok and max(contact_errors.values()) < .35
+        if amount:
+            aperture_ok = aperture_ok and all(
+                1.05 <= aperture_widths[side] <= 3.6 and
+                abs(aperture_now[side]['height_mm']-baseline_openings[side]['height_mm']) <= .45 for side in orbits
+            )
     if moving_optics:
         aperture_ok = all(
             abs(aperture_now[side][name]-baseline_openings[side][name]) < .001
@@ -832,6 +963,27 @@ def trial(label, amount):
         result['wet_contact_depth_delta_mm'] = contact_errors
         result['aperture_deltas_mm'] = aperture_changes
         result['inner_to_outer_arc_heights_mm'] = corner_height
+        result['central_arc_deltas_mm'] = lid_profile_deltas(moved)
+    if eye_shape_warp:
+        result['aperture_width_gain_mm'] = aperture_widths
+        result['wet_max_contact_drift_mm'] = max(contact_errors.values())
+        result['eye_shape_and_iris_protection'] = {side: {k: v for k, v in stats.items() if k != 'translated_mesh'}
+                                                   for side, stats in optical.items()}
+    if lamella:
+        lower_arc_profiles = {}
+        for side, rows in orbits.items():
+            anchors = [p[row[7]] for row in rows]
+            x1, x2 = min(q.x for q in anchors), max(q.x for q in anchors)
+            mid_z = (max(q.z for q in anchors) + min(q.z for q in anchors)) * .5
+            columns = [row for row in rows if x1 + .30*(x2-x1) < p[row[7]].x < x2 - .30*(x2-x1)
+                       and p[row[7]].z < mid_z]
+            assert columns
+            lower_arc_profiles[side] = {
+                rail: {'vertical_width_mm': 1000. * sum(moved[row[7]].z-moved[row[rail]].z for row in columns)/len(columns),
+                       'forward_depth_mm': 1000. * sum(moved[row[7]].y-moved[row[rail]].y for row in columns)/len(columns)}
+                for rail in (4, 5, 6)
+            }
+        result['central_lower_arc_profiles'] = lower_arc_profiles
         result['central_arc_deltas_mm'] = lid_profile_deltas(moved)
     if lacrimal_transition:
         side_deltas = {side: [delta.y*1000. for i, delta in moves.items() if sign*p[i].x > 0.]
@@ -997,6 +1149,12 @@ finally:
     if moving_optics:
         for side, obj in eyes.items():
             obj.matrix_world = eye_origins[side]
+    if eye_shape_warp:
+        for side, obj in eyes.items():
+            patch = optical_patches[side]
+            obj.shape_key_remove(patch['shape_key'])
+            if patch['basis_added']:
+                obj.shape_key_remove(patch['basis'])
     bpy.context.view_layer.update()
 assert tuple(body.data.shape_keys.key_blocks.keys()) == old_key_names
 assert measure_mesh(body)[0] == p

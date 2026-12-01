@@ -39,6 +39,9 @@ limited_contact = sys.argv[1:] == ['--tapered-aperture-limited-contact'] or asse
 seated_contact_refit = sys.argv[1:] == ['--tapered-aperture-contact-refit'] or limited_contact
 tapered_aperture = sys.argv[1:] == ['--tapered-aperture'] or seated_contact_refit
 lacrimal_transition = sys.argv[1:] == ['--lacrimal-transition']
+lamella = sys.argv[1:] == ['--lamella']
+eye_shape_warp = sys.argv[1:] == ['--eye-shape-warp']
+reblock_eye_source = lamella or eye_shape_warp
 fair_balanced = sys.argv[1:] == ['--facial-reblock-balanced-faired'] or save_reblock
 balance_reblock = sys.argv[1:] == ['--facial-reblock-balanced'] or fair_balanced
 fair_reblock = sys.argv[1:] == ['--facial-reblock-faired'] or balance_reblock
@@ -54,7 +57,7 @@ muzzle = sys.argv[1:] == ['--muzzle'] or keep_nose
 retain_lower_lid = sys.argv[1:] == ['--reseat-supported']
 reseat_visibility = sys.argv[1:] == ['--reseat-visual'] or retain_lower_lid
 reseat = sys.argv[1:] == ['--reseat'] or reseat_visibility
-refined_source = contacting_lids or bridge or lower_orbit or upper_orbit or outer_orbit or temple_source_trial or lid_junction
+refined_source = contacting_lids or bridge or lower_orbit or upper_orbit or outer_orbit or temple_source_trial or lid_junction or reblock_eye_source
 assert not sys.argv[1:] or save_trial or midface or reseat or muzzle or refined_source
 region = ('lid-junction-cheek' if reprofile_frame_cheek else 'lid-junction' if lid_junction else
           'mandibular-turn' if mandibular_turn else
@@ -62,6 +65,8 @@ region = ('lid-junction-cheek' if reprofile_frame_cheek else 'lid-junction' if l
           'facial-reblock-balanced' if balance_reblock else
           'facial-reblock-faired' if fair_reblock else
           'facial-reblock' if facial_reblock else
+          'eye-shape-warp' if eye_shape_warp else
+          'lamella' if lamella else
           'lacrimal-transition' if lacrimal_transition else
           'tapered-aperture-assess-taper' if assess_taper else
           'tapered-aperture-limited-contact' if limited_contact else
@@ -85,7 +90,10 @@ author_file = directory / ('native-c140-lid-junction-response.json' if reprofile
                            'native-c140-orbital-frame-response.json' if stabilize_frame else
                            'native-c140-outer-orbit-mirror-guide-response.json' if outer_evaluated_donor else
                            f'{stem}-response.json')
-if refined_source:
+if reblock_eye_source:
+    proof_file = directory / 'saved-c140-facial-reblock-foundation-validation.json'
+    measurement_file = directory / 'c140-facial-reblock-orbital-sections.json'
+elif refined_source:
     proof_file = directory / 'saved-c140-refined-face-foundation-validation.json'
     measurement_file = directory / 'c140-refined-orbital-sections.json'
 elif reseat or muzzle:
@@ -116,7 +124,7 @@ measurement = json.loads(measurement_file.read_text())
 assert not author['failure'] and proof['source_sha256'] == checkpoint.sha256
 reopened = proof['saved_foundation']
 assert measurement['source_sha256'] == (reopened['sha256'] if refined_source else checkpoint.sha256)
-receipts = (author['inputs'] if temple_source_trial or lid_junction else
+receipts = (author['inputs'] if temple_source_trial or lid_junction or reblock_eye_source else
             author['measurements'] if reseat or muzzle or refined_source else author['inputs'])
 if not (muzzle or bridge or mandibular_turn or balance_reblock):
     assert sha256(measurement_file.read_bytes()).hexdigest() == receipts[measurement_file.name]
@@ -133,7 +141,25 @@ reblock_witness_sha256 = None
 balanced_base = None
 balanced_previous_author_session = None
 balance_fairing_witness = None
-if lid_junction:
+if reblock_eye_source:
+    current = reopened
+    assert (current['file'], current['sha256']) == (author['source_file'], author['source_sha256'])
+    assert measurement['source_snapshot_sha256'] == sha256(proof_file.read_bytes()).hexdigest()
+    temple_uv = current['reopened_geometry']['temple_uv']
+    shader = current['reopened_geometry']['skin_finish']
+    expected_skin_finish = {'principled': shader['principled'], 'material': shader}
+    paths = (proof_file, measurement_file, directory / 'c140-facial-reblock-lower-sections.json',
+             directory / 'formal-facial-reblock-review/face-gate-report.json',
+             directory / 'formal-facial-reblock-review/renders/evidence.json', base / 'design-spec.md')
+    if eye_shape_warp:
+        paths += (directory / 'native-c140-lamella-validation.json',
+                  directory / 'native-c140-lamella-blind-review/independent-review.json')
+        assert json.loads(paths[-2].read_text())['editable_neutral_foundation_sha256'] == current['sha256']
+        assert json.loads(paths[-1].read_text())['validation_sha256'] == sha256(paths[-2].read_bytes()).hexdigest()
+    assert {path.name: sha256(path.read_bytes()).hexdigest() for path in paths} == receipts
+    assert json.loads(paths[2].read_text())['source_sha256'] == current['sha256']
+    assert json.loads(paths[3].read_text())['candidate_sha256'] == current['sha256']
+elif lid_junction:
     saved_path = directory / 'saved-c140-orbital-frame-foundation-validation.json'
     current = json.loads(saved_path.read_text())['saved_foundation']
     assert (current['file'], current['sha256']) == (author['source_file'], author['source_sha256'])
@@ -467,7 +493,7 @@ if save_trial:
         saved_inputs['scalp_review_sha256'] = sha256(scalp_review.read_bytes()).hexdigest()
         saved_inputs['scalp_validation_sha256'] = sha256(scalp_proof.read_bytes()).hexdigest()
 reply = author['response']
-if lacrimal_transition or facial_reblock:
+if lacrimal_transition or facial_reblock or reblock_eye_source:
     assert reply['effective_model_id'] == 'openai/gpt-6.2-sol#medium'
 elif tapered_aperture and author.get('previous_timeout_sha256'):
     prior = directory / 'native-c140-tapered-aperture-high-timeout.json'
@@ -581,6 +607,10 @@ elif balance_reblock:
     entry_point = 'rebalance_tarin_cheek_and_muzzle'
 elif facial_reblock:
     entry_point = 'plan_c140_reblock_face'
+elif eye_shape_warp:
+    entry_point = 'tarin_eye_shape_offset'
+elif lamella:
+    entry_point = 'plan_tarin_lamella'
 elif lacrimal_transition:
     entry_point = 'plan_c140_lacrimal_transition'
 elif tapered_aperture:
@@ -607,7 +637,7 @@ else:
     entry_point = 'plan_c140_midface' if midface else 'plan_c140_lid_form'
 assert any(isinstance(n, ast.FunctionDef) and n.name == entry_point for n in parsed.body)
 allowed_modules = {'math', 'mathutils', 'collections', 'collections.abc', 'statistics', 'bisect', 'heapq', 'itertools'}
-if lacrimal_transition:
+if lacrimal_transition or lamella:
     allowed_modules.add('mathutils.bvhtree')
 if balance_reblock:
     allowed_modules.update(('numbers', 'mathutils.kdtree'))
@@ -666,6 +696,8 @@ try:
             'contacting_lids': contacting_lids,
             'tapered_aperture': tapered_aperture,
             'lacrimal_transition': lacrimal_transition,
+            'lamella': lamella,
+            'eye_shape_warp': eye_shape_warp,
             'facial_reblock': facial_reblock,
             'fair_reblock': fair_reblock,
             'balance_reblock': balance_reblock,
@@ -701,12 +733,12 @@ try:
     benchmarks = extract('c173-tangent-stitch-repair/blender_repair.py',
                          {'oral_counts', 'orbital_sight', 'triangle_integrity', 'independent_overlaps'})
     snapshot = (directory / 'blender_verify_oral_foundation.py').read_text()
-    if temple_source_trial or lid_junction:
+    if temple_source_trial or lid_junction or reblock_eye_source:
         meter = (directory / 'blender_c140_temple_uv.py').read_text()
         uv_function = next(ast.get_source_segment(meter, n) for n in ast.parse(meter).body
                            if isinstance(n, ast.FunctionDef) and n.name == 'temple_uv_snapshot')
         snapshot += '\n\n' + uv_function
-    if facial_reblock:
+    if facial_reblock or reblock_eye_source:
         body_script = (directory / 'blender_c140_orbital_rebuild.py').read_text()
         capture = next(ast.get_source_segment(body_script, n) for n in ast.parse(body_script).body
                        if isinstance(n, ast.FunctionDef) and n.name == 'skin_finish_snapshot')

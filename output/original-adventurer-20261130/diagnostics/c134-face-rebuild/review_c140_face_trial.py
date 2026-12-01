@@ -20,18 +20,20 @@ assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-se
                      ['--outer-orbit-evaluated-donor'], ['--lash-detail'], ['--temple-uv'], ['--orbital-frame'],
                      ['--orbital-frame-stabilized'], ['--mandibular-turn'], ['--lid-junction'], ['--lid-junction-cheek'],
                      ['--tapered-aperture'], ['--tapered-aperture-contact-refit'], ['--tapered-aperture-limited-contact'],
-                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'], ['--facial-reblock'], ['--facial-reblock-faired'], ['--facial-reblock-balanced'], ['--facial-reblock-balanced-faired'])
+                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'], ['--facial-reblock'], ['--facial-reblock-faired'], ['--facial-reblock-balanced'], ['--facial-reblock-balanced-faired'], ['--lamella'], ['--eye-shape-warp'])
 kind = arguments[0][2:] if arguments else 'oral'
 ear_review = kind.startswith('ear-')
 aperture_review = kind.startswith('tapered-aperture')
 lacrimal_review = kind == 'lacrimal-transition'
+lamella_review = kind == 'lamella'
+eye_shape_review = kind == 'eye-shape-warp'
 skin_material_review = kind in ('complexion', 'skin-sheen')
 reblock_review = kind.startswith('facial-reblock')
 header = 'reconstruction' if kind == 'midface' else 'rebuild'
 validation_file = directory / f'native-c140-{kind}-{header}-validation.json'
 if kind == 'scalp':
     validation_file = directory / 'scalp-contact-validation.json'
-elif ear_review or aperture_review or lacrimal_review or skin_material_review or reblock_review or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids', 'nape-taper', 'bridge-flanks',
+elif ear_review or aperture_review or lacrimal_review or skin_material_review or reblock_review or lamella_review or eye_shape_review or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids', 'nape-taper', 'bridge-flanks',
                             'lower-orbit', 'upper-orbit', 'outer-orbit', 'outer-orbit-mirror-guide',
                             'outer-orbit-evaluated-donor', 'lash-detail', 'temple-uv', 'orbital-frame',
                             'orbital-frame-stabilized', 'mandibular-turn', 'lid-junction', 'lid-junction-cheek'):
@@ -79,6 +81,9 @@ else:
     if kind.startswith('orbital-frame') or kind == 'mandibular-turn' or aperture_review or lacrimal_review:
         retained = json.loads((directory / 'saved-c140-temple-uv-validation.json').read_text())['saved_foundation']
         assert retained['sha256'] == validation['editable_neutral_foundation_sha256']
+    if lamella_review or eye_shape_review:
+        retained = json.loads((directory / 'saved-c140-facial-reblock-foundation-validation.json').read_text())['saved_foundation']
+        assert retained['sha256'] == validation['editable_neutral_foundation_sha256']
     if reblock_review:
         retained = json.loads((directory / 'saved-c140-skin-sheen-validation.json').read_text())['saved_foundation']
         assert retained['sha256'] == validation['editable_neutral_foundation_sha256']
@@ -105,7 +110,7 @@ else:
         names = ('moderate', 'source', 'full')
     if kind.startswith('orbital-frame') or reblock_review:
         names = ('full', 'source', 'moderate')
-    if kind == 'mandibular-turn' or aperture_review:
+    if kind == 'mandibular-turn' or aperture_review or lamella_review or eye_shape_review:
         names = ('moderate', 'full', 'source')
     if kind.startswith('lid-junction'):
         names = ('moderate', 'source', 'full')
@@ -118,11 +123,13 @@ output.mkdir(exist_ok=True)
 submissions = {}
 inputs = []
 views = [('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'clay')]
-if aperture_review or lacrimal_review or reblock_review or kind in ('orbital', 'midface', 'globe-seating', 'globe-supported', 'contacting-lids',
+if aperture_review or lacrimal_review or reblock_review or lamella_review or eye_shape_review or kind in ('orbital', 'midface', 'globe-seating', 'globe-supported', 'contacting-lids',
                                'bridge-flanks', 'lower-orbit', 'upper-orbit') or kind.startswith(('outer-orbit', 'orbital-frame', 'lid-junction')):
     views += [('face_three_quarter', 'clay'), ('eyes_three_quarter', 'clay'), ('eyes_far_quarter', 'clay')]
 else:
     views += [('mouth_oblique', 'clay'), ('mouth_profile', 'clay')]
+if lamella_review or eye_shape_review:
+    views += [('orbital_profile', 'clay')]
 if reblock_review:
     views += [('orbital_profile', 'clay'), ('nose_profile', 'clay'), ('muzzle_three_quarter', 'clay')]
 if kind == 'midface':
@@ -242,6 +249,26 @@ elif reblock_review:
         'identify what can only be seen in close-up. Report specific per-view evidence and any major remaining defects. '
         'Ties are allowed. Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, '
         'evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
+    )
+if eye_shape_review:
+    prompt = (
+        'Blindly compare matched Blender renders of original young adult Tarin Vey. Last image is a sculpt-quality '
+        'benchmark. Judge whether the eyelid and visible globe read as connected forms, whether both corners '
+        'naturally taper and attach, and whether the proportions and amber gaze suit the original adult character. '
+        'Check for eyes pulled horizontally, wide or squinting expressions, unequal gaze, crease spikes, unsupported '
+        'bright wedges, corner gaps, and any loss of lower lid. Cite specific front, oblique, and profile evidence '
+        'and visible differences at normal portrait scale. Ties are allowed. Return strict JSON with preferred_candidate, '
+        'visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
+    )
+if lamella_review:
+    prompt = (
+        'Blindly compare the matched Blender portraits of original young adult Tarin Vey. The final image is a '
+        'sculpt-quality benchmark. Look for a believable lower eyelid wrapping the eye and a formed lid width '
+        'without an extra ridge, sharp platform, visible gaps, isolated sclera or pinched corners. Assess the upper '
+        'margin and both lid corners, plus the transition down into the cheek. Check gaze, stable expression and '
+        'brow scar in the portraits and seating in profile. Say what can be distinguished at portrait scale and what '
+        'only shows up in a crop. Ties are allowed. Return strict JSON with preferred_candidate, visual_tie, '
+        'improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
     )
 if lacrimal_review:
     prompt = (
