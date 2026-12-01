@@ -20,15 +20,16 @@ assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-se
                      ['--outer-orbit-evaluated-donor'], ['--lash-detail'], ['--temple-uv'], ['--orbital-frame'],
                      ['--orbital-frame-stabilized'], ['--mandibular-turn'], ['--lid-junction'], ['--lid-junction-cheek'],
                      ['--tapered-aperture'], ['--tapered-aperture-contact-refit'], ['--tapered-aperture-limited-contact'],
-                     ['--tapered-aperture-assess-taper'])
+                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'])
 kind = arguments[0][2:] if arguments else 'oral'
 ear_review = kind.startswith('ear-')
 aperture_review = kind.startswith('tapered-aperture')
+lacrimal_review = kind == 'lacrimal-transition'
 header = 'reconstruction' if kind == 'midface' else 'rebuild'
 validation_file = directory / f'native-c140-{kind}-{header}-validation.json'
 if kind == 'scalp':
     validation_file = directory / 'scalp-contact-validation.json'
-elif ear_review or aperture_review or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids', 'nape-taper', 'bridge-flanks',
+elif ear_review or aperture_review or lacrimal_review or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids', 'nape-taper', 'bridge-flanks',
                             'lower-orbit', 'upper-orbit', 'outer-orbit', 'outer-orbit-mirror-guide',
                             'outer-orbit-evaluated-donor', 'lash-detail', 'temple-uv', 'orbital-frame',
                             'orbital-frame-stabilized', 'mandibular-turn', 'lid-junction', 'lid-junction-cheek'):
@@ -69,7 +70,7 @@ else:
     if kind in ('contacting-lids', 'bridge-flanks', 'lower-orbit', 'upper-orbit') or kind.startswith('outer-orbit'):
         retained = json.loads((directory / 'saved-c140-refined-face-foundation-validation.json').read_text())['saved_foundation']
         assert retained['sha256'] == validation['editable_neutral_foundation_sha256']
-    if kind.startswith('orbital-frame') or kind == 'mandibular-turn' or aperture_review:
+    if kind.startswith('orbital-frame') or kind == 'mandibular-turn' or aperture_review or lacrimal_review:
         retained = json.loads((directory / 'saved-c140-temple-uv-validation.json').read_text())['saved_foundation']
         assert retained['sha256'] == validation['editable_neutral_foundation_sha256']
     if kind.startswith('lid-junction'):
@@ -108,7 +109,7 @@ output.mkdir(exist_ok=True)
 submissions = {}
 inputs = []
 views = [('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'clay')]
-if aperture_review or kind in ('orbital', 'midface', 'globe-seating', 'globe-supported', 'contacting-lids',
+if aperture_review or lacrimal_review or kind in ('orbital', 'midface', 'globe-seating', 'globe-supported', 'contacting-lids',
                                'bridge-flanks', 'lower-orbit', 'upper-orbit') or kind.startswith(('outer-orbit', 'orbital-frame', 'lid-junction')):
     views += [('face_three_quarter', 'clay'), ('eyes_three_quarter', 'clay'), ('eyes_far_quarter', 'clay')]
 else:
@@ -187,6 +188,17 @@ if aperture_review:
         'Rank only visible portrait-scale differences. Ties are allowed. Return strict JSON with preferred_candidate, '
         'visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, '
         'and unresolved_face_defects.'
+    )
+if lacrimal_review:
+    prompt = (
+        'Blindly compare the matched Blender portraits of this original young adult fantasy warden. '
+        'The final image is a facial sculpt benchmark. Judge whether upper and lower lids converge convincingly at the '
+        'nose-side corners, with a seated globe, plausible turn into the nasal sidewall, and continuous lower lid into '
+        'the cheek. Look for a dark puncture, duplicate creases, a bulb, sharp indentation, or visible loss of the far eye. '
+        'Report which changes read in full portraits and which are only seen in the eye crops. Check for side drift or '
+        'unbalanced expression. Rank only differences visible in the attached images. Ties are allowed. Return JSON '
+        'with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, '
+        'visible_regressions_by_candidate, and unresolved_face_defects.'
     )
 if kind.startswith('lid-junction'):
     prompt = (

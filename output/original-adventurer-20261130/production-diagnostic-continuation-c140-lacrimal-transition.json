@@ -1,0 +1,155 @@
+{
+  "status": "FACE_GATE_PENDING",
+  "working_editable_source": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_temple_uv.blend",
+    "sha256": "bf6f7856d1e104dfc313c218244759ca5cfbc8892c153fddb84208cbb518b208"
+  },
+  "working_source_validation": {
+    "file": "diagnostics/c134-face-rebuild/saved-c140-temple-uv-validation.json",
+    "sha256": "3181c44b1eea6ea1ab7d5a72dd997299bb9ea2161420d9e4f82f11e6ddf49127"
+  },
+  "most_recent_formal_review_of_that_geometry": {
+    "file": "diagnostics/c134-face-rebuild/formal-refined-review/face-gate-report.json",
+    "sha256": "6efd8933853f6070c374451ae949a28e10838e2df1114f071fd7165d4b50d263"
+  },
+  "producer": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-lacrimal-transition-response.json",
+    "sha256": "63d2bad34cd455d18ea94bd3a77178f483326d06cccd4ed6a048cdec9b6b78ef"
+  },
+  "blender_validation": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-lacrimal-transition-validation.json",
+    "sha256": "27f3e4aeafb0b95025645b328653a06d2b707218851425f6ad509664bd9cac25"
+  },
+  "blind_portrait_review": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-lacrimal-transition-blind-review/independent-review.json",
+    "sha256": "c376290ee5e3f80a0d0465783d3dcdc6a553dd9ea5c10b9ed76774b8320a8f03"
+  },
+  "variants": {
+    "source": {
+      "technical_checks": {
+        "wet_aperture_and_globes_preserved": true,
+        "no_new_detached_or_obscured_globe": true,
+        "preserved_neutral_mouth": true,
+        "no_new_exterior_overlap": true,
+        "no_new_dry_lid_penetration": true,
+        "no_reversed_or_collapsed_triangles": true,
+        "temple_projection_and_packed_brow_preserved": true,
+        "native_sculpt_produced_offsets": true
+      },
+      "transition_depth_by_eye_mm": {
+        "L": {
+          "crest_depth_mm": 0.0,
+          "basin_depth_mm": 0.0,
+          "moved_points": 0
+        },
+        "R": {
+          "crest_depth_mm": 0.0,
+          "basin_depth_mm": 0.0,
+          "moved_points": 0
+        }
+      },
+      "medial_globe_visibility_delta_samples": {
+        "L": {
+          "portrait_near": 0,
+          "portrait_far": 0,
+          "steep_far": 0
+        },
+        "R": {
+          "portrait_near": 0,
+          "portrait_far": 0,
+          "steep_far": 0
+        }
+      }
+    },
+    "moderate": {
+      "technical_checks": {
+        "wet_aperture_and_globes_preserved": true,
+        "no_new_detached_or_obscured_globe": true,
+        "preserved_neutral_mouth": true,
+        "no_new_exterior_overlap": true,
+        "no_new_dry_lid_penetration": true,
+        "no_reversed_or_collapsed_triangles": true,
+        "temple_projection_and_packed_brow_preserved": true,
+        "native_sculpt_produced_offsets": true
+      },
+      "transition_depth_by_eye_mm": {
+        "L": {
+          "crest_depth_mm": -0.5920000257901847,
+          "basin_depth_mm": 1.0600000387057662,
+          "moved_points": 127
+        },
+        "R": {
+          "crest_depth_mm": -0.590000010561198,
+          "basin_depth_mm": 1.0610000463202596,
+          "moved_points": 128
+        }
+      },
+      "medial_globe_visibility_delta_samples": {
+        "L": {
+          "portrait_near": 0,
+          "portrait_far": 0,
+          "steep_far": 1
+        },
+        "R": {
+          "portrait_near": 0,
+          "portrait_far": 0,
+          "steep_far": 1
+        }
+      }
+    },
+    "full": {
+      "technical_checks": {
+        "wet_aperture_and_globes_preserved": true,
+        "no_new_detached_or_obscured_globe": true,
+        "preserved_neutral_mouth": true,
+        "no_new_exterior_overlap": true,
+        "no_new_dry_lid_penetration": true,
+        "no_reversed_or_collapsed_triangles": true,
+        "temple_projection_and_packed_brow_preserved": true,
+        "native_sculpt_produced_offsets": true
+      },
+      "transition_depth_by_eye_mm": {
+        "L": {
+          "crest_depth_mm": -0.8459999808110297,
+          "basin_depth_mm": 1.5140000032261014,
+          "moved_points": 128
+        },
+        "R": {
+          "crest_depth_mm": -0.8430000161752105,
+          "basin_depth_mm": 1.5160000184550881,
+          "moved_points": 128
+        }
+      },
+      "medial_globe_visibility_delta_samples": {
+        "L": {
+          "portrait_near": 0,
+          "portrait_far": 0,
+          "steep_far": 1
+        },
+        "R": {
+          "portrait_near": 0,
+          "portrait_far": 0,
+          "steep_far": 1
+        }
+      }
+    }
+  },
+  "portrait_decision": "A has a slight edge in the eye crops; A, B, and C are effectively tied in the full portraits. There is no visible candidate-specific gaze drift, lid-height imbalance, or change in expression.",
+  "visible_regressions_by_panel": {
+    "A": [],
+    "B": [
+      "In the far-quarter eye crop, the near inner corner has the most conspicuous bulb-like highlight and the clearest short secondary contour below it. Neither reads in the full portraits."
+    ],
+    "C": [
+      "In the far-quarter eye crop, the near inner corner retains a small raised spot relative to A, but it is less conspicuous than B's."
+    ]
+  },
+  "remaining_visible_defects": [
+    "Even in A, the nose-side lid junction is softly rounded rather than a clearly resolved convergence of the upper and lower rims.",
+    "The lower lid is continuous, but a shallow raised band still separates it from the cheek in the crops.",
+    "No definite dark puncture, sharp indentation, fully duplicated crease, or candidate-specific loss of the far eye is visible."
+  ],
+  "decision": "Retain the temple-corrected working scene. The existing facial fold was preferred in the oblique crop.",
+  "face_gate_passed": false,
+  "approved_asset": null
+}
