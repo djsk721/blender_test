@@ -41,6 +41,44 @@ def relief_witnesses(mesh, rows):
     return witnesses
 
 
+def measured_rim(mesh, globe_trees, shape_keys):
+    atlas, counts = measure_rim_visibility(mesh, globe_trees, orbits, focus, shape_keys)
+    assert counts['registered_dry_strip_triangles'] == 256 and counts['camera_sample_count'] == 4096
+    arcs = {'upper': range(6, 28), 'lower': range(38, 60), 'inner_canthus': range(28, 37),
+            'outer_canthus': (60, 61, 62, 63, 0, 1, 2, 3)}
+    stage = {}
+    for side, rows in atlas.items():
+        stage[side] = {}
+        for arc, columns in arcs.items():
+            stage[side][arc] = {}
+            for view in ('front', 'near_quarter', 'far_quarter', 'side'):
+                samples = [rows[c]['views'][view] for c in columns]
+                stage[side][arc][view] = {
+                    'visible_samples': sum(q['visible_skin_strip_samples'] for q in samples),
+                    'blocked_by_skin': sum(q['occluded']['skin'] for q in samples),
+                    'blocked_by_globe': sum(q['occluded']['globe'] for q in samples),
+                    'visible_by_column': [q['visible_skin_strip_samples'] for q in samples],
+                    'mean_projected_width_mm': mean(q['dry_rim_projected_width_mm'] for q in samples),
+                }
+    return stage
+
+
+def sharp_triangles(original, measured, triangles, moved_ids):
+    findings = []
+    for index, (a,b,c) in enumerate(triangles):
+        if {a,b,c}.isdisjoint(moved_ids):
+            continue
+        old = (original[b]-original[a]).cross(original[c]-original[a])
+        new = (measured[b]-measured[a]).cross(measured[c]-measured[a])
+        if old.length_squared <= 1e-20:
+            continue
+        dot = old.normalized().dot(new.normalized())
+        if dot < .65:
+            findings.append({'triangle': index, 'vertices': [a,b,c], 'normal_dot': dot,
+                             'area_ratio': new.length / old.length})
+    return sorted(findings, key=lambda row: row['normal_dot'])[:12]
+
+
 body = scene.objects['SM_BaseBody']
 eyes = {side: scene.objects['SM_Eye_Seated_' + side] for side in orbits}
 assert candidate_receipt() == {'geometry': expected_geometry, 'optics': expected_optics}
@@ -49,14 +87,18 @@ points, triangles, _, faces, source_tree = source
 assert len(points) == 13099 and len(faces) == 14398
 ids = range(len(points))
 registered_rows = {
-    side: [rows[profiles[side][c]['native_column']] for c in range(64)] for side, rows in orbits.items()
+    side: [rows[(-c if points[rows[16][7]].z < points[rows[48][7]].z else c) % 64] for c in range(64)]
+    for side, rows in orbits.items()
 }
+if not lower_wrap:
+    assert all(row == orbits[side][profiles[side][c]['native_column']]
+               for side, rows in registered_rows.items() for c, row in enumerate(rows))
 scar = measure_mesh(scene.objects['SM_Brow_HealedCut_R'])
 scar_contacts = component_pairs(source, scar)
 scar_support = {i for face, _ in scar_contacts for i in faces[face]}
+columns = {*range(3, 30), *range(35, 62)} if not lower_wrap else {*range(0, 6), *range(35, 64)}
 dry = {row[r]: side for side, cols in registered_rows.items()
-       for c, row in enumerate(cols) if 3 <= c <= 29 or 35 <= c <= 61
-       for r in (3, 4, 5, 6) if row[r] not in scar_support}
+       for c, row in enumerate(cols) if c in columns for r in (3, 4, 5, 6) if row[r] not in scar_support}
 wet = {i for cols in registered_rows.values() for row in cols for i in row[7:]}
 assert None not in dry and not set(dry).intersection(wet)
 source_overlaps = geometrical_overlap(source, ids)
@@ -70,7 +112,17 @@ frame = {'min': [-.537,-.2685,0.], 'max': [.537,.2685,1.79],
          'center': [0.,0.,.895], 'size': [1.074,.537,1.79]}
 source_visibility = sight(source_tree, source_eyes)
 source_dense = sight(source_tree, source_eyes, profile_scale=3, profile_only=True)
-source_witnesses = relief_witnesses(source, registered_rows)
+globe_trees = {side: sample[-1] for side, sample in source_eyes.items()}
+shape_keys = len(body.data.shape_keys.key_blocks)
+if lower_wrap:
+    planner_rails = {side: list(map(list, zip(*rows, strict=True))) for side, rows in registered_rows.items()}
+    source_witnesses = measured_rim(source, globe_trees, shape_keys)
+    for side, arcs in source_witnesses.items():
+        for arc, views in arcs.items():
+            for view, sample in views.items():
+                assert sample['visible_samples'] == expected_rim_baseline[side][arc][view]['visible_samples']
+else:
+    source_witnesses = relief_witnesses(source, registered_rows)
 source_mouth = oral_counts(source_tree)
 variants = []
 if not selection:
@@ -79,20 +131,36 @@ if not selection:
                      'renders': render_lid_turn('source')})
 
 basis = body.data.shape_keys.reference_key
-key = body.shape_key_add(name='Tarin Vey upper tarsal and supported lower lid relief', from_mix=False)
+key_name = 'Tarin Vey exposed lower rim and attached canthus' if lower_wrap else 'Tarin Vey upper tarsal and supported lower lid relief'
+key = body.shape_key_add(name=key_name, from_mix=False)
 key.relative_key = basis
 key.value = 1.
 inverse = body.matrix_world.to_3x3().inverted()
 candidate_snapshot = None
-trials = [(selection['label'], selection['strength'])] if selection else [('moderate', .72), ('full', 1.)]
+trials = [('release', None), ('wrap', None)] if lower_wrap else [('moderate', .72), ('full', 1.)]
+if balanced_wrap:
+    trials = [('wrap_62', .62), ('wrap_74', .74), ('wrap_84', .84), ('wrap', 1.)]
+if selection:
+    trials = [(selection['label'], selection['strength'])]
 try:
     for label, strength in trials:
-        offsets, diagnostics = plan_tarin_lid_relief(
-            dict(enumerate(points)), registered_rows, profiles, set(dry), strength,
-        )
-        moves = {i: Vector(delta) for i, delta in offsets.items() if Vector(delta).length > 1e-8}
+        if lower_wrap:
+            variant = 'release' if label == 'release' else 'wrap'
+            offsets, diagnostics = plan_tarin_lower_rim_wrap(dict(enumerate(points)), planner_rails,
+                                                            blocked, set(dry), variant)
+        else:
+            offsets, diagnostics = plan_tarin_lid_relief(dict(enumerate(points)), registered_rows,
+                                                         profiles, set(dry), strength)
+        scale = strength if balanced_wrap else 1.
+        moves = {i: Vector(delta) * scale for i, delta in offsets.items() if Vector(delta).length * scale > 1e-8}
         assert moves and set(moves) <= dry.keys()
-        assert all(all(map(isfinite, v)) and v.length <= .001801 and v.x == v.z == 0. for v in moves.values())
+        if lower_wrap:
+            assert all(all(map(isfinite, v)) and v.length <= .002201 and hypot(v.x, v.z) <= .000951
+                       for v in moves.values())
+            if label == 'release':
+                assert all(row[6] not in moves for rows in registered_rows.values() for row in rows)
+        else:
+            assert all(all(map(isfinite, v)) and v.length <= .001801 and v.x == v.z == 0. for v in moves.values())
         zero = Vector()
         for i, vertex in enumerate(key.data):
             vertex.co = basis.data[i].co + inverse @ moves.get(i, zero)
@@ -114,7 +182,8 @@ try:
                         if value < min(-.00005, clearance[i]-.000075)}
         visibility = sight(surface, source_eyes)
         dense = sight(surface, source_eyes, profile_scale=3, profile_only=True)
-        witnesses = relief_witnesses(changed, registered_rows)
+        witnesses = (measured_rim(changed, globe_trees, shape_keys + 1) if lower_wrap
+                     else relief_witnesses(changed, registered_rows))
         mouth = oral_counts(surface)
         receipt = candidate_receipt()
         geometry = receipt['geometry']
@@ -132,11 +201,12 @@ try:
                 and all(geometry['temple_uv'][k] == expected_uv[k] for k in ('uv_layer_sha256', 'packed_image_sha256')),
             'no_new_overlaps_folds_or_globe_contacts': not overlap and min_normal > .5
                 and not penetrations and not any(eye_contacts.values()),
-            'reduced_upper_shelf_and_lower_valley': all(
+        }
+        if not lower_wrap:
+            checks['reduced_upper_shelf_and_lower_valley'] = all(
                 before['mean_upper_plateau_mm'] - witnesses[side]['mean_upper_plateau_mm'] > .38
                 and before['mean_lower_valley_mm'] - witnesses[side]['mean_lower_valley_mm'] > .12
-                for side, before in source_witnesses.items()),
-        }
+                for side, before in source_witnesses.items())
         result = {
             'label': label, 'strength': strength, 'technical_pass': all(checks.values()), 'checks': checks,
             'affected_vertices': len(moves), 'offsets_mm': {i: list(v*1000.) for i,v in moves.items()},
@@ -144,6 +214,8 @@ try:
             'penetration_mm': penetrations, 'witnesses': witnesses, 'visibility': visibility, 'dense_profile': dense,
             'native_diagnostics': diagnostics,
         }
+        if balanced_wrap:
+            result['largest_triangle_turns'] = sharp_triangles(points, measured, triangles, moves.keys())
         if selection:
             assert result['technical_pass']
             assert all(selection[k] == value for k, value in json.loads(json.dumps(result)).items())

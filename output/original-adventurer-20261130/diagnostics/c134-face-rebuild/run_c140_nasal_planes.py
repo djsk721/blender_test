@@ -16,19 +16,26 @@ from blender_orchestration.v3.reviewer import _extract_json
 root = Path.cwd()
 folder = Path(__file__).resolve().parent
 base = folder.parent.parent
-proof = folder / 'saved-c140-iris-edge-validation.json'
 arguments = sys.argv[1:]
 lid_relief = arguments in (['--lid-relief'], ['--save-lid-relief'])
-feature = 'lid-relief' if lid_relief else 'nasal-planes'
-atlas = folder / ('c140-iris-edge-lid-surface-atlas.json' if lid_relief else 'c140-iris-edge-nasal-planes-atlas.json')
-gate = folder / 'formal-iris-edge-review/face-gate-report.json'
+balanced_wrap = arguments in (['--lower-rim-wrap-balanced'], ['--save-lower-rim-wrap-balanced'])
+lower_wrap = arguments in (['--lower-rim-wrap'], ['--save-lower-rim-wrap']) or balanced_wrap
+ocular_trial = lid_relief or lower_wrap
+feature = 'lower-rim-wrap' if lower_wrap else 'lid-relief' if lid_relief else 'nasal-planes'
+proof = folder / ('saved-c140-lid-relief-validation.json' if lower_wrap else 'saved-c140-iris-edge-validation.json')
+atlas = folder / ('c140-lid-relief-rim-visibility-atlas.json' if lower_wrap else
+                  'c140-iris-edge-lid-surface-atlas.json' if lid_relief else 'c140-iris-edge-nasal-planes-atlas.json')
+gate = folder / ('formal-lid-relief-review' if lower_wrap else 'formal-iris-edge-review') / 'face-gate-report.json'
+rim_summary = folder / 'c140-lid-relief-rim-visibility-summary.json'
 verify_gaze = arguments in (['--verify-gaze'], ['--save-verified-gaze'])
 retain_gaze = arguments in (['--retain-gaze'], ['--save-retain-gaze']) or verify_gaze
-save = arguments in (['--save-selected'], ['--save-retain-gaze'], ['--save-verified-gaze'], ['--save-lid-relief'])
+save = arguments in (['--save-selected'], ['--save-retain-gaze'], ['--save-verified-gaze'],
+                     ['--save-lid-relief'], ['--save-lower-rim-wrap'], ['--save-lower-rim-wrap-balanced'])
 trace_gaze = arguments == ['--trace-gaze']
-assert not arguments or save or trace_gaze or retain_gaze or lid_relief
+assert not arguments or save or trace_gaze or retain_gaze or ocular_trial
 author_name = 'native-c140-nasal-planes-retain-gaze' if retain_gaze else f'native-c140-{feature}'
-trial_name = 'native-c140-nasal-planes-verified-gaze' if verify_gaze else author_name
+trial_name = ('native-c140-lower-rim-wrap-balanced' if balanced_wrap else
+              'native-c140-nasal-planes-verified-gaze' if verify_gaze else author_name)
 author_path = folder / f'{author_name}-response.json'
 study_path = folder / f'{trial_name}-validation.json'
 review_path = folder / f'{trial_name}-blind-review/independent-review.json'
@@ -66,23 +73,47 @@ def lid_profile(row):
     }
 
 
+def rim_blockers(arcs):
+    result = {}
+    for side, rows in arcs.items():
+        registry = {v['id']: (int(c), int(r)) for c, row in rows.items() for r,v in row['native_vertices'].items()}
+        result[side] = {}
+        for c in (*range(38, 64), *range(4)):
+            for view in ('near_quarter', 'side'):
+                for polygon in rows[str(c)]['views'][view]['blocking_polygons'].values():
+                    for i in polygon:
+                        if i in registry:
+                            col, rail = registry[i]
+                            counts = result[side].setdefault(col, {})
+                            counts[rail] = counts.get(rail, 0) + 1
+    return result
+
+
 before = read(proof)['saved_foundation']
 source = folder / before['file']
 author = read(author_path)
 source_hash = digest(source)
 measurements = read(atlas)
 assert source_hash == before['sha256'] == author['source_sha256']
-assert source_hash == measurements['source_sha256' if lid_relief else 'candidate_sha256']
+assert source_hash == measurements['source_sha256' if ocular_trial else 'candidate_sha256']
 assert author['source_file'] == source.name and not author['failure']
 inputs = [proof, atlas, gate, base / 'design-spec.md']
 if lid_relief:
     inputs.append(gate.parent / 'renders/evidence.json')
+if lower_wrap:
+    inputs.extend((rim_summary, folder / 'native-c140-lid-relief-validation.json'))
 if retain_gaze:
     inputs.extend(folder / p for p in ('native-c140-nasal-planes-validation.json',
                                        'c140-nasal-far-gaze-ray-attribution.json',
                                        'native-c140-nasal-planes-response.json'))
 assert author['inputs'] == {str(p.relative_to(base)): digest(p) for p in inputs}
 assert all(digest(root / p) == expected for p, expected in author['images'].items())
+if balanced_wrap:
+    initial_trial = folder / 'native-c140-lower-rim-wrap-validation.json'
+    original = read(initial_trial)
+    rejected, = (v for v in original['study']['variants'] if v['label'] == 'wrap')
+    assert original['source_sha256'] == source_hash and original['author_receipt_sha256'] == digest(author_path)
+    assert [k for k,v in rejected['checks'].items() if not v] == ['no_new_overlaps_folds_or_globe_contacts']
 model = 'openai/gpt-6.2-sol'
 response = author['response']
 assert response['effective_model_id'] == model + '#medium'
@@ -148,12 +179,16 @@ try:
         'orbits': before['orbital_rows_after_patch'], 'report_path': str(raw),
         'render_dir': str(folder / f'{trial_name}-renders'), 'selection': selection,
         'save_path': str(saved_path) if save else '', 'trace_gaze': trace_gaze, 'verify_gaze': verify_gaze,
+        'lower_wrap': lower_wrap, 'balanced_wrap': balanced_wrap,
     }
     if lid_relief:
         config['profiles'] = {
             side: {int(c): lid_profile(row) for c, row in cols.items()}
             for side, cols in measurements['measurements']['profiles'].items()
         }
+    if lower_wrap:
+        config['blocked'] = rim_blockers(measurements['measurements']['eyelid_strip'])
+        config['expected_rim_baseline'] = read(rim_summary)['arcs']
     prefix = executor._scene_expr() + '\n'.join(f'{k}={v!r}' for k,v in config.items())
     snapshots = (folder / 'blender_verify_oral_foundation.py').read_text()
     shared = [
@@ -167,13 +202,16 @@ try:
         *code_parts('../c173-orbital-volume-design/blender_compound_revision.py', ('measure_mesh',)),
         *code_parts('../c173-tangent-stitch-repair/blender_repair.py', ('oral_counts',)),
     ]
-    if lid_relief:
+    if ocular_trial:
         shared.extend(code_parts('blender_measure_c140_lid_turn.py', ('LID_TURN_DETAIL_CAMERAS',)))
         shared.extend(code_parts('blender_c140_lid_turn.py', ('render_lid_turn', 'lid_visibility')))
         shared.extend(code_parts('../c173-orbital-volume-design/blender_compound_revision.py', ('signed_clearance',)))
+        if lower_wrap:
+            shared.extend(code_parts('blender_measure_c140_rim_visibility.py',
+                                     ('camera_surface_visibility', 'project_width', 'measure_rim_visibility')))
     else:
         shared.extend(code_parts('blender_measure_c140_nasal_planes.py', ('nasal_focus',)))
-    script = (folder / f'blender_c140_{feature.replace("-", "_")}.py').read_text()
+    script = (folder / ('blender_c140_lid_relief.py' if ocular_trial else 'blender_c140_nasal_planes.py')).read_text()
     result = executor.util('\n\n'.join((prefix, snapshots, *shared, operation, script)),
                            label=f'sculpt_measure_and_render_{feature.replace("-", "_")}_variants')
     study = read(raw)
@@ -183,6 +221,8 @@ try:
         'author_receipt_sha256': digest(author_path), 'operation_sha256': sha256(operation.encode()).hexdigest(),
         'model_author_session': response['session_id'], 'study': study,
     }
+    if balanced_wrap:
+        record['initial_trial_sha256'] = digest(initial_trial)
     if save:
         open_scene(saved_path)
         check = '\n\n'.join((prefix, 'from pathlib import Path', snapshots, *shared,
