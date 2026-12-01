@@ -18,14 +18,17 @@ assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-se
                      ['--muzzle-profile'], ['--contacting-lids'], ['--nape-taper'], ['--bridge-flanks'],
                      ['--lower-orbit'], ['--upper-orbit'], ['--outer-orbit'], ['--outer-orbit-mirror-guide'],
                      ['--outer-orbit-evaluated-donor'], ['--lash-detail'], ['--temple-uv'], ['--orbital-frame'],
-                     ['--orbital-frame-stabilized'], ['--mandibular-turn'], ['--lid-junction'], ['--lid-junction-cheek'])
+                     ['--orbital-frame-stabilized'], ['--mandibular-turn'], ['--lid-junction'], ['--lid-junction-cheek'],
+                     ['--tapered-aperture'], ['--tapered-aperture-contact-refit'], ['--tapered-aperture-limited-contact'],
+                     ['--tapered-aperture-assess-taper'])
 kind = arguments[0][2:] if arguments else 'oral'
 ear_review = kind.startswith('ear-')
+aperture_review = kind.startswith('tapered-aperture')
 header = 'reconstruction' if kind == 'midface' else 'rebuild'
 validation_file = directory / f'native-c140-{kind}-{header}-validation.json'
 if kind == 'scalp':
     validation_file = directory / 'scalp-contact-validation.json'
-elif ear_review or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids', 'nape-taper', 'bridge-flanks',
+elif ear_review or aperture_review or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids', 'nape-taper', 'bridge-flanks',
                             'lower-orbit', 'upper-orbit', 'outer-orbit', 'outer-orbit-mirror-guide',
                             'outer-orbit-evaluated-donor', 'lash-detail', 'temple-uv', 'orbital-frame',
                             'orbital-frame-stabilized', 'mandibular-turn', 'lid-junction', 'lid-junction-cheek'):
@@ -66,7 +69,7 @@ else:
     if kind in ('contacting-lids', 'bridge-flanks', 'lower-orbit', 'upper-orbit') or kind.startswith('outer-orbit'):
         retained = json.loads((directory / 'saved-c140-refined-face-foundation-validation.json').read_text())['saved_foundation']
         assert retained['sha256'] == validation['editable_neutral_foundation_sha256']
-    if kind.startswith('orbital-frame') or kind == 'mandibular-turn':
+    if kind.startswith('orbital-frame') or kind == 'mandibular-turn' or aperture_review:
         retained = json.loads((directory / 'saved-c140-temple-uv-validation.json').read_text())['saved_foundation']
         assert retained['sha256'] == validation['editable_neutral_foundation_sha256']
     if kind.startswith('lid-junction'):
@@ -92,7 +95,7 @@ else:
         names = ('moderate', 'source', 'full')
     if kind.startswith('orbital-frame'):
         names = ('full', 'source', 'moderate')
-    if kind == 'mandibular-turn':
+    if kind == 'mandibular-turn' or aperture_review:
         names = ('moderate', 'full', 'source')
     if kind.startswith('lid-junction'):
         names = ('moderate', 'source', 'full')
@@ -105,8 +108,8 @@ output.mkdir(exist_ok=True)
 submissions = {}
 inputs = []
 views = [('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'clay')]
-if kind in ('orbital', 'midface', 'globe-seating', 'globe-supported', 'contacting-lids', 'bridge-flanks',
-            'lower-orbit', 'upper-orbit') or kind.startswith(('outer-orbit', 'orbital-frame', 'lid-junction')):
+if aperture_review or kind in ('orbital', 'midface', 'globe-seating', 'globe-supported', 'contacting-lids',
+                               'bridge-flanks', 'lower-orbit', 'upper-orbit') or kind.startswith(('outer-orbit', 'orbital-frame', 'lid-junction')):
     views += [('face_three_quarter', 'clay'), ('eyes_three_quarter', 'clay'), ('eyes_far_quarter', 'clay')]
 else:
     views += [('mouth_oblique', 'clay'), ('mouth_profile', 'clay')]
@@ -172,6 +175,18 @@ if kind == 'orbital':
         'visible in the full portrait and whether nose, lips, cheek, and original character identity hold. Ties are allowed. '
         'Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, '
         'visible_regressions_by_candidate, and unresolved_face_defects. Do not guess how the geometry was authored.'
+    )
+if aperture_review:
+    prompt = (
+        'Blindly compare camera-matched Blender portraits of the same original young adult fantasy warden. '
+        'The final image is a facial sculpt quality benchmark. Use the front and three-quarter portraits to judge '
+        'the shape of the visible eye opening, whether the eye looks naturally seated and alert at neutral expression, '
+        'and whether the left and right gazes agree. Compare upper and lower contours and the taper and attachment '
+        'of each corner in both eye details. Check for notches, stray sclera, an abrupt tear duct, over-tight or '
+        'wide-eyed expression, and an eye rim that still reads bare or disconnected from the cheek. '
+        'Rank only visible portrait-scale differences. Ties are allowed. Return strict JSON with preferred_candidate, '
+        'visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, '
+        'and unresolved_face_defects.'
     )
 if kind.startswith('lid-junction'):
     prompt = (

@@ -1,0 +1,128 @@
+{
+  "status": "FACE_GATE_PENDING",
+  "working_editable_source": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_temple_uv.blend",
+    "sha256": "bf6f7856d1e104dfc313c218244759ca5cfbc8892c153fddb84208cbb518b208"
+  },
+  "working_source_validation": {
+    "file": "diagnostics/c134-face-rebuild/saved-c140-temple-uv-validation.json",
+    "sha256": "3181c44b1eea6ea1ab7d5a72dd997299bb9ea2161420d9e4f82f11e6ddf49127"
+  },
+  "most_recent_formal_review_of_that_geometry": {
+    "file": "diagnostics/c134-face-rebuild/formal-refined-review/face-gate-report.json",
+    "sha256": "6efd8933853f6070c374451ae949a28e10838e2df1114f071fd7165d4b50d263"
+  },
+  "producer_and_validation_receipts": [
+    {
+      "file": "diagnostics/c134-face-rebuild/native-c140-tapered-aperture-high-timeout.json",
+      "sha256": "1f81e0a499c3967bd67d09b24c096bdb6954d504a3873af63d11f5f0369778b8"
+    },
+    {
+      "file": "diagnostics/c134-face-rebuild/native-c140-tapered-aperture-response.json",
+      "sha256": "1879ac8f53a31b48b6af442b3adf069afcfb5ab0b3126866692055b2fc4d765b"
+    },
+    {
+      "file": "diagnostics/c134-face-rebuild/native-c140-tapered-aperture-validation.json",
+      "sha256": "e0cc0fdbda6527d8831468a7917484ca4a4d71ed2fa6619a44c88f429f3421aa"
+    },
+    {
+      "file": "diagnostics/c134-face-rebuild/native-c140-tapered-aperture-contact-refit-validation.json",
+      "sha256": "e5731b22d3390ab8fe79318e63e07797bbe1f1a4b06ba9ffcb8d3618a3798083"
+    },
+    {
+      "file": "diagnostics/c134-face-rebuild/native-c140-tapered-aperture-limited-contact-validation.json",
+      "sha256": "c5166fbcf715c5b5c7755629cbfd3d841c66b30efc2bd3155ccd2ba955de0efe"
+    },
+    {
+      "file": "diagnostics/c134-face-rebuild/native-c140-tapered-aperture-assess-taper-validation.json",
+      "sha256": "c5af003e49ed7ef97dc2535da2e435c513ca86326c5d4c8bcfbd013477c4f3b4"
+    }
+  ],
+  "blind_portrait_review": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-tapered-aperture-assess-taper-blind-review/independent-review.json",
+    "sha256": "29c0c6af9e6edca0b10671d395ae7d7003174706dff682791bb6f3c3c0836ae7"
+  },
+  "variant_measurements": {
+    "moderate": {
+      "technical_checks": {
+        "contact_and_aperture_within_design": true,
+        "no_new_detached_or_obscured_globe": true,
+        "preserved_neutral_mouth": true,
+        "no_new_exterior_overlap": true,
+        "no_new_dry_lid_penetration": true,
+        "no_reversed_or_collapsed_triangles": true,
+        "temple_projection_and_packed_brow_preserved": true,
+        "native_sculpt_produced_offsets": true
+      },
+      "aperture_delta_by_eye_mm_or_degrees": {
+        "L": {
+          "width_mm": 0.4309993237257004,
+          "height_mm": -0.0007399722512513307,
+          "tilt_degrees": 0.21236877969446644
+        },
+        "R": {
+          "width_mm": 0.4309993237257004,
+          "height_mm": -0.0006869383297747333,
+          "tilt_degrees": 0.217021315623529
+        }
+      },
+      "maximum_wet_clearance_delta_mm": 0.0016995975897771132,
+      "taper_mm_at_10_and_90_percent": {
+        "L": {
+          "0.1": 0.5132602263551167,
+          "0.9": 0.6578961257730498
+        },
+        "R": {
+          "0.1": 0.5123514223528414,
+          "0.9": 0.6582014632419142
+        }
+      },
+      "moved_vertices": 1308
+    },
+    "full": {
+      "technical_checks": {
+        "contact_and_aperture_within_design": true,
+        "no_new_detached_or_obscured_globe": true,
+        "preserved_neutral_mouth": true,
+        "no_new_exterior_overlap": true,
+        "no_new_dry_lid_penetration": true,
+        "no_reversed_or_collapsed_triangles": true,
+        "temple_projection_and_packed_brow_preserved": true,
+        "native_sculpt_produced_offsets": true
+      },
+      "aperture_delta_by_eye_mm_or_degrees": {
+        "L": {
+          "width_mm": 0.39599835872650146,
+          "height_mm": -0.0017155499716370315,
+          "tilt_degrees": 0.19576677476937387
+        },
+        "R": {
+          "width_mm": 0.39599835872650146,
+          "height_mm": -0.0016629343564389387,
+          "tilt_degrees": 0.20222829799554587
+        }
+      },
+      "maximum_wet_clearance_delta_mm": 0.003907951622750261,
+      "taper_mm_at_10_and_90_percent": {
+        "L": {
+          "0.1": 0.4698195988490639,
+          "0.9": 0.6051550077679213
+        },
+        "R": {
+          "0.1": 0.47006779078939687,
+          "0.9": 0.6054304288960477
+        }
+      },
+      "moved_vertices": 1309
+    }
+  },
+  "portrait_decision": "None reliably visible. A, B, and C tie: the eyes read as alert at neutral expression, with no clear difference in seating or gaze agreement.",
+  "remaining_visible_defects": [
+    "The nose-side corner reads as a blunt termination rather than a gradual tear-duct transition.",
+    "The lower rim looks bare and band-like, especially on the near eye in three-quarter view, rather than blending fully into the cheek.",
+    "Small crease-like marks near the eye area are visible in clay, but they do not clearly interrupt the opening or expose stray sclera."
+  ],
+  "decision": "Retain the temple-corrected working scene. No new candidate advances to the formal face gate.",
+  "face_gate_passed": false,
+  "approved_asset": null
+}
