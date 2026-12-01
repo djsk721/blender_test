@@ -1,0 +1,95 @@
+{
+  "source_sha256": "15707ed743e455e6380f4d2c14909953ba29c4514298d78ba87f5441a848137f",
+  "validation_sha256": "20dba81e684efbd6d2ab673ad8509b4d68db6c04cb58137a70503f9d7f1c6076",
+  "panels": {
+    "A": "source",
+    "B": "full",
+    "C": "moderate"
+  },
+  "views": {
+    "face_front_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-muzzle-profile-renders/source_lookdev_face_front.png",
+      "B": "diagnostics/c134-face-rebuild/native-muzzle-profile-renders/full_lookdev_face_front.png",
+      "C": "diagnostics/c134-face-rebuild/native-muzzle-profile-renders/moderate_lookdev_face_front.png"
+    },
+    "face_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-muzzle-profile-renders/source_lookdev_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-muzzle-profile-renders/full_lookdev_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-muzzle-profile-renders/moderate_lookdev_face_three_quarter.png"
+    },
+    "face_side_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-muzzle-profile-renders/source_clay_face_side.png",
+      "B": "diagnostics/c134-face-rebuild/native-muzzle-profile-renders/full_clay_face_side.png",
+      "C": "diagnostics/c134-face-rebuild/native-muzzle-profile-renders/moderate_clay_face_side.png"
+    },
+    "face_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-muzzle-profile-renders/source_clay_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-muzzle-profile-renders/full_clay_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-muzzle-profile-renders/moderate_clay_face_three_quarter.png"
+    },
+    "nose_profile_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-muzzle-profile-renders/source_detail_nose_profile.png",
+      "B": "diagnostics/c134-face-rebuild/native-muzzle-profile-renders/full_detail_nose_profile.png",
+      "C": "diagnostics/c134-face-rebuild/native-muzzle-profile-renders/moderate_detail_nose_profile.png"
+    },
+    "muzzle_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-muzzle-profile-renders/source_detail_muzzle_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-muzzle-profile-renders/full_detail_muzzle_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-muzzle-profile-renders/moderate_detail_muzzle_three_quarter.png"
+    },
+    "muzzle_profile_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-muzzle-profile-renders/source_detail_muzzle_profile.png",
+      "B": "diagnostics/c134-face-rebuild/native-muzzle-profile-renders/full_detail_muzzle_profile.png",
+      "C": "diagnostics/c134-face-rebuild/native-muzzle-profile-renders/moderate_detail_muzzle_profile.png"
+    }
+  },
+  "model": "openai/gpt-6.2-sol",
+  "response": {
+    "session_id": "ses_dcdba416bffe09QqilU2Cydpuq",
+    "text": "{\n  \"preferred_candidate\": \"C\",\n  \"visual_tie\": false,\n  \"improvement_at_portrait_scale\": \"Small. C is nearly tied with A and B front-on, but in three-quarter view it turns the cheekbone into the side face more clearly than A without the abrupt crease beside the nose seen in B. The lip-to-chin profile remains stepped in all three.\",\n  \"evidence_by_view\": {\n    \"front_lookdev\": \"The jaw silhouette, neutral expression, straight-ahead gaze, and brow scar appear preserved across A, B, and C. Cheek shading differs slightly, but there is no decisive front-view winner.\",\n    \"three_quarter_lookdev\": \"A has the softest cheek turn. B has the strongest break between the front and side planes, but it crowds the ala. C carries the cheekbone into the side face and toward the jaw without making the break look as abrupt.\",\n    \"side_clay\": \"The jaw and chin outlines are effectively unchanged at page scale. The lips and chin are distinct, but the projecting lower lip and recess above the chin still give the lower face a stacked profile.\",\n    \"three_quarter_clay\": \"C gives the clearest continuous read from cheekbone through side cheek to jaw. A is more diffuse; B has a stronger local break without a correspondingly clearer connection to the jaw.\",\n    \"nose_profile_crop\": \"All three retain a shallow bridge inflection and broad tip, with no clear new lump in the tip silhouette. C's ala reads as attached; B's sharper curved crease makes the attachment look more cut in. A has the softest blend.\",\n    \"mouth_three_quarter_crop\": \"The mouth corner tapers into the cheek in all three, with no convincing double seam or sharp pinch. C has a slightly more pronounced band of shading along the jaw, but no clear silhouette change.\",\n    \"mouth_profile_crop\": \"All three retain a projecting lower-lip wedge and a noticeable step into the chin. A has the sharpest notch beneath the lower lip; B and C soften it slightly without fully resolving it.\",\n    \"quality_benchmark\": \"Used only to judge plane clarity and continuity. The benchmark reads more clearly at a glance than any of the three candidates.\"\n  },\n  \"visible_regressions_by_candidate\": {\n    \"A\": [\n      \"The softer cheek turn gives less definition to the transition into the side face and jaw.\",\n      \"The profile crop shows the most abrupt notch between the lower lip and chin.\"\n    ],\n    \"B\": [\n      \"The sharper crease beside the ala makes the nose-to-cheek attachment look pinched in the profile crop.\"\n    ],\n    \"C\": [\n      \"The jaw transition is slightly more banded in the three-quarter crop, though the outer jaw outline does not clearly change.\"\n    ]\n  },\n  \"unresolved_face_defects\": [\n    \"The lower lip and chin remain distinct but still read as stacked forms in profile.\",\n    \"The broad nose tip still looks slightly faceted in close profile, though it does not show a distinct new lump.\",\n    \"The cheekbone-to-jaw connection is clearer in C but still less legible at page scale than in the benchmark.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 11345,
+      "output": 674,
+      "reasoning": 167,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 27.068,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-muzzle-profile-blind-review/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-muzzle-profile-blind-review/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-muzzle-profile-blind-review/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-muzzle-profile-blind-review/face_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-muzzle-profile-blind-review/nose_profile_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-muzzle-profile-blind-review/muzzle_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-muzzle-profile-blind-review/muzzle_profile_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "a53be5945cea09eb073b3b7096a35a138496db26727e1df4ac42c0ee5ece4bff",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "prompt": "Independently compare the anonymized, matching Blender portraits of the same original fantasy warden. The last image is solely a quality benchmark for strong and connected planes. Examine front, profile and three-quarter at page scale. Judge whether the cheekbone turns clearly into the side face and jaw, the mouth corner sits naturally in the cheek, and the lips and chin are distinct without a stacked wedge profile. Check the nose side for a shallow bridge inflection, broad tip and naturally attached ala. Inspect close crops for pinches, double seams, a hard groove, a changed jaw outline, or a lumpy nose. Confirm preservation of original expression, gaze and scar. Ties are allowed. Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.",
+  "failure": null,
+  "submitted_images": {
+    "face_front_lookdev.png": "34f06754f364bdd937ce241cf99677f863ae26e7e6025a60b12a53fe2d0b864e",
+    "face_three_quarter_lookdev.png": "14b363d59431965a9799e971f9f67b7742a8b8ec1fcf376504d95701656aedbc",
+    "face_side_clay.png": "15579c9cd4e5c69077bebc35e891555e7fddab83e730d52125c018421334f739",
+    "face_three_quarter_clay.png": "37a3ad8bbf7b894ab81709022efc60c04cafac6fdad5b13873615c47e11cbf7e",
+    "nose_profile_clay.png": "e9d819d5fdd23d3b5f64dff6eda9e39eb0a3e39ac4e9ab0b93bb9210bc2664e2",
+    "muzzle_three_quarter_clay.png": "ab053d09cef1b4dc8db7a3c5d463a4213f6381bbd30843890655721c37e046ae",
+    "muzzle_profile_clay.png": "ee9e493bc53fbc7b74ec24a04f45fba33c3b4bc1fdd630b820b3f903cdabc330",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}

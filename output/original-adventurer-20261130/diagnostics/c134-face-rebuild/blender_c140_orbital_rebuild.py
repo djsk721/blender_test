@@ -59,7 +59,7 @@ if midface:
     keys = body.data.shape_keys.key_blocks
     lip_contact = keys['Tarin Vey neutral lip contact']
     locked.update(i for i, v in enumerate(lip_contact.data) if (v.co-lip_contact.relative_key.data[i].co).length > 3e-7)
-if midface or reseat:
+if midface or reseat or muzzle:
     for name, (_, _, _, _, tree) in secondary.items():
         if not name.startswith('SM_Brow_'):
             continue
@@ -72,15 +72,26 @@ if midface or reseat:
     locked.update(rim_support)
 
 view_directions = [Vector((dx, 1., 0.)).normalized() for dx in (0., -.40, .40)]
+oral = set()
+if muzzle:
+    locked.update(dry)
+    visible.clear()
 for i, pos in enumerate(p):
     x, y, z = pos
-    if midface:
+    if muzzle:
+        in_scope = abs(x) <= .059 and -.112 < y < -.018 and 1.550 < z < 1.663
+        if in_scope and abs(x) <= .025 and y < -.046 and 1.572 < z < 1.596:
+            oral.add(i)
+        if in_scope and ((abs(x) < .020 and z < 1.557) or
+                         (.008 < abs(x) < .021 and y < -.063 and 1.608 < z < 1.623)):
+            locked.add(i)
+    elif midface:
         in_scope = abs(x) <= .063 and -.109 < y < -.016 and 1.572 < z < 1.682
     else:
         in_scope = .010 <= abs(x) <= .063 and -.109 < y < -.016 and 1.620 < z < 1.682
     if not in_scope:
         continue
-    if not midface and abs(x) < .016 and y < -.071:
+    if not (midface or muzzle) and abs(x) < .016 and y < -.071:
         locked.add(i)
         continue
     for ray in view_directions:
@@ -88,16 +99,29 @@ for i, pos in enumerate(p):
         if hit is not None and (pos-hit).length < .00105:
             visible.add(i)
             break
-assert len(visible-locked) >= 800
+if muzzle:
+    visible.update(oral)
+    oral.difference_update(locked)
+    scope_measurements = {'oral': len(oral)}
+    for side, sign in (('L', 1.), ('R', -1.)):
+        scope_measurements['malar_' + side] = sum(.026 < sign*p[i].x < .055 and 1.609 < p[i].z < 1.641
+                                                   for i in visible-locked)
+    scope_measurements['dorsum'] = sum(abs(p[i].x) < .015 and 1.635 < p[i].z < 1.657 for i in visible-locked)
+    assert all(scope_measurements.values()), scope_measurements
+else:
+    scope_measurements = {}
+    assert len(visible-locked) >= 800
 
 focus = bc.face_focus_boxes(scene)
 detail_focus = {
     'eyes_three_quarter': {'target': [0., -.054, 1.655], 'offset': [.145, -.265, .012], 'lens': 78.},
     'eyes_far_quarter': {'target': [0., -.053, 1.655], 'offset': [-.178, -.231, .008], 'lens': 78.},
 }
-if midface:
+if midface or muzzle:
     detail_focus['nose_profile'] = {'target': [0., -.078, 1.637], 'offset': [.31, -.017, .01], 'lens': 83.}
     detail_focus['muzzle_three_quarter'] = {'target': [0., -.068, 1.596], 'offset': [.159, -.267, .012], 'lens': 77.}
+if muzzle:
+    detail_focus['muzzle_profile'] = {'target': [0., -.068, 1.603], 'offset': [.327, -.025, .012], 'lens': 75.}
 frame = {'min': [-.537, -.2685, 0.], 'max': [.537, .2685, 1.79],
          'center': [0., 0., .895], 'size': [1.074, .537, 1.79]}
 baseline_sight = orbital_sight(original_tree, eye_trees)
@@ -108,11 +132,16 @@ signed = {side: {i: signed_clearance(eye_trees[side], p[i])[0] for ring in rows 
           for side, rows in orbits.items()}
 baseline_wet = {i: signed_clearance(eye_trees[side], p[i])[0] for i, side in mobile_contact.items()}
 old_key_names = tuple(body.data.shape_keys.key_blocks.keys())
-expected_key = ('Tarin Vey shaped midface and seated canthi' if reseat else
+expected_key = ('Tarin Vey shaped midface and seated canthi' if reseat or muzzle else
                 'Tarin Vey rounded eyelid wrap' if midface else 'Tarin Vey neutral lip contact')
-assert old_key_names[-1] == expected_key
-assert len(old_key_names) == (42 if reseat else 41 if midface else 40)
-base_snapshot = oral_foundation_snapshot(scene) if save_path else None
+if muzzle and save_path:
+    assert old_key_names[-2:] == (expected_key, 'Tarin Vey concha and ear attachment')
+    assert len(old_key_names) == 43
+    base_snapshot = ear_foundation_snapshot(scene)
+else:
+    assert old_key_names[-1] == expected_key
+    assert len(old_key_names) == (42 if reseat or muzzle else 41 if midface else 40)
+    base_snapshot = oral_foundation_snapshot(scene) if save_path else None
 basis = body.data.shape_keys.reference_key
 key = body.shape_key_add(name='Temporary Tarin lid recovery test', from_mix=False)
 key.relative_key = basis
@@ -151,6 +180,12 @@ def midface_stations(tree):
         ('lower_orbital_L', 28., 1645.), ('lower_orbital_R', -28., 1645.),
         ('upper_lip', 6., 1587.), ('mouth_corner_L', 17., 1583.), ('mouth_corner_R', -17., 1583.),
     )
+    if muzzle:
+        stations += (
+            ('lower_lip_peak', 0., 1578.), ('upper_lip_peak', 0., 1584.), ('above_chin', 0., 1564.),
+            ('chin_landmark', 0., 1554.), ('cheek_bone_L', 42., 1630.), ('cheek_bone_R', -42., 1630.),
+            ('lower_cheek_L', 36., 1601.), ('lower_cheek_R', -36., 1601.),
+        )
     result = {}
     forward = Vector((0., 1., 0.))
     for name, x, z in stations:
@@ -159,7 +194,7 @@ def midface_stations(tree):
             result[name] = hit.y*1000.
     return result
 
-baseline_stations = midface_stations(original_tree) if midface else {}
+baseline_stations = midface_stations(original_tree) if midface or muzzle else {}
 
 def retain_lower_lid_projection(authored, setback):
     revised = dict(authored)
@@ -192,7 +227,11 @@ def trial(label, amount):
         assert set(moves) <= visible-locked
         diagnostics = selected['native_diagnostics']
     elif amount:
-        if midface:
+        if muzzle:
+            authored, diagnostics = plan_c140_muzzle_planes(
+                dict(enumerate(p)), adjacency, visible, locked, oral, amount,
+            )
+        elif midface:
             authored, diagnostics = plan_c140_midface(
                 dict(enumerate(p)), orbits, adjacency, visible, locked, project_contact, amount,
             )
@@ -207,8 +246,12 @@ def trial(label, amount):
             authored, diagnostics = plan_c140_lid_form(dict(enumerate(p)), orbits, visible, locked, adjacency, amount)
         assert isinstance(authored, dict) and isinstance(diagnostics, dict) and authored
         assert set(authored) <= visible-locked
-        bound = .005501 if reseat else .005001 if midface else .004201
+        bound = .005501 if reseat else .005001 if midface or muzzle else .004201
         assert all(Vector(v).length <= bound and all(map(isfinite, v)) for v in authored.values())
+        if muzzle:
+            assert all(hypot(delta[0], delta[2]) < 1e-7 for i, delta in authored.items()
+                       if ((abs(p[i].x) < .027 and 1.572 < p[i].z < 1.607)
+                           or (abs(p[i].x) < .022 and 1.607 <= p[i].z < 1.663)))
         moves = {i: Vector(round(v*1e6)*1e-6 for v in offset) for i, offset in authored.items()
                  if Vector(offset).length >= 1e-6}
     else:
@@ -281,6 +324,8 @@ def trial(label, amount):
         aperture_ok = aperture_ok and all(r['tangential_mm'] <= .751 and r['signed_depth_delta_mm'] <= .03
                                           for r in contact_errors.values())
         mouth_ok = all(lips[angle]['area_mm2'] <= old['area_mm2'] + .050001 for angle, old in expected_mouth.items())
+    if muzzle:
+        mouth_ok = all(lips[angle]['area_mm2'] <= old['area_mm2'] + .050001 for angle, old in expected_mouth.items())
     if reseat:
         aperture_ok = all(
             abs(aperture_now[side][name]-baseline_openings[side][name]) < .001
@@ -303,7 +348,7 @@ def trial(label, amount):
               'new_dry_penetrations': new_penetration, 'triangle_integrity': triangles,
               'offsets_world_um': {i: [round(v*1e6) for v in delta] for i, delta in moves.items()},
               'native_diagnostics': diagnostics}
-    if midface:
+    if midface or muzzle:
         stations = midface_stations(sample[-1])
         result.update({'wet_contact': contact_errors, 'stations_y_mm': stations,
                        'station_deltas_y_mm': {name: mm-baseline_stations[name]
@@ -327,7 +372,10 @@ try:
         for name in ('checks', 'oral_aperture', 'aperture', 'globe_visibility', 'offsets_world_um'):
             assert json.loads(json.dumps(verified[name])) == selected[name], name
         assert verified['technical_pass']
-        key.name = 'Tarin Vey shaped midface and seated canthi' if midface else 'Tarin Vey rounded eyelid wrap'
+        if muzzle:
+            key.name = 'Tarin Vey cheek and muzzle planes'
+        else:
+            key.name = 'Tarin Vey shaped midface and seated canthi' if midface else 'Tarin Vey rounded eyelid wrap'
         if scalp_offsets:
             head_with_midface = measure_mesh(body)
             for name, offsets in scalp_offsets.items():
@@ -359,11 +407,13 @@ try:
                 scalp_combination[name] = {'scalp_fingerprint': fingerprint, 'new_combination_contact_pairs': additional}
                 assert not additional, (name, additional)
             assert measure_mesh(body)[0] == head_with_midface[0]
-        candidate_snapshot = oral_foundation_snapshot(scene)
+        candidate_snapshot = ear_foundation_snapshot(scene) if muzzle else oral_foundation_snapshot(scene)
         assert candidate_snapshot['shape_keys'][:-1] == base_snapshot['shape_keys']
         expected_other_meshes = base_snapshot['other_meshes'] | expected_scalp
         assert candidate_snapshot['other_meshes'] == expected_other_meshes
-        assert candidate_snapshot['mouth_aperture'] == expected_mouth
+        assert candidate_snapshot['mouth_aperture'] == (selected['oral_aperture'] if muzzle else expected_mouth)
+        if muzzle:
+            assert candidate_snapshot['ear_shape_keys'] == base_snapshot['ear_shape_keys']
         assert not Path(save_path).exists()
         bpy.ops.wm.save_as_mainfile(filepath=save_path, check_existing=False, copy=True)
         variants = [verified]
@@ -388,6 +438,7 @@ with open(report_path, 'x') as output:
     json.dump({'source_restored': True, 'variants': variants, 'visible_vertices': len(visible),
                'scar_support_vertices': sorted(rim_support), 'locked_vertices': len(locked),
                'candidate_snapshot': candidate_snapshot, 'scalp_combination': scalp_combination,
+               'muzzle_scope': scope_measurements,
                'far_eye_projected_area_evaluated_visually': reseat_visibility}, output)
 print('__ORCH_JSON__:' + json.dumps({
     'source_restored': True,

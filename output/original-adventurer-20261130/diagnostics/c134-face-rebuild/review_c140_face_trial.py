@@ -14,7 +14,8 @@ directory = Path(__file__).resolve().parent
 base = directory.parent.parent
 arguments = sys.argv[1:]
 assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-seating'], ['--globe-supported'],
-                     ['--ear-cartilage'], ['--ear-exterior'], ['--ear-integration'], ['--muzzle-planes'])
+                     ['--ear-cartilage'], ['--ear-exterior'], ['--ear-integration'], ['--muzzle-planes'], ['--muzzle-cheek'],
+                     ['--muzzle-profile'])
 kind = arguments[0][2:] if arguments else 'oral'
 ear_review = kind.startswith('ear-')
 header = 'reconstruction' if kind == 'midface' else 'rebuild'
@@ -27,6 +28,10 @@ if kind == 'globe-seating':
     validation_file = directory / 'native-c140-globe-seating-visual-validation.json'
 if kind == 'globe-supported':
     validation_file = directory / 'native-c140-globe-seating-supported-validation.json'
+if kind == 'muzzle-cheek':
+    validation_file = directory / 'native-c140-muzzle-planes-cheek-validation.json'
+if kind == 'muzzle-profile':
+    validation_file = directory / 'native-c140-muzzle-planes-profile-validation.json'
 validation = json.loads(validation_file.read_text())
 if kind == 'scalp':
     retained = json.loads((directory / 'saved-c140-lid-foundation-validation.json').read_text())['saved_foundation']
@@ -68,7 +73,7 @@ else:
     views += [('mouth_oblique', 'clay'), ('mouth_profile', 'clay')]
 if kind == 'midface':
     views += [('nose_profile', 'clay'), ('muzzle_three_quarter', 'clay')]
-if kind == 'muzzle-planes':
+if kind.startswith('muzzle-'):
     views = [('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'clay'),
              ('face_three_quarter', 'clay'), ('nose_profile', 'clay'), ('muzzle_three_quarter', 'clay'),
              ('muzzle_profile', 'clay')]
@@ -157,7 +162,7 @@ if ear_review:
         'Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, '
         'visible_regressions_by_candidate, and unresolved_face_defects. Ties are allowed.'
     )
-if kind == 'muzzle-planes':
+if kind.startswith('muzzle-'):
     prompt = (
         'Independently compare the anonymized, matching Blender portraits of the same original fantasy warden. The last '
         'image is solely a quality benchmark for strong and connected planes. Examine front, profile and three-quarter '
