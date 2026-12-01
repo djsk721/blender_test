@@ -1,0 +1,168 @@
+{
+  "focus": {
+    "face_front": {
+      "target": [
+        -1.0147690773010254e-05,
+        0.00908864289522171,
+        1.640435379743576
+      ],
+      "offset": [
+        0.0,
+        -0.9066811323165894,
+        0.004317529201507568
+      ],
+      "lens": 85.0
+    },
+    "face_three_quarter": {
+      "target": [
+        -1.0147690773010254e-05,
+        0.00908864289522171,
+        1.640435379743576
+      ],
+      "offset": [
+        0.598409547328949,
+        -0.6709440379142761,
+        0.008635058403015136
+      ],
+      "lens": 85.0
+    },
+    "face_side": {
+      "target": [
+        -1.0147690773010254e-05,
+        0.00908864289522171,
+        1.640435379743576
+      ],
+      "offset": [
+        0.9066811323165894,
+        0.0,
+        0.004317529201507568
+      ],
+      "lens": 85.0
+    }
+  },
+  "lighting_preset": "render_standard_views",
+  "samples": 12,
+  "device": "CPU",
+  "checkpoints": {
+    "ckpt_175": {
+      "sha256": "6f3741b3ae76320dc9a575dcd7a2a780e68bb18013466fe5c453ba5e8f708603",
+      "renders": [
+        {
+          "view": "face_front",
+          "mode": "clay",
+          "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-c175-foundation-comparison/renders/ckpt_175/clay_face_front.png",
+          "bytes": 226708,
+          "resolution": [
+            480,
+            600
+          ],
+          "sha256": "4c68c0066a4a46599b4a95a890909d1ce073382614a1088aa6b3dbdbf477d722"
+        },
+        {
+          "view": "face_three_quarter",
+          "mode": "clay",
+          "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-c175-foundation-comparison/renders/ckpt_175/clay_face_three_quarter.png",
+          "bytes": 229998,
+          "resolution": [
+            480,
+            600
+          ],
+          "sha256": "0370db0328d701938466ecf22ed5d2c0a8444b5b1db918d5a1a26b080c7072b9"
+        },
+        {
+          "view": "face_side",
+          "mode": "clay",
+          "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-c175-foundation-comparison/renders/ckpt_175/clay_face_side.png",
+          "bytes": 231721,
+          "resolution": [
+            480,
+            600
+          ],
+          "sha256": "d4c44e5d761d4bf3c8a1330fca39241c25f1854035a79b34b6cf936e2d579a9b"
+        },
+        {
+          "view": "face_front",
+          "mode": "lookdev",
+          "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-c175-foundation-comparison/renders/ckpt_175/lookdev_face_front.png",
+          "bytes": 247927,
+          "resolution": [
+            480,
+            600
+          ],
+          "sha256": "a8f36699d0a902f44467ff6e96a7d55dfc72805344180bf11c643d0159368aba"
+        },
+        {
+          "view": "face_three_quarter",
+          "mode": "lookdev",
+          "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-c175-foundation-comparison/renders/ckpt_175/lookdev_face_three_quarter.png",
+          "bytes": 252287,
+          "resolution": [
+            480,
+            600
+          ],
+          "sha256": "018990d5a35afc8d355885c1005049bafe76e0c50d38b134d5ada68e1877b53b"
+        }
+      ]
+    },
+    "ckpt_134": {
+      "sha256": "c2f1642176f7ba22bce5083ee6e56348b8a5f30d9ab2ccf9d18da1ed97779398",
+      "renders": [
+        {
+          "view": "face_front",
+          "mode": "clay",
+          "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-c175-foundation-comparison/renders/ckpt_134/clay_face_front.png",
+          "bytes": 226865,
+          "resolution": [
+            480,
+            600
+          ],
+          "sha256": "c7b70a2e6dc17f623d899cd9769b8aadc763642bb49a7ad03d8afc0400352909"
+        },
+        {
+          "view": "face_three_quarter",
+          "mode": "clay",
+          "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-c175-foundation-comparison/renders/ckpt_134/clay_face_three_quarter.png",
+          "bytes": 231114,
+          "resolution": [
+            480,
+            600
+          ],
+          "sha256": "b669050bc37e61e8d74a9683c9a0de7943ea20e0085786808650246c5a06dea0"
+        },
+        {
+          "view": "face_side",
+          "mode": "clay",
+          "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-c175-foundation-comparison/renders/ckpt_134/clay_face_side.png",
+          "bytes": 233518,
+          "resolution": [
+            480,
+            600
+          ],
+          "sha256": "203c3bcc1019cb3a6381c2732eba6b11d24e12be9e4528de371c5eccf41389e6"
+        },
+        {
+          "view": "face_front",
+          "mode": "lookdev",
+          "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-c175-foundation-comparison/renders/ckpt_134/lookdev_face_front.png",
+          "bytes": 248784,
+          "resolution": [
+            480,
+            600
+          ],
+          "sha256": "f339df87dec68bd81feb52ce889e272f093416a1c1c20bf68a141d6e00d4d110"
+        },
+        {
+          "view": "face_three_quarter",
+          "mode": "lookdev",
+          "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-c175-foundation-comparison/renders/ckpt_134/lookdev_face_three_quarter.png",
+          "bytes": 253334,
+          "resolution": [
+            480,
+            600
+          ],
+          "sha256": "182871544b90569cd0b22f273195018c09ea6e916d0b1497e5301d0274459956"
+        }
+      ]
+    }
+  }
+}

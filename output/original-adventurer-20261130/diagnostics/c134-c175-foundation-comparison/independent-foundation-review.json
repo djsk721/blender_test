@@ -1,0 +1,113 @@
+{
+  "panels": {
+    "A": [
+      "ckpt_175",
+      163
+    ],
+    "B": [
+      "ckpt_134",
+      122
+    ]
+  },
+  "source_sha256_by_panel": {
+    "A": "6f3741b3ae76320dc9a575dcd7a2a780e68bb18013466fe5c453ba5e8f708603",
+    "B": "c2f1642176f7ba22bce5083ee6e56348b8a5f30d9ab2ccf9d18da1ed97779398"
+  },
+  "evidence": {
+    "face_front_lookdev": {
+      "A": {
+        "path": "diagnostics/c134-c175-foundation-comparison/renders/ckpt_175/lookdev_face_front.png",
+        "sha256": "a8f36699d0a902f44467ff6e96a7d55dfc72805344180bf11c643d0159368aba"
+      },
+      "B": {
+        "path": "diagnostics/c134-c175-foundation-comparison/renders/ckpt_134/lookdev_face_front.png",
+        "sha256": "f339df87dec68bd81feb52ce889e272f093416a1c1c20bf68a141d6e00d4d110"
+      }
+    },
+    "face_three_quarter_lookdev": {
+      "A": {
+        "path": "diagnostics/c134-c175-foundation-comparison/renders/ckpt_175/lookdev_face_three_quarter.png",
+        "sha256": "018990d5a35afc8d355885c1005049bafe76e0c50d38b134d5ada68e1877b53b"
+      },
+      "B": {
+        "path": "diagnostics/c134-c175-foundation-comparison/renders/ckpt_134/lookdev_face_three_quarter.png",
+        "sha256": "182871544b90569cd0b22f273195018c09ea6e916d0b1497e5301d0274459956"
+      }
+    },
+    "face_front_clay": {
+      "A": {
+        "path": "diagnostics/c134-c175-foundation-comparison/renders/ckpt_175/clay_face_front.png",
+        "sha256": "4c68c0066a4a46599b4a95a890909d1ce073382614a1088aa6b3dbdbf477d722"
+      },
+      "B": {
+        "path": "diagnostics/c134-c175-foundation-comparison/renders/ckpt_134/clay_face_front.png",
+        "sha256": "c7b70a2e6dc17f623d899cd9769b8aadc763642bb49a7ad03d8afc0400352909"
+      }
+    },
+    "face_three_quarter_clay": {
+      "A": {
+        "path": "diagnostics/c134-c175-foundation-comparison/renders/ckpt_175/clay_face_three_quarter.png",
+        "sha256": "0370db0328d701938466ecf22ed5d2c0a8444b5b1db918d5a1a26b080c7072b9"
+      },
+      "B": {
+        "path": "diagnostics/c134-c175-foundation-comparison/renders/ckpt_134/clay_face_three_quarter.png",
+        "sha256": "b669050bc37e61e8d74a9683c9a0de7943ea20e0085786808650246c5a06dea0"
+      }
+    },
+    "face_side_clay": {
+      "A": {
+        "path": "diagnostics/c134-c175-foundation-comparison/renders/ckpt_175/clay_face_side.png",
+        "sha256": "d4c44e5d761d4bf3c8a1330fca39241c25f1854035a79b34b6cf936e2d579a9b"
+      },
+      "B": {
+        "path": "diagnostics/c134-c175-foundation-comparison/renders/ckpt_134/clay_face_side.png",
+        "sha256": "203c3bcc1019cb3a6381c2732eba6b11d24e12be9e4528de371c5eccf41389e6"
+      }
+    }
+  },
+  "prompt": "Blindly compare two matched, actual Blender facial sculpts of the same original young adult fantasy action RPG adventurer. Use the final image solely as a quality benchmark for clarity of form. Evaluate the face without scoring the provisional hair or clothing. Choose the stronger foundation for a sculptor to rebuild the socket-to-midface and mouth-to-cheek surfaces. Decide by portrait-scale anatomical clarity and stylization, with specific front, profile and three-quarter evidence. Compare the brow/root/cheek hierarchy, upper and lower eyelid wrap and canthi, forward nasal profile, upper vs lower lips, and broad chin and jaw. Recognize uncertainty when they look alike. Identify best features in each and whether transferring the stronger cervicofacial, upper orbital or oral structure from one to the other would be visibly worthwhile. Return only JSON with preferred_foundation (A, B, or tie), evidence_by_view, preserve_by_panel, highest_impact_rebuild, and confidence.",
+  "render_report_sha256": "eff8ab6325a8a2f1d6b451b87f416687f382aad26c42347a6ce253c1e0286f09",
+  "attachments": {
+    "face_front_lookdev.png": "0941a8f3bc62104fbb01abe9191fdd965c5ec0330886e5372f3653c46cb679bc",
+    "face_three_quarter_lookdev.png": "9558e48952874348e64e991b73ebcae9334c6b132f40b21ced2a698d341d43a6",
+    "face_front_clay.png": "9f825979cda4505b6a7f0949824657aabea772c9f0a2e84702d2cf83b16e2817",
+    "face_three_quarter_clay.png": "3bf4076e653626ade5667ce6dfb698488afd93eaef6ec66bc166aef4643324f7",
+    "face_side_clay.png": "74ef4d6ecf4cd13a1ef4d6703605898e6020f90aa014536cebacae6fb2bae2a9",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  },
+  "failure": null,
+  "response": {
+    "session_id": "ses_dce00d2e7ffeTBc4F4BIOQagPe",
+    "text": "{\n  \"preferred_foundation\": \"B\",\n  \"evidence_by_view\": {\n    \"front\": \"B separates the brow shelf, recessed nasal root, and cheekbone more clearly, even in clay. Both upper lids trace a similar arc over the globe, but B's lower rim is more legible and makes the lid wrap easier to read. The inner corners are still soft and the outer corners taper into the socket; neither sculpt clearly wins at both canthi. Both have a restrained upper lip, a fuller lower lip, and a broad chin framed by a square jaw.\",\n    \"profile\": \"Both noses project strongly from a recessed root. B has a slightly clearer bridge-to-tip turn; A's tip reads a little rounder and lower. A's upper lip leads the lower lip slightly, whereas B's lips sit closer to the same forward line. A also has a slightly clearer lower-lip-to-chin break. The broad chin and jaw-to-neck silhouettes are too close to call decisively.\",\n    \"three_quarter\": \"B has the clearest sequence from upper orbital shelf to recessed socket to raised cheek. The near lower lid stays visible as it turns around the globe, though the cheek rises abruptly beneath it. A's cheek is softer under the eye, but the depression beside the mouth becomes an isolated groove. B's mouth-to-cheek transition is quieter, though its corners still need a clearer turn into the cheek.\"\n  },\n  \"preserve_by_panel\": {\n    \"A\": \"Keep the slight upper-lip lead, the distinct chin break, and the clean broad jaw-to-neck sweep. The lip and chin are useful profile references for B; transferring the whole jaw and neck would not make a clear portrait-scale difference.\",\n    \"B\": \"Keep the upper orbital shelf, readable lower-lid wrap, and cheekbone placement. B's orbital structure would be the most visibly worthwhile transfer if continuing with A. On B, borrow A's subtle lip projection rather than replacing the whole oral region.\"\n  },\n  \"highest_impact_rebuild\": \"Start with B. Keep the brow shelf and cheekbone, then rebuild the lower lid as a wrap over the globe with distinct inner and outer attachments. Carry that form into the cheek without a sharp step. Next, give the upper lip a slight profile lead, retain the fuller lower lip, and turn the mouth corners into a continuous cheek plane rather than cutting a groove. Preserve the broad chin and jaw. Use the benchmark only to judge whether those forms read cleanly at portrait scale.\",\n  \"confidence\": \"Moderate. B's socket-to-cheek advantage repeats in front and three-quarter clay. The nasal, lip, and jaw differences are subtler, and the renders do not settle the canthal anatomy or justify a neck transplant.\"\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 6336,
+      "output": 576,
+      "reasoning": 83,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 21.609,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-c175-foundation-comparison/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-c175-foundation-comparison/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-c175-foundation-comparison/face_front_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-c175-foundation-comparison/face_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-c175-foundation-comparison/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "6b6df316bc53e7446c19632121f44162e1bc1d3abcf48fdb646d11ca4d6ac6b6",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  }
+}
