@@ -1,0 +1,228 @@
+from pathlib import Path
+from statistics import mean
+from math import hypot
+
+from math import atan2, cos, sin
+
+layout=json.load(open(orbital_transfer))['mesh']
+ear_layout=json.load(open(ear_transfer))['ckpt_134']['form']['mesh']['retained_source_vertex_ids']
+remap={j:i for i,j in enumerate(ear_layout)}
+old_start=len(layout['retained_source_vertex_ids'])
+assert len(p)==13102
+globes={a:mesh_eval(scene.objects['SM_Eye_Seated_'+a]) for a in ('L','R')}
+
+def smooth(x):
+    x=max(0.,min(1.,x))
+    return x*x*(3.-2.*x)
+
+def front(tree,q):
+    point=tree.ray_cast(Vector((q.x,-.235,q.z)),Vector((0,1,0)),.3)[0]
+    return point.y if point is not None else None
+
+def summarize(rows):
+    return {name:round(mean(values),4) for name,values in rows.items() if values}
+
+from math import exp
+
+rings={remap[i] for i in range(old_start,old_start+1664)}
+
+def bell(a,center,width):
+    return exp(-.5*((a-center)/width)**2)
+
+from math import copysign
+
+def spline(rows):
+    z,y=zip(*rows)
+    slopes=[(y[i+1]-y[i])/(z[i+1]-z[i]) for i in range(len(z)-1)]
+    tangent=[0.]+[(2*a*b/(a+b) if a*b>0 else 0.) for a,b in zip(slopes,slopes[1:])]+[0.]
+    def height(q):
+        if not z[0]<q<z[-1]:return 0.
+        i=next(i for i in range(len(z)-1) if z[i]<=q<z[i+1])
+        span=z[i+1]-z[i]
+        t=(q-z[i])/span
+        return ((2*t**3-3*t*t+1)*y[i]+(t**3-2*t*t+t)*span*tangent[i]
+                +(-2*t**3+3*t*t)*y[i+1]+(t**3-t*t)*span*tangent[i+1])
+    return height
+
+# Specified continuous sagittal corrections in millimetres. The seam's
+# profile is held across all three guides and the square chin is stationary.
+mid=spline([(1558,0),(1563,-.22),(1566,-.75),(1569,-2.65),(1572,-1.26),
+            (1575,.95),(1578,1.32),(1580,.70),(1582.35,0),(1584,.05),(1586,.85),
+            (1588,.45),(1591,-.30),(1594,-.45),(1600,0)])
+medial=spline([(1561,0),(1567,-1.28),(1570,-2.0),(1574,.50),(1578,.98),(1582.35,0),
+               (1585,-.68),(1588,-.92),(1592,-.49),(1597,0)])
+edge=spline([(1564,0),(1571,-.88),(1576,.28),(1582.35,0),(1586,-.64),
+             (1590,-.33),(1596,0)])
+
+def draft(strength,cheek):
+    controls={}
+    for i,vertex in enumerate(p):
+        if i in rings:continue
+        x,y,z=vertex*1000
+        u=abs(x)
+        if not(1556<z<1628 and u<55 and -112<y<-36):continue
+        f=smooth((-y-36)/22)
+        near=1-smooth(u/6.1)
+        side=smooth((u-6.1)/8.7)
+        lip=(1-smooth((u-15.0)/7.1))*(near*mid(z)+(1-near)*((1-side)*medial(z)+side*edge(z)))
+        seam=1-bell(z,1582.35,1.01)
+        # Use a continuous angled cheek plane that follows the short turn
+        # upward and outward from each mouth corner.
+        lateral_axis=27.0+.30*(z-1591)
+        through_cheek=-2.16*bell(u,lateral_axis,5.6)*bell(z,1602,10.2)
+        shoulder=1.11*bell(u,lateral_axis+9,7.2)*bell(z,1617.0,7.0)
+        delta=f*(lip*seam*strength+cheek*(through_cheek+shoulder))
+        val=round(delta*1000)
+        if val:controls[i]=Vector((0.,val*1e-6,0.))
+    return controls
+
+def triangle_quality(new,indices):
+    picked={tuple(f) for f in tri if set(f)&indices}
+    ratios=[]
+    dots=[]
+    collapsed=inverted=0
+    for i,j,k in sorted(picked):
+        a=(p[j]-p[i]).cross(p[k]-p[i])
+        b=(new[j]-new[i]).cross(new[k]-new[i])
+        if a.length<2e-12:continue
+        ratios.append(b.length/a.length)
+        if b.length<2e-12:
+            collapsed+=1
+        else:
+            v=a.normalized().dot(b.normalized())
+            dots.append(v)
+            inverted+=int(v<=0.)
+    return {'minimum_area_ratio':min(ratios),'minimum_normal_dot':min(dots),'new_collapsed':collapsed,'new_inverted':inverted,'sample_count':len(ratios)}
+
+def relax_marginal_triangles(moves):
+    regions=[(i,j,k) for i,j,k in tri if {i,j,k}&moves.keys()]
+    base_normals=[(p[j]-p[i]).cross(p[k]-p[i]) for i,j,k in regions]
+    affected=set()
+    steps=[]
+    for attempt in range(24):
+        bad=set()
+        for (i,j,k),a in zip(regions,base_normals):
+            if a.length<2e-12:continue
+            v,w,x=(p[n]+moves.get(n,Vector()) for n in (i,j,k))
+            b=(w-v).cross(x-v)
+            if b.length<a.length*.18 or a.normalized().dot(b.normalized())<.16:
+                bad.update(n for n in (i,j,k) if n in moves)
+        if not bad:break
+        steps.append(len(bad))
+        affected.update(bad)
+        for i in bad:
+            q=Vector([round(a*.72e6)*1e-6 for a in moves[i]])
+            if q.length:moves[i]=q
+            else:del moves[i]
+    return {'damped_vertices':len(affected),'affected_per_step':steps}
+
+before_fset=[set(f) for f in faces]
+def intersections(q):
+    v,t,i,f,T=q
+    return {tuple(sorted((i[a],i[b]))) for a,b in T.overlap(T) if i[a]!=i[b] and before_fset[i[a]].isdisjoint(before_fset[i[b]])}
+base_cross=intersections((p,tri,tri_ids,faces,origin))
+focus=bc.face_focus_boxes(scene)
+def eye_area(mesh):
+    res={}
+    for side,s in (('L',1),('R',-1)):
+        opt=globes[side][-1]
+        point=Vector((s*.032,-.055,1.6549))
+        for n,spec in [*focus.items(),('face_far_three_quarter',focus['face_three_quarter'])]:
+            off=Vector(spec['offset'])
+            if side=='R':off.x=-off.x
+            if 'far' in n:off.x=-off.x
+            origin_eye=Vector(spec['target'])+off
+            direction=-off.normalized()
+            r=direction.cross(Vector((0,0,1))).normalized();u=r.cross(direction)
+            count=0
+            for i in range(-61,62):
+                for j in range(-36,37):
+                    ray=(point-origin_eye+(r*i+u*j)*.00035).normalized()
+                    a=opt.ray_cast(origin_eye,ray,1.4)[3]
+                    if a is not None:
+                        b=mesh.ray_cast(origin_eye,ray,1.4)[3]
+                        count+=b is None or a+.000020<b
+            res[side+'/'+n]=count
+    return res
+src=eye_area(origin)
+detail={
+    'eyes_front_detail': {'target':[0,-.054,1.655], 'offset':[0,-.29,.008], 'lens':78.},
+    'eyes_left_front_detail': {'target':[0,-.054,1.655], 'offset':[.145,-.265,.012], 'lens':78.},
+    'eyes_right_front_detail': {'target':[0,-.054,1.655], 'offset':[-.145,-.265,.012], 'lens':78.},
+    'eyes_profile_detail': {'target':[.028,-.065,1.653], 'offset':[.295,-.041,.007], 'lens':87.},
+}
+basis=body.data.shape_keys.reference_key
+key=body.shape_key_add(name='TMP_Tarin_FittedLipProfileGuides',from_mix=False)
+key.relative_key=basis
+key.value=1.
+inv=body.matrix_world.to_3x3().inverted()
+frame={'min':[-.537,-.2685,0],'max':[.537,.2685,1.79],'center':[0,0,.895],'size':[1.074,.537,1.79]}
+mouth={}
+for k,angle in enumerate(((0,1,0),(0,.994,.109),(-.4,.902,.146),(.40,.902,.146),(-.48,.86,-.11),(.48,.86,-.11))):
+    d=Vector(angle).normalized()
+    h=d.cross(Vector((0,0,1))).normalized();u=h.cross(d).normalized()
+    cam=Vector((0,-.076,1.5821))-d*.14
+    rays=[]
+    for i in range(-173,174):
+        for j in range(-30,31):
+            point=cam+(h*i+u*j)*.00016
+            expected=origin.ray_cast(point,d,.24)[3]
+            if expected is not None and expected<.16:rays.append((point,expected))
+    mouth[str(k)]=(d,rays)
+trials=[]
+try:
+    for tag,lip,cheek in (
+        ('continuous_lip_contour_and_side_muzzle',.92,.86),
+        ('flatter_lower_lip_with_defined_muzzle_plane',1.23,1.18)):
+        moves=draft(lip,cheek)
+        conditioning=relax_marginal_triangles(moves)
+        held_oral=set()
+        holding=rings
+        assert not (holding & moves.keys())
+        for attempt in range(8):
+            for i,b in enumerate(basis.data):key.data[i].co=b.co+inv@moves.get(i,Vector())
+            body.update_tag(refresh={'DATA'})
+            bpy.context.view_layer.update()
+            q=mesh_eval(body)
+            needed=set()
+            for d,rays in mouth.values():
+                for point,expected in rays:
+                    got=q[-1].ray_cast(point,d,.24)[3]
+                    if got is not None and got<=expected+.017:continue
+                    idx=origin.ray_cast(point,d,.24)[2]
+                    if idx is not None:needed.update(k for k in tri[idx] if k in moves)
+            if not needed or attempt==7:break
+            held_oral.update(needed)
+            for i in needed:del moves[i]
+        assert max((a-b).length for i,(a,b) in enumerate(zip(p,q[0])) if i in holding)<7e-7
+        exposed=eye_area(q[-1])
+        relative={k:exposed[k]/v if v else None for k,v in src.items()}
+        crosses=sorted(intersections(q)-base_cross)
+        oral={}
+        for k,(d,rays) in mouth.items():
+            updated=[q[-1].ray_cast(v,d,.24)[3] for v,e in rays]
+            oral[k]={'rays':len(rays),'new_deep_mouth_openings':sum(a is None or a>b+.017 for a,(_,b) in zip(updated,rays)),
+                     'maximum_depth_change_mm':max((abs(a-b)*1000 for a,(_,b) in zip(updated,rays) if a is not None),default=0.)}
+        quality=triangle_quality(q[0],set(moves))
+        root_line={}
+        for z in (1555,1570,1577,1582,1586,1592,1614,1621,1627,1636,1640,1646,1651,1655):
+            begin=Vector((0,-.235,z*.001));direction=Vector((0,1,0))
+            a=origin.ray_cast(begin,direction,.4)[0];b=q[-1].ray_cast(begin,direction,.4)[0]
+            if a is not None and b is not None:root_line[str(z)]=(b.y-a.y)*1000
+        row={'label':tag,'relaxation':conditioning,'edit_quality':quality,'central_nasal_root_delta_mm':root_line,
+             'boundary_wet_margin_and_posterior_vertices_unchanged':len(set(holding)),
+             'oral_closure_support_pins':sorted(held_oral),'eye_visibility_ratios':relative,'new_nonadjacent_triangle_overlaps':crosses,
+             'exact_mouth_lattice':oral,'body_controls':len(moves)}
+        if not crosses and not quality['new_inverted'] and not quality['new_collapsed'] and not any(p['new_deep_mouth_openings'] for p in oral.values()):
+            row['fixed_renders']=[]
+            for mode in ('clay','lookdev'):
+                row['fixed_renders']+=bt.render_standard_views(scene,diagnostic_render_dir,tag if mode=='clay' else tag+'_material',
+                    views=['face_front','face_side','face_three_quarter'],res=(480,600),samples=8,focus_boxes=focus,
+                    use_gpu=True,mode=mode,verify_framing=True,comparison_bounds=frame)['renders']
+            row['offsets_world_um']={i:[round(a*1e6) for a in v] for i,v in moves.items()}
+        trials.append(row)
+    with open(report_path,'x') as f:json.dump({'original_eye_transform_mesh_and_gaze_preserved':True,'variants':trials},f,separators=(',',':'))
+finally:
+    body.shape_key_remove(key)
+    bpy.context.view_layer.update()
+print('__ORCH_JSON__:'+json.dumps({'vertices':len(p),'faces':len(faces),'variants':len(trials)}))

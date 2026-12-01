@@ -1,0 +1,142 @@
+{
+  "checkpoint": "ckpt_150",
+  "diagnostic_only": true,
+  "variants": {
+    "A": "shaped_temporal_junction_and_mild_inner_return",
+    "B": "long_outer_turn_and_relaxed_nose_side_canthal_fold",
+    "C": "baseline",
+    "D": "tapered_temporal_corner_original_inner_lid"
+  },
+  "comparison_images": {
+    "eyes_front_detail_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c150-temporal-contour/shaped_temporal_junction_and_mild_inner_return_orbital_clay_eyes_front_detail.png",
+        "sha256": "65edf8a1c7d54ab1cabaf604bb3e49d20145d090ea02c7f605ddc19e91004550"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c150-temporal-contour/long_outer_turn_and_relaxed_nose_side_canthal_fold_orbital_clay_eyes_front_detail.png",
+        "sha256": "f5d6d43c4e6643a559d3725e06d0e167ea5a6e6825237e522bbef0fc98d22f09"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c150-orbital-closeup/ckpt_150/orbital_clay_eyes_front_detail.png",
+        "sha256": "e45a9bc1b033cefbc5906a6f378f4f7b8a103060d9703d0566e220e0831b1ab8"
+      },
+      {
+        "panel": "D",
+        "source": "diagnostics/c150-temporal-contour/tapered_temporal_corner_original_inner_lid_orbital_clay_eyes_front_detail.png",
+        "sha256": "9bbd04deb92790d9c67c7f448d5999bb87a7857bca791050afd06bccc0a5f0df"
+      }
+    ],
+    "eyes_left_front_detail_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c150-temporal-contour/shaped_temporal_junction_and_mild_inner_return_orbital_clay_eyes_left_front_detail.png",
+        "sha256": "be510d0786630d28680a1c72af5672f26f8efe1fc906c60e51049d335ede945b"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c150-temporal-contour/long_outer_turn_and_relaxed_nose_side_canthal_fold_orbital_clay_eyes_left_front_detail.png",
+        "sha256": "d3db32bd1efb43814f924e7f279a48318910a85d4cdccfbfb55acf4c0c53f065"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c150-orbital-closeup/ckpt_150/orbital_clay_eyes_left_front_detail.png",
+        "sha256": "6770ad3c8a696ed28f94478743235794782c7b2f4a46b211e51caea528c1b24a"
+      },
+      {
+        "panel": "D",
+        "source": "diagnostics/c150-temporal-contour/tapered_temporal_corner_original_inner_lid_orbital_clay_eyes_left_front_detail.png",
+        "sha256": "e3899ecd08e0080b58e4070be3a252aa364d94460395ae2d77fcaa6b11612fb3"
+      }
+    ],
+    "eyes_profile_detail_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c150-temporal-contour/shaped_temporal_junction_and_mild_inner_return_orbital_clay_eyes_profile_detail.png",
+        "sha256": "92975155729a033ec70abe472b662472e0bbf1b53790a3bcd7ad8043ec710fd6"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c150-temporal-contour/long_outer_turn_and_relaxed_nose_side_canthal_fold_orbital_clay_eyes_profile_detail.png",
+        "sha256": "f7789baf6683b9160d6757b723507ee1b65b96e6941e960935566fed71dfc874"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c150-orbital-closeup/ckpt_150/orbital_clay_eyes_profile_detail.png",
+        "sha256": "9b9549aea21d181ff860ff015a940d674fcbb431b92feb1c1da7bd0499239117"
+      },
+      {
+        "panel": "D",
+        "source": "diagnostics/c150-temporal-contour/tapered_temporal_corner_original_inner_lid_orbital_clay_eyes_profile_detail.png",
+        "sha256": "4d598ecbf0850928e80faffb3d5357340780ce8a422640a9e078e300642bdd93"
+      }
+    ],
+    "eyes_left_front_detail_lookdev": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c150-temporal-contour/shaped_temporal_junction_and_mild_inner_return_orbital_lookdev_eyes_left_front_detail.png",
+        "sha256": "a3285f978025597d8366456c54aa0e9f0024db048ac887dd7bb126580f94cf60"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c150-temporal-contour/long_outer_turn_and_relaxed_nose_side_canthal_fold_orbital_lookdev_eyes_left_front_detail.png",
+        "sha256": "fdf190fd00657a06d80a746762a6562be43f58cda916640762d0afd9c128e6db"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c150-orbital-closeup/ckpt_150/orbital_material_eyes_left_front_detail.png",
+        "sha256": "f2a6ce0a8898ba3d1e51cf352843a5823d19ee1064e3a100acec6d8bdac13d78"
+      },
+      {
+        "panel": "D",
+        "source": "diagnostics/c150-temporal-contour/tapered_temporal_corner_original_inner_lid_orbital_lookdev_eyes_left_front_detail.png",
+        "sha256": "9398b217aaaefe7a7141d7c0ef7090111f4d1478ed4cb89ec46e4c9ae1e84c08"
+      }
+    ]
+  },
+  "prompt": "Compare actual matched Blender close-ups of the same original male fantasy adventurer Tarin Vey. Rank eyelid-to-globe wrap, the clean turn into the lower cheek, the inner and outer corner junctions, iris visibility and neutral alert expression. Check whether the lower shelf looks like a continuous strip or the near medial end is too rounded. Look particularly at the two visible iris silhouettes in material, and the profile upper and lower edges. Call a tie if differences are not clearly visible, and say whether the preferred variant is a meaningful improvement. Use Zelda only for quality of stylized facial anatomy, not as an identity to match. Do not infer physical gaps from cast shadows. Cite view names and labels. Diagnostic selection only. Return JSON with preferred_candidate, second_choice, meaningfully_improved, view_evidence, remaining_defect and proposed_blender_edit.",
+  "results": {
+    "session_id": "ses_dcfe2fa06ffeL0oJJfiiHPPNmA",
+    "text": "{\n  \"preferred_candidate\": \"C and D (tie)\",\n  \"second_choice\": \"A and B (tie)\",\n  \"meaningfully_improved\": false,\n  \"view_evidence\": {\n    \"eyes_front_detail_clay.png\": \"C and D have a slightly cleaner outer-corner taper than A and B. The frontal view does not clearly separate the variants on inner-corner quality or lid-to-globe wrap.\",\n    \"eyes_left_front_detail_clay.png\": \"C and D read a little better at the lower-lid-to-cheek turn: the shelf is easier to follow as a strip into the outer corner. The near medial end still rounds off rather than tapering into the inner corner. A and B are effectively tied, as are C and D.\",\n    \"eyes_profile_detail_clay.png\": \"The upper edge follows the globe with a similar hook in A\u2013D. The lower edge reads slightly straighter in C and D, but still projects as a shelf before turning into the cheek. The dark contours are shading cues, not evidence of physical gaps.\",\n    \"eyes_left_front_detail_lookdev.png\": \"In A\u2013D, the near iris reads nearly round and the far iris reads narrower. Both silhouettes remain legible, with no clear winner in iris visibility or lid occlusion. All four preserve Tarin Vey's neutral-alert expression.\",\n    \"zelda_face_hair.png\": \"Reference for clear stylized lid contours and tapered corner junctions only, not for Tarin's identity or eye proportions.\"\n  },\n  \"remaining_defect\": \"The near lower shelf is mostly continuous, but its medial end is still too rounded. It reads as a small bulb before the inner corner rather than a clean taper.\",\n  \"proposed_blender_edit\": \"On either C or D, taper the near medial lower-lid shelf into the inner corner and lightly relax the first support loop below it into the cheek. Keep the globe-facing rim and upper lid in place. Recheck the profile edges and both iris silhouettes in the matched views before accepting the edit.\"\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 5775,
+      "output": 433,
+      "reasoning": 245,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 20.702,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c150-temporal-contour-comparison/eyes_front_detail_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c150-temporal-contour-comparison/eyes_left_front_detail_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c150-temporal-contour-comparison/eyes_profile_detail_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c150-temporal-contour-comparison/eyes_left_front_detail_lookdev.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "add4389b16be3d6ca20b1a06f3eb3aa95dd688703ebde8ccf4fb726f0c8885b9",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "failure": null,
+  "submitted_images": {
+    "eyes_front_detail_clay.png": "24d80f19351f4e61cf5edf627ee313c714a169e6d0b87fa080103e772a46834e",
+    "eyes_left_front_detail_clay.png": "3569993a10c328bc14490c09efdfe49696bd9be3db18ea23aa7eab1d9cbc68c1",
+    "eyes_profile_detail_clay.png": "93e3fdbcc4b33a05ab9d3c9f95e492d584843cdb75c38a334df690ea00f01f40",
+    "eyes_left_front_detail_lookdev.png": "5ab315cf46c9471e2f3ef6672a3668df16aa34a478eded32d69f1bb6782b5b9e",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}
