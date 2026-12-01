@@ -1,0 +1,71 @@
+{
+  "source": "production-02/checkpoints/175_face_candidate_163.blend",
+  "source_sha256": "6f3741b3ae76320dc9a575dcd7a2a780e68bb18013466fe5c453ba5e8f708603",
+  "measurements_sha256": "d01cff380645e427c96ca8730721f1bb4e8f1ef290ab5168c1ebbbfff39858ed",
+  "surface_marks_sha256": "acbddd77901f0a54bd5fb155ae2ed1bada72858a08bbaa1f6c8c544ac5167f36",
+  "preceding_blind_review_sha256": "59b9bb9d644eab6046fe245be15cb93cdf2c233d75381aa9a812d89e3940bd80",
+  "trial_receipt_sha256": "0ed9d66cf17e36ad7ddd36dc2bca810445e06ca903d99364c8fcea347853aef5",
+  "gate_audit_sha256": "9f525e5c87b1851183e49ecac6baa66c776a9584357c1a4c21fc2f830859b009",
+  "inputs": {
+    "output/original-adventurer-20261130/diagnostics/c175-integrated-portrait-contact/renders/source_detail_eyes_far_quarter.png": "87184e2bd2316e009f0432dfea4e11210bb02c5c5b5d1e9458f4f9761b3960a6",
+    "output/original-adventurer-20261130/diagnostics/c175-integrated-portrait-contact/renders/full_detail_eyes_far_quarter.png": "673a05438aeeb907d9f76a7a06821991ac14e1aee958d8d6e47a08970873dfc0",
+    "output/original-adventurer-20261130/diagnostics/c175-integrated-portrait-contact/renders/source_detail_eyes_three_quarter.png": "da5cb8a538e845ed72818064b19122c9d09ddd559e6a73d82664ab11b61362d1",
+    "output/original-adventurer-20261130/diagnostics/c175-integrated-portrait-contact/renders/full_detail_eyes_three_quarter.png": "8413ccac45a1a687fd43106f7c2bd52d7f2410ef4b7b98ebbbab50a098bcd4f2",
+    "output/original-adventurer-20261130/diagnostics/c175-integrated-portrait-contact/renders/source_lookdev_face_three_quarter.png": "b2d208d67903fa6770e10e282ccb98322819c67de42268f76a6260fdb8784cc3",
+    "references/zelda/zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  },
+  "failure": null,
+  "response": {
+    "session_id": "ses_dce0e6725ffe8I79058t3weUBf",
+    "text": "{\n  \"operation_code\": \"def plan_continuous_portrait(points, adjacency, visible, orbital_index, locked, strength, guarded_edges):\\n    from heapq import heapify, heappop, heappush\\n    from mathutils import Vector\\n    def ease(t):\\n        t = min(1., max(0., t)); return t*t*t*(10.+t*(-15.+6.*t))\\n    def lobe(x, z, cx, cz, rx, rz):\\n        return ease((1.-((x-cx)/rx)**2-((z-cz)/rz)**2)/.78)\\n    g = {i for e in guarded_edges for i in e}\\n    a = {i for i in g if i in points and points[i].z < 1.630}\\n    a |= {j for i in a for j in adjacency.get(i, ())}\\n    pin = set(locked) | g | {j for i in g | a for j in adjacency.get(i, ())}\\n    hints = (orbital_index,) if isinstance(orbital_index, int) else (orbital_index or ())\\n    lids = [points[i].z for i in hints if isinstance(i, int) and i in points and .019 < abs(points[i].x) < .047 and 1.646 < points[i].z < 1.659]\\n    zc = min(1.640, max(1.635, sum(lids)/len(lids)-.015)) if lids else 1.637\\n    rim = {}\\n    for p in points.values():\\n        if 1.570 <= p.z <= 1.665:\\n            for k in (-1.15, -.65, .65, 1.15):\\n                key = (int(p.z/.003), k); h = p.x+k*p.y\\n                lo, hi = rim.get(key, (h, h)); rim[key] = (min(lo, h), max(hi, h))\\n    targets = {}\\n    for i in sorted((set(visible) & points.keys()) - pin):\\n        p = points[i]; x, z = abs(p.x), p.z\\n        if not (x < .057 and p.y < -.033 and 1.575 < z < 1.662): continue\\n        if any(min(p.x+k*p.y-lo, hi-p.x-k*p.y) < .0015+.004*abs(k) for k in (-1.15, -.65, .65, 1.15) for lo, hi in (rim[int(z/.003), k],) if hi-lo > .035): continue\\n        v = (.0039*lobe(x,z,.034,zc,.027,.014 if z>zc else .021), .0007*lobe(x,z,.027,1.617,.018,.014), .0011*lobe(x,z,0.,1.641,.014,.019), .0012*lobe(x,z,0.,1.599,.024,.009), .00155*lobe(x,z,0.,1.585,.026,.010))\\n        if max(v) > 0.: targets[i] = v\\n    nb = {i: [(j, (points[i]-points[j]).length) for j in adjacency.get(i, ()) if j in points and j != i] for i in targets}\\n    def propagate(seed, cost):\\n        d = dict(seed); h = [(v,i) for i,v in d.items()]; heapify(h)\\n        while h:\\n            v,i = heappop(h)\\n            if v != d[i]: continue\\n            for j,l in nb[i]:\\n                if j not in nb: continue\\n                t = v+cost(i,j,l)\\n                if t < d.get(j,float('inf')): d[j] = t; heappush(h,(t,j))\\n        return d\\n    boundary = {i: min(l for j,l in e if j not in nb) for i,e in nb.items() if any(j not in nb for j,l in e)}\\n    clear = propagate(boundary, lambda i,j,l: l)\\n    keep = set(); stack = [i for i in nb if clear.get(i,0.) >= .005 and max(targets[i]) >= .0005]\\n    while stack:\\n        i = stack.pop()\\n        if i in keep: continue\\n        keep.add(i); stack.extend(j for j,l in nb[i] if j in nb and j not in keep)\\n    nb = {i:e for i,e in nb.items() if i in keep}\\n    aim = {i:min(.004,sum(targets[i]))*ease((clear.get(i,0.)-.0015)/.008) for i in nb}\\n    w = {i:[(j,(.004/max(l,.0006))**2) for j,l in e] for i,e in nb.items()}\\n    den = {i:1.+sum(v for j,v in e) for i,e in w.items()}\\n    u = aim.copy()\\n    for _ in range(56):\\n        u = {i:(aim[i]+sum(v*u.get(j,0.) for j,v in e))/den[i] for i,e in w.items()}\\n    rate = {i:.06+(.155-.085*ease((.016-abs(points[i].z-1.616))/.009)*ease((.040-abs(points[i].x))/.015))*ease(clear.get(i,0.)/.007) for i in nb}\\n    def cap(i,j,l): return l*min(rate[i],rate.get(j,.06))\\n    seed = {i:min([u[i]]+[cap(i,j,l) for j,l in e if j not in nb]) for i,e in nb.items()}\\n    u = propagate(seed,cap)\\n    edges = [(i,j,l) for i,e in nb.items() for j,l in e if j not in nb or i<j]\\n    def measure(s):\\n        widths = []\\n        for side in (-1,1):\\n            todo = {i for i,d in u.items() if s*d>=.0005 and targets[i][0]>=.001 and side*points[i].x>0.}\\n            span = 0.\\n            while todo:\\n                q = [todo.pop()]; xs = []\\n                while q:\\n                    i = q.pop(); xs.append(points[i].x)\\n                    for j,l in nb[i]:\\n                        if j in todo: todo.remove(j); q.append(j)\\n                span = max(span,max(xs)-min(xs))\\n            widths.append(1000.*span)\\n        return {'peak_mm':1000.*s*max(u.values(),default=0.), 'shelf_connected_x_span_mm':widths, 'max_edge_strain':max((s*abs(u[i]-u.get(j,0.))/l for i,j,l in edges if l>0.),default=0.), 'max_budget_excess_m':max((max(0.,s*abs(u[i]-u.get(j,0.))-cap(i,j,l)) for i,j,l in edges),default=0.)}\\n    s = min(1.,max(0.,float(strength)))\\n    offsets = {i:Vector((0.,-s*d,0.)) for i,d in u.items() if s*d>0.}\\n    return offsets, {'strength':s,'moved_vertices':len(offsets),'tested_edges':len(edges),'fixed_boundary_edges':sum(j not in nb for i,j,l in edges),'selected':measure(s),'trials':{'0.7':measure(.7),'1.0':measure(1.)}}\",\n  \"rationale\": \"The planner uses real mesh-edge lengths to find clearance from every fixed neighbor, including holes in the approved skin domain. A patch needs enough connected interior to carry relief. The graph solve tapers the broad lower-orbital shelf into its surroundings, then limits point-to-point Y variation on every touching edge, including edges to zero-offset vertices. The alar transition has a tighter strain budget; bridge and separate upper- and lower-mouth relief are subordinate to available support. Locked contacts stay fixed, as do all vertices of triangles and quads incident to a guarded edge; the alar guards get an extra fixed ring. The frontal projection is unchanged, and conservative quarter-view outline buffers reduce silhouette risk. The function computes strain and connected shelf width at both 0.7 and 1.0. Use the harness to confirm evaluated polygon angles, contact, and silhouettes in the prior views before accepting either strength.\"\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 12685,
+      "output": 1896,
+      "reasoning": 5589,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 261.657,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c175-integrated-portrait-contact/renders/source_detail_eyes_far_quarter.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c175-integrated-portrait-contact/renders/full_detail_eyes_far_quarter.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c175-integrated-portrait-contact/renders/source_detail_eyes_three_quarter.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c175-integrated-portrait-contact/renders/full_detail_eyes_three_quarter.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c175-integrated-portrait-contact/renders/source_lookdev_face_three_quarter.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol#high",
+    "effective_prompt_sha256": "0118afab409f2fec206964ffe9c679b10f8b9d64617156358d30b51cff3b6cfd",
+    "native_skills_required": [
+      "character-artist",
+      "stylized-style",
+      "sculpting",
+      "retopology"
+    ],
+    "native_skills_loaded": [
+      "character-artist",
+      "retopology",
+      "sculpting",
+      "stylized-style"
+    ],
+    "native_skill_reads": [
+      "character-artist",
+      "character-artist/references/facial-topology.md",
+      "retopology/references/facial-retopo.md",
+      "retopology/references/game-cinematic-topo.md",
+      "sculpting/references/brush-guide.md",
+      "stylized-style/references/npr-shaders.md",
+      "stylized-style/references/palette-examples.md"
+    ]
+  },
+  "prompt": "Use native character-artist, stylized-style, sculpting, retopology skills. Sculpt original adult fantasy adventurer Tarin Vey. Images in order: C175 and rejected full sculpt from one direction, C175 and rejected full sculpt from the other, C175 in lookdev, and the final image is a visual quality benchmark only. The paired blind review preferred C175 because the rejected sculpt created vertical under-eye grooves and pinched nostril wings. Measured exact Blender surface geometry shows isolated moved strips bordered by stationary vertices, with opposing under-eye face pairs going from 4 degrees to 102 degrees; one alar face pair already 80 degrees became 112 degrees. Design a mesh-connected compact portrait delta that builds a broad readable lower orbital plane with precisely controlled point-to-point deformation and no abrupt terminations around locked/unavailable neighborhoods. Lead with a graph-based strain and coverage solution rather than a visibility-masked pointwise Gaussian. Use physical edge lengths/variation of the proposed Y displacement per edge, and test all neighboring vertices including immovable ones with Dirichlet zero offsets. Ensure exact lid wet/contact, stitched shapes, six oral-collision face participants, globe, nostril bridge tip, closed seam and prior silhouettes stay in place. Aim for a visible, broadly connected lower orbital shelf where feasible and a natural shallow alar-to-cheek transition. Compose it with distinct upper/lower mouth relief and bridge volumes only where the connected deformation can sustain them. Protect the authorial geometry in C175; adjacent already-sharp faces must not sharpen further in identified neighborhoods. Implement pure Python using mathutils Vector and stdlib in function plan_continuous_portrait(points, adjacency, visible, orbital_index, locked, strength, guarded_edges). Return (dict[int, world-metre Vector offsets], diagnostics dict). points maps int IDs to Vector evaluated world coordinates, Y more negative is anterior. adjacency maps index to all vertices sharing real polygon edges. visible is the existing approved external skin domain with known holes. locked includes wet lid rows 7\u201312, physical seams, stitches, the six collision pairs participants and known landmark contact. guarded_edges is a set of the already measured pairs. Only move visible unlocked skin, depth offsets up to 4 mm, and do not alter topology, materials, gaze, or I/O. Try strengths .7 and 1. Guarded edges outside the safely deformable patch may stay at baseline. The harness measures actual evaluated polygon angles after your operation. Limit the function to 75 lines and return code promptly. JSON with operation_code and rationale. Here are the measured edge neighborhoods and their baseline and trial angles: {\"eyes_three_quarter/far_under_eye\":[{\"vertices\":[11449,11450],\"source_edge_midpoint_mm\":[-33.2924,-55.572,1646.8539],\"prior_angle_deg\":4.56,\"trial_angle_deg\":102.13},{\"vertices\":[11448,11449],\"source_edge_midpoint_mm\":[-33.4346,-55.7714,1644.9015],\"prior_angle_deg\":0.81,\"trial_angle_deg\":90.76}],\"eyes_three_quarter/near_under_eye\":[{\"vertices\":[11007,11008],\"source_edge_midpoint_mm\":[33.3281,-55.5671,1646.8501],\"prior_angle_deg\":4.35,\"trial_angle_deg\":102.14},{\"vertices\":[11006,11007],\"source_edge_midpoint_mm\":[33.5109,-55.7778,1644.9039],\"prior_angle_deg\":0.97,\"trial_angle_deg\":90.42}],\"eyes_three_quarter/near_alar\":[{\"vertices\":[9661,9662],\"source_edge_midpoint_mm\":[19.7834,-65.3509,1617.6214],\"prior_angle_deg\":79.86,\"trial_angle_deg\":112.25},{\"vertices\":[9977,9978],\"source_edge_midpoint_mm\":[22.7698,-64.9742,1620.703],\"prior_angle_deg\":8.73,\"trial_angle_deg\":34.55}],\"eyes_far_quarter/near_alar\":[{\"vertices\":[8788,9024],\"source_edge_midpoint_mm\":[-18.5827,-77.7605,1617.003],\"prior_angle_deg\":23.87,\"trial_angle_deg\":33.77},{\"vertices\":[8709,8741],\"source_edge_midpoint_mm\":[-19.8557,-66.934,1608.7031],\"prior_angle_deg\":6.88,\"trial_angle_deg\":15.96}]}"
+}
