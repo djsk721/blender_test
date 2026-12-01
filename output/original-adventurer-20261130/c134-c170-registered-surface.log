@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/tmp/tarin-native-c134-c170-registered-surface.py", line 55, in <module>
+    counts=run_probe(code,'capture_exact_corresponding_orbital_and_face_positions_in_Blender',
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tarin-native-c134-c170-registered-surface.py", line 40, in run_probe
+    return executor.util(prefix+code, label=label)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jhkim/tools/blender_test/blender_orchestration/v3/executor.py", line 135, in util
+    res = self.adapter.execute_blender_json(code, user_prompt=f"harness:{label}", stage=label)["parsed"]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jhkim/tools/blender_test/blender_orchestration/mcp_adapter.py", line 437, in execute_blender_json
+    raise MCPAdapterError(f"Expected __ORCH_JSON__ marker in stage {stage!r}, got: {text[:400]}")
+blender_orchestration.mcp_adapter.MCPAdapterError: Expected __ORCH_JSON__ marker in stage 'capture_exact_corresponding_orbital_and_face_positions_in_Blender', got: Error executing code: Communication error with Blender: {"exception_type": "AssertionError", "message": "", "traceback": "Traceback (most recent call last):\n  File \"/home/jhkim/.config/blender/5.3/scripts/addons/blender_mcp.py\", line 2431, in execute_code\n    exec(code, namespace)\n    ~~~~^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 47, in <module>\nAssertionError\n"}
