@@ -20,7 +20,7 @@ assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-se
                      ['--outer-orbit-evaluated-donor'], ['--lash-detail'], ['--temple-uv'], ['--orbital-frame'],
                      ['--orbital-frame-stabilized'], ['--mandibular-turn'], ['--lid-junction'], ['--lid-junction-cheek'],
                      ['--tapered-aperture'], ['--tapered-aperture-contact-refit'], ['--tapered-aperture-limited-contact'],
-                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'], ['--facial-reblock'], ['--facial-reblock-faired'], ['--facial-reblock-balanced'], ['--facial-reblock-balanced-faired'], ['--lamella'], ['--eye-shape-warp'], ['--scleral-gradient'], ['--brow-transition'], ['--optic-profile'], ['--canthal-overlap'], ['--surface-fairing'], ['--surface-fairing-expanded'], ['--support-ring'], ['--lower-lid-loft'], ['--malar-nasal-muzzle-refit'], ['--joined-lid-fit-profile'], ['--joined-lid-retune'], ['--orbital-transition'], ['--dorsal-lower-planes'], ['--lid-shell'], ['--lid-shell-profile-fit'], ['--lid-finish'], ['--medial-canthus'], ['--medial-rounding'], ['--socket-cheek'], ['--socket-cheek-side-exposure'], ['--lid-flow-anatomical'])
+                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'], ['--facial-reblock'], ['--facial-reblock-faired'], ['--facial-reblock-balanced'], ['--facial-reblock-balanced-faired'], ['--lamella'], ['--eye-shape-warp'], ['--scleral-gradient'], ['--brow-transition'], ['--optic-profile'], ['--canthal-overlap'], ['--surface-fairing'], ['--surface-fairing-expanded'], ['--support-ring'], ['--lower-lid-loft'], ['--malar-nasal-muzzle-refit'], ['--joined-lid-fit-profile'], ['--joined-lid-retune'], ['--orbital-transition'], ['--dorsal-lower-planes'], ['--lid-shell'], ['--lid-shell-profile-fit'], ['--lid-finish'], ['--medial-canthus'], ['--medial-rounding'], ['--socket-cheek'], ['--socket-cheek-side-exposure'], ['--lid-flow-anatomical'], ['--lip-structure-contact-corrected'])
 kind = arguments[0][2:] if arguments else 'oral'
 ear_review = kind.startswith('ear-')
 aperture_review = kind.startswith('tapered-aperture')
@@ -34,7 +34,8 @@ surface_fairing_review = kind.startswith('surface-fairing')
 support_ring_review = kind == 'support-ring'
 loft_review = kind == 'lower-lid-loft'
 dorsal_review = kind == 'dorsal-lower-planes'
-planes_review = kind == 'malar-nasal-muzzle-refit' or dorsal_review
+lip_structure_review = kind == 'lip-structure-contact-corrected'
+planes_review = kind == 'malar-nasal-muzzle-refit' or dorsal_review or lip_structure_review
 orbital_transition_review = kind == 'orbital-transition'
 lid_flow_review = kind == 'lid-flow-anatomical'
 socket_cheek_review = kind in ('socket-cheek','socket-cheek-side-exposure')
@@ -72,7 +73,7 @@ if kind == 'scalp':
     approved = proof['variants']
     names = ('source', 'seated')
 elif material_review or support_ring_review or loft_review or planes_review or joined_lid_review or kind in ('nape-taper', 'lash-detail', 'temple-uv'):
-    source_record = ('saved-c140-dorsal-lower-planes-validation.json' if lid_shell_review or orbital_cheek_views else
+    source_record = ('saved-c140-dorsal-lower-planes-validation.json' if lid_shell_review or orbital_cheek_views or lip_structure_review else
                      'saved-c140-malar-nasal-muzzle-validation.json' if joined_lid_review or dorsal_review else
                      'saved-c140-support-ring-validation.json' if loft_review or planes_review else
                      'saved-c140-facial-reblock-foundation-validation.json' if kind == 'scleral-gradient' or support_ring_review else
@@ -97,6 +98,7 @@ elif material_review or support_ring_review or loft_review or planes_review or j
         'joined-lid-retune': ('full', 'source', 'moderate'),
         'orbital-transition': ('moderate', 'full', 'source'),
         'dorsal-lower-planes': ('source', 'full', 'moderate'),
+        'lip-structure-contact-corrected': ('moderate', 'full', 'source'),
         'lid-shell': ('full', 'source', 'moderate'),
         'lid-shell-profile-fit': ('moderate', 'full', 'source'),
         'lid-finish': ('full', 'source', 'moderate'),
@@ -194,8 +196,9 @@ if joined_lid_review:
              ('orbital_profile', 'clay')]
 if planes_review:
     views = [('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'clay'),
-             ('face_three_quarter', 'clay'), ('muzzle_frontal', 'clay'), ('muzzle_oblique', 'clay'),
-             ('muzzle_profile', 'clay'), ('malar_oblique', 'clay')]
+             ('face_three_quarter', 'clay'), ('muzzle_frontal', 'clay'), ('muzzle_oblique', 'clay'), ('muzzle_profile', 'clay')]
+    if not lip_structure_review:
+        views += [('malar_oblique', 'clay')]
 if lid_shell_review:
     views += [('eye_corners', 'clay')]
 if lid_finish_review:
@@ -261,6 +264,19 @@ if kind == 'orbital':
         'visible in the full portrait and whether nose, lips, cheek, and original character identity hold. Ties are allowed. '
         'Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, '
         'visible_regressions_by_candidate, and unresolved_face_defects. Do not guess how the geometry was authored.'
+    )
+if lip_structure_review:
+    prompt = (
+        'Independently compare anonymous camera-matched Blender portraits of original adult Tarin Vey. The last '
+        'image is a sculpt quality benchmark. Assess the mouth before reading the close-ups. Look for a clear '
+        'upper silhouette, a subtle double turn with a neutral expression, fuller central lower volume, a settled '
+        'corner on each side, and a believable transition into the philtrum and muzzle. Judge whether the actual '
+        'contact appears continuous and whether it reads as closed lips. Check oblique and profile for new gaps, '
+        'creases, a hard line, puffiness, stacked ledges, mouth-corner pinching, an unintended smile, or jaw drift. '
+        'Check the brow scar, nose and gaze for regressions. Distinguish a portrait-scale improvement from a '
+        'close-up-only gain and allow ties. Return strict JSON with preferred_candidate (letter or null), '
+        'visual_tie (boolean), improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, '
+        'and unresolved_face_defects.'
     )
 if aperture_review:
     prompt = (

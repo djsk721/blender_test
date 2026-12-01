@@ -18,12 +18,13 @@ temple_source = sys.argv[1:] == ['--temple-source']
 support_ring = sys.argv[1:] == ['--support-ring']
 primary_planes = sys.argv[1:] == ['--primary-planes']
 collar_clearance = sys.argv[1:] == ['--collar-clearance']
-assert not sys.argv[1:] or temple_source or support_ring or primary_planes or collar_clearance
-measured = folder / ('saved-c140-dorsal-lower-planes-validation.json' if collar_clearance else
+lip_structure = sys.argv[1:] == ['--lip-structure']
+assert not sys.argv[1:] or temple_source or support_ring or primary_planes or collar_clearance or lip_structure
+measured = folder / ('saved-c140-dorsal-lower-planes-validation.json' if collar_clearance or lip_structure else
                      'saved-c140-malar-nasal-muzzle-validation.json' if primary_planes else
                      'saved-c140-support-ring-validation.json' if support_ring else
                      'saved-c140-temple-uv-validation.json' if temple_source else 'saved-c140-midface-foundation-validation.json')
-gate = folder / ('formal-dorsal-lower-planes-review' if collar_clearance else
+gate = folder / ('formal-dorsal-lower-planes-review' if collar_clearance or lip_structure else
                  'formal-primary-planes-review' if primary_planes else
                  'formal-support-ring-review' if support_ring else
                  'formal-refined-review' if temple_source else 'formal-midface-review') / 'face-gate-report.json'
@@ -60,21 +61,27 @@ try:
                    if isinstance(n, ast.FunctionDef) and n.name == 'measure_mesh')
     prefix = executor._scene_expr() + f'report_path={str(tmp_output)!r}\n'
     prefix += f'expected_head={reopened["body_evaluated_geometry"]!r}\n'
-    render_dir = folder / ('primary-planes-muzzle-renders' if primary_planes else
+    render_dir = folder / ('lip-structure-source-renders' if lip_structure else
+                           'primary-planes-muzzle-renders' if primary_planes else
                            'support-ring-muzzle-plane-renders' if support_ring else
                            'temple-source-muzzle-plane-renders' if temple_source else 'muzzle-plane-renders')
     prefix += f'output_renders={str(render_dir)!r}\ntemple_source={bool(temple_source or support_ring or primary_planes)!r}\n'
-    script = 'blender_measure_c140_collar_clearance.py' if collar_clearance else 'blender_measure_c140_face_planes.py'
+    script = ('blender_measure_c140_lip_structure.py' if lip_structure else
+              'blender_measure_c140_collar_clearance.py' if collar_clearance else 'blender_measure_c140_face_planes.py')
     result = executor.util(
         '\n\n'.join((prefix, capture, (folder / script).read_text())),
-        label='measure_the_chin_and_collar_clearance' if collar_clearance else 'measure_the_current_nasal_lip_and_jaw_planes',
+        label='measure_the_closed_lip_structure' if lip_structure else
+              'measure_the_chin_and_collar_clearance' if collar_clearance else 'measure_the_current_nasal_lip_and_jaw_planes',
     )
-    if collar_clearance:
+    if lip_structure:
+        assert result['profile_samples'] > 1600 and result['guard_vertices'] == 15 and result['details'] == 3
+    elif collar_clearance:
         assert result['measured_garments'] == 4 and result['chin_triangle_count'] > 50
     else:
         assert result['recovered_face_rays'] >= 300 and result['details'] == 3
     payload = json.loads(tmp_output.read_text())
-    file_name = ('c140-dorsal-chin-collar-clearance.json' if collar_clearance else
+    file_name = ('c140-closed-lip-structure-atlas.json' if lip_structure else
+                 'c140-dorsal-chin-collar-clearance.json' if collar_clearance else
                  'c140-primary-planes-face-sections.json' if primary_planes else
                  'c140-support-ring-face-planes.json' if support_ring else
                  'c140-temple-source-face-planes.json' if temple_source else 'c140-current-face-planes.json')

@@ -16,13 +16,25 @@ from blender_orchestration.v3.reviewer import _extract_json
 root = Path.cwd()
 folder = Path(__file__).resolve().parent
 base = folder.parent.parent
-proof_path = folder / 'saved-c140-malar-nasal-muzzle-validation.json'
-author_path = folder / 'native-c140-dorsal-lower-planes-response.json'
-save = sys.argv[1:] == ['--save-selected']
-assert not sys.argv[1:] or save
-study_path = folder / 'native-c140-dorsal-lower-planes-validation.json'
-saved_path = folder / 'Tarin_Vey_C140_dorsal_lower_planes.blend'
-report_path = folder / 'saved-c140-dorsal-lower-planes-validation.json' if save else study_path
+arguments = sys.argv[1:]
+assert arguments in ([], ['--save-selected'], ['--lip-structure'], ['--lip-structure-contact-corrected'],
+                     ['--save-lip-structure-study'])
+save_lip_study = arguments == ['--save-lip-structure-study']
+contact_corrected = arguments == ['--lip-structure-contact-corrected'] or save_lip_study
+lip_structure = arguments == ['--lip-structure'] or contact_corrected
+save = arguments == ['--save-selected'] or save_lip_study
+kind = 'lip-structure-contact-corrected' if contact_corrected else 'lip-structure' if lip_structure else 'dorsal-lower-planes'
+proof_path = folder / ('saved-c140-dorsal-lower-planes-validation.json' if lip_structure
+                       else 'saved-c140-malar-nasal-muzzle-validation.json')
+author_path = folder / f'native-c140-{kind}-response.json'
+study_path = folder / f'native-c140-{kind}-validation.json'
+saved_kind = 'lip-structure' if lip_structure else kind
+saved_path = (folder / 'Tarin_Vey_C140_lip_structure_study.blend' if save_lip_study else
+              folder / f"Tarin_Vey_C140_{saved_kind.replace('-', '_')}.blend")
+report_path = (
+    folder / 'editable-study-c140-lip-structure-validation.json' if save_lip_study else
+    folder / f'saved-c140-{saved_kind}-validation.json' if save else study_path
+)
 assert not report_path.exists()
 
 
@@ -41,14 +53,35 @@ inputs = (
     folder / 'formal-primary-planes-review/renders/evidence.json', base / 'design-spec.md',
     folder / 'native-c140-orbital-transition-blind-review/independent-review.json',
 )
-assert not author['failure'] and {p.name: digest(p) for p in inputs} == author['inputs']
+if lip_structure:
+    atlas_path = folder / 'c140-closed-lip-structure-atlas.json'
+    inputs = (proof_path, atlas_path, folder / 'formal-dorsal-lower-planes-review/face-gate-report.json',
+              folder / 'formal-dorsal-lower-planes-review/renders/evidence.json', base / 'design-spec.md')
+    collision_guard = set()
+    if contact_corrected:
+        initial_author = folder / 'native-c140-lip-structure-response.json'
+        initial_trials = folder / 'native-c140-lip-structure-validation.json'
+        inputs += (initial_author, initial_trials)
+        prior = json.loads(initial_trials.read_text())
+        assert prior['source_sha256'] == proof['sha256'] and prior['author_receipt_sha256'] == digest(initial_author)
+        collision_guard = {i for row in prior['study']['variants'][1:]
+                           for pair in row['new_overlap'] for face in pair for i in face}
+        assert collision_guard
+    atlas = json.loads(atlas_path.read_text())
+    assert atlas['candidate_sha256'] == proof['sha256'] and atlas['source_reopen_sha256'] == digest(proof_path)
+    expected_contact = {int(i): p for i, p in atlas['measurements']['lip_contact_reference_vertices_mm'].items()}
+    assert {str(p.relative_to(base)): digest(p) for p in inputs} == author['inputs']
+else:
+    assert {p.name: digest(p) for p in inputs} == author['inputs']
+assert not author['failure']
 model = 'openai/gpt-6.2-sol'
 response = author['response']
 assert response['effective_model_id'] == model + '#medium'
 assert set(response['native_skills_loaded']) == {'character-artist', 'stylized-style', 'sculpting', 'retopology'}
 operation = _extract_json(response['text'])['operation_code']
 tree = ast.parse(operation)
-assert any(isinstance(node, ast.FunctionDef) and node.name == 'plan_tarin_dorsal_lower_planes' for node in tree.body)
+function_name = 'plan_tarin_lip_structure' if lip_structure else 'plan_tarin_dorsal_lower_planes'
+assert any(isinstance(node, ast.FunctionDef) and node.name == function_name for node in tree.body)
 modules = {'bisect', 'math', 'mathutils', 'mathutils.kdtree'}
 for node in ast.walk(tree):
     if isinstance(node, ast.Import):
@@ -62,28 +95,36 @@ for node in ast.walk(tree):
     if isinstance(node, ast.Attribute):
         assert not node.attr.startswith('__')
 
-guard_origin_path = folder / 'native-c140-malar-nasal-muzzle-validation.json'
-assert digest(guard_origin_path) == prior_source_record['previous_fit_sha256']
-guard_origin = json.loads(guard_origin_path.read_text())
-unsafe_ids = {i for v in guard_origin['study']['variants'][1:] for pair in v['new_overlap'] for face in pair for i in face}
-assert unsafe_ids
+if not lip_structure:
+    guard_origin_path = folder / 'native-c140-malar-nasal-muzzle-validation.json'
+    assert digest(guard_origin_path) == prior_source_record['previous_fit_sha256']
+    guard_origin = json.loads(guard_origin_path.read_text())
+    unsafe_ids = {i for v in guard_origin['study']['variants'][1:]
+                  for pair in v['new_overlap'] for face in pair for i in face}
+    assert unsafe_ids
 selection = {}
 if save:
-    blind_path = folder / 'native-c140-dorsal-lower-planes-blind-review/independent-review.json'
+    blind_path = folder / f'native-c140-{kind}-blind-review/independent-review.json'
     blind = json.loads(blind_path.read_text())
     assert not blind['failure'] and blind['response']['session_id'] != response['session_id']
     assert blind['validation_sha256'] == digest(study_path)
     verdict = _extract_json(blind['response']['text'])
     tie = verdict['visual_tie']
-    assert (tie.get('overall') if isinstance(tie, dict) else tie) is False
-    assert verdict['visible_regressions_by_candidate'][verdict['preferred_candidate']] == []
-    label = blind['panels'][verdict['preferred_candidate']]
+    if save_lip_study:
+        assert tie is True and verdict['improvement_at_portrait_scale'] is False
+        label = 'full'
+        panel, = (p for p, variant in blind['panels'].items() if variant == label)
+        assert verdict['visible_regressions_by_candidate'][panel] == []
+    else:
+        assert (tie.get('overall') if isinstance(tie, dict) else tie) is False
+        assert verdict['visible_regressions_by_candidate'][verdict['preferred_candidate']] == []
+        label = blind['panels'][verdict['preferred_candidate']]
     comparison = json.loads(study_path.read_text())
     assert comparison['source_sha256'] == proof['sha256'] and comparison['author_receipt_sha256'] == digest(author_path)
     selection = next(r for r in comparison['study']['variants'] if r['label'] == label)
     assert selection['technical_pass'] and label in ('moderate', 'full') and not saved_path.exists()
 
-tmp = Path(tempfile.mkdtemp(prefix='tarin-c140-dorsal-lower-planes-'))
+tmp = Path(tempfile.mkdtemp(prefix=f'tarin-c140-{kind}-'))
 with socket.socket() as listener:
     listener.bind(('127.0.0.1', 0))
     port = listener.getsockname()[1]
@@ -99,19 +140,26 @@ try:
     opened = executor.util(
         f'bpy.ops.wm.open_mainfile(filepath={str(source)!r}, use_scripts=False, load_ui=False)\n'
         "print('__ORCH_JSON__:' + json.dumps({'opened': bpy.data.filepath}))",
-        label='open_the_repaired_face_for_dorsal_lower_planes',
+        label='open_the_verified_face_for_the_closed_lip_sculpt' if lip_structure else
+              'open_the_repaired_face_for_dorsal_lower_planes',
     )
     assert Path(opened['opened']) == source
     raw = tmp / 'primary-planes.json'
     expected = dict(proof['reopened_geometry'])
     expected_uv = expected.pop('temple_uv')
     expected_skin = expected.pop('skin_finish')
-    prefix = executor._scene_expr() + '\n'.join(f'{key}={value!r}' for key, value in {
+    configuration = {
         'expected_geometry': expected, 'expected_uv': expected_uv, 'expected_skin': expected_skin,
         'orbits': proof['orbital_rows_after_patch'],
-        'unsafe_ids': unsafe_ids, 'selection': selection, 'save_path': str(saved_path) if save else '',
-        'report_path': str(raw), 'render_dir': str(folder / 'native-c140-dorsal-lower-planes-renders'),
-    }.items()) + '\n'
+        'selection': selection, 'save_path': str(saved_path) if save else '',
+        'report_path': str(raw), 'render_dir': str(folder / f'native-c140-{kind}-renders'),
+    }
+    if lip_structure:
+        configuration['expected_contact'] = expected_contact
+        configuration['collision_guard'] = collision_guard
+    else:
+        configuration['unsafe_ids'] = unsafe_ids
+    prefix = executor._scene_expr() + '\n'.join(f'{key}={value!r}' for key, value in configuration.items()) + '\n'
 
     functions = []
     for name, wanted in (
@@ -134,15 +182,24 @@ try:
         functions.append(next(ast.get_source_segment(source_text, node) for node in ast.parse(source_text).body
                               if isinstance(node, ast.FunctionDef) and node.name == wanted))
     snapshots = (folder / 'blender_verify_oral_foundation.py').read_text()
-    script = (folder / 'blender_c140_dorsal_lower_planes.py').read_text()
+    if lip_structure:
+        measure_source = ast.parse((folder / 'blender_measure_c140_lip_structure.py').read_text())
+        functions.append(ast.unparse(next(node for node in measure_source.body if isinstance(node, ast.Assign))))
+        functions.append(ast.unparse(next(node for node in measure_source.body
+                                          if isinstance(node, ast.FunctionDef) and node.name == 'sample_lip_depths')))
+    script = (folder / f"blender_c140_{saved_kind.replace('-', '_')}.py").read_text()
     code = '\n\n'.join((prefix, 'from mathutils.bvhtree import BVHTree', snapshots, *functions, operation, script))
-    result = executor.util(code, label='build_evaluate_and_render_the_dorsal_lower_planes')
+    result = executor.util(code, label='reshape_and_validate_the_closed_lips' if lip_structure else
+                                       'build_evaluate_and_render_the_dorsal_lower_planes')
     study = json.loads(raw.read_text())
     assert study['source_restored'] and result['source_restored'] and digest(source) == proof['sha256']
     record = {'source_sha256': proof['sha256'], 'source_validation_sha256': digest(proof_path), 'study': study,
               'author_receipt_sha256': digest(author_path), 'model_author_session': response['session_id'],
               'operation_sha256': sha256(operation.encode()).hexdigest()}
-    record['prior_oral_guard_sha256'] = digest(guard_origin_path)
+    if lip_structure:
+        record['atlas_sha256'] = digest(atlas_path)
+    else:
+        record['prior_oral_guard_sha256'] = digest(guard_origin_path)
     if save:
         opened = executor.util(
             f'bpy.ops.wm.open_mainfile(filepath={str(saved_path)!r}, use_scripts=False, load_ui=False)\n'
@@ -162,6 +219,8 @@ try:
             'comparison_validation_sha256': digest(study_path), 'review_sha256': digest(blind_path),
             'orbital_rows_after_patch': proof['orbital_rows_after_patch'],
         }
+        if save_lip_study:
+            record['disposition'] = 'UNPROMOTED_STUDY'
     with report_path.open('x') as stream:
         json.dump(record, stream, indent=2)
         stream.write('\n')

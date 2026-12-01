@@ -1,0 +1,95 @@
+{
+  "source_sha256": "5fd9e76af501331721f41ed445f67085549a908b70fc24635ac69447f217a3a1",
+  "validation_sha256": "60f13400441429fc5e41a6a42c1f08fe4da53b4564530ab5497377ba04b702d8",
+  "panels": {
+    "A": "moderate",
+    "B": "full",
+    "C": "source"
+  },
+  "views": {
+    "face_front_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-renders/moderate_lookdev_face_front.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-renders/full_lookdev_face_front.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-renders/source_lookdev_face_front.png"
+    },
+    "face_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-renders/moderate_lookdev_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-renders/full_lookdev_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-renders/source_lookdev_face_three_quarter.png"
+    },
+    "face_side_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-renders/moderate_clay_face_side.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-renders/full_clay_face_side.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-renders/source_clay_face_side.png"
+    },
+    "face_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-renders/moderate_clay_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-renders/full_clay_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-renders/source_clay_face_three_quarter.png"
+    },
+    "muzzle_frontal_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-renders/moderate_detail_muzzle_frontal.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-renders/full_detail_muzzle_frontal.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-renders/source_detail_muzzle_frontal.png"
+    },
+    "muzzle_oblique_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-renders/moderate_detail_muzzle_oblique.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-renders/full_detail_muzzle_oblique.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-renders/source_detail_muzzle_oblique.png"
+    },
+    "muzzle_profile_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-renders/moderate_detail_muzzle_profile.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-renders/full_detail_muzzle_profile.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-renders/source_detail_muzzle_profile.png"
+    }
+  },
+  "model": "openai/gpt-6.2-sol",
+  "response": {
+    "session_id": "ses_dcc82847fffem1WvK61VUcxIHt",
+    "text": "{\n  \"preferred_candidate\": null,\n  \"visual_tie\": true,\n  \"improvement_at_portrait_scale\": false,\n  \"evidence_by_view\": {\n    \"face_front_lookdev.png\": \"A, B, and C read alike at portrait size. The under-eye highlight still forms a wedge into the cheek, and the cheek darkens noticeably before turning into the jaw. The broad nose, neutral expression, eyes, and brow scar show no clear change.\",\n    \"face_three_quarter_lookdev.png\": \"The malar mound and the hollow immediately below it are visible in all three. None clearly improves the connection from lower lid through cheek to jaw. The mouth and expression read the same at this size.\",\n    \"face_side_clay.png\": \"The shallow bridge and broad tip have essentially the same outline in all three. A slight angular break is shared; no candidate introduces a distinct dent or point.\",\n    \"face_three_quarter_clay.png\": \"The lower-lid-to-cheek shelf and the soft hollow beneath it persist across all three. No clear new fold or change to the eyelid contour is visible.\",\n    \"muzzle_frontal_clay.png\": \"A and B retain a slightly more articulated upper-lip center. C straightens the central mouth seam a little, while retaining the rounded lower-lip volume.\",\n    \"muzzle_oblique_clay.png\": \"C softens the upper-lip break slightly relative to A and B. The commissure tapers similarly in all three, without a clearly added fold or a lifted or dropped corner.\",\n    \"muzzle_profile_clay.png\": \"C shows slightly less upper-lip projection, but the lower lip still projects and turns into the same recessed lip-to-chin transition. The angular contour at the chin remains shared.\",\n    \"zelda_face_hair.png\": \"As a benchmark for planes and finish, the reference has a cleaner cheek-to-jaw read, simpler nose shading, and a more economical mouth contour. None of the Tarin variants visibly closes that gap at portrait size.\"\n  },\n  \"visible_regressions_by_candidate\": {\n    \"A\": [],\n    \"B\": [],\n    \"C\": [\n      \"The upper lip reads slightly flatter in the close views, especially along the central seam. This does not clearly change the portrait-scale expression or flatten the lower lip.\"\n    ]\n  },\n  \"unresolved_face_defects\": [\n    \"The under-eye wedge reads as a separate malar mound above a cheek hollow rather than as one continuous turn toward the jaw.\",\n    \"The broad nose retains a shallow, softly defined bridge with a slightly angular profile transition.\",\n    \"The mouth-to-chin transition remains abrupt in profile, and the chin silhouette still shows visible faceting in the close view.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 11354,
+      "output": 581,
+      "reasoning": 96,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 18.088,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-blind-review/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-blind-review/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-blind-review/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-blind-review/face_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-blind-review/muzzle_frontal_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-blind-review/muzzle_oblique_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-blind-review/muzzle_profile_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "f5e2ddbd23e8a6adf54efd900059ebdeda108d35a263e8176662d07eaab124d9",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "prompt": "Independently compare camera-matched Blender portraits of original young adult Tarin Vey. The last image is a benchmark for facial planes and finish. Evaluate the connected under-eye, malar, and cheek-to-jaw turn, the shallow bridge definition of the broad nose, and the upper and lower lip volumes, commissure, and chin transition. Look for a wedge or mound under the eye, cheek hollow, a dent or point on the nasal profile, a pinched lip or flattened mouth, an added fold, an expression change, or any effect on eye or scar. Judge visible effects at portrait size first and use the closer views as evidence. Evaluate actual visible distinctions only. Ties are allowed. Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.",
+  "failure": null,
+  "submitted_images": {
+    "face_front_lookdev.png": "f75f69b55bfc1e2d8014eacdddc09652990682fa5d57ca05e9a4a0724026c0a4",
+    "face_three_quarter_lookdev.png": "150724b8ccf933493aebe50b9998363d4c638a943c078ebca03d450a70740b3b",
+    "face_side_clay.png": "55c4efe61fe4c255ce76b0f36be6c45a1b434f127da0a06cbccf45eeb7dd6edb",
+    "face_three_quarter_clay.png": "097cf976a41280a958272ebfbc7ffd080df2e259e2e21894d0eee45b65366ad7",
+    "muzzle_frontal_clay.png": "cb310754280a2438cd60689f597dd0a8a7632fb30b845d7311c1aff53cf154e0",
+    "muzzle_oblique_clay.png": "084542772d1e24bf8cac234606d3cbe6dd7573830d9969055697d041c7630b9b",
+    "muzzle_profile_clay.png": "b6f3f2da626731fb4e11150add0325a97259f7a4f35c979a5f6a93e958361b3a",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}
