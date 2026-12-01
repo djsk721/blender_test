@@ -1,0 +1,136 @@
+{
+  "status": "FACE_GATE_PENDING",
+  "working_editable_checkpoint": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_lid_relief.blend",
+    "sha256": "7f890459a7b7567fcd33f8abf64f63d26849266cea581cc7da28ce0dba8ea0a3"
+  },
+  "working_checkpoint_reopen_proof": {
+    "file": "diagnostics/c134-face-rebuild/saved-c140-lid-relief-validation.json",
+    "sha256": "7f648caab71527ed05cabbd030a4d9d1ba5f448f609ffb5e5a794c9963f826b0"
+  },
+  "existing_formal_gate": {
+    "file": "diagnostics/c134-face-rebuild/formal-lid-relief-review/face-gate-report.json",
+    "sha256": "d34c234ee07fe1697fcf32310f2b7046704e1da0fbc6376478e28247da4b176d"
+  },
+  "formal_gate_scores": [
+    67.0,
+    69.0,
+    68.0
+  ],
+  "prior_material_trial": {
+    "file": "production-diagnostic-continuation-c140-lid-surface.json",
+    "sha256": "1135194e72dce3eb802a3fc0c6616f04ba03bd12705c319209b519047c977544"
+  },
+  "native_author_receipt": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-orbital-form-response.json",
+    "sha256": "ef634bb59ec6bd58062a645280f8e634debc8640f3a6123446e28eb8c2b7ed56"
+  },
+  "initial_aperture_study": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-orbital-form-validation.json",
+    "sha256": "7333bdffb13525ff872b56924d21f98b1594be83b49d1b2f8f6ad0e10cc689a5"
+  },
+  "refitted_aperture_study": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-orbital-form-refit-validation.json",
+    "sha256": "b05e6020c9e0a78509aeb2603408fb4bd8ef0ae0938a8b8ab228a1d46ae27ed6"
+  },
+  "independent_comparison": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-orbital-form-refit-blind-review/independent-review.json",
+    "sha256": "040ef4d58f7f7b4c2abca2508ec3039bc29fbe5094b7624147c64f6fe98a6b7b"
+  },
+  "visual_tie": true,
+  "reported_portrait_observation": "No clear winner. B opens the eyes slightly more, chiefly along the lower edge; A is slightly tighter and C is close to A. At portrait scale, B reads a touch more alert, but not warmer or more anatomically seated. A and C do not read as squinting.",
+  "shared_unresolved_defects": [
+    "Shared: the upper lid roll reads more clearly than the actual lid margin, and the lower lid loses definition into the cheek. In lookdev, the sclera outline sometimes does more work than the modeled lids.",
+    "Shared: the inner corners lack a distinct turn and the outer joins narrow abruptly. Neither reads as a sharply lifted hook at portrait scale.",
+    "Shared: the angular brows and deep orbital shading keep the expression somewhat guarded despite the relaxed gaze."
+  ],
+  "variants": {
+    "source": {
+      "technical_pass": true,
+      "diagnostic_only": false,
+      "local_wet_contact_max_error_mm": null,
+      "width_and_height_mm": {
+        "L": [
+          25.85216984152794,
+          10.024547576904297
+        ],
+        "R": [
+          25.85185319185257,
+          10.025501251220703
+        ]
+      },
+      "profile_iris_samples": {
+        "L/side": 493,
+        "R/side": 488
+      },
+      "technical_failures": []
+    },
+    "taper_56": {
+      "technical_pass": true,
+      "diagnostic_only": false,
+      "local_wet_contact_max_error_mm": 0.0012123098258598475,
+      "width_and_height_mm": {
+        "L": [
+          25.26644431054592,
+          9.762287139892578
+        ],
+        "R": [
+          25.266127660870552,
+          9.763240814208984
+        ]
+      },
+      "profile_iris_samples": {
+        "L/side": 478,
+        "R/side": 473
+      },
+      "technical_failures": []
+    },
+    "alert_48": {
+      "technical_pass": false,
+      "diagnostic_only": false,
+      "local_wet_contact_max_error_mm": 0.005766863694134372,
+      "width_and_height_mm": {
+        "L": [
+          25.307241827249527,
+          9.92739200592041
+        ],
+        "R": [
+          25.306925177574158,
+          9.928345680236816
+        ]
+      },
+      "profile_iris_samples": {
+        "L/side": 473,
+        "R/side": 468
+      },
+      "technical_failures": [
+        "same_iris_coverage_and_aperture_read"
+      ]
+    },
+    "taper": {
+      "technical_pass": false,
+      "diagnostic_only": true,
+      "local_wet_contact_max_error_mm": 0.0010530834515520837,
+      "width_and_height_mm": {
+        "L": [
+          24.806231260299683,
+          9.556174278259277
+        ],
+        "R": [
+          24.805914610624313,
+          9.557127952575684
+        ]
+      },
+      "profile_iris_samples": {
+        "L/side": 466,
+        "R/side": 461
+      },
+      "technical_failures": [
+        "same_iris_coverage_and_aperture_read"
+      ]
+    }
+  },
+  "decision": "Retain the existing checkpoint. The mild aperture passed local technical checks and the visual review tied it with the source.",
+  "verified_comparison_renders": 36,
+  "approved_glb": null
+}
