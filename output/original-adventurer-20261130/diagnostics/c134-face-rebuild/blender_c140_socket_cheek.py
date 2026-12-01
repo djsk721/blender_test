@@ -3,6 +3,7 @@ from hashlib import sha256
 from heapq import heappop, heappush
 from math import hypot, isfinite, pi
 from pathlib import Path
+from statistics import median
 
 from mathutils import Vector
 from mathutils.geometry import barycentric_transform
@@ -25,6 +26,28 @@ def cheek_sections(tree):
     return readings
 
 
+def contour_witnesses(sections, station_reversed):
+    def depth(row, radius_mm):
+        return row['y_mm'][int(2 * radius_mm) - 1]
+
+    lower = {}
+    upper = {}
+    outer = {}
+    for raw_tag, row in sections.items():
+        side, raw_column = raw_tag.split('/')
+        column = (-int(raw_column) if station_reversed[side] else int(raw_column)) % 64
+        tag = f'{side}/{column}'
+        if column in (44, 48, 52):
+            first, last = depth(row, 2.), depth(row, 7.)
+            radii = (2.5, 3., 3.5, 4., 4.5, 5., 5.5, 6., 6.5)
+            recess = [depth(row, radius) - (first + (last - first) * (radius - 2.) / 5.) for radius in radii]
+            lower[tag] = sum(max(0., y) for y in recess) / len(radii)
+        elif column in (8, 12, 16, 20):
+            upper[tag] = sum(depth(row, radius) for radius in (2., 2.5, 3., 3.5, 4.)) / 5.
+        outer[tag] = [depth(row, radius) for radius in (16., 17., 18., 19.)]
+    return {'sub_lid_recess_mm': lower, 'upper_shelf_depth_mm': upper, 'outer_depth_mm': outer}
+
+
 body = scene.objects['SM_BaseBody']
 source = ear_foundation_snapshot(scene)
 assert source == expected_geometry and temple_uv_snapshot(scene) == expected_uv
@@ -34,6 +57,7 @@ points,triangles,_,polygons,surface = original
 ids = list(range(len(points)))
 assert len(points) == 13099
 lanes = station_table(points)
+station_reversed = {side: stations[16][1].z < stations[48][1].z for side, stations in lanes.items()}
 registered = {i:(side,c,r) for side,rows in orbits.items()
               for c,row in enumerate(rows) for r,i in enumerate(row) if i is not None}
 wet = {i for i,tag in registered.items() if tag[2]>=7}
@@ -85,11 +109,14 @@ for i in (dry | outside_scope)-pinned:
     if (in_socket or in_broad_cheek) and visible(points,i,surface):
         eligible.add(i)
         if in_socket:
+            if lid_flow and station_reversed[site[0]]:
+                side, angle, radius, outer = site
+                site = (side, -angle, radius, outer)
             sites[i] = site
 assert len(eligible & dry)>430 and len(eligible-dry)>180, (len(eligible & dry),len(eligible-dry))
 sides = {i:('L' if points[i].x>0 else 'R') for i in eligible}
 dry_depth = {i:signed_clearance(source_eyes[side][-1],points[i])[0] for i,side in sides.items()}
-transition_radius = .0038
+transition_radius = .0021 if lid_flow else .0038
 distance = boundary_distances(points,eligible,adjacency,transition_radius)
 focus = bc.face_focus_boxes(scene)
 frame = {'min':[-.537,-.2685,0.], 'max':[.537,.2685,1.79], 'center':[0.,0.,.895], 'size':[1.074,.537,1.79]}
@@ -102,27 +129,45 @@ detail = {
 }
 baseline_sight = sight(surface,source_eyes)
 baseline_sections = sample_surfaces(surface)
+baseline_contours = contour_witnesses(baseline_sections, station_reversed) if lid_flow else {}
 baseline_cheek = cheek_sections(surface)
 basis = body.data.shape_keys.reference_key
-key = body.shape_key_add(name='Tarin Vey unified orbital and malar planes',from_mix=False)
+key_name = 'Tarin Vey continuous dry lid contours' if lid_flow else 'Tarin Vey unified orbital and malar planes'
+key = body.shape_key_add(name=key_name,from_mix=False)
 key.relative_key = basis
 key.value = 1.
 inverse = body.matrix_world.to_3x3().inverted()
 results = []
 try:
-    for label,strength in (('moderate',.72),('full',1.)):
-        targets,diagnostics = plan_tarin_socket_cheek(dict(enumerate(points)),sites,eligible,pinned,strength)
-        assert targets and set(targets) <= eligible and set(targets).isdisjoint(pinned)
-        # The native author provided absolute world positions.
-        offsets = {i:Vector(position)-points[i] for i,position in targets.items()}
-        assert all(all(map(isfinite,d)) and Vector(d).length <= .007001 and hypot(d[0],d[2]) <= .002601
-                   for d in offsets.values())
+    for label,strength in (('moderate',.68 if lid_flow else .72),('full',1.)):
+        if lid_flow:
+            offsets, diagnostics = plan_tarin_lid_flow(dict(enumerate(points)), sites, eligible, pinned, profiles, strength)
+            assert offsets and set(offsets) <= sites.keys()
+            offsets = {i: Vector(offset) for i, offset in offsets.items()}
+            assert all(all(map(isfinite, d)) and abs(d.y) <= .003601 and d.x == d.z == 0. for d in offsets.values())
+            corrected_zones = defaultdict(set)
+            for i, offset in offsets.items():
+                side, angle, _, _ = sites[i]
+                column = round(angle * (32. / pi if side == 'L' else -32. / pi)) % 64
+                native_column = (-column if station_reversed[side] else column) % 64
+                upper = lanes[side][native_column][1].z > 0.
+                assert (offset.y > 0.) == upper
+                corrected_zones[side].add('upper_seating' if upper else 'lower_fill')
+            assert all(corrected_zones[side] == {'upper_seating', 'lower_fill'} for side in orbits)
+        else:
+            targets,diagnostics = plan_tarin_socket_cheek(dict(enumerate(points)),sites,eligible,pinned,strength)
+            assert targets and set(targets) <= eligible and set(targets).isdisjoint(pinned)
+            # The socket and cheek author provided absolute world positions.
+            offsets = {i:Vector(position)-points[i] for i,position in targets.items()}
+            assert all(all(map(isfinite,d)) and d.length <= .007001 and hypot(d[0],d[2]) <= .002601
+                       for d in offsets.values())
+        assert offsets and set(offsets) <= eligible and set(offsets).isdisjoint(pinned)
         moves = {}
         for i,offset in offsets.items():
             ratio = min(1.,distance.get(i,transition_radius)/transition_radius)
             weight = ratio*ratio*(3.-2.*ratio)
             moves[i] = Vector(offset)*weight
-        assert max(d.length for d in moves.values()) >= .002, diagnostics
+        assert max(d.length for d in moves.values()) >= (.0004 if lid_flow else .002), diagnostics
         for i,vertex in enumerate(key.data):
             vertex.co = basis.data[i].co + inverse@moves.get(i,Vector())
         body.update_tag(refresh={'DATA'})
@@ -173,6 +218,17 @@ try:
                   'visibility':iris,'sections':depths,'depth_change_snapshots_mm':slope_report(depths),
                   'malar_sections':cheek_sections(updated[-1]),
                   'moves_mm':{i:list(d*1000.) for i,d in moves.items()}}
+        if lid_flow:
+            contours = contour_witnesses(depths, station_reversed)
+            result['contour_witnesses'] = contours
+            result['median_lower_recess_reduction_mm'] = median(
+                before - contours['sub_lid_recess_mm'][tag]
+                for tag, before in baseline_contours['sub_lid_recess_mm'].items()
+            )
+            result['median_upper_shelf_seating_mm'] = median(
+                contours['upper_shelf_depth_mm'][tag] - before
+                for tag, before in baseline_contours['upper_shelf_depth_mm'].items()
+            )
         if result['technical_pass']:
             result['renders'] = render_views(label)
         results.append(result)
@@ -183,9 +239,14 @@ assert shape_key_fingerprint(body)==source['shape_keys'] and measure_mesh(body)[
 results.insert(0,{'label':'source','technical_pass':True,'visibility':baseline_sight,'sections':baseline_sections,
                       'depth_change_snapshots_mm':slope_report(baseline_sections),'malar_sections':baseline_cheek,
                       'renders':render_views('source')})
+if lid_flow:
+    results[0]['contour_witnesses'] = baseline_contours
+report = {'source_restored':True,'eligible':len(eligible),'outside_eligible':len(eligible-dry),
+          'fixed_wet_vertices':len(wet),'protected_source_vertices':len(pinned),
+          'native_coordinate_convention': 'world depth offsets' if lid_flow else 'absolute world positions converted to offsets',
+          'boundary_ramp_mm':transition_radius*1000.,'variants':results}
+if lid_flow:
+    report['reoriented_atlas_and_site_table'] = station_reversed
 with open(report_path,'x') as stream:
-    json.dump({'source_restored':True,'eligible':len(eligible),'outside_eligible':len(eligible-dry),
-               'fixed_wet_vertices':len(wet),'protected_source_vertices':len(pinned),
-               'native_coordinate_convention': 'absolute world positions converted to offsets',
-               'boundary_ramp_mm':transition_radius*1000.,'variants':results},stream)
+    json.dump(report,stream)
 print('__ORCH_JSON__:'+json.dumps({'source_restored':True,'passing_variants':[r['label'] for r in results if r['technical_pass']]}))

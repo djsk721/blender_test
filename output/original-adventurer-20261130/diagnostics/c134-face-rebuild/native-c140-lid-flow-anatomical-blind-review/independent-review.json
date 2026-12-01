@@ -1,0 +1,109 @@
+{
+  "source_sha256": "5fd9e76af501331721f41ed445f67085549a908b70fc24635ac69447f217a3a1",
+  "validation_sha256": "ee705fe8f0be946ffbe298b9492a5e4124adaf2685ff668d74870ee96e0f08c8",
+  "panels": {
+    "A": "source",
+    "B": "full",
+    "C": "moderate"
+  },
+  "views": {
+    "face_front_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/source_lookdev_face_front.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/full_lookdev_face_front.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/moderate_lookdev_face_front.png"
+    },
+    "face_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/source_lookdev_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/full_lookdev_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/moderate_lookdev_face_three_quarter.png"
+    },
+    "face_side_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/source_clay_face_side.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/full_clay_face_side.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/moderate_clay_face_side.png"
+    },
+    "face_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/source_clay_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/full_clay_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/moderate_clay_face_three_quarter.png"
+    },
+    "eyes_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/source_detail_eyes_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/full_detail_eyes_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/moderate_detail_eyes_three_quarter.png"
+    },
+    "eyes_far_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/source_detail_eyes_far_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/full_detail_eyes_far_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/moderate_detail_eyes_far_quarter.png"
+    },
+    "malar_oblique_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/source_detail_malar_oblique.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/full_detail_malar_oblique.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/moderate_detail_malar_oblique.png"
+    },
+    "malar_other_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/source_detail_malar_other_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/full_detail_malar_other_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/moderate_detail_malar_other_quarter.png"
+    },
+    "orbital_profile_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/source_detail_orbital_profile.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/full_detail_orbital_profile.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-renders/moderate_detail_orbital_profile.png"
+    }
+  },
+  "model": "openai/gpt-6.2-sol",
+  "response": {
+    "session_id": "ses_dcc8e98bcffeLhZPpF8KGmeepD",
+    "text": "{\n  \"preferred_candidate\": null,\n  \"visual_tie\": [\"A\", \"B\", \"C\"],\n  \"improvement_at_portrait_scale\": {\n    \"visible\": false,\n    \"assessment\": \"Neither lookdev portrait nor either full-face clay view shows a repeatable improvement in eyelid construction. The close views reveal a small tradeoff: A retains slightly more lid relief, while B and C blend the lower lid into the cheek a little more smoothly.\"\n  },\n  \"evidence_by_view\": {\n    \"face_front_lookdev.png\": \"Both eye openings and iris positions read the same across A, B and C. The upper margins carry more weight than the lower margins in all three. The direct gaze, neutral expression, forehead shape, brow scar, nose and cheek contours hold.\",\n    \"face_three_quarter_lookdev.png\": \"The near upper lid has the same soft turn into the brow-side socket across the set. The far eye retains the same visible opening. The near lower lid reads mostly as a soft transition into the cheek; there is no convincing portrait-scale gain or new hard shadow.\",\n    \"face_side_clay.png\": \"The forehead, nose and malar silhouettes hold. The visible globe still sits between the lid edges; no candidate makes it look detached.\",\n    \"face_three_quarter_clay.png\": \"The upper lid relief and broad socket shading are nearly identical at full-face scale. Neither cheek visibly gains bulk, and the nose-to-cheek transition remains continuous.\",\n    \"eyes_three_quarter_clay.png\": \"A reads fractionally rounder at the upper margin, but B and C do not show a clearly deeper or better-defined turn into the brow-side socket. Separately, A shows a slightly more distinct lower-lid roll. B and C soften that relief into the cheek without an obvious secondary crease.\",\n    \"eyes_far_quarter_clay.png\": \"On the scar side, the upper arch and socket turn are effectively tied. The lower edge is soft in all three, and the small differences in lower-lid relief are less decisive from this side. The apertures, scar and surrounding forehead surface hold.\",\n    \"malar_oblique_clay.png\": \"A shows a slightly more localized band under the near eye. B and C spread the transition more gradually into the upper cheek, without a visible increase in cheek volume. The nose and larger cheek planes hold.\",\n    \"malar_other_quarter_clay.png\": \"The opposite cheek confirms that the cheek mass and scar continuity are preserved. There is no clear second under-eye crease or unilateral swelling; the lower edge remains subtle in all three.\",\n    \"orbital_profile_clay.png\": \"A's upper lip reads slightly rounder in profile. B and C still wrap over the globe, with no clear pinch or gap. The lower lip is a little less stepped in B and C, a close-up difference rather than a change to the portrait silhouette.\",\n    \"zelda_face_hair.png\": \"Used as a quality benchmark, not an identity or proportion target. Its eye framing reads clearly at portrait scale, with a decisive upper contour and a quieter lower transition. None of the three Tarin variants gains that level of clarity over the others.\"\n  },\n  \"visible_regressions_by_candidate\": {\n    \"A\": [\"At close range, the slightly rounder upper rim can read more bead-like, and the lower roll is a little more separate from the cheek. Neither effect is pronounced in the portraits.\"],\n    \"B\": [\"The smoother lower transition slightly weakens the distinct lower-lid edge in close views. No clear portrait-scale regression.\"],\n    \"C\": [\"The lower-lid edge likewise blends more readily into the cheek at close range. No distinct regression relative to B or at portrait scale.\"]\n  },\n  \"unresolved_face_defects\": [\n    \"The upper margin is visible, but its turn into the brow-side socket remains broadly rounded and could read more clearly without a deeper shadow or sharper rim.\",\n    \"The lower lid still trades definition for smoothness: A separates the roll slightly more, while B and C soften it enough that the edge can get lost.\",\n    \"No candidate clearly introduces harsh shadows, cheek puffiness, a pinched rim, a floating globe, or a change in aperture, gaze or expression.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 14122,
+      "output": 894,
+      "reasoning": 94,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 28.637,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-blind-review/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-blind-review/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-blind-review/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-blind-review/face_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-blind-review/eyes_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-blind-review/eyes_far_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-blind-review/malar_oblique_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-blind-review/malar_other_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-flow-anatomical-blind-review/orbital_profile_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "b75d4f9595df310f2f929fa79488bbd0e4d3d0f17aa6852adb098852dd289601",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "prompt": "Independently compare the anonymous camera-matched Blender portraits of original adult Tarin Vey. The last image is a sculpt quality benchmark. Assess depth and visual weight of the upper eyelid margin and its turn into the brow-side socket independently from the lower lid and cheek. At the lower eye, look for a separate roll, a secondary crease, a smooth transition into the cheek, or weakened lid definition. Check both sides, the eye aperture and gaze, and whether any candidate introduced harsh shadows, cheek puffiness, a pinched rim, an apparently floating globe, or a change in expression. Check forehead, nose, cheek and scar continuity. Compare the portraits first, then use the close views to corroborate. Distinguish portrait gains from close-up changes. Ties are allowed. Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.",
+  "failure": null,
+  "submitted_images": {
+    "face_front_lookdev.png": "2a4cdb923db55afd89cc4f7dfcd1eac5fd0f114e4b0d3e84115a6a8020bbde8a",
+    "face_three_quarter_lookdev.png": "faa85df91f6547c06b3941787db31a66ca9b257c11ca96486f8bed92fae94226",
+    "face_side_clay.png": "d5a1bd20621a12fe29dea8fb80634b13494ae0138f33f53eb4e3bac16c1ad771",
+    "face_three_quarter_clay.png": "7d3ddac501468156d928d42de80852e9e202daa9a8da4220e78b9ac648d4098d",
+    "eyes_three_quarter_clay.png": "cb4d2e933e12f65a7e4ea61a0606599591a2cefa8ac44ec9a63f56df888f5507",
+    "eyes_far_quarter_clay.png": "396fd6b0e287fb9a6a04a1aba429ca28e0a47320caae1883024670b29785a7a6",
+    "malar_oblique_clay.png": "c4d56339e31ec9565beb12ee5b3488452cd15ee0b93aeb5825bbf2df64180961",
+    "malar_other_quarter_clay.png": "eb26e64aee5c5c9892344ae199ebbabbffcceecdd65be5d7d2cbea66f34ae877",
+    "orbital_profile_clay.png": "906d2f8153e3baba606d48f82a3b9f26a735e5c05a1c8b0fc75627756d32156c",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}

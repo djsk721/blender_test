@@ -17,11 +17,13 @@ root = Path.cwd()
 folder = Path(__file__).resolve().parent
 base = folder.parent.parent
 proof_path = folder / 'saved-c140-dorsal-lower-planes-validation.json'
-author_path = folder / 'native-c140-socket-cheek-response.json'
-side_exposure = sys.argv[1:] == ['--side-exposure']
-assert not sys.argv[1:] or side_exposure
+arguments = sys.argv[1:]
+assert arguments in ([], ['--side-exposure'], ['--lid-flow-anatomical'])
+lid_flow = arguments == ['--lid-flow-anatomical']
+side_exposure = arguments == ['--side-exposure'] or lid_flow
+name = 'lid-flow-anatomical' if lid_flow else 'socket-cheek-side-exposure' if side_exposure else 'socket-cheek'
+author_path = folder / ('native-c140-lid-flow-response.json' if lid_flow else 'native-c140-socket-cheek-response.json')
 initial_path = folder / 'native-c140-socket-cheek-validation.json'
-name = 'socket-cheek-side-exposure' if side_exposure else 'socket-cheek'
 study_path = folder / f'native-c140-{name}-validation.json'
 assert not study_path.exists()
 
@@ -41,6 +43,11 @@ inputs = (
     folder / 'native-c140-medial-rounding-blind-review/independent-review.json',
     folder / 'native-c140-orbital-transition-blind-review/independent-review.json', base / 'design-spec.md',
 )
+if lid_flow:
+    inputs = (
+        proof_path, atlas_path, folder / 'native-c140-socket-cheek-side-exposure-validation.json',
+        folder / 'native-c140-socket-cheek-side-exposure-blind-review/independent-review.json', base / 'design-spec.md',
+    )
 assert not author['failure'] and {str(p.relative_to(base)):digest(p) for p in inputs} == author['inputs']
 atlas = json.loads(atlas_path.read_text())
 assert atlas['source_sha256']==proof['sha256'] and atlas['source_snapshot_sha256']==digest(proof_path)
@@ -55,7 +62,23 @@ assert response['effective_model_id'] == model + '#medium'
 assert set(response['native_skills_loaded']) == {'character-artist', 'stylized-style', 'sculpting', 'retopology'}
 operation = _extract_json(response['text'])['operation_code']
 tree = ast.parse(operation)
-assert any(isinstance(node, ast.FunctionDef) and node.name == 'plan_tarin_socket_cheek' for node in tree.body)
+function_name = 'plan_tarin_lid_flow' if lid_flow else 'plan_tarin_socket_cheek'
+assert any(isinstance(node, ast.FunctionDef) and node.name == function_name for node in tree.body)
+profiles = {}
+if lid_flow:
+    definitions = author['profile_controls']
+    radii = definitions['radii_mm']
+    profiles['radii_mm'] = radii
+    for side, sections in atlas['measurements']['sections'].items():
+        profiles[side] = {}
+        for section in sections:
+            depths = {q['distance_mm']: q['y_mm'] for q in section['profile']}
+            profiles[side][section['column']] = {
+                'origin': [round(x, 3) for x in section['anchor_world_mm']],
+                'axis': [round(x, 4) for x in section['outward_xz']],
+                'depth': [round(depths[r], 3) if r in depths else None for r in radii],
+            }
+    assert json.loads(json.dumps(profiles)) == definitions
 modules = {'math', 'mathutils', 'mathutils.kdtree'}
 for node in ast.walk(tree):
     if isinstance(node, ast.Import):
@@ -97,10 +120,11 @@ try:
         'orbits': proof['orbital_rows_after_patch'],
         'report_path': str(raw), 'render_dir': str(folder / f'native-c140-{name}-renders'),
         'atlas_exterior': exterior, 'side_exposure': side_exposure,
+        'lid_flow': lid_flow, 'profiles': profiles,
     }.items()) + '\n'
 
     functions = []
-    for name, wanted in (
+    for module_file, wanted in (
         ('blender_c140_orbital_transition.py', 'station_table'),
         ('blender_c140_orbital_transition.py', 'surface_coordinates'),
         ('blender_c140_orbital_transition.py', 'sample_surfaces'),
@@ -121,7 +145,7 @@ try:
         ('../c173-orbital-volume-design/blender_compound_revision.py', 'measure_mesh'),
         ('../c173-tangent-stitch-repair/blender_repair.py', 'oral_counts'),
     ):
-        source_text = (folder / name).read_text()
+        source_text = (folder / module_file).read_text()
         functions.append(next(ast.get_source_segment(source_text, node) for node in ast.parse(source_text).body
                               if isinstance(node, ast.FunctionDef) and node.name == wanted))
     snapshots = (folder / 'blender_verify_oral_foundation.py').read_text()
@@ -134,7 +158,7 @@ try:
               'author_receipt_sha256': digest(author_path), 'model_author_session': response['session_id'],
               'operation_sha256': sha256(operation.encode()).hexdigest()}
     record['input_digests_by_path'] = {str(p.relative_to(base)):digest(p) for p in inputs}
-    if side_exposure:
+    if side_exposure and not lid_flow:
         original = json.loads(initial_path.read_text())
         assert original['source_sha256']==proof['sha256'] and original['author_receipt_sha256']==digest(author_path)
         for before,after in zip(original['study']['variants'],study['variants'],strict=True):
