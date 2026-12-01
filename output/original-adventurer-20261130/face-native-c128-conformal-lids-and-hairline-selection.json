@@ -1,0 +1,153 @@
+{
+  "source_checkpoint": "ckpt_128",
+  "source_sha256": "4597360162562b1f64480185655c431cede895d8871fee514cdcefad1af3935c",
+  "scalp_vertices": 5954,
+  "scalp_polygon_count": 6048,
+  "scalp_loop_uvs": 24000,
+  "new_scalp_crossings": 0,
+  "old_scalp_raw_crossing_candidates": 0,
+  "hairline_targeted_overlap_repairs": [
+    {
+      "round": 0,
+      "pairs": [
+        [
+          2649,
+          5625
+        ]
+      ],
+      "vertices": [
+        2649,
+        2650,
+        2745,
+        2746,
+        5625,
+        5626,
+        5721,
+        5722
+      ],
+      "positions_m": [
+        [
+          -0.039727,
+          0.074805,
+          1.749746
+        ],
+        [
+          -0.042647,
+          0.071609,
+          1.750343
+        ],
+        [
+          -0.037128,
+          0.070941,
+          1.752809
+        ],
+        [
+          -0.035089,
+          0.061803,
+          1.753257
+        ],
+        [
+          -0.037338,
+          0.07123,
+          1.749746
+        ],
+        [
+          -0.040029,
+          0.068198,
+          1.750343
+        ],
+        [
+          -0.034739,
+          0.067366,
+          1.752809
+        ],
+        [
+          -0.032472,
+          0.058392,
+          1.753257
+        ]
+      ]
+    }
+  ],
+  "old_profile_coverage": {
+    "1": 4627,
+    "-1": 4671
+  },
+  "new_profile_coverage": {
+    "1": 4869,
+    "-1": 4916
+  },
+  "old_ear_visibility": {
+    "1": 400,
+    "-1": 416
+  },
+  "new_ear_visibility": {
+    "1": 400,
+    "-1": 416
+  },
+  "orbit_native_controls": 331,
+  "initial_radial_depth": {
+    "1/upper": {
+      "samples": 69,
+      "median_step_mm": 3.1215697526931763,
+      "mean_abs_step_mm": 3.305644228838492
+    },
+    "1/lower": {
+      "samples": 63,
+      "median_step_mm": 4.36854362487793,
+      "mean_abs_step_mm": 4.6682208776474
+    },
+    "-1/upper": {
+      "samples": 69,
+      "median_step_mm": 3.1331926584243774,
+      "mean_abs_step_mm": 3.27554388322692
+    },
+    "-1/lower": {
+      "samples": 63,
+      "median_step_mm": 4.3697357177734375,
+      "mean_abs_step_mm": 4.650327657896375
+    }
+  },
+  "trial_radial_depth": {
+    "1/upper": {
+      "samples": 69,
+      "median_step_mm": 2.816930413246155,
+      "mean_abs_step_mm": 2.956110714138418
+    },
+    "1/lower": {
+      "samples": 63,
+      "median_step_mm": 2.714604139328003,
+      "mean_abs_step_mm": 3.1570174864360263
+    },
+    "-1/upper": {
+      "samples": 69,
+      "median_step_mm": 2.8478503227233887,
+      "mean_abs_step_mm": 2.9259922279827837
+    },
+    "-1/lower": {
+      "samples": 63,
+      "median_step_mm": 2.6988834142684937,
+      "mean_abs_step_mm": 3.126655542661273
+    }
+  },
+  "near_eye_visibility_ratio": 0.935361216730038,
+  "far_eye_visibility_ratio": 0.9533275713050995,
+  "artifact_sha256": {
+    "face-native-c128-temple-and-nape-targeted-overlap-study.json": "62cc100d96b8c1bd767eeb8d61bc80a6499156950fb28666cfda36a8bc5f58f4",
+    "face-native-c128-conformal-lid-roll-study.json": "595b4327fdaaaf0fcf3c83a3b27f3a19e163a62a8c64c54394dcd150d05ee826",
+    "face-native-c128-conformal-lids-and-hairline-controls.json": "3056b15319cd99bff4aacab14228ec0ebd21df24b94283b9cfb5cd9383e9314c"
+  },
+  "matched_diagnostic_images": {
+    "diagnostics/c128-temple-nape-clean/continuous_temple_and_nape_face_front.png": "1e21d2e46ca2e8f40d8c868490c4bde7b8eb0bc8e28e7ce7ffd05edd343cbf28",
+    "diagnostics/c128-temple-nape-clean/continuous_temple_and_nape_face_side.png": "c4477b76b591e2724baafd0f68df63f4b1731731dd3b8a85b53d5242d9e5c8d5",
+    "diagnostics/c128-temple-nape-clean/continuous_temple_and_nape_face_three_quarter.png": "5a461c753df6391bb72a3825d83d8bf1501038bb794ae9cf98ba92e04277143f",
+    "diagnostics/c128-temple-nape-clean/continuous_temple_and_nape_material_face_side.png": "a6696cb489602ef38782edc6981289c7269ff065e189132ab75a2ecbeaae98d0",
+    "diagnostics/c128-temple-nape-clean/continuous_temple_and_nape_material_face_three_quarter.png": "6db91953dcb719a298b61527a60eb9ff3e87d7ceafda47213cbc0920acd579bc",
+    "diagnostics/c128-conformal-lid-roll/lower_wrap_and_cheek_plane_face_front.png": "840bf95871637580a4133da4ece1d410c9c791ee2f85510b938b02665a78ec3c",
+    "diagnostics/c128-conformal-lid-roll/lower_wrap_and_cheek_plane_face_side.png": "523d7b50cfeccaef1d0f8189e62e1ef6fa96ddb8ce342598855fa59256841778",
+    "diagnostics/c128-conformal-lid-roll/lower_wrap_and_cheek_plane_face_three_quarter.png": "11ca18431a24ee2ff29b6bb2e3def7ef01e63d31385084f8723291ac26d787ef",
+    "diagnostics/c128-conformal-lid-roll/lower_wrap_and_cheek_plane_material_face_front.png": "a272cc8dacd295defaccd133e6aeb7b351217f8c8b6f6360b3c26af265f21104",
+    "diagnostics/c128-conformal-lid-roll/lower_wrap_and_cheek_plane_material_face_side.png": "8e9a72e23ed3bbcc1955b9b6a59b734929b3751c20e060dc451019ef79980180",
+    "diagnostics/c128-conformal-lid-roll/lower_wrap_and_cheek_plane_material_face_three_quarter.png": "217607a8734b7e1c04fc1124615b8b43fc74efb1ca00db6721cd5dd3d1856688"
+  }
+}
