@@ -1,0 +1,7 @@
+# Apply the verified healed scar through Tarin’s right brow
+
+Start with saved `ckpt_152` and SHA-256 `840f863bc94a5dfe711228f76d9cff8e7d9b417cf57733083d2f19ce8b46178b`. This repair has precisely one object. Apply the verified edit to `SM_Brow_HealedCut_R`. Keep the nose, head, amber globes and both brow materials in their saved state. Use the native OpenCode character-artist, sculpting and retopology skills and Blender MCP.
+
+Read the file `face-native-c152-reregister-original-scar-controls.json` in `Path(bpy.data.filepath).resolve().parents[2]` and verify SHA-256 `0a1cdf7e2f8ef5fa0085dfcc774c89f4c44d8f386e8eb906ca3de88c241a4ad8`. Read exactly `doc['edits_by_mesh']['SM_Brow_HealedCut_R']['Tarin_SeatedHealedBrowScar']`, which maps the existing 192 scar vertex indices to signed world XYZ micrometre offsets. Add the editable relative key `Tarin_SeatedHealedBrowScar` to `SM_Brow_HealedCut_R`, use the current Basis, apply the offsets through the inverse world 3×3 after converting to metres and set the key value to 1. Preserve the scar's existing keys, UVs, material, faces and transform.
+
+Before returning, verify directly in Blender that `scene.objects['SM_Brow_HealedCut_R'].data.shape_keys.key_blocks['Tarin_SeatedHealedBrowScar']` exists with value 1 and that all 192 evaluated world-space control displacements match the input. The separate Blender verification found no skin crossings and no new inverted scar triangles. Capture nine fixed views for the three independent GPT-6.2 Sol reviewers.
