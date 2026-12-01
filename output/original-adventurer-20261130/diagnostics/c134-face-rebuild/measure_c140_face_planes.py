@@ -21,12 +21,15 @@ collar_clearance = sys.argv[1:] == ['--collar-clearance']
 lip_structure = sys.argv[1:] == ['--lip-structure']
 malar_jaw = sys.argv[1:] == ['--malar-jaw']
 jaw_fold = sys.argv[1:] == ['--jaw-fold']
-assert not sys.argv[1:] or temple_source or support_ring or primary_planes or collar_clearance or lip_structure or malar_jaw or jaw_fold
-measured = folder / ('saved-c140-dorsal-lower-planes-validation.json' if collar_clearance or lip_structure or malar_jaw or jaw_fold else
+nasal_planes = sys.argv[1:] == ['--nasal-planes']
+assert not sys.argv[1:] or temple_source or support_ring or primary_planes or collar_clearance or lip_structure or malar_jaw or jaw_fold or nasal_planes
+measured = folder / ('saved-c140-iris-edge-validation.json' if nasal_planes else
+                     'saved-c140-dorsal-lower-planes-validation.json' if collar_clearance or lip_structure or malar_jaw or jaw_fold else
                      'saved-c140-malar-nasal-muzzle-validation.json' if primary_planes else
                      'saved-c140-support-ring-validation.json' if support_ring else
                      'saved-c140-temple-uv-validation.json' if temple_source else 'saved-c140-midface-foundation-validation.json')
-gate = folder / ('formal-dorsal-lower-planes-review' if collar_clearance or lip_structure or malar_jaw or jaw_fold else
+gate = folder / ('formal-iris-edge-review' if nasal_planes else
+                 'formal-dorsal-lower-planes-review' if collar_clearance or lip_structure or malar_jaw or jaw_fold else
                  'formal-primary-planes-review' if primary_planes else
                  'formal-support-ring-review' if support_ring else
                  'formal-refined-review' if temple_source else 'formal-midface-review') / 'face-gate-report.json'
@@ -63,7 +66,8 @@ try:
                    if isinstance(n, ast.FunctionDef) and n.name == 'measure_mesh')
     prefix = executor._scene_expr() + f'report_path={str(tmp_output)!r}\n'
     prefix += f'expected_head={reopened["body_evaluated_geometry"]!r}\n'
-    render_dir = folder / ('malar-jaw-source-renders' if malar_jaw else
+    render_dir = folder / ('nasal-planes-source-renders' if nasal_planes else
+                           'malar-jaw-source-renders' if malar_jaw else
                            'lip-structure-source-renders' if lip_structure else
                            'primary-planes-muzzle-renders' if primary_planes else
                            'support-ring-muzzle-plane-renders' if support_ring else
@@ -81,18 +85,22 @@ try:
         view, = (r for r in source_variant['renders'] if r['mode'] == 'clay' and r['view'] == 'mandible_profile')
         assert sha256(Path(view['path']).read_bytes()).hexdigest() == view['sha256']
         prefix += f'profile_sha256={view["sha256"]!r}\n'
-    script = ('blender_measure_c140_jaw_fold.py' if jaw_fold else
+    script = ('blender_measure_c140_nasal_planes.py' if nasal_planes else
+              'blender_measure_c140_jaw_fold.py' if jaw_fold else
               'blender_measure_c140_malar_jaw.py' if malar_jaw else
               'blender_measure_c140_lip_structure.py' if lip_structure else
               'blender_measure_c140_collar_clearance.py' if collar_clearance else 'blender_measure_c140_face_planes.py')
     result = executor.util(
         '\n\n'.join((prefix, capture, (folder / script).read_text())),
-        label='trace_the_reviewed_jaw_fold_to_the_actual_skin_faces' if jaw_fold else
+        label='measure_the_nasal_silhouette_and_upper_cheek_turn_in_blender' if nasal_planes else
+              'trace_the_reviewed_jaw_fold_to_the_actual_skin_faces' if jaw_fold else
               'measure_the_oblique_cheek_and_jaw_surface' if malar_jaw else
               'measure_the_closed_lip_structure' if lip_structure else
               'measure_the_chin_and_collar_clearance' if collar_clearance else 'measure_the_current_nasal_lip_and_jaw_planes',
     )
-    if jaw_fold:
+    if nasal_planes:
+        assert result['frontal_rays'] > 1300 and result['details'] == 4
+    elif jaw_fold:
         assert result['samples'] > 350 and result['body_face_count'] >= 6
     elif malar_jaw:
         assert result['right_samples'] > 1900 and result['left_samples'] > 1900 and result['details'] == 4
@@ -103,7 +111,8 @@ try:
     else:
         assert result['recovered_face_rays'] >= 300 and result['details'] == 3
     payload = json.loads(tmp_output.read_text())
-    file_name = ('c140-jaw-fold-ray-attribution.json' if jaw_fold else
+    file_name = ('c140-iris-edge-nasal-planes-atlas.json' if nasal_planes else
+                 'c140-jaw-fold-ray-attribution.json' if jaw_fold else
                  'c140-malar-jaw-surface-atlas.json' if malar_jaw else
                  'c140-closed-lip-structure-atlas.json' if lip_structure else
                  'c140-dorsal-chin-collar-clearance.json' if collar_clearance else
