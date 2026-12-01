@@ -23,14 +23,17 @@ production = base / 'production-02'
 midface = sys.argv[1:] == ['--midface']
 lower_orbit = sys.argv[1:] == ['--lower-orbit']
 orbital_frame = sys.argv[1:] == ['--orbital-frame']
-refined = sys.argv[1:] == ['--refined'] or lower_orbit or orbital_frame
+skin_sheen = sys.argv[1:] == ['--skin-sheen']
+refined = sys.argv[1:] == ['--refined'] or lower_orbit or orbital_frame or skin_sheen
 assert not sys.argv[1:] or midface or refined
-out = directory / ('formal-orbital-frame-review' if orbital_frame else
+out = directory / ('formal-skin-sheen-review' if skin_sheen else
+                   'formal-orbital-frame-review' if orbital_frame else
                    'formal-lower-orbit-review' if lower_orbit else 'formal-refined-review' if refined else
                    'formal-midface-review' if midface else 'formal-face-review')
 saved_name = ('orbital-frame' if orbital_frame else 'lower-orbit' if lower_orbit else
               'refined-face' if refined else 'midface' if midface else 'lid')
-saved_file = directory / f'saved-c140-{saved_name}-foundation-validation.json'
+saved_file = (directory / 'saved-c140-skin-sheen-validation.json' if skin_sheen
+              else directory / f'saved-c140-{saved_name}-foundation-validation.json')
 save = json.loads(saved_file.read_text())
 source = save['saved_foundation']
 current = directory / source['file']
@@ -39,11 +42,24 @@ def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 assert digest(current) == source['sha256']
-assert len(source['reopened_geometry']['shape_keys']) == (45 if lower_orbit or orbital_frame else
-                                                         44 if refined else 42 if midface else 41)
-assert save['measurements']['variants'][0]['technical_pass']
 manager = CheckpointManager(production)
-assert manager.verify('ckpt_140').sha256 == save['source_sha256']
+checkpoint = manager.verify('ckpt_140')
+if skin_sheen:
+    source_scene = json.loads((directory / 'saved-c140-temple-uv-validation.json').read_text())
+    geometry = json.loads((directory / 'saved-c140-refined-face-foundation-validation.json').read_text())
+    assert geometry['source_sha256'] == checkpoint.sha256
+    assert source_scene['source_sha256'] == geometry['saved_foundation']['sha256']
+    before = source_scene['saved_foundation']
+    assert before['sha256'] == save['source_sha256']
+    assert before['sha256'] == digest(directory / before['file'])
+    assert all(source['reopened']['material'][name] == value for name, value in before['reopened'].items())
+    assert len(source['reopened']['material']['body_shape_keys']) == 44
+    assert save['study']['variants'][0]['technical_pass']
+else:
+    assert len(source['reopened_geometry']['shape_keys']) == (45 if lower_orbit or orbital_frame else
+                                                             44 if refined else 42 if midface else 41)
+    assert save['measurements']['variants'][0]['technical_pass']
+    assert checkpoint.sha256 == save['source_sha256']
 model = 'openai/gpt-6.2-sol'
 design_spec = base / 'design-spec.md'
 references = json.loads((production / 'references/delivery.json').read_text())
@@ -57,10 +73,10 @@ if midface or refined:
 if refined:
     for name in ('saved-c140-midface-foundation-validation.json', 'saved-c140-ear-integration-validation.json'):
         producer_sessions.add(json.loads((directory / name).read_text())['model_author_session'])
-if lower_orbit or orbital_frame:
+if lower_orbit or orbital_frame or skin_sheen:
     path = directory / 'saved-c140-refined-face-foundation-validation.json'
     producer_sessions.add(json.loads(path.read_text())['model_author_session'])
-if orbital_frame:
+if orbital_frame or skin_sheen:
     path = directory / 'saved-c140-temple-uv-validation.json'
     producer_sessions.add(json.loads(path.read_text())['model_author_session'])
 out.mkdir(exist_ok=False)
