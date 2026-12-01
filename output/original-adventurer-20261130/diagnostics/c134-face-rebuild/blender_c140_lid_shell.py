@@ -71,6 +71,68 @@ def compare_shell_visibility(state, baseline):
     return flags
 
 
+def restored_profile_vertices(source, fitted):
+    _, _, owners, faces, source_skin = source
+    restored = set()
+    spec = focus['face_side']
+    for side,sign in (('L',1),('R',-1)):
+        globe = source_eyes[side][-1]
+        target = Vector((sign*.0319,-.051,1.655))
+        offset = Vector(spec['offset'])
+        if side=='R':
+            offset.x = -offset.x
+        camera = Vector(spec['target']) + offset
+        direction = (target-camera).normalized()
+        horizontal = direction.cross(Vector((0,0,1))).normalized()
+        vertical = horizontal.cross(direction).normalized()
+        for x in range(-60,61):
+            for z in range(-38,39):
+                ray = (target-camera+(horizontal*x+vertical*z)*.00032).normalized()
+                hit_eye = globe.ray_cast(camera,ray,1.4)[3]
+                if hit_eye is None:
+                    continue
+                _, _, index, original_depth = source_skin.ray_cast(camera,ray,1.4)
+                if original_depth is None or original_depth > hit_eye + .00002:
+                    continue
+                new_depth = fitted.ray_cast(camera,ray,1.4)[3]
+                if new_depth is None or new_depth > hit_eye + .00002:
+                    restored.update(faces[owners[index]])
+    return restored
+
+
+def apply_moves(body, key, basis, inverse, ids, moves):
+    for idx,src in enumerate(ids):
+        key.data[idx].co = basis.data[idx].co+inverse@moves.get(src,Vector())
+    body.update_tag(refresh={'DATA'})
+    bpy.context.view_layer.update()
+    return measure_mesh(body)
+
+
+def lower_roll_witness(positions, controls=None):
+    metrics = {}
+    for side, rows in orbits.items():
+        rim = [positions[row[7]] for row in rows]
+        station = min(range(len(rows)),key=lambda c:rim[c].z)
+        selected = []
+        for c in (station-3,station,station+3):
+            c %= len(rows)
+            a = rim[c]
+            row = rows[c]
+            axis = positions[row[4]] - a
+            axis.y = 0.
+            axis.normalize()
+            sampled = {f'rail_{r}':row[r] for r in (4,5,6,7)}
+            if controls:
+                sampled.update(controls[side][c])
+            selected.append({'column':c, 'rail_metrics_mm':{
+                name:{'projected_width':(positions[index]-a).dot(axis)*1000.,
+                      'anterior_depth':(a.y-positions[index].y)*1000.}
+                for name,index in sampled.items()
+            }})
+        metrics[side] = selected
+    return metrics
+
+
 body = scene.objects['SM_BaseBody']
 original = body.data
 baseline = ear_foundation_snapshot(scene)
@@ -125,7 +187,6 @@ clone.name = 'Tarin body with fitted eyelid shell'
 target_index = {src:i for i,src in enumerate(ids)}
 cycles = verify_clone(clone,ids,initial,parents,untouched)
 results = []
-candidate_snapshot = None
 try:
     body.data = clone
     bpy.context.view_layer.update()
@@ -144,24 +205,46 @@ try:
     key.relative_key = basis
     key.value = 1.
     inverse = body.matrix_world.to_3x3().inverted()
+    edges_by_id = defaultdict(set)
+    if profile_fit:
+        for polygon in neutral_polys:
+            cycle = [ids[n] for n in polygon]
+            for a,b in zip(cycle,cycle[1:]+cycle[:1],strict=True):
+                edges_by_id[a].add(b)
+                edges_by_id[b].add(a)
     measured_orbits = {side:[[None if i is None else target_index[i] for i in row] for row in rows]
                        for side,rows in orbits.items()}
     assert all(None not in row[1:] for rows in orbits.values() for row in rows)
     # The producer reads every slot, though the solver never uses the fixed row 0.
     planner_orbits = {side:[[row[1], *row[1:]] if row[0] is None else row for row in rows]
                       for side,rows in orbits.items()}
-    variants = [(selection['label'],selection['strength'])] if selection else [('moderate',.72),('full',1.)]
-    for label,strength in variants:
+    for label,strength in (('moderate',.72),('full',1.)):
         offsets,diagnostics = plan_tarin_lid_shell(dict(source_positions),planner_orbits,loops,fit_contact,signed_globe,strength)
         moves = {i:Vector(d) for i,d in offsets.items()}
         assert moves.keys() <= allowed
         assert all(all(map(isfinite,d)) and d.length <= (.002151 if i in wet else .003801)
                    for i,d in moves.items())
-        for idx,src in enumerate(ids):
-            key.data[idx].co = basis.data[idx].co+inverse@moves.get(src,Vector())
-        body.update_tag(refresh={'DATA'})
-        bpy.context.view_layer.update()
-        changed = measure_mesh(body)
+        changed = apply_moves(body,key,basis,inverse,ids,moves)
+        adjustment = []
+        if profile_fit:
+            for _ in range(4):
+                previous_sight = sight(changed[-1],source_eyes)
+                if all(f for n,f in compare_shell_visibility(previous_sight,source_sight).items() if n.endswith('/side')):
+                    break
+                blocked = restored_profile_vertices(original_sample,changed[-1])
+                guard = (blocked | {i for i,(a,b) in parents.items() if a in blocked or b in blocked}) & moves.keys()
+                if not any(moves[i].length > 0 for i in guard):
+                    break
+                halo = ({n for i in guard for n in edges_by_id[i]} & moves.keys()) - guard
+                for i in guard:
+                    moves[i] = Vector()
+                for i in halo:
+                    moves[i] *= .55
+                adjustment.append({
+                    'profile_globe_samples':{s:previous_sight[s+'/side']['samples'] for s in orbits},
+                    'direct_restored_ids':sorted(guard),'feathered_neighbor_ids':sorted(halo),
+                })
+                changed = apply_moves(body,key,basis,inverse,ids,moves)
         now = changed[0]
         stable_now = {i:now[n] for n,i in enumerate(ids)}
         assert max((now[n]-q-moves.get(src,Vector())).length for n,(q,src) in enumerate(zip(neutral,ids,strict=True))) < 7e-7
@@ -190,7 +273,7 @@ try:
                                 and .77*r['height_mm']<=aperture_now[s]['height_mm']<=1.06*r['height_mm']
                                 for s,r in source_aperture.items())
         checks = {
-            'native_sculpt_present':bool(moves),
+            'native_sculpt_present':any(d.length>1e-7 for d in moves.values()),
             'fitted_wet_contacts':max(wet_error.values())<.045,
             'new_dry_lid_and_globe_clearance':not losses and not any(new_contacts.values()),
             'topology_no_self_or_accessory_intersection':not overlaps and not any(accessory.values()),
@@ -210,15 +293,11 @@ try:
                   'visibility_checks':visibility_checks,'visibility':visibility,'aperture':aperture_now,
                   'aperture_profile':profile,'minimum_alignment':normal_alignment_min,
                   'diagnostics':diagnostics,'offsets_mm':{i:list(v*1000.) for i,v in moves.items()}}
-        if selection:
-            assert result['technical_pass']
-            assert all(selection[k] == v for k,v in json.loads(json.dumps(result)).items())
-            candidate_snapshot = ear_foundation_snapshot(scene)
-            candidate_snapshot['temple_uv'] = live_uv
-            candidate_snapshot['skin_finish'] = skin_finish_snapshot(scene,expected_skin)
-            assert not Path(save_path).exists()
-            bpy.ops.wm.save_as_mainfile(filepath=save_path,copy=True,compress=True)
-        elif result['technical_pass']:
+        if refit:
+            result['lower_roll_witness'] = lower_roll_witness(stable_now,loops)
+        if profile_fit:
+            result['profile_local_adjustments'] = adjustment
+        if result['technical_pass']:
             result['renders'] = render_views(label)
         results.append(result)
 finally:
@@ -226,14 +305,15 @@ finally:
     bpy.context.view_layer.update()
     bpy.data.meshes.remove(clone)
 assert shape_key_fingerprint(body)==source_keys and measure_mesh(body)[0]==points
-if not selection:
-    results.insert(0,{'label':'source','technical_pass':True,'visibility':source_sight,'aperture':source_aperture,
-                       'aperture_profile':source_profile,'renders':render_views('source')})
+results.insert(0,{'label':'source','technical_pass':True,'visibility':source_sight,'aperture':source_aperture,
+                  'aperture_profile':source_profile,'renders':render_views('source')})
+if refit:
+    results[0]['lower_roll_witness'] = lower_roll_witness(source_positions)
 with open(report_path,'x') as stream:
     json.dump({'source_restored':True,'added_vertices':len(parents),'closed_loop_edges_verified':cycles,
                'faces_replaced':len(affected),'preserved_outside_face_count':sum(untouched.values()),
                'retained_original_shape_keys':len(source_keys),'control_loops':loops,'source_vertex_ids':ids,
                'midpoint_parents':parents,'orbital_rows_after_patch':measured_orbits,
                'planner_unused_outer_slots':{s:[i for i,row in enumerate(rows) if row[0] is None] for s,rows in orbits.items()},
-               'variants':results,'candidate_snapshot':candidate_snapshot},stream)
+               'variants':results},stream)
 print('__ORCH_JSON__:'+json.dumps({'source_restored':True,'passing_variants':[r['label'] for r in results if r['technical_pass']]}))

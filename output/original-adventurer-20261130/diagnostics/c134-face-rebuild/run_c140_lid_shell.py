@@ -17,19 +17,17 @@ root = Path.cwd()
 folder = Path(__file__).resolve().parent
 base = folder.parent.parent
 proof_path = folder / 'saved-c140-dorsal-lower-planes-validation.json'
-save = sys.argv[1:] == ['--save-refit']
-refit = sys.argv[1:] == ['--refit'] or save
+profile_fit = sys.argv[1:] == ['--profile-fit']
+refit = sys.argv[1:] == ['--refit'] or profile_fit
 assert not sys.argv[1:] or refit
 initial_author = folder / 'native-c140-lid-shell-response.json'
 initial_study = folder / 'native-c140-lid-shell-validation.json'
 initial_review = folder / 'native-c140-lid-shell-blind-review/independent-review.json'
-kind = 'lid-shell-refit' if refit else 'lid-shell'
-author_path = folder / f'native-c140-{kind}-response.json'
+kind = 'lid-shell-profile-fit' if profile_fit else 'lid-shell-refit' if refit else 'lid-shell'
+author_path = (folder / 'native-c140-lid-shell-refit-response.json') if refit else initial_author
+unfitted_profile = folder / 'native-c140-lid-shell-refit-validation.json'
 study_path = folder / f'native-c140-{kind}-validation.json'
-candidate = folder / 'Tarin_Vey_C140_lid_shell.blend'
-report = folder / 'saved-c140-lid-shell-validation.json' if save else study_path
-assert not report.exists()
-
+assert not study_path.exists()
 
 def digest(path):
     return sha256(path.read_bytes()).hexdigest()
@@ -49,6 +47,14 @@ inputs = (
 if refit:
     inputs = (proof_path, initial_author, initial_study, initial_review)
 assert not author['failure'] and {str(p.relative_to(base)):digest(p) for p in inputs} == author['inputs']
+if profile_fit:
+    previous_refit = json.loads(unfitted_profile.read_text())
+    assert previous_refit['source_sha256'] == proof['sha256']
+    assert previous_refit['author_receipt_sha256'] == digest(author_path)
+    assert all({n for n,f in v['checks'].items() if not f} == {'maintained_iris_and_globe_visibility'}
+               for v in previous_refit['study']['variants'][1:])
+    assert all(all(n.endswith('/side') for n,f in v['visibility_checks'].items() if not f)
+               for v in previous_refit['study']['variants'][1:])
 model = 'openai/gpt-6.2-sol'
 response = author['response']
 assert response['effective_model_id'] == model + '#medium'
@@ -68,22 +74,6 @@ for node in ast.walk(tree):
         }
     if isinstance(node, ast.Attribute):
         assert not node.attr.startswith('__')
-
-selection = {}
-if save:
-    visual_path = folder / f'native-c140-{kind}-blind-review/independent-review.json'
-    visual = json.loads(visual_path.read_text())
-    compared = json.loads(study_path.read_text())
-    verdict = _extract_json(visual['response']['text'])
-    tie = verdict['visual_tie']
-    assert (tie.get('overall') if isinstance(tie, dict) else tie) is False
-    assert not visual['failure'] and visual['response']['session_id'] != response['session_id']
-    assert visual['validation_sha256'] == digest(study_path)
-    assert compared['source_sha256'] == proof['sha256'] and compared['author_receipt_sha256'] == digest(author_path)
-    label = visual['panels'][verdict['preferred_candidate']]
-    assert label in ('full','moderate')
-    selection = next(v for v in compared['study']['variants'] if v['label'] == label)
-    assert selection['technical_pass'] and not candidate.exists()
 
 tmp = Path(tempfile.mkdtemp(prefix='tarin-c140-lid-shell-'))
 with socket.socket() as listener:
@@ -110,8 +100,7 @@ try:
     expected_skin = expected.pop('skin_finish')
     prefix = executor._scene_expr() + '\n'.join(f'{key}={value!r}' for key, value in {
         'expected_geometry': expected, 'expected_uv': expected_uv, 'expected_skin': expected_skin,
-        'orbits': proof['orbital_rows_after_patch'], 'selection': selection, 'refit': refit,
-        'save_path': str(candidate) if save else '',
+        'orbits': proof['orbital_rows_after_patch'], 'refit': refit, 'profile_fit': profile_fit,
         'report_path': str(raw), 'render_dir': str(folder / f'native-c140-{kind}-renders'),
     }.items()) + '\n'
 
@@ -152,28 +141,9 @@ try:
               'author_receipt_sha256': digest(author_path), 'model_author_session': response['session_id'],
               'operation_sha256': sha256(operation.encode()).hexdigest()}
     record['input_digests_by_path'] = {str(p.relative_to(base)):digest(p) for p in inputs}
-    if save:
-        assert all(value == compared['study'][name] for name, value in study.items()
-                   if name not in ('variants','candidate_snapshot'))
-        opened = executor.util(
-            f'bpy.ops.wm.open_mainfile(filepath={str(candidate)!r}, use_scripts=False, load_ui=False)\n'
-            "print('__ORCH_JSON__:' + json.dumps({'opened': bpy.data.filepath}))",
-            label='reopen_the_saved_eyelid_shell',
-        )
-        assert Path(opened['opened']) == candidate
-        check = '\n\n'.join((executor._scene_expr(), 'from mathutils.bvhtree import BVHTree', snapshots, *functions,
-                             'snapshot = ear_foundation_snapshot(scene)\n'
-                             'snapshot["temple_uv"] = temple_uv_snapshot(scene)\n'
-                             f'snapshot["skin_finish"] = skin_finish_snapshot(scene, {expected_skin!r})\n'
-                             "print('__ORCH_JSON__:' + json.dumps(snapshot))"))
-        reopened = executor.util(check,label='verify_the_saved_eyelid_shell_and_eye_seating')
-        assert reopened == study['candidate_snapshot']
-        record['saved_foundation'] = {
-            'file':candidate.name,'sha256':digest(candidate),'reopened_geometry':reopened,
-            'comparison_validation_sha256':digest(study_path),'review_sha256':digest(visual_path),
-            'orbital_rows_after_patch':study['orbital_rows_after_patch'],
-        }
-    with report.open('x') as stream:
+    if profile_fit:
+        record['unfitted_profile_sha256'] = digest(unfitted_profile)
+    with study_path.open('x') as stream:
         json.dump(record, stream, indent=2)
         stream.write('\n')
     print(result)

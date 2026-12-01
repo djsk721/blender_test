@@ -1,0 +1,102 @@
+{
+  "source_sha256": "5fd9e76af501331721f41ed445f67085549a908b70fc24635ac69447f217a3a1",
+  "validation_sha256": "2908e3fcbd27b7fbf709a5ff485fe4eff5a9d2c6018cad6759bb3073fe58ddb3",
+  "panels": {
+    "A": "moderate",
+    "B": "full",
+    "C": "source"
+  },
+  "views": {
+    "face_front_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/moderate_lookdev_face_front.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/full_lookdev_face_front.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/source_lookdev_face_front.png"
+    },
+    "face_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/moderate_lookdev_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/full_lookdev_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/source_lookdev_face_three_quarter.png"
+    },
+    "face_side_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/moderate_clay_face_side.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/full_clay_face_side.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/source_clay_face_side.png"
+    },
+    "face_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/moderate_clay_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/full_clay_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/source_clay_face_three_quarter.png"
+    },
+    "eyes_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/moderate_detail_eyes_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/full_detail_eyes_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/source_detail_eyes_three_quarter.png"
+    },
+    "eyes_far_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/moderate_detail_eyes_far_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/full_detail_eyes_far_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/source_detail_eyes_far_quarter.png"
+    },
+    "orbital_profile_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/moderate_detail_orbital_profile.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/full_detail_orbital_profile.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/source_detail_orbital_profile.png"
+    },
+    "eye_corners_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/moderate_detail_eye_corners.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/full_detail_eye_corners.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-renders/source_detail_eye_corners.png"
+    }
+  },
+  "model": "openai/gpt-6.2-sol",
+  "response": {
+    "session_id": "ses_dccb2c8d8ffedHSEVNhlcx3UdI",
+    "text": "{\n  \"preferred_candidate\": null,\n  \"visual_tie\": true,\n  \"improvement_at_portrait_scale\": false,\n  \"evidence_by_view\": {\n    \"face_front_lookdev.png\": \"A, B, and C read alike at portrait scale. The eyes are open and alert without a squint, the gaze is coordinated, and the scar still clearly splits the brow. The upper lids read more strongly than the lower lids in all three.\",\n    \"face_three_quarter_lookdev.png\": \"The far iris is partly covered but its pupil remains readable in all three. Gaze and alertness hold, with no convincing difference in iris coverage, lid opening, or globe seating.\",\n    \"face_side_clay.png\": \"The orbital silhouette is effectively tied. A small wedge of globe shows between the lids in each, without an obvious detached globe.\",\n    \"face_three_quarter_clay.png\": \"All three show the same broad upper-lid mound and soft lower-lid-to-cheek transition. No change in the lid wrap or corner anchoring is decisive at this scale.\",\n    \"eyes_three_quarter_clay.png\": \"The near upper lid follows the globe and tapers toward both corners in all three. The lower edge is visible but much softer, so the wrap reads as a continuous outline more than a clearly defined band of tissue.\",\n    \"eyes_far_quarter_clay.png\": \"The far opening is foreshortened rather than visibly pinched shut. Corner overlap and scar shape are effectively unchanged. Iris coverage is judged from the colored portrait, not the clay crop.\",\n    \"orbital_profile_clay.png\": \"The differences are local: A is intermediate, B has a slightly sharper step at the upper-lid edge, and C rounds that edge into a fuller roll. The lower lid still rises to meet the globe in each. None shows a clear gap or a long crease spike.\",\n    \"eye_corners_clay.png\": \"B shows a slightly more distinct short fold above the scar-side upper lid, while C blends that fold into a rounder mound; A sits between them. The outer corners taper, but the inner corners remain blunt and shadowed. No isolated black notch or distinctly thicker tear duct separates the candidates.\",\n    \"zelda_face_hair.png\": \"As a form benchmark, the reference makes the lower-lid boundary and corner taper easier to read while keeping the upper fold secondary. That clarity is the useful comparison, not the reference's larger eye proportions.\"\n  },\n  \"visible_regressions_by_candidate\": {\n    \"A\": [],\n    \"B\": [\n      \"Close-up only: the slightly sharper upper-lid step reads a little more pinched in profile, though it does not become a clear crease spike.\"\n    ],\n    \"C\": [\n      \"Close-up only: the smoother, fuller upper-lid transition reads slightly puffier, without becoming a distinct tube-like rim.\"\n    ]\n  },\n  \"unresolved_face_defects\": [\n    \"The lower lid is visible but blends into the cheek before it reads as an equally convincing physical wrap, particularly near the inner corners.\",\n    \"Both corners appear to close around the globe in the renders, but the blunt inner-corner transition makes the attachment less legible than at the outer corner. The images do not establish mesh continuity.\",\n    \"The upper-lid volume remains broader than the crease needs. No clear disconnected crease shoulder is visible, but the fold's taper into the surrounding socket is still soft.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 12708,
+      "output": 728,
+      "reasoning": 128,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 27.11,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-blind-review/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-blind-review/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-blind-review/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-blind-review/face_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-blind-review/eyes_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-blind-review/eyes_far_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-blind-review/orbital_profile_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-blind-review/eye_corners_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "2ffc764daf33e9744c7a61028623eb0557d49db19c1862a2e5199a3be1b95127",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "prompt": "Independently compare anonymous Blender portraits of original adult Tarin Vey. The last image is a form benchmark. Judge whether upper and lower lids form a continuous physical wrap that anchors the globe at both corners, with a legible lower lid and a restrained upper crease. Check far iris coverage, alertness, gaze and scar. Look for squint, floating globe, black notch, tube-like rim, puffy roll, thick tear duct, crease spike or disconnected shoulder. Evaluate visible differences first in full portraits, then use eye corners and profile to identify close-up changes separately. Ties are allowed. Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.",
+  "failure": null,
+  "submitted_images": {
+    "face_front_lookdev.png": "037c74c2b114d7fd5383bb3e61aadcc63e727397ed25ffb92a562488bd94c2d3",
+    "face_three_quarter_lookdev.png": "8904f27117434ed53286b417c2c1386548aa22b9c3645a627ed5a3686ea6ffd5",
+    "face_side_clay.png": "f9c785c64402cb63d171d61f7e15e66faf4ade9b9508ad28ec2728abbf35d158",
+    "face_three_quarter_clay.png": "8fc5662e1890ac676241629566b891d3d6ab499f7bee512c9dcc70c6974a7f14",
+    "eyes_three_quarter_clay.png": "7a2721ecc1927c5016cabe8e502b6002ccb26bec5024853825b0b488deab9ffc",
+    "eyes_far_quarter_clay.png": "8fbb6ea83ffad09c5d8f5d0ab85d8ceef32f03cba3713a22ddd8b686c2462617",
+    "orbital_profile_clay.png": "f901e3e10bbc3143e164679c686b26784590c8ec8a7013d6e8dea8020ac4de84",
+    "eye_corners_clay.png": "080a4351a066cffdcfb1ffefb64c5a7f06514bc7a3eeb91361e8338c2a72291e",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}

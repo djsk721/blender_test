@@ -74,5 +74,69 @@
     "The under-eye-to-cheek transition remains broad, and the brow scar still reads as a sharp slit in clay close-up."
   ],
   "focused_unit_tests_passed": 44,
-  "next_trial": "Refit the new connected loops with the eye height and width close to source, and sculpt the upper and lower returns and corner joins independently of those aperture dimensions."
+  "next_trial": "Give the wet lid return and the medial junction a deliberately legible contour and skin finish. Current topology and dry curves hold contact and aperture but remain visually close to the source.",
+  "native_refit_author": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-lid-shell-refit-response.json",
+    "sha256": "889d7d668ac8b579f271cedac95a85127c230f92afcddb5ace46b81a39445bac"
+  },
+  "aperture_preserving_unfitted_profile": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-lid-shell-refit-validation.json",
+    "sha256": "d28f621bb22cbd5cd071976cf6538cd1b6b59b16aeab3d6c6556773e602de186"
+  },
+  "local_profile_fit_validation": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-validation.json",
+    "sha256": "2908e3fcbd27b7fbf709a5ff485fe4eff5a9d2c6018cad6759bb3073fe58ddb3"
+  },
+  "independent_profile_fit_comparison": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-lid-shell-profile-fit-blind-review/independent-review.json",
+    "sha256": "c48d97d3bfffa92a1a544301d03300b3620702a7c65112e1dae764673f80cfe5"
+  },
+  "profile_fit_witnesses": {
+    "moderate": {
+      "width_and_height_equal_source": true,
+      "max_wet_contact_error_mm": 0.0,
+      "side_globe_samples_unfitted_and_fitted": {
+        "L": [
+          283,
+          259
+        ],
+        "R": [
+          283,
+          259
+        ]
+      },
+      "lower_roll_middle_rail_6_width_mm": {
+        "L": 0.8820301518426277,
+        "R": 0.8812921005301178
+      },
+      "restored_on_profile_rays": 104,
+      "adjacent_vertices_feathered": 58
+    },
+    "full": {
+      "width_and_height_equal_source": true,
+      "max_wet_contact_error_mm": 0.0,
+      "side_globe_samples_unfitted_and_fitted": {
+        "L": [
+          285,
+          259
+        ],
+        "R": [
+          285,
+          259
+        ]
+      },
+      "lower_roll_middle_rail_6_width_mm": {
+        "L": 0.9296179050579667,
+        "R": 0.92881299497094
+      },
+      "restored_on_profile_rays": 104,
+      "adjacent_vertices_feathered": 58
+    }
+  },
+  "profile_fit_decision": "Both local profile fits passed technical validation and preserved the original openings and profile globe exposure. The independent comparison found a visual tie. The previous Blender source remains the working face.",
+  "profile_fit_outstanding": [
+    "The lower lid is visible but blends into the cheek before it reads as an equally convincing physical wrap, particularly near the inner corners.",
+    "Both corners appear to close around the globe in the renders, but the blunt inner-corner transition makes the attachment less legible than at the outer corner. The images do not establish mesh continuity.",
+    "The upper-lid volume remains broader than the crease needs. No clear disconnected crease shoulder is visible, but the fold's taper into the surrounding socket is still soft."
+  ]
 }
