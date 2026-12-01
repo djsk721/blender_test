@@ -27,7 +27,8 @@ reblock_orbits = sys.argv[1:] == ['--reblock-orbits']
 reblock_optics = sys.argv[1:] == ['--reblock-eye-profile']
 reblock_marks = sys.argv[1:] == ['--reblock-surface-marks']
 broad_cheek = sys.argv[1:] == ['--broad-cheek']
-lid_turn = sys.argv[1:] == ['--lid-turn']
+iris_source = sys.argv[1:] == ['--iris-edge-lid-turn']
+lid_turn = sys.argv[1:] == ['--lid-turn'] or iris_source
 transitions = sys.argv[1:] == ['--transitions'] or broad_cheek
 reblock_source = reblock_lower or reblock_orbits or reblock_optics or reblock_marks
 lower_orbit = sys.argv[1:] == ['--lower-orbit'] or frame_lower or reblock_lower
@@ -36,7 +37,8 @@ surface_marks = sys.argv[1:] == ['--surface-marks'] or reblock_marks
 temple_pigment = sys.argv[1:] == ['--temple-pigment']
 refined = sys.argv[1:] == ['--refined'] or nape or canthus or lower_orbit or eye_profile or surface_marks or temple_pigment or reblock_source or transitions or lid_turn
 assert not sys.argv[1:] or refined
-latest_proof = directory / ('saved-c140-jaw-fold-validation.json' if lid_turn else
+latest_proof = directory / ('saved-c140-iris-edge-validation.json' if iris_source else
+                            'saved-c140-jaw-fold-validation.json' if lid_turn else
                             'saved-c140-dorsal-lower-planes-validation.json' if broad_cheek else
                             'saved-c140-malar-nasal-muzzle-validation.json' if transitions else
                             'saved-c140-facial-reblock-foundation-validation.json' if reblock_source else
@@ -48,7 +50,7 @@ if refined:
     source_sha = current['saved_foundation']['sha256']
     assert source_sha == sha256(source_scene.read_bytes()).hexdigest()
     expected_keys = len(current['saved_foundation']['reopened_geometry']['shape_keys'])
-    assert expected_keys == (48 if lid_turn else 47 if broad_cheek else 46 if transitions else
+    assert expected_keys == (49 if iris_source else 48 if lid_turn else 47 if broad_cheek else 46 if transitions else
                              45 if frame_lower or reblock_source else 44)
     if reblock_source:
         gate = json.loads((directory / 'formal-facial-reblock-review/face-gate-report.json').read_text())
@@ -58,9 +60,12 @@ if refined:
         gate = json.loads((directory / gate_folder / 'face-gate-report.json').read_text())
         assert gate['candidate_sha256'] == source_sha and not gate['face_gate_passed']
     if lid_turn:
-        gate = json.loads((directory / 'formal-jaw-fold-review/face-gate-report.json').read_text())
+        gate_folder = 'formal-iris-edge-review' if iris_source else 'formal-jaw-fold-review'
+        gate_path = directory / gate_folder / 'face-gate-report.json'
+        gate = json.loads(gate_path.read_text())
         assert gate['candidate_sha256'] == source_sha and not gate['face_gate_passed']
-    report_name = ('c140-jaw-fold-lid-turn-atlas.json' if lid_turn else
+    report_name = ('c140-iris-edge-lid-surface-atlas.json' if iris_source else
+                   'c140-jaw-fold-lid-turn-atlas.json' if lid_turn else
                    'c140-dorsal-socket-cheek-atlas.json' if broad_cheek else
                    'c140-primary-planes-orbital-transitions.json' if transitions else
                    'c140-facial-reblock-surface-marks.json' if reblock_marks else
@@ -113,7 +118,8 @@ try:
     prefix = executor._scene_expr() + f'rails={rows!r}\nreport_path={str(output_file)!r}\n'
     prefix += f'reblock_marks={reblock_marks!r}\nbroad_cheek={broad_cheek!r}\n'
     if lid_turn:
-        prefix += f'atlas_render_dir={str(directory / "lid-turn-atlas-closeups")!r}\n'
+        render_folder = 'iris-edge-lid-surface-closeups' if iris_source else 'lid-turn-atlas-closeups'
+        prefix += f'atlas_render_dir={str(directory / render_folder)!r}\ntrace_surface_faces={iris_source!r}\n'
     if nape or canthus or lower_orbit or eye_profile or surface_marks or temple_pigment or transitions or lid_turn:
         expected = current['saved_foundation']['reopened_geometry']
         prefix += f'expected={expected!r}\n'
@@ -145,6 +151,8 @@ try:
     if lid_turn:
         assert summary['shape_keys'] == expected_keys and summary['stations'] == 128
         assert summary['rails'] == 1661 and summary['new_closeups'] == 4
+        if iris_source:
+            assert summary['traced_skin_polygons'] > 100
     elif transitions:
         assert summary['shape_keys'] == expected_keys and summary['sections'] == 32
         assert summary['signed_surface_samples'] >= 1200 and summary['outside_boundary_samples'] > 400
@@ -171,6 +179,7 @@ try:
             'source_snapshot_sha256': sha256(latest_proof.read_bytes()).hexdigest() if refined else None,
             'orbit_mesh_registration_sha256': sha256(atlas.read_bytes()).hexdigest(),
             'post_ear_proof_sha256': sha256(ear_proof.read_bytes()).hexdigest(),
+            **({'formal_face_gate_sha256': sha256(gate_path.read_bytes()).hexdigest()} if iris_source else {}),
             **({'surface_mark_rays_sha256': sha256(marks.read_bytes()).hexdigest()} if temple_pigment else {}),
             'measurements': json.loads(output_file.read_text()),
         }, output, indent=2)

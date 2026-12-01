@@ -13,7 +13,7 @@ LID_TURN_DETAIL_CAMERAS = {
 }
 
 
-def measure_lid_turn(points, skin, globes, rim_rows):
+def measure_lid_turn(points, skin, globes, rim_rows, triangle_faces=None):
     profiles = {}
     for side, columns in rim_rows.items():
         reverse = points[columns[16][7]].z < points[columns[48][7]].z
@@ -43,13 +43,15 @@ def measure_lid_turn(points, skin, globes, rim_rows):
                 station = anchor + axis * (.00025 * j)
                 direction = Vector((0., 1., 0.))
                 origin = Vector((station.x, -.220, station.z))
-                hit, normal, _, _ = skin.ray_cast(origin, direction, .260)
+                hit, normal, triangle, _ = skin.ray_cast(origin, direction, .260)
                 globe_hit = globe.ray_cast(origin, direction, .260)[0]
                 if hit is not None:
                     rays.append({
                         'outward_mm': j * .25, 'skin_depth_mm': hit.y * 1000., 'normal': list(normal),
                         'skin_above_globe_mm': (globe_hit.y - hit.y) * 1000. if globe_hit is not None else None,
                     })
+                    if triangle_faces is not None:
+                        rays[-1]['skin_polygon'] = triangle_faces[triangle]
             full[c] = {'native_column': native_c, 'rim_xyz_mm': list(anchor * 1000.),
                        'axis_xz': [axis.x, axis.z], 'rails': readings, 'projected_samples': rays}
         profiles[side] = full
@@ -58,9 +60,9 @@ def measure_lid_turn(points, skin, globes, rim_rows):
 
 body = scene.objects['SM_BaseBody']
 assert bc.evaluated_mesh_fingerprint(body) == expected['body_evaluated_geometry']
-points, _, _, _, skin = measure_mesh(body)
+points, _, polygon_by_triangle, polygons, skin = measure_mesh(body)
 globes = {side: measure_mesh(scene.objects['SM_Eye_Seated_' + side])[-1] for side in rails}
-profiles = measure_lid_turn(points, skin, globes, rails)
+profiles = measure_lid_turn(points, skin, globes, rails, polygon_by_triangle if trace_surface_faces else None)
 frame = {'min': [-.537, -.2685, 0.], 'max': [.537, .2685, 1.79],
          'center': [0., 0., .895], 'size': [1.074, .537, 1.79]}
 
@@ -74,6 +76,14 @@ counts = {'shape_keys': len(body.data.shape_keys.key_blocks),
           'stations': sum(len(data) for data in profiles.values()),
           'rails': sum(len(row['rails']) for data in profiles.values() for row in data.values()),
           'new_closeups': len(renders)}
+report = {'profiles': profiles, 'render_evidence': renders, 'summary': counts}
+if trace_surface_faces:
+    used = {ray['skin_polygon'] for cols in profiles.values() for row in cols.values()
+            for ray in row['projected_samples']}
+    report['skin_polygon_vertices'] = {i: polygons[i] for i in sorted(used)}
+    report['skin_vertices_world_mm'] = {i: list(points[i]*1000.)
+                                       for i in sorted({v for face in used for v in polygons[face]})}
+    counts['traced_skin_polygons'] = len(used)
 with open(report_path, 'x') as stream:
-    json.dump({'profiles': profiles, 'render_evidence': renders, 'summary': counts}, stream)
+    json.dump(report, stream)
 print('__ORCH_JSON__:' + json.dumps(counts))
