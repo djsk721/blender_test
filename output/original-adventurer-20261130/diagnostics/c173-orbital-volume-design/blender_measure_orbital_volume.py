@@ -54,14 +54,14 @@ for side, sign in (('L', 1), ('R', -1)):
     wet = [body_points[rail[7]] for rail in orbit]
     inner = min(range(64), key=lambda j: wet[j].x * sign)
     outer = max(range(64), key=lambda j: wet[j].x * sign)
-    center = globe.matrix_world.translation
+    object_origin = globe.matrix_world.translation
     optical_apex = min(globe_points, key=lambda q: q.y)
     width = abs(wet[outer].x - wet[inner].x)
     rise = wet[outer].z - wet[inner].z
     assert .015 < width < .035
     heights = {}
     for name, x in [('quarter_from_inner', wet[inner].x + sign * width * .25),
-                    ('globe_center_meridian', center.x),
+                    ('aperture_midpoint_meridian', (wet[inner].x + wet[outer].x) * .5),
                     ('anterior_apex_meridian', optical_apex.x),
                     ('quarter_from_outer', wet[inner].x + sign * width * .75)]:
         cross = intersect_lid_loop(wet, x)
@@ -83,7 +83,7 @@ for side, sign in (('L', 1), ('R', -1)):
         supported_travel[name] = {'column': column, 'baseline_point_world_mm': mm(point),
                                   'baseline_contact': contact_summary(globe_tree, point), 'same_height_globe_support': trials}
     rails = {}
-    for name, meridian in [('center', center.x), ('lateral_third', wet[inner].x + sign * width * .67)]:
+    for name, meridian in [('apex_meridian', optical_apex.x), ('lateral_third', wet[inner].x + sign * width * .67)]:
         gap = intersect_lid_loop(wet, meridian)
         if not gap:
             continue
@@ -105,12 +105,12 @@ for side, sign in (('L', 1), ('R', -1)):
         rails[name] = local
     results[side] = {
         'aperture_frontal_width_mm': round(width * 1000., 5), 'canthal_tilt_degrees': math.degrees(math.atan2(rise, width)),
-        'globe_center_world_mm': mm(center), 'geometric_apex_world_mm': mm(optical_apex),
+        'globe_object_origin_world_mm': mm(object_origin), 'geometric_apex_world_mm': mm(optical_apex),
         'opening_sections': heights, 'supported_canthal_travel': supported_travel, 'mid_and_lateral_cross_sections': rails,
     }
 with Path(report_path).open('x') as report:
     json.dump({'eye_count': len(results), 'scene_unit_scale': scene.unit_settings.scale_length,
                'head_axes': 'Neutral scene world coordinates with front along -Y and up +Z',
-               'center_proxy_note': 'The globe center and anterior geometric apex are measured. Iris paint coverage has its separate visual check.',
+               'center_proxy_note': 'The globe mesh object origin is recorded for provenance. The anterior geometric apex and aperture midpoint provide local geometric sections. Iris coverage has its separate visual check.',
                'eyes': results}, report, separators=(',', ':'))
 print('__ORCH_JSON__:' + json.dumps({'eyes': len(results)}))

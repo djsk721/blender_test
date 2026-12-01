@@ -1,0 +1,3490 @@
+{
+  "source_sha256": "bb33b907eb172622ecf91c997f8b4ba08c14121e7f22aefef42d54b04340d636",
+  "source": "diagnostics/c173-tangent-stitch-repair/Tarin_Vey_orbital_stitch_repair.blend",
+  "native_design_sha256": "3db4bf96f1111cc57583cab5d6579845fdd8217dd351ebf2e429c90ec135e0e1",
+  "orbital_index_sha256": "c1159e7f7918f60060b4547acf3e9ffe8aa2e4a40d70f10e40a920cad25ae1d5",
+  "measurements": {
+    "eye_count": 2,
+    "scene_unit_scale": 1.0,
+    "head_axes": "Neutral scene world coordinates with front along -Y and up +Z",
+    "center_proxy_note": "The globe mesh object origin is recorded for provenance. The anterior geometric apex and aperture midpoint provide local geometric sections. Iris coverage has its separate visual check.",
+    "eyes": {
+      "L": {
+        "aperture_frontal_width_mm": 25.50917,
+        "canthal_tilt_degrees": 3.090632253999474,
+        "globe_object_origin_world_mm": [
+          0.0,
+          1.44,
+          0.0
+        ],
+        "geometric_apex_world_mm": [
+          33.7909,
+          -53.24199,
+          1656.22783
+        ],
+        "opening_sections": {
+          "quarter_from_inner": {
+            "x_mm": 25.54341,
+            "height_mm": 8.22413,
+            "lower_world_mm": [
+              25.54341,
+              -51.10356,
+              1650.6393
+            ],
+            "upper_world_mm": [
+              25.54341,
+              -51.458,
+              1658.86343
+            ],
+            "lower_contact": {
+              "signed_normal_clearance_mm": 0.04161,
+              "nearest_distance_mm": 0.04161,
+              "anterior_globe_intersection_world_mm": [
+                25.54341,
+                -51.05604,
+                1650.6393
+              ]
+            },
+            "upper_contact": {
+              "signed_normal_clearance_mm": 0.12101,
+              "nearest_distance_mm": 0.12101,
+              "anterior_globe_intersection_world_mm": [
+                25.54341,
+                -51.32104,
+                1658.86343
+              ]
+            }
+          },
+          "aperture_midpoint_meridian": {
+            "x_mm": 31.9207,
+            "height_mm": 9.59098,
+            "lower_world_mm": [
+              31.9207,
+              -52.63671,
+              1650.37119
+            ],
+            "upper_world_mm": [
+              31.9207,
+              -52.66917,
+              1659.96218
+            ],
+            "lower_contact": {
+              "signed_normal_clearance_mm": 0.11817,
+              "nearest_distance_mm": 0.11817,
+              "anterior_globe_intersection_world_mm": [
+                31.9207,
+                -52.5167,
+                1650.37119
+              ]
+            },
+            "upper_contact": {
+              "signed_normal_clearance_mm": 0.17885,
+              "nearest_distance_mm": 0.17885,
+              "anterior_globe_intersection_world_mm": [
+                31.9207,
+                -52.48466,
+                1659.96218
+              ]
+            }
+          },
+          "anterior_apex_meridian": {
+            "x_mm": 33.7909,
+            "height_mm": 9.48489,
+            "lower_world_mm": [
+              33.7909,
+              -52.5542,
+              1650.53797
+            ],
+            "upper_world_mm": [
+              33.7909,
+              -52.59763,
+              1660.02285
+            ],
+            "lower_contact": {
+              "signed_normal_clearance_mm": 0.08861,
+              "nearest_distance_mm": 0.08861,
+              "anterior_globe_intersection_world_mm": [
+                33.7909,
+                -52.46045,
+                1650.53797
+              ]
+            },
+            "upper_contact": {
+              "signed_normal_clearance_mm": 0.16622,
+              "nearest_distance_mm": 0.16622,
+              "anterior_globe_intersection_world_mm": [
+                33.7909,
+                -52.42464,
+                1660.02285
+              ]
+            }
+          },
+          "quarter_from_outer": {
+            "x_mm": 38.29799,
+            "height_mm": 8.22067,
+            "lower_world_mm": [
+              38.29799,
+              -51.33189,
+              1651.40963
+            ],
+            "upper_world_mm": [
+              38.29799,
+              -51.39162,
+              1659.6303
+            ],
+            "lower_contact": {
+              "signed_normal_clearance_mm": 0.03761,
+              "nearest_distance_mm": 0.03761,
+              "anterior_globe_intersection_world_mm": [
+                38.29799,
+                -51.28986,
+                1651.40963
+              ]
+            },
+            "upper_contact": {
+              "signed_normal_clearance_mm": 0.1012,
+              "nearest_distance_mm": 0.1012,
+              "anterior_globe_intersection_world_mm": [
+                38.29799,
+                -51.27573,
+                1659.6303
+              ]
+            }
+          }
+        },
+        "supported_canthal_travel": {
+          "medial": {
+            "column": 30,
+            "baseline_point_world_mm": [
+              19.16612,
+              -47.02261,
+              1654.22523
+            ],
+            "baseline_contact": {
+              "signed_normal_clearance_mm": 0.00118,
+              "nearest_distance_mm": 0.00118,
+              "anterior_globe_intersection_world_mm": [
+                19.16612,
+                -47.02093,
+                1654.22523
+              ]
+            },
+            "same_height_globe_support": [
+              {
+                "outward_in_frontal_plane_mm": 0.0,
+                "anterior_hit_world_mm": [
+                  19.16612,
+                  -47.02093,
+                  1654.22523
+                ],
+                "normal": [
+                  -0.7131248116493225,
+                  -0.6940800547599792,
+                  -0.09851782023906708
+                ]
+              },
+              {
+                "outward_in_frontal_plane_mm": 0.5,
+                "anterior_hit_world_mm": [
+                  18.66612,
+                  -46.37721,
+                  1654.22523
+                ],
+                "normal": [
+                  -0.8205705285072327,
+                  -0.5686218738555908,
+                  -0.05773337557911873
+                ]
+              },
+              {
+                "outward_in_frontal_plane_mm": 1.0,
+                "anterior_hit_world_mm": [
+                  18.16612,
+                  -45.66301,
+                  1654.22523
+                ],
+                "normal": [
+                  -0.7879335284233093,
+                  -0.5945606231689453,
+                  -0.1601819396018982
+                ]
+              },
+              {
+                "outward_in_frontal_plane_mm": 1.5,
+                "anterior_hit_world_mm": [
+                  17.66612,
+                  -45.00039,
+                  1654.22523
+                ],
+                "normal": [
+                  -0.7879335284233093,
+                  -0.5945606231689453,
+                  -0.1601819396018982
+                ]
+              },
+              {
+                "outward_in_frontal_plane_mm": 2.0,
+                "anterior_hit_world_mm": [
+                  17.16612,
+                  -44.26216,
+                  1654.22523
+                ],
+                "normal": [
+                  -0.933194637298584,
+                  -0.35068225860595703,
+                  -0.0785476490855217
+                ]
+              }
+            ]
+          },
+          "lateral": {
+            "column": 62,
+            "baseline_point_world_mm": [
+              44.67528,
+              -46.53139,
+              1655.60257
+            ],
+            "baseline_contact": {
+              "signed_normal_clearance_mm": -0.0237,
+              "nearest_distance_mm": 0.0237,
+              "anterior_globe_intersection_world_mm": [
+                44.67528,
+                -46.56853,
+                1655.60257
+              ]
+            },
+            "same_height_globe_support": [
+              {
+                "outward_in_frontal_plane_mm": 0.0,
+                "anterior_hit_world_mm": [
+                  44.67528,
+                  -46.56853,
+                  1655.60257
+                ],
+                "normal": [
+                  0.7684298753738403,
+                  -0.6378681659698486,
+                  -0.05137677490711212
+                ]
+              },
+              {
+                "outward_in_frontal_plane_mm": 0.5,
+                "anterior_hit_world_mm": [
+                  45.17528,
+                  -45.96621,
+                  1655.60257
+                ],
+                "normal": [
+                  0.7684298753738403,
+                  -0.6378681659698486,
+                  -0.05137677490711212
+                ]
+              },
+              {
+                "outward_in_frontal_plane_mm": 1.0,
+                "anterior_hit_world_mm": [
+                  45.67528,
+                  -45.36386,
+                  1655.60257
+                ],
+                "normal": [
+                  0.7684298753738403,
+                  -0.6378681659698486,
+                  -0.05137677490711212
+                ]
+              },
+              {
+                "outward_in_frontal_plane_mm": 1.5,
+                "anterior_hit_world_mm": [
+                  46.17528,
+                  -44.76897,
+                  1655.60257
+                ],
+                "normal": [
+                  0.7576780319213867,
+                  -0.652624249458313,
+                  -0.002390881534665823
+                ]
+              },
+              {
+                "outward_in_frontal_plane_mm": 2.0,
+                "anterior_hit_world_mm": [
+                  46.67528,
+                  -43.84604,
+                  1655.60257
+                ],
+                "normal": [
+                  0.8907855749130249,
+                  -0.4404652416706085,
+                  -0.11176488548517227
+                ]
+              }
+            ]
+          }
+        },
+        "mid_and_lateral_cross_sections": {
+          "apex_meridian": {
+            "lower": {
+              "column": 48,
+              "rails": {
+                "0": {
+                  "id": 11017,
+                  "world_mm": [
+                    38.19542,
+                    -58.31653,
+                    1638.16106
+                  ],
+                  "relative_to_wet_mm": [
+                    4.0332,
+                    -5.80674,
+                    -12.4172
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 11.97747,
+                    "nearest_distance_mm": 11.98789,
+                    "anterior_globe_intersection_world_mm": null
+                  }
+                },
+                "1": {
+                  "id": 11018,
+                  "world_mm": [
+                    37.10213,
+                    -56.85833,
+                    1641.27564
+                  ],
+                  "relative_to_wet_mm": [
+                    2.9399,
+                    -4.34854,
+                    -9.30262
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 8.76939,
+                    "nearest_distance_mm": 8.76939,
+                    "anterior_globe_intersection_world_mm": null
+                  }
+                },
+                "2": {
+                  "id": 11019,
+                  "world_mm": [
+                    36.1388,
+                    -55.54838,
+                    1644.23239
+                  ],
+                  "relative_to_wet_mm": [
+                    1.97657,
+                    -3.03859,
+                    -6.34587
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 5.84052,
+                    "nearest_distance_mm": 5.84052,
+                    "anterior_globe_intersection_world_mm": [
+                      36.1388,
+                      -47.87661,
+                      1644.23239
+                    ]
+                  }
+                },
+                "3": {
+                  "id": 11020,
+                  "world_mm": [
+                    35.51114,
+                    -55.16931,
+                    1646.37911
+                  ],
+                  "relative_to_wet_mm": [
+                    1.34892,
+                    -2.65951,
+                    -4.19915
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 4.30129,
+                    "nearest_distance_mm": 4.30129,
+                    "anterior_globe_intersection_world_mm": [
+                      35.51114,
+                      -49.90225,
+                      1646.37911
+                    ]
+                  }
+                },
+                "4": {
+                  "id": 11021,
+                  "world_mm": [
+                    35.00158,
+                    -56.27498,
+                    1648.1334
+                  ],
+                  "relative_to_wet_mm": [
+                    0.83936,
+                    -3.76518,
+                    -2.44486
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 4.4835,
+                    "nearest_distance_mm": 4.4835,
+                    "anterior_globe_intersection_world_mm": [
+                      35.00158,
+                      -51.26442,
+                      1648.1334
+                    ]
+                  }
+                },
+                "5": {
+                  "id": 11022,
+                  "world_mm": [
+                    34.61642,
+                    -56.69497,
+                    1649.30427
+                  ],
+                  "relative_to_wet_mm": [
+                    0.45419,
+                    -4.18518,
+                    -1.27399
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 4.48265,
+                    "nearest_distance_mm": 4.48427,
+                    "anterior_globe_intersection_world_mm": [
+                      34.61642,
+                      -51.91542,
+                      1649.30427
+                    ]
+                  }
+                },
+                "6": {
+                  "id": 11023,
+                  "world_mm": [
+                    34.23125,
+                    -54.17581,
+                    1650.43902
+                  ],
+                  "relative_to_wet_mm": [
+                    0.06902,
+                    -1.66602,
+                    -0.13924
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 1.73643,
+                    "nearest_distance_mm": 1.73643,
+                    "anterior_globe_intersection_world_mm": [
+                      34.23125,
+                      -52.35063,
+                      1650.43902
+                    ]
+                  }
+                },
+                "7": {
+                  "id": 11024,
+                  "world_mm": [
+                    34.16223,
+                    -52.50979,
+                    1650.57826
+                  ],
+                  "relative_to_wet_mm": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.10476,
+                    "nearest_distance_mm": 0.10476,
+                    "anterior_globe_intersection_world_mm": [
+                      34.16223,
+                      -52.39969,
+                      1650.57826
+                    ]
+                  }
+                },
+                "8": {
+                  "id": 11025,
+                  "world_mm": [
+                    34.08553,
+                    -51.32279,
+                    1650.75493
+                  ],
+                  "relative_to_wet_mm": [
+                    -0.0767,
+                    1.187,
+                    0.17667
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": -1.08163,
+                    "nearest_distance_mm": 1.08163,
+                    "anterior_globe_intersection_world_mm": [
+                      34.08553,
+                      -52.4597,
+                      1650.75493
+                    ]
+                  }
+                },
+                "9": {
+                  "id": 11026,
+                  "world_mm": [
+                    37.03993,
+                    -47.68181,
+                    1643.64016
+                  ],
+                  "relative_to_wet_mm": [
+                    2.8777,
+                    4.82798,
+                    -6.9381
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.5369,
+                    "nearest_distance_mm": 0.5369,
+                    "anterior_globe_intersection_world_mm": [
+                      37.03993,
+                      -46.86528,
+                      1643.64016
+                    ]
+                  }
+                },
+                "10": {
+                  "id": 11027,
+                  "world_mm": [
+                    37.82569,
+                    -35.57499,
+                    1641.74783
+                  ],
+                  "relative_to_wet_mm": [
+                    3.66347,
+                    16.9348,
+                    -8.83043
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 1.02447,
+                    "nearest_distance_mm": 1.02447,
+                    "anterior_globe_intersection_world_mm": null
+                  }
+                },
+                "11": {
+                  "id": 11028,
+                  "world_mm": [
+                    37.0561,
+                    -26.02099,
+                    1643.60118
+                  ],
+                  "relative_to_wet_mm": [
+                    2.89387,
+                    26.4888,
+                    -6.97708
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.47025,
+                    "nearest_distance_mm": 0.47025,
+                    "anterior_globe_intersection_world_mm": [
+                      37.0561,
+                      -46.81705,
+                      1643.60118
+                    ]
+                  }
+                },
+                "12": {
+                  "id": 11029,
+                  "world_mm": [
+                    33.29864,
+                    -18.326,
+                    1653.35619
+                  ],
+                  "relative_to_wet_mm": [
+                    -0.86359,
+                    34.18379,
+                    2.77793
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 1.26351,
+                    "nearest_distance_mm": 1.26351,
+                    "anterior_globe_intersection_world_mm": [
+                      33.29864,
+                      -52.94827,
+                      1653.35619
+                    ]
+                  }
+                }
+              },
+              "surrounding_surface_sections": {
+                "1.0": {
+                  "world_mm": [
+                    33.7909,
+                    -55.96121,
+                    1649.53792
+                  ],
+                  "surface_normal": [
+                    -0.12192708253860474,
+                    -0.4230787456035614,
+                    0.8978520035743713
+                  ]
+                },
+                "2.0": {
+                  "world_mm": [
+                    33.7909,
+                    -56.50772,
+                    1648.53799
+                  ],
+                  "surface_normal": [
+                    0.20006738603115082,
+                    -0.8800910711288452,
+                    -0.43059587478637695
+                  ]
+                },
+                "3.0": {
+                  "world_mm": [
+                    33.7909,
+                    -56.0689,
+                    1647.53795
+                  ],
+                  "surface_normal": [
+                    0.09579329192638397,
+                    -0.8642546534538269,
+                    -0.49384960532188416
+                  ]
+                },
+                "4.0": {
+                  "world_mm": [
+                    33.7909,
+                    -55.49753,
+                    1646.53802
+                  ],
+                  "surface_normal": [
+                    0.09579329192638397,
+                    -0.8642546534538269,
+                    -0.49384960532188416
+                  ]
+                },
+                "6.0": {
+                  "world_mm": [
+                    33.7909,
+                    -55.5931,
+                    1644.53793
+                  ],
+                  "surface_normal": [
+                    -0.006412377115339041,
+                    -0.973170280456543,
+                    0.2299967110157013
+                  ]
+                },
+                "8.0": {
+                  "world_mm": [
+                    33.7909,
+                    -56.37094,
+                    1642.53795
+                  ],
+                  "surface_normal": [
+                    0.021474689245224,
+                    -0.9000307321548462,
+                    0.4352971613407135
+                  ]
+                }
+              }
+            },
+            "upper": {
+              "column": 13,
+              "rails": {
+                "0": {
+                  "id": 10562,
+                  "world_mm": [
+                    39.97867,
+                    -57.5332,
+                    1670.52734
+                  ],
+                  "relative_to_wet_mm": [
+                    6.63685,
+                    -4.87546,
+                    10.50353
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 10.26899,
+                    "nearest_distance_mm": 10.26899,
+                    "anterior_globe_intersection_world_mm": null
+                  }
+                },
+                "1": {
+                  "id": 10563,
+                  "world_mm": [
+                    38.36734,
+                    -56.24334,
+                    1668.14697
+                  ],
+                  "relative_to_wet_mm": [
+                    5.02552,
+                    -3.5856,
+                    8.12316
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 7.52653,
+                    "nearest_distance_mm": 7.54309,
+                    "anterior_globe_intersection_world_mm": [
+                      38.36734,
+                      -46.55191,
+                      1668.14697
+                    ]
+                  }
+                },
+                "2": {
+                  "id": 10564,
+                  "world_mm": [
+                    36.80242,
+                    -54.88986,
+                    1665.64214
+                  ],
+                  "relative_to_wet_mm": [
+                    3.4606,
+                    -2.23212,
+                    5.61833
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 4.82328,
+                    "nearest_distance_mm": 4.82567,
+                    "anterior_globe_intersection_world_mm": [
+                      36.80242,
+                      -49.06376,
+                      1665.64214
+                    ]
+                  }
+                },
+                "3": {
+                  "id": 10565,
+                  "world_mm": [
+                    35.62456,
+                    -54.55739,
+                    1663.71441
+                  ],
+                  "relative_to_wet_mm": [
+                    2.28275,
+                    -1.89965,
+                    3.6906
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 3.44611,
+                    "nearest_distance_mm": 3.44611,
+                    "anterior_globe_intersection_world_mm": [
+                      35.62456,
+                      -50.60656,
+                      1663.71441
+                    ]
+                  }
+                },
+                "4": {
+                  "id": 10566,
+                  "world_mm": [
+                    34.74175,
+                    -55.58543,
+                    1662.22119
+                  ],
+                  "relative_to_wet_mm": [
+                    1.39993,
+                    -2.92768,
+                    2.19738
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 3.6947,
+                    "nearest_distance_mm": 3.69469,
+                    "anterior_globe_intersection_world_mm": [
+                      34.74175,
+                      -51.5655,
+                      1662.22119
+                    ]
+                  }
+                },
+                "5": {
+                  "id": 10567,
+                  "world_mm": [
+                    34.07147,
+                    -56.38278,
+                    1661.14438
+                  ],
+                  "relative_to_wet_mm": [
+                    0.72965,
+                    -3.72504,
+                    1.12057
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 4.11665,
+                    "nearest_distance_mm": 4.11665,
+                    "anterior_globe_intersection_world_mm": [
+                      34.07147,
+                      -52.0983,
+                      1661.14438
+                    ]
+                  }
+                },
+                "6": {
+                  "id": 10568,
+                  "world_mm": [
+                    33.40119,
+                    -54.72874,
+                    1660.13968
+                  ],
+                  "relative_to_wet_mm": [
+                    0.05938,
+                    -2.071,
+                    0.11587
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 2.19474,
+                    "nearest_distance_mm": 2.19615,
+                    "anterior_globe_intersection_world_mm": [
+                      33.40119,
+                      -52.43836,
+                      1660.13968
+                    ]
+                  }
+                },
+                "7": {
+                  "id": 10569,
+                  "world_mm": [
+                    33.34182,
+                    -52.65774,
+                    1660.02381
+                  ],
+                  "relative_to_wet_mm": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.17302,
+                    "nearest_distance_mm": 0.17302,
+                    "anterior_globe_intersection_world_mm": [
+                      33.34182,
+                      -52.4772,
+                      1660.02381
+                    ]
+                  }
+                },
+                "8": {
+                  "id": 10570,
+                  "world_mm": [
+                    33.27584,
+                    -51.40074,
+                    1659.85
+                  ],
+                  "relative_to_wet_mm": [
+                    -0.06598,
+                    1.257,
+                    -0.17381
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": -1.08447,
+                    "nearest_distance_mm": 1.08447,
+                    "anterior_globe_intersection_world_mm": [
+                      33.27584,
+                      -52.53248,
+                      1659.85
+                    ]
+                  }
+                },
+                "9": {
+                  "id": 10571,
+                  "world_mm": [
+                    36.3369,
+                    -47.75975,
+                    1668.60974
+                  ],
+                  "relative_to_wet_mm": [
+                    2.99508,
+                    4.898,
+                    8.58593
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.4013,
+                    "nearest_distance_mm": 0.4013,
+                    "anterior_globe_intersection_world_mm": [
+                      36.3369,
+                      -47.34394,
+                      1668.60974
+                    ]
+                  }
+                },
+                "10": {
+                  "id": 10572,
+                  "world_mm": [
+                    37.36349,
+                    -35.575,
+                    1671.54765
+                  ],
+                  "relative_to_wet_mm": [
+                    4.02167,
+                    17.08274,
+                    11.52384
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.84332,
+                    "nearest_distance_mm": 1.00504,
+                    "anterior_globe_intersection_world_mm": null
+                  }
+                },
+                "11": {
+                  "id": 10573,
+                  "world_mm": [
+                    35.68928,
+                    -26.021,
+                    1666.75651
+                  ],
+                  "relative_to_wet_mm": [
+                    2.34746,
+                    26.63674,
+                    6.7327
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.75644,
+                    "nearest_distance_mm": 0.75644,
+                    "anterior_globe_intersection_world_mm": [
+                      35.68928,
+                      -48.68117,
+                      1666.75651
+                    ]
+                  }
+                },
+                "12": {
+                  "id": 10574,
+                  "world_mm": [
+                    33.6543,
+                    -18.326,
+                    1657.87947
+                  ],
+                  "relative_to_wet_mm": [
+                    0.31248,
+                    34.33174,
+                    -2.14434
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 1.20433,
+                    "nearest_distance_mm": 1.20433,
+                    "anterior_globe_intersection_world_mm": [
+                      33.6543,
+                      -52.97633,
+                      1657.87947
+                    ]
+                  }
+                }
+              },
+              "surrounding_surface_sections": {
+                "1.0": {
+                  "world_mm": [
+                    33.7909,
+                    -56.19159,
+                    1661.0229
+                  ],
+                  "surface_normal": [
+                    -0.0036145434714853764,
+                    -0.5400446057319641,
+                    -0.8416286110877991
+                  ]
+                },
+                "2.0": {
+                  "world_mm": [
+                    33.7909,
+                    -55.81604,
+                    1662.02283
+                  ],
+                  "surface_normal": [
+                    0.11981724202632904,
+                    -0.883512020111084,
+                    0.4528246819972992
+                  ]
+                },
+                "3.0": {
+                  "world_mm": [
+                    33.7909,
+                    -55.27541,
+                    1663.02288
+                  ],
+                  "surface_normal": [
+                    0.1970774233341217,
+                    -0.8929933905601501,
+                    0.40462711453437805
+                  ]
+                },
+                "4.0": {
+                  "world_mm": [
+                    33.7909,
+                    -54.95356,
+                    1664.0228
+                  ],
+                  "surface_normal": [
+                    0.22781623899936676,
+                    -0.8928123712539673,
+                    -0.3885688781738281
+                  ]
+                },
+                "6.0": {
+                  "world_mm": [
+                    33.7909,
+                    -55.85639,
+                    1666.0229
+                  ],
+                  "surface_normal": [
+                    0.181265726685524,
+                    -0.7656739354133606,
+                    -0.6171598434448242
+                  ]
+                },
+                "8.0": {
+                  "world_mm": [
+                    33.7909,
+                    -57.54299,
+                    1668.02287
+                  ],
+                  "surface_normal": [
+                    0.2423386573791504,
+                    -0.7018943428993225,
+                    -0.6697882413864136
+                  ]
+                }
+              }
+            }
+          },
+          "lateral_third": {
+            "lower": {
+              "column": 50,
+              "rails": {
+                "0": {
+                  "id": 11043,
+                  "world_mm": [
+                    44.81065,
+                    -55.35014,
+                    1641.18564
+                  ],
+                  "relative_to_wet_mm": [
+                    8.26413,
+                    -3.36082,
+                    -9.78935
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 10.39794,
+                    "nearest_distance_mm": 10.42368,
+                    "anterior_globe_intersection_world_mm": null
+                  }
+                },
+                "1": {
+                  "id": 11044,
+                  "world_mm": [
+                    42.51341,
+                    -54.96867,
+                    1643.0831
+                  ],
+                  "relative_to_wet_mm": [
+                    5.96689,
+                    -2.97935,
+                    -7.89189
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 8.02062,
+                    "nearest_distance_mm": 8.04473,
+                    "anterior_globe_intersection_world_mm": null
+                  }
+                },
+                "2": {
+                  "id": 11045,
+                  "world_mm": [
+                    40.58753,
+                    -54.33869,
+                    1645.50209
+                  ],
+                  "relative_to_wet_mm": [
+                    4.04101,
+                    -2.34937,
+                    -5.4729
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 5.49345,
+                    "nearest_distance_mm": 5.50624,
+                    "anterior_globe_intersection_world_mm": [
+                      40.58753,
+                      -46.38331,
+                      1645.50209
+                    ]
+                  }
+                },
+                "3": {
+                  "id": 11046,
+                  "world_mm": [
+                    39.19226,
+                    -54.39449,
+                    1647.36688
+                  ],
+                  "relative_to_wet_mm": [
+                    2.64574,
+                    -2.40517,
+                    -3.60811
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 4.17124,
+                    "nearest_distance_mm": 4.17672,
+                    "anterior_globe_intersection_world_mm": [
+                      39.19226,
+                      -48.98822,
+                      1647.36688
+                    ]
+                  }
+                },
+                "4": {
+                  "id": 11047,
+                  "world_mm": [
+                    38.05215,
+                    -55.79614,
+                    1649.05989
+                  ],
+                  "relative_to_wet_mm": [
+                    1.50563,
+                    -3.80682,
+                    -1.9151
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 4.50647,
+                    "nearest_distance_mm": 4.50647,
+                    "anterior_globe_intersection_world_mm": [
+                      38.05215,
+                      -50.70928,
+                      1649.05989
+                    ]
+                  }
+                },
+                "5": {
+                  "id": 11048,
+                  "world_mm": [
+                    37.36045,
+                    -56.0667,
+                    1649.9846
+                  ],
+                  "relative_to_wet_mm": [
+                    0.81393,
+                    -4.07738,
+                    -0.99039
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 4.33497,
+                    "nearest_distance_mm": 4.33514,
+                    "anterior_globe_intersection_world_mm": [
+                      37.36045,
+                      -51.37549,
+                      1649.9846
+                    ]
+                  }
+                },
+                "6": {
+                  "id": 11049,
+                  "world_mm": [
+                    36.66874,
+                    -53.65434,
+                    1650.87187
+                  ],
+                  "relative_to_wet_mm": [
+                    0.12222,
+                    -1.66502,
+                    -0.10312
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 1.7118,
+                    "nearest_distance_mm": 1.7118,
+                    "anterior_globe_intersection_world_mm": [
+                      36.66874,
+                      -51.83004,
+                      1650.87187
+                    ]
+                  }
+                },
+                "7": {
+                  "id": 11050,
+                  "world_mm": [
+                    36.54652,
+                    -51.98932,
+                    1650.97499
+                  ],
+                  "relative_to_wet_mm": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.08674,
+                    "nearest_distance_mm": 0.08674,
+                    "anterior_globe_intersection_world_mm": [
+                      36.54652,
+                      -51.89553,
+                      1650.97499
+                    ]
+                  }
+                },
+                "8": {
+                  "id": 11051,
+                  "world_mm": [
+                    36.41073,
+                    -50.80234,
+                    1651.11375
+                  ],
+                  "relative_to_wet_mm": [
+                    -0.13579,
+                    1.18698,
+                    0.13876
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": -1.08356,
+                    "nearest_distance_mm": 1.08356,
+                    "anterior_globe_intersection_world_mm": [
+                      36.41073,
+                      -51.96576,
+                      1651.11375
+                    ]
+                  }
+                },
+                "9": {
+                  "id": 11052,
+                  "world_mm": [
+                    41.14772,
+                    -47.16134,
+                    1645.99121
+                  ],
+                  "relative_to_wet_mm": [
+                    4.6012,
+                    4.82798,
+                    -4.98378
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.54896,
+                    "nearest_distance_mm": 0.54896,
+                    "anterior_globe_intersection_world_mm": [
+                      41.14772,
+                      -46.29268,
+                      1645.99121
+                    ]
+                  }
+                },
+                "10": {
+                  "id": 11053,
+                  "world_mm": [
+                    42.3511,
+                    -35.575,
+                    1644.68992
+                  ],
+                  "relative_to_wet_mm": [
+                    5.80458,
+                    16.41432,
+                    -6.28507
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 1.02464,
+                    "nearest_distance_mm": 1.02464,
+                    "anterior_globe_intersection_world_mm": null
+                  }
+                },
+                "11": {
+                  "id": 11054,
+                  "world_mm": [
+                    41.07739,
+                    -26.021,
+                    1646.06738
+                  ],
+                  "relative_to_wet_mm": [
+                    4.53087,
+                    25.96832,
+                    -4.90761
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.44627,
+                    "nearest_distance_mm": 0.44627,
+                    "anterior_globe_intersection_world_mm": [
+                      41.07739,
+                      -46.41922,
+                      1646.06738
+                    ]
+                  }
+                },
+                "12": {
+                  "id": 11055,
+                  "world_mm": [
+                    33.52064,
+                    -18.326,
+                    1653.64456
+                  ],
+                  "relative_to_wet_mm": [
+                    -3.02589,
+                    33.66332,
+                    2.66957
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 1.24022,
+                    "nearest_distance_mm": 1.24022,
+                    "anterior_globe_intersection_world_mm": [
+                      33.52064,
+                      -52.97016,
+                      1653.64456
+                    ]
+                  }
+                }
+              },
+              "surrounding_surface_sections": {
+                "1.0": {
+                  "world_mm": [
+                    36.25726,
+                    -55.53958,
+                    1649.92082
+                  ],
+                  "surface_normal": [
+                    -0.0698099434375763,
+                    -0.437121719121933,
+                    0.8966889977455139
+                  ]
+                },
+                "2.0": {
+                  "world_mm": [
+                    36.25726,
+                    -56.19881,
+                    1648.92089
+                  ],
+                  "surface_normal": [
+                    0.31227320432662964,
+                    -0.8544141054153442,
+                    -0.4152853488922119
+                  ]
+                },
+                "3.0": {
+                  "world_mm": [
+                    36.25726,
+                    -55.70249,
+                    1647.92085
+                  ],
+                  "surface_normal": [
+                    0.3094215393066406,
+                    -0.8424379825592041,
+                    -0.44108566641807556
+                  ]
+                },
+                "4.0": {
+                  "world_mm": [
+                    36.25726,
+                    -55.20396,
+                    1646.92092
+                  ],
+                  "surface_normal": [
+                    0.2604154944419861,
+                    -0.8720365762710571,
+                    -0.4144105911254883
+                  ]
+                },
+                "6.0": {
+                  "world_mm": [
+                    36.25726,
+                    -55.37856,
+                    1644.92083
+                  ],
+                  "surface_normal": [
+                    0.14582620561122894,
+                    -0.9660586714744568,
+                    0.21322602033615112
+                  ]
+                },
+                "8.0": {
+                  "world_mm": [
+                    36.25726,
+                    -56.14278,
+                    1642.92085
+                  ],
+                  "surface_normal": [
+                    0.0391862690448761,
+                    -0.9087951183319092,
+                    0.41539856791496277
+                  ]
+                }
+              }
+            },
+            "upper": {
+              "column": 11,
+              "rails": {
+                "0": {
+                  "id": 10536,
+                  "world_mm": [
+                    45.66442,
+                    -54.22961,
+                    1668.55109
+                  ],
+                  "relative_to_wet_mm": [
+                    9.91019,
+                    -1.91997,
+                    8.58736
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 9.29224,
+                    "nearest_distance_mm": 9.29483,
+                    "anterior_globe_intersection_world_mm": null
+                  }
+                },
+                "1": {
+                  "id": 10537,
+                  "world_mm": [
+                    43.36626,
+                    -53.85297,
+                    1666.39614
+                  ],
+                  "relative_to_wet_mm": [
+                    7.61203,
+                    -1.54334,
+                    6.43241
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 6.8393,
+                    "nearest_distance_mm": 6.84243,
+                    "anterior_globe_intersection_world_mm": [
+                      43.36626,
+                      -37.39284,
+                      1666.39614
+                    ]
+                  }
+                },
+                "2": {
+                  "id": 10538,
+                  "world_mm": [
+                    41.14811,
+                    -53.4194,
+                    1664.4634
+                  ],
+                  "relative_to_wet_mm": [
+                    5.39388,
+                    -1.10977,
+                    4.49967
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 4.61478,
+                    "nearest_distance_mm": 4.616,
+                    "anterior_globe_intersection_world_mm": [
+                      41.14811,
+                      -47.09141,
+                      1664.4634
+                    ]
+                  }
+                },
+                "3": {
+                  "id": 10539,
+                  "world_mm": [
+                    39.43551,
+                    -53.61422,
+                    1662.95457
+                  ],
+                  "relative_to_wet_mm": [
+                    3.68128,
+                    -1.30459,
+                    2.99084
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 3.46839,
+                    "nearest_distance_mm": 3.46839,
+                    "anterior_globe_intersection_world_mm": [
+                      39.43551,
+                      -49.30593,
+                      1662.95457
+                    ]
+                  }
+                },
+                "4": {
+                  "id": 10540,
+                  "world_mm": [
+                    38.09986,
+                    -54.79839,
+                    1661.82458
+                  ],
+                  "relative_to_wet_mm": [
+                    2.34563,
+                    -2.48875,
+                    1.86086
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 3.62867,
+                    "nearest_distance_mm": 3.629,
+                    "anterior_globe_intersection_world_mm": [
+                      38.09986,
+                      -50.60777,
+                      1661.82458
+                    ]
+                  }
+                },
+                "5": {
+                  "id": 10541,
+                  "world_mm": [
+                    36.98925,
+                    -55.93724,
+                    1660.89821
+                  ],
+                  "relative_to_wet_mm": [
+                    1.23502,
+                    -3.62761,
+                    0.93448
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 4.07718,
+                    "nearest_distance_mm": 4.08151,
+                    "anterior_globe_intersection_world_mm": [
+                      36.98925,
+                      -51.46039,
+                      1660.89821
+                    ]
+                  }
+                },
+                "6": {
+                  "id": 10542,
+                  "world_mm": [
+                    35.87865,
+                    -54.38063,
+                    1660.04193
+                  ],
+                  "relative_to_wet_mm": [
+                    0.12442,
+                    -2.071,
+                    0.0782
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 2.18974,
+                    "nearest_distance_mm": 2.18974,
+                    "anterior_globe_intersection_world_mm": [
+                      35.87865,
+                      -52.08752,
+                      1660.04193
+                    ]
+                  }
+                },
+                "7": {
+                  "id": 10543,
+                  "world_mm": [
+                    35.75423,
+                    -52.30963,
+                    1659.96373
+                  ],
+                  "relative_to_wet_mm": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.17051,
+                    "nearest_distance_mm": 0.17051,
+                    "anterior_globe_intersection_world_mm": [
+                      35.75423,
+                      -52.13106,
+                      1659.96373
+                    ]
+                  }
+                },
+                "8": {
+                  "id": 10544,
+                  "world_mm": [
+                    35.616,
+                    -51.05264,
+                    1659.83415
+                  ],
+                  "relative_to_wet_mm": [
+                    -0.13823,
+                    1.25699,
+                    -0.12958
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": -1.08569,
+                    "nearest_distance_mm": 1.08569,
+                    "anterior_globe_intersection_world_mm": [
+                      35.616,
+                      -52.18957,
+                      1659.83415
+                    ]
+                  }
+                },
+                "9": {
+                  "id": 10545,
+                  "world_mm": [
+                    40.93695,
+                    -47.41164,
+                    1665.39764
+                  ],
+                  "relative_to_wet_mm": [
+                    5.18272,
+                    4.898,
+                    5.43392
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.53249,
+                    "nearest_distance_mm": 0.53249,
+                    "anterior_globe_intersection_world_mm": [
+                      40.93695,
+                      -46.57565,
+                      1665.39764
+                    ]
+                  }
+                },
+                "10": {
+                  "id": 10546,
+                  "world_mm": [
+                    43.36761,
+                    -35.575,
+                    1667.93895
+                  ],
+                  "relative_to_wet_mm": [
+                    7.61338,
+                    16.73463,
+                    7.97522
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 1.02147,
+                    "nearest_distance_mm": 1.02147,
+                    "anterior_globe_intersection_world_mm": null
+                  }
+                },
+                "11": {
+                  "id": 10547,
+                  "world_mm": [
+                    40.43248,
+                    -26.021,
+                    1664.87014
+                  ],
+                  "relative_to_wet_mm": [
+                    4.67825,
+                    26.28863,
+                    4.90642
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.67229,
+                    "nearest_distance_mm": 0.67229,
+                    "anterior_globe_intersection_world_mm": [
+                      40.43248,
+                      -47.43354,
+                      1664.87014
+                    ]
+                  }
+                },
+                "12": {
+                  "id": 10548,
+                  "world_mm": [
+                    33.91356,
+                    -18.326,
+                    1656.79479
+                  ],
+                  "relative_to_wet_mm": [
+                    -1.84067,
+                    33.98363,
+                    -3.16894
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 1.16109,
+                    "nearest_distance_mm": 1.16109,
+                    "anterior_globe_intersection_world_mm": [
+                      33.91356,
+                      -53.13337,
+                      1656.79479
+                    ]
+                  }
+                }
+              },
+              "surrounding_surface_sections": {
+                "1.0": {
+                  "world_mm": [
+                    36.25726,
+                    -55.95106,
+                    1660.91526
+                  ],
+                  "surface_normal": [
+                    -0.010481820441782475,
+                    -0.5073654651641846,
+                    -0.8616673350334167
+                  ]
+                },
+                "2.0": {
+                  "world_mm": [
+                    36.25726,
+                    -55.35614,
+                    1661.91518
+                  ],
+                  "surface_normal": [
+                    0.1411179155111313,
+                    -0.7687749862670898,
+                    0.6237554550170898
+                  ]
+                },
+                "3.0": {
+                  "world_mm": [
+                    36.25726,
+                    -54.77165,
+                    1662.91523
+                  ],
+                  "surface_normal": [
+                    0.26151761412620544,
+                    -0.860271155834198,
+                    0.4376552999019623
+                  ]
+                },
+                "4.0": {
+                  "world_mm": [
+                    36.25726,
+                    -54.46817,
+                    1663.91516
+                  ],
+                  "surface_normal": [
+                    0.1972007304430008,
+                    -0.9609082937240601,
+                    -0.19433796405792236
+                  ]
+                },
+                "6.0": {
+                  "world_mm": [
+                    36.25726,
+                    -55.2011,
+                    1665.91525
+                  ],
+                  "surface_normal": [
+                    0.1855124682188034,
+                    -0.8113649487495422,
+                    -0.5543212890625
+                  ]
+                },
+                "8.0": {
+                  "world_mm": [
+                    36.25726,
+                    -56.70872,
+                    1667.91523
+                  ],
+                  "surface_normal": [
+                    0.23305676877498627,
+                    -0.7462128400802612,
+                    -0.6235791444778442
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "R": {
+        "aperture_frontal_width_mm": 25.50885,
+        "canthal_tilt_degrees": 3.076787216564557,
+        "globe_object_origin_world_mm": [
+          0.0,
+          1.44,
+          0.0
+        ],
+        "geometric_apex_world_mm": [
+          -32.00001,
+          -53.23093,
+          1655.82025
+        ],
+        "opening_sections": {
+          "quarter_from_inner": {
+            "x_mm": -25.5435,
+            "height_mm": 8.22425,
+            "lower_world_mm": [
+              -25.5435,
+              -51.10528,
+              1650.6393
+            ],
+            "upper_world_mm": [
+              -25.5435,
+              -51.461,
+              1658.86354
+            ],
+            "lower_contact": {
+              "signed_normal_clearance_mm": 0.0423,
+              "nearest_distance_mm": 0.0423,
+              "anterior_globe_intersection_world_mm": [
+                -25.5435,
+                -51.05694,
+                1650.6393
+              ]
+            },
+            "upper_contact": {
+              "signed_normal_clearance_mm": 0.12079,
+              "nearest_distance_mm": 0.12079,
+              "anterior_globe_intersection_world_mm": [
+                -25.5435,
+                -51.32425,
+                1658.86354
+              ]
+            }
+          },
+          "aperture_midpoint_meridian": {
+            "x_mm": -31.92071,
+            "height_mm": 9.59074,
+            "lower_world_mm": [
+              -31.92071,
+              -52.63597,
+              1650.37119
+            ],
+            "upper_world_mm": [
+              -31.92071,
+              -52.67273,
+              1659.96194
+            ],
+            "lower_contact": {
+              "signed_normal_clearance_mm": 0.11775,
+              "nearest_distance_mm": 0.11775,
+              "anterior_globe_intersection_world_mm": [
+                -31.92071,
+                -52.51646,
+                1650.37119
+              ]
+            },
+            "upper_contact": {
+              "signed_normal_clearance_mm": 0.17676,
+              "nearest_distance_mm": 0.17676,
+              "anterior_globe_intersection_world_mm": [
+                -31.92071,
+                -52.49034,
+                1659.96194
+              ]
+            }
+          },
+          "anterior_apex_meridian": {
+            "x_mm": -32.00001,
+            "height_mm": 9.59098,
+            "lower_world_mm": [
+              -32.00001,
+              -52.63761,
+              1650.37692
+            ],
+            "upper_world_mm": [
+              -32.00001,
+              -52.67537,
+              1659.9679
+            ],
+            "lower_contact": {
+              "signed_normal_clearance_mm": 0.11481,
+              "nearest_distance_mm": 0.11481,
+              "anterior_globe_intersection_world_mm": [
+                -32.00001,
+                -52.52147,
+                1650.37692
+              ]
+            },
+            "upper_contact": {
+              "signed_normal_clearance_mm": 0.17932,
+              "nearest_distance_mm": 0.17932,
+              "anterior_globe_intersection_world_mm": [
+                -32.00001,
+                -52.49032,
+                1659.9679
+              ]
+            }
+          },
+          "quarter_from_outer": {
+            "x_mm": -38.29792,
+            "height_mm": 8.22103,
+            "lower_world_mm": [
+              -38.29792,
+              -51.33838,
+              1651.40939
+            ],
+            "upper_world_mm": [
+              -38.29792,
+              -51.39187,
+              1659.63042
+            ],
+            "lower_contact": {
+              "signed_normal_clearance_mm": 0.03794,
+              "nearest_distance_mm": 0.03794,
+              "anterior_globe_intersection_world_mm": [
+                -38.29792,
+                -51.29597,
+                1651.40939
+              ]
+            },
+            "upper_contact": {
+              "signed_normal_clearance_mm": 0.10247,
+              "nearest_distance_mm": 0.10247,
+              "anterior_globe_intersection_world_mm": [
+                -38.29792,
+                -51.27512,
+                1659.63042
+              ]
+            }
+          }
+        },
+        "supported_canthal_travel": {
+          "medial": {
+            "column": 34,
+            "baseline_point_world_mm": [
+              -19.16628,
+              -47.02875,
+              1654.22857
+            ],
+            "baseline_contact": {
+              "signed_normal_clearance_mm": 0.00141,
+              "nearest_distance_mm": 0.00141,
+              "anterior_globe_intersection_world_mm": [
+                -19.16628,
+                -47.02672,
+                1654.22857
+              ]
+            },
+            "same_height_globe_support": [
+              {
+                "outward_in_frontal_plane_mm": 0.0,
+                "anterior_hit_world_mm": [
+                  -19.16628,
+                  -47.02672,
+                  1654.22857
+                ],
+                "normal": [
+                  0.7119084000587463,
+                  -0.6948040127754211,
+                  -0.10214588791131973
+                ]
+              },
+              {
+                "outward_in_frontal_plane_mm": 0.5,
+                "anterior_hit_world_mm": [
+                  -18.66628,
+                  -46.38581,
+                  1654.22857
+                ],
+                "normal": [
+                  0.8200949430465698,
+                  -0.5687607526779175,
+                  -0.06289105117321014
+                ]
+              },
+              {
+                "outward_in_frontal_plane_mm": 1.0,
+                "anterior_hit_world_mm": [
+                  -18.16628,
+                  -45.67188,
+                  1654.22857
+                ],
+                "normal": [
+                  0.7890120148658752,
+                  -0.593267560005188,
+                  -0.15966732800006866
+                ]
+              },
+              {
+                "outward_in_frontal_plane_mm": 1.5,
+                "anterior_hit_world_mm": [
+                  -17.66628,
+                  -45.00692,
+                  1654.22857
+                ],
+                "normal": [
+                  0.7890120148658752,
+                  -0.593267560005188,
+                  -0.15966732800006866
+                ]
+              },
+              {
+                "outward_in_frontal_plane_mm": 2.0,
+                "anterior_hit_world_mm": [
+                  -17.16628,
+                  -44.26914,
+                  1654.22857
+                ],
+                "normal": [
+                  0.9330069422721863,
+                  -0.3506445288658142,
+                  -0.08091000467538834
+                ]
+              }
+            ]
+          },
+          "lateral": {
+            "column": 2,
+            "baseline_point_world_mm": [
+              -44.67513,
+              -46.53223,
+              1655.59971
+            ],
+            "baseline_contact": {
+              "signed_normal_clearance_mm": -0.02384,
+              "nearest_distance_mm": 0.02384,
+              "anterior_globe_intersection_world_mm": [
+                -44.67513,
+                -46.56963,
+                1655.59971
+              ]
+            },
+            "same_height_globe_support": [
+              {
+                "outward_in_frontal_plane_mm": 0.0,
+                "anterior_hit_world_mm": [
+                  -44.67513,
+                  -46.56963,
+                  1655.59971
+                ],
+                "normal": [
+                  -0.7690415382385254,
+                  -0.6374110579490662,
+                  -0.04777213931083679
+                ]
+              },
+              {
+                "outward_in_frontal_plane_mm": 0.5,
+                "anterior_hit_world_mm": [
+                  -45.17514,
+                  -45.96637,
+                  1655.59971
+                ],
+                "normal": [
+                  -0.7690415382385254,
+                  -0.6374110579490662,
+                  -0.04777213931083679
+                ]
+              },
+              {
+                "outward_in_frontal_plane_mm": 1.0,
+                "anterior_hit_world_mm": [
+                  -45.67513,
+                  -45.36311,
+                  1655.59971
+                ],
+                "normal": [
+                  -0.7690415382385254,
+                  -0.6374110579490662,
+                  -0.04777213931083679
+                ]
+              },
+              {
+                "outward_in_frontal_plane_mm": 1.5,
+                "anterior_hit_world_mm": [
+                  -46.17513,
+                  -44.76792,
+                  1655.59971
+                ],
+                "normal": [
+                  -0.7586795091629028,
+                  -0.6514627933502197,
+                  -0.0012697612401098013
+                ]
+              },
+              {
+                "outward_in_frontal_plane_mm": 2.0,
+                "anterior_hit_world_mm": [
+                  -46.67513,
+                  -43.83318,
+                  1655.59971
+                ],
+                "normal": [
+                  -0.8904836773872375,
+                  -0.4425588846206665,
+                  -0.10573776811361313
+                ]
+              }
+            ]
+          }
+        },
+        "mid_and_lateral_cross_sections": {
+          "apex_meridian": {
+            "lower": {
+              "column": 18,
+              "rails": {
+                "0": {
+                  "id": 11459,
+                  "world_mm": [
+                    -30.45719,
+                    -59.08373,
+                    1637.15208
+                  ],
+                  "relative_to_wet_mm": [
+                    1.24543,
+                    -6.45228,
+                    -13.20314
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 12.59348,
+                    "nearest_distance_mm": 12.60596,
+                    "anterior_globe_intersection_world_mm": null
+                  }
+                },
+                "1": {
+                  "id": 11460,
+                  "world_mm": [
+                    -30.46777,
+                    -57.39849,
+                    1640.53893
+                  ],
+                  "relative_to_wet_mm": [
+                    1.23485,
+                    -4.76705,
+                    -9.81629
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 9.17968,
+                    "nearest_distance_mm": 9.19531,
+                    "anterior_globe_intersection_world_mm": null
+                  }
+                },
+                "2": {
+                  "id": 11461,
+                  "world_mm": [
+                    -30.77327,
+                    -55.81955,
+                    1643.62586
+                  ],
+                  "relative_to_wet_mm": [
+                    0.92935,
+                    -3.1881,
+                    -6.72936
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 6.05711,
+                    "nearest_distance_mm": 6.07484,
+                    "anterior_globe_intersection_world_mm": [
+                      -30.77327,
+                      -47.86815,
+                      1643.62586
+                    ]
+                  }
+                },
+                "3": {
+                  "id": 11462,
+                  "world_mm": [
+                    -31.08036,
+                    -55.14154,
+                    1645.88165
+                  ],
+                  "relative_to_wet_mm": [
+                    0.62226,
+                    -2.51009,
+                    -4.47357
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 4.26687,
+                    "nearest_distance_mm": 4.27069,
+                    "anterior_globe_intersection_world_mm": [
+                      -31.08036,
+                      -49.93494,
+                      1645.88165
+                    ]
+                  }
+                },
+                "4": {
+                  "id": 11463,
+                  "world_mm": [
+                    -31.31885,
+                    -56.16092,
+                    1647.59243
+                  ],
+                  "relative_to_wet_mm": [
+                    0.38377,
+                    -3.52947,
+                    -2.76279
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 4.4034,
+                    "nearest_distance_mm": 4.4034,
+                    "anterior_globe_intersection_world_mm": [
+                      -31.31885,
+                      -51.17042,
+                      1647.59243
+                    ]
+                  }
+                },
+                "5": {
+                  "id": 11464,
+                  "world_mm": [
+                    -31.50725,
+                    -56.87181,
+                    1648.91505
+                  ],
+                  "relative_to_wet_mm": [
+                    0.19537,
+                    -4.24037,
+                    -1.44017
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 4.54756,
+                    "nearest_distance_mm": 4.58425,
+                    "anterior_globe_intersection_world_mm": [
+                      -31.50725,
+                      -51.95081,
+                      1648.91505
+                    ]
+                  }
+                },
+                "6": {
+                  "id": 11465,
+                  "world_mm": [
+                    -31.69566,
+                    -54.29744,
+                    1650.20239
+                  ],
+                  "relative_to_wet_mm": [
+                    0.00696,
+                    -1.66599,
+                    -0.15283
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 1.7971,
+                    "nearest_distance_mm": 1.7971,
+                    "anterior_globe_intersection_world_mm": [
+                      -31.69566,
+                      -52.47316,
+                      1650.20239
+                    ]
+                  }
+                },
+                "7": {
+                  "id": 11466,
+                  "world_mm": [
+                    -31.70262,
+                    -52.63145,
+                    1650.35522
+                  ],
+                  "relative_to_wet_mm": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.13159,
+                    "nearest_distance_mm": 0.13159,
+                    "anterior_globe_intersection_world_mm": [
+                      -31.70262,
+                      -52.49785,
+                      1650.35522
+                    ]
+                  }
+                },
+                "8": {
+                  "id": 11467,
+                  "world_mm": [
+                    -31.71035,
+                    -51.44442,
+                    1650.54715
+                  ],
+                  "relative_to_wet_mm": [
+                    -0.00773,
+                    1.18703,
+                    0.19193
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": -1.06822,
+                    "nearest_distance_mm": 1.06822,
+                    "anterior_globe_intersection_world_mm": [
+                      -31.71035,
+                      -52.52883,
+                      1650.54715
+                    ]
+                  }
+                },
+                "9": {
+                  "id": 11468,
+                  "world_mm": [
+                    -31.41104,
+                    -47.80344,
+                    1642.80534
+                  ],
+                  "relative_to_wet_mm": [
+                    0.29158,
+                    4.82801,
+                    -7.54988
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.51062,
+                    "nearest_distance_mm": 0.51062,
+                    "anterior_globe_intersection_world_mm": [
+                      -31.41104,
+                      -46.99951,
+                      1642.80534
+                    ]
+                  }
+                },
+                "10": {
+                  "id": 11469,
+                  "world_mm": [
+                    -31.31094,
+                    -35.575,
+                    1640.21635
+                  ],
+                  "relative_to_wet_mm": [
+                    0.39168,
+                    17.05645,
+                    -10.13887
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 1.02565,
+                    "nearest_distance_mm": 1.02565,
+                    "anterior_globe_intersection_world_mm": null
+                  }
+                },
+                "11": {
+                  "id": 11470,
+                  "world_mm": [
+                    -31.39864,
+                    -26.02101,
+                    1642.48431
+                  ],
+                  "relative_to_wet_mm": [
+                    0.30398,
+                    26.61043,
+                    -7.87091
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.49741,
+                    "nearest_distance_mm": 0.49741,
+                    "anterior_globe_intersection_world_mm": [
+                      -31.39864,
+                      -46.59849,
+                      1642.48431
+                    ]
+                  }
+                },
+                "12": {
+                  "id": 11471,
+                  "world_mm": [
+                    -32.506,
+                    -18.326,
+                    1652.45831
+                  ],
+                  "relative_to_wet_mm": [
+                    -0.80338,
+                    34.30545,
+                    2.10309
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 1.3446,
+                    "nearest_distance_mm": 1.3446,
+                    "anterior_globe_intersection_world_mm": [
+                      -32.506,
+                      -52.83375,
+                      1652.45831
+                    ]
+                  }
+                }
+              },
+              "surrounding_surface_sections": {
+                "1.0": {
+                  "world_mm": [
+                    -32.00001,
+                    -56.00516,
+                    1649.37687
+                  ],
+                  "surface_normal": [
+                    0.05926285311579704,
+                    -0.44299688935279846,
+                    0.8945622444152832
+                  ]
+                },
+                "2.0": {
+                  "world_mm": [
+                    -32.00001,
+                    -56.58558,
+                    1648.37694
+                  ],
+                  "surface_normal": [
+                    0.004603371489793062,
+                    -0.8810935616493225,
+                    -0.47291961312294006
+                  ]
+                },
+                "3.0": {
+                  "world_mm": [
+                    -32.00001,
+                    -56.03676,
+                    1647.37689
+                  ],
+                  "surface_normal": [
+                    0.0023476514033973217,
+                    -0.8632736206054688,
+                    -0.5047305822372437
+                  ]
+                },
+                "4.0": {
+                  "world_mm": [
+                    -32.00001,
+                    -55.4454,
+                    1646.37697
+                  ],
+                  "surface_normal": [
+                    0.00881906133145094,
+                    -0.8595646619796753,
+                    -0.5109508633613586
+                  ]
+                },
+                "6.0": {
+                  "world_mm": [
+                    -32.00001,
+                    -55.59006,
+                    1644.37687
+                  ],
+                  "surface_normal": [
+                    -0.003204838838428259,
+                    -0.9577929377555847,
+                    0.28744128346443176
+                  ]
+                },
+                "8.0": {
+                  "world_mm": [
+                    -32.00001,
+                    -56.42487,
+                    1642.3769
+                  ],
+                  "surface_normal": [
+                    -0.022119008004665375,
+                    -0.890964150428772,
+                    0.4535345137119293
+                  ]
+                }
+              }
+            },
+            "upper": {
+              "column": 50,
+              "rails": {
+                "0": {
+                  "id": 11875,
+                  "world_mm": [
+                    -36.09504,
+                    -61.02084,
+                    1671.3587
+                  ],
+                  "relative_to_wet_mm": [
+                    -3.9603,
+                    -8.34098,
+                    11.38103
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 12.71375,
+                    "nearest_distance_mm": 12.72138,
+                    "anterior_globe_intersection_world_mm": null
+                  }
+                },
+                "1": {
+                  "id": 11876,
+                  "world_mm": [
+                    -35.11617,
+                    -58.54569,
+                    1668.71572
+                  ],
+                  "relative_to_wet_mm": [
+                    -2.98143,
+                    -5.86583,
+                    8.73804
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 9.15491,
+                    "nearest_distance_mm": 9.15491,
+                    "anterior_globe_intersection_world_mm": [
+                      -35.11617,
+                      -47.64104,
+                      1668.71572
+                    ]
+                  }
+                },
+                "2": {
+                  "id": 11877,
+                  "world_mm": [
+                    -34.20444,
+                    -56.09975,
+                    1665.8833
+                  ],
+                  "relative_to_wet_mm": [
+                    -2.0697,
+                    -3.4199,
+                    5.90563
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 5.53736,
+                    "nearest_distance_mm": 5.54043,
+                    "anterior_globe_intersection_world_mm": [
+                      -34.20444,
+                      -49.58901,
+                      1665.8833
+                    ]
+                  }
+                },
+                "3": {
+                  "id": 11878,
+                  "world_mm": [
+                    -33.49852,
+                    -55.1625,
+                    1663.81037
+                  ],
+                  "relative_to_wet_mm": [
+                    -1.36378,
+                    -2.48265,
+                    3.8327
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 3.74653,
+                    "nearest_distance_mm": 3.74767,
+                    "anterior_globe_intersection_world_mm": [
+                      -33.49852,
+                      -50.95249,
+                      1663.81037
+                    ]
+                  }
+                },
+                "4": {
+                  "id": 11879,
+                  "world_mm": [
+                    -32.98163,
+                    -55.84935,
+                    1662.30726
+                  ],
+                  "relative_to_wet_mm": [
+                    -0.84689,
+                    -3.1695,
+                    2.32959
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 3.81822,
+                    "nearest_distance_mm": 3.83729,
+                    "anterior_globe_intersection_world_mm": [
+                      -32.98163,
+                      -51.75662,
+                      1662.30726
+                    ]
+                  }
+                },
+                "5": {
+                  "id": 11880,
+                  "world_mm": [
+                    -32.56298,
+                    -56.42519,
+                    1661.16929
+                  ],
+                  "relative_to_wet_mm": [
+                    -0.42824,
+                    -3.74534,
+                    1.19162
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 4.09726,
+                    "nearest_distance_mm": 4.09729,
+                    "anterior_globe_intersection_world_mm": [
+                      -32.56298,
+                      -52.18765,
+                      1661.16929
+                    ]
+                  }
+                },
+                "6": {
+                  "id": 11881,
+                  "world_mm": [
+                    -32.14433,
+                    -54.75086,
+                    1660.10356
+                  ],
+                  "relative_to_wet_mm": [
+                    -0.0096,
+                    -2.07101,
+                    0.12589
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 2.22035,
+                    "nearest_distance_mm": 2.22035,
+                    "anterior_globe_intersection_world_mm": [
+                      -32.14433,
+                      -52.45933,
+                      1660.10356
+                    ]
+                  }
+                },
+                "7": {
+                  "id": 11882,
+                  "world_mm": [
+                    -32.13474,
+                    -52.67985,
+                    1659.97767
+                  ],
+                  "relative_to_wet_mm": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.18291,
+                    "nearest_distance_mm": 0.18291,
+                    "anterior_globe_intersection_world_mm": [
+                      -32.13474,
+                      -52.49108,
+                      1659.97767
+                    ]
+                  }
+                },
+                "8": {
+                  "id": 11883,
+                  "world_mm": [
+                    -32.12408,
+                    -51.42286,
+                    1659.79314
+                  ],
+                  "relative_to_wet_mm": [
+                    0.01066,
+                    1.25699,
+                    -0.18454
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": -1.08021,
+                    "nearest_distance_mm": 1.08021,
+                    "anterior_globe_intersection_world_mm": [
+                      -32.12408,
+                      -52.53769,
+                      1659.79314
+                    ]
+                  }
+                },
+                "9": {
+                  "id": 11884,
+                  "world_mm": [
+                    -32.69173,
+                    -47.78186,
+                    1670.42685
+                  ],
+                  "relative_to_wet_mm": [
+                    -0.55699,
+                    4.89799,
+                    10.44917
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.7021,
+                    "nearest_distance_mm": 0.7021,
+                    "anterior_globe_intersection_world_mm": [
+                      -32.69173,
+                      -42.3433,
+                      1670.42685
+                    ]
+                  }
+                },
+                "10": {
+                  "id": 11885,
+                  "world_mm": [
+                    -32.78343,
+                    -35.57501,
+                    1672.14465
+                  ],
+                  "relative_to_wet_mm": [
+                    -0.64869,
+                    17.10484,
+                    12.16698
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.85121,
+                    "nearest_distance_mm": 0.89301,
+                    "anterior_globe_intersection_world_mm": null
+                  }
+                },
+                "11": {
+                  "id": 11886,
+                  "world_mm": [
+                    -32.5141,
+                    -26.021,
+                    1667.09936
+                  ],
+                  "relative_to_wet_mm": [
+                    -0.37936,
+                    26.65885,
+                    7.12168
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.76747,
+                    "nearest_distance_mm": 0.76747,
+                    "anterior_globe_intersection_world_mm": [
+                      -32.5141,
+                      -49.00935,
+                      1667.09936
+                    ]
+                  }
+                },
+                "12": {
+                  "id": 11887,
+                  "world_mm": [
+                    -33.06352,
+                    -18.326,
+                    1657.4744
+                  ],
+                  "relative_to_wet_mm": [
+                    -0.92878,
+                    34.35385,
+                    -2.50328
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 1.11988,
+                    "nearest_distance_mm": 1.11988,
+                    "anterior_globe_intersection_world_mm": [
+                      -33.06352,
+                      -53.14401,
+                      1657.4744
+                    ]
+                  }
+                }
+              },
+              "surrounding_surface_sections": {
+                "1.0": {
+                  "world_mm": [
+                    -32.00001,
+                    -56.10839,
+                    1660.96795
+                  ],
+                  "surface_normal": [
+                    0.0005420600064098835,
+                    -0.5370613932609558,
+                    -0.8435429930686951
+                  ]
+                },
+                "2.0": {
+                  "world_mm": [
+                    -32.00001,
+                    -56.03819,
+                    1661.96787
+                  ],
+                  "surface_normal": [
+                    -0.01784653589129448,
+                    -0.8947558403015137,
+                    0.4461989104747772
+                  ]
+                },
+                "3.0": {
+                  "world_mm": [
+                    -32.00001,
+                    -55.6554,
+                    1662.96792
+                  ],
+                  "surface_normal": [
+                    -0.014929897151887417,
+                    -0.9531809687614441,
+                    0.30203157663345337
+                  ]
+                },
+                "4.0": {
+                  "world_mm": [
+                    -32.00001,
+                    -55.39228,
+                    1663.96785
+                  ],
+                  "surface_normal": [
+                    -0.07330529391765594,
+                    -0.8431410193443298,
+                    -0.5326719880104065
+                  ]
+                },
+                "6.0": {
+                  "world_mm": [
+                    -32.00001,
+                    -56.61602,
+                    1665.96794
+                  ],
+                  "surface_normal": [
+                    -0.18619443476200104,
+                    -0.8699056506156921,
+                    -0.45672276616096497
+                  ]
+                },
+                "8.0": {
+                  "world_mm": [
+                    -32.00001,
+                    -58.72267,
+                    1667.96792
+                  ],
+                  "surface_normal": [
+                    -0.13075073063373566,
+                    -0.6818723678588867,
+                    -0.7196905016899109
+                  ]
+                }
+              }
+            }
+          },
+          "lateral_third": {
+            "lower": {
+              "column": 14,
+              "rails": {
+                "0": {
+                  "id": 11407,
+                  "world_mm": [
+                    -44.35386,
+                    -55.61831,
+                    1640.89978
+                  ],
+                  "relative_to_wet_mm": [
+                    -7.81583,
+                    -3.61495,
+                    -10.07342
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 10.46785,
+                    "nearest_distance_mm": 10.54689,
+                    "anterior_globe_intersection_world_mm": null
+                  }
+                },
+                "1": {
+                  "id": 11408,
+                  "world_mm": [
+                    -42.36186,
+                    -54.99378,
+                    1643.08965
+                  ],
+                  "relative_to_wet_mm": [
+                    -5.82383,
+                    -2.99041,
+                    -7.88355
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 7.97835,
+                    "nearest_distance_mm": 7.98996,
+                    "anterior_globe_intersection_world_mm": null
+                  }
+                },
+                "2": {
+                  "id": 11409,
+                  "world_mm": [
+                    -40.52968,
+                    -54.35078,
+                    1645.49518
+                  ],
+                  "relative_to_wet_mm": [
+                    -3.99166,
+                    -2.34741,
+                    -5.47802
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 5.48124,
+                    "nearest_distance_mm": 5.49626,
+                    "anterior_globe_intersection_world_mm": [
+                      -40.52968,
+                      -46.41846,
+                      1645.49518
+                    ]
+                  }
+                },
+                "3": {
+                  "id": 11410,
+                  "world_mm": [
+                    -39.16388,
+                    -54.40656,
+                    1647.35746
+                  ],
+                  "relative_to_wet_mm": [
+                    -2.62585,
+                    -2.40319,
+                    -3.61574
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 4.17433,
+                    "nearest_distance_mm": 4.18044,
+                    "anterior_globe_intersection_world_mm": [
+                      -39.16388,
+                      -49.00776,
+                      1647.35746
+                    ]
+                  }
+                },
+                "4": {
+                  "id": 11411,
+                  "world_mm": [
+                    -38.03312,
+                    -55.81157,
+                    1649.0525
+                  ],
+                  "relative_to_wet_mm": [
+                    -1.4951,
+                    -3.8082,
+                    -1.9207
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 4.50841,
+                    "nearest_distance_mm": 4.50841,
+                    "anterior_globe_intersection_world_mm": [
+                      -38.03312,
+                      -50.71588,
+                      1649.0525
+                    ]
+                  }
+                },
+                "5": {
+                  "id": 11412,
+                  "world_mm": [
+                    -37.34661,
+                    -56.08036,
+                    1649.97983
+                  ],
+                  "relative_to_wet_mm": [
+                    -0.80858,
+                    -4.07699,
+                    -0.99337
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 4.33255,
+                    "nearest_distance_mm": 4.3326,
+                    "anterior_globe_intersection_world_mm": [
+                      -37.34661,
+                      -51.38391,
+                      1649.97983
+                    ]
+                  }
+                },
+                "6": {
+                  "id": 11413,
+                  "world_mm": [
+                    -36.6601,
+                    -53.66838,
+                    1650.86973
+                  ],
+                  "relative_to_wet_mm": [
+                    -0.12207,
+                    -1.66501,
+                    -0.10347
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 1.7123,
+                    "nearest_distance_mm": 1.7123,
+                    "anterior_globe_intersection_world_mm": [
+                      -36.6601,
+                      -51.84396,
+                      1650.86973
+                    ]
+                  }
+                },
+                "7": {
+                  "id": 11414,
+                  "world_mm": [
+                    -36.53803,
+                    -52.00337,
+                    1650.9732
+                  ],
+                  "relative_to_wet_mm": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.08616,
+                    "nearest_distance_mm": 0.08616,
+                    "anterior_globe_intersection_world_mm": [
+                      -36.53803,
+                      -51.91006,
+                      1650.9732
+                    ]
+                  }
+                },
+                "8": {
+                  "id": 11415,
+                  "world_mm": [
+                    -36.4024,
+                    -50.81636,
+                    1651.11232
+                  ],
+                  "relative_to_wet_mm": [
+                    0.13563,
+                    1.18701,
+                    0.13912
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": -1.08309,
+                    "nearest_distance_mm": 1.08309,
+                    "anterior_globe_intersection_world_mm": [
+                      -36.4024,
+                      -51.97909,
+                      1651.11232
+                    ]
+                  }
+                },
+                "9": {
+                  "id": 11416,
+                  "world_mm": [
+                    -41.13215,
+                    -47.17536,
+                    1645.98644
+                  ],
+                  "relative_to_wet_mm": [
+                    -4.59412,
+                    4.82801,
+                    -4.98676
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.55013,
+                    "nearest_distance_mm": 0.55013,
+                    "anterior_globe_intersection_world_mm": [
+                      -41.13215,
+                      -46.30122,
+                      1645.98644
+                    ]
+                  }
+                },
+                "10": {
+                  "id": 11417,
+                  "world_mm": [
+                    -42.333,
+                    -35.575,
+                    1644.68491
+                  ],
+                  "relative_to_wet_mm": [
+                    -5.79498,
+                    16.42836,
+                    -6.28829
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 1.02456,
+                    "nearest_distance_mm": 1.02456,
+                    "anterior_globe_intersection_world_mm": null
+                  }
+                },
+                "11": {
+                  "id": 11418,
+                  "world_mm": [
+                    -41.06192,
+                    -26.021,
+                    1646.06237
+                  ],
+                  "relative_to_wet_mm": [
+                    -4.52389,
+                    25.98237,
+                    -4.91083
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.44618,
+                    "nearest_distance_mm": 0.44618,
+                    "anterior_globe_intersection_world_mm": [
+                      -41.06192,
+                      -46.42838,
+                      1646.06237
+                    ]
+                  }
+                },
+                "12": {
+                  "id": 11419,
+                  "world_mm": [
+                    -33.4908,
+                    -18.326,
+                    1653.5939
+                  ],
+                  "relative_to_wet_mm": [
+                    3.04723,
+                    33.67737,
+                    2.6207
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 1.25328,
+                    "nearest_distance_mm": 1.25328,
+                    "anterior_globe_intersection_world_mm": [
+                      -33.4908,
+                      -52.97704,
+                      1653.5939
+                    ]
+                  }
+                }
+              },
+              "surrounding_surface_sections": {
+                "1.0": {
+                  "world_mm": [
+                    -36.25721,
+                    -55.67066,
+                    1649.9207
+                  ],
+                  "surface_normal": [
+                    0.21985501050949097,
+                    -0.46048852801322937,
+                    0.8600081205368042
+                  ]
+                },
+                "2.0": {
+                  "world_mm": [
+                    -36.25721,
+                    -56.17766,
+                    1648.92077
+                  ],
+                  "surface_normal": [
+                    -0.1514347791671753,
+                    -0.8514953255653381,
+                    -0.5020192265510559
+                  ]
+                },
+                "3.0": {
+                  "world_mm": [
+                    -36.25721,
+                    -55.7296,
+                    1647.92073
+                  ],
+                  "surface_normal": [
+                    -0.31650635600090027,
+                    -0.8675299882888794,
+                    -0.38368645310401917
+                  ]
+                },
+                "4.0": {
+                  "world_mm": [
+                    -36.25721,
+                    -55.23166,
+                    1646.9208
+                  ],
+                  "surface_normal": [
+                    -0.2631337642669678,
+                    -0.8470668196678162,
+                    -0.46177759766578674
+                  ]
+                },
+                "6.0": {
+                  "world_mm": [
+                    -36.25721,
+                    -55.3754,
+                    1644.92071
+                  ],
+                  "surface_normal": [
+                    -0.14454668760299683,
+                    -0.9673526287078857,
+                    0.20817086100578308
+                  ]
+                },
+                "8.0": {
+                  "world_mm": [
+                    -36.25721,
+                    -56.12905,
+                    1642.92073
+                  ],
+                  "surface_normal": [
+                    -0.00581610482186079,
+                    -0.9139953851699829,
+                    0.40568289160728455
+                  ]
+                }
+              }
+            },
+            "upper": {
+              "column": 53,
+              "rails": {
+                "0": {
+                  "id": 11914,
+                  "world_mm": [
+                    -45.92485,
+                    -54.41075,
+                    1669.30366
+                  ],
+                  "relative_to_wet_mm": [
+                    -10.16193,
+                    -2.10271,
+                    9.34041
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 9.91436,
+                    "nearest_distance_mm": 9.91436,
+                    "anterior_globe_intersection_world_mm": null
+                  }
+                },
+                "1": {
+                  "id": 11915,
+                  "world_mm": [
+                    -43.599,
+                    -53.93679,
+                    1666.95201
+                  ],
+                  "relative_to_wet_mm": [
+                    -7.83608,
+                    -1.62875,
+                    6.98876
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 7.25963,
+                    "nearest_distance_mm": 7.25963,
+                    "anterior_globe_intersection_world_mm": null
+                  }
+                },
+                "2": {
+                  "id": 11916,
+                  "world_mm": [
+                    -41.38489,
+                    -53.41905,
+                    1664.77835
+                  ],
+                  "relative_to_wet_mm": [
+                    -5.62197,
+                    -1.11101,
+                    4.8151
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 4.85538,
+                    "nearest_distance_mm": 4.85539,
+                    "anterior_globe_intersection_world_mm": [
+                      -41.38489,
+                      -46.6385,
+                      1664.77835
+                    ]
+                  }
+                },
+                "3": {
+                  "id": 11917,
+                  "world_mm": [
+                    -39.55495,
+                    -53.58692,
+                    1663.0975
+                  ],
+                  "relative_to_wet_mm": [
+                    -3.79204,
+                    -1.27887,
+                    3.13425
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 3.54653,
+                    "nearest_distance_mm": 3.54653,
+                    "anterior_globe_intersection_world_mm": [
+                      -39.55495,
+                      -49.1607,
+                      1663.0975
+                    ]
+                  }
+                },
+                "4": {
+                  "id": 11918,
+                  "world_mm": [
+                    -38.10565,
+                    -54.80393,
+                    1661.81445
+                  ],
+                  "relative_to_wet_mm": [
+                    -2.34273,
+                    -2.49589,
+                    1.8512
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 3.63054,
+                    "nearest_distance_mm": 3.6309,
+                    "anterior_globe_intersection_world_mm": [
+                      -38.10565,
+                      -50.61373,
+                      1661.81445
+                    ]
+                  }
+                },
+                "5": {
+                  "id": 11919,
+                  "world_mm": [
+                    -36.99656,
+                    -55.93726,
+                    1660.89284
+                  ],
+                  "relative_to_wet_mm": [
+                    -1.23364,
+                    -3.62922,
+                    0.92959
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 4.07401,
+                    "nearest_distance_mm": 4.08061,
+                    "anterior_globe_intersection_world_mm": [
+                      -36.99656,
+                      -51.46204,
+                      1660.89284
+                    ]
+                  }
+                },
+                "6": {
+                  "id": 11920,
+                  "world_mm": [
+                    -35.88748,
+                    -54.37903,
+                    1660.04133
+                  ],
+                  "relative_to_wet_mm": [
+                    -0.12457,
+                    -2.07099,
+                    0.07808
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 2.19211,
+                    "nearest_distance_mm": 2.19211,
+                    "anterior_globe_intersection_world_mm": [
+                      -35.88748,
+                      -52.0858,
+                      1660.04133
+                    ]
+                  }
+                },
+                "7": {
+                  "id": 11921,
+                  "world_mm": [
+                    -35.76292,
+                    -52.30804,
+                    1659.96325
+                  ],
+                  "relative_to_wet_mm": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.17138,
+                    "nearest_distance_mm": 0.17138,
+                    "anterior_globe_intersection_world_mm": [
+                      -35.76292,
+                      -52.12873,
+                      1659.96325
+                    ]
+                  }
+                },
+                "8": {
+                  "id": 11922,
+                  "world_mm": [
+                    -35.6245,
+                    -51.05104,
+                    1659.83391
+                  ],
+                  "relative_to_wet_mm": [
+                    0.13842,
+                    1.257,
+                    -0.12934
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": -1.08542,
+                    "nearest_distance_mm": 1.08542,
+                    "anterior_globe_intersection_world_mm": [
+                      -35.6245,
+                      -52.18653,
+                      1659.83391
+                    ]
+                  }
+                },
+                "9": {
+                  "id": 11923,
+                  "world_mm": [
+                    -40.9493,
+                    -47.41004,
+                    1665.38787
+                  ],
+                  "relative_to_wet_mm": [
+                    -5.18639,
+                    4.898,
+                    5.42462
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.53315,
+                    "nearest_distance_mm": 0.53315,
+                    "anterior_globe_intersection_world_mm": [
+                      -40.9493,
+                      -46.57395,
+                      1665.38787
+                    ]
+                  }
+                },
+                "10": {
+                  "id": 11924,
+                  "world_mm": [
+                    -43.38165,
+                    -35.575,
+                    1667.92488
+                  ],
+                  "relative_to_wet_mm": [
+                    -7.61874,
+                    16.73304,
+                    7.96163
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 1.02145,
+                    "nearest_distance_mm": 1.02145,
+                    "anterior_globe_intersection_world_mm": null
+                  }
+                },
+                "11": {
+                  "id": 11925,
+                  "world_mm": [
+                    -40.44275,
+                    -26.021,
+                    1664.85953
+                  ],
+                  "relative_to_wet_mm": [
+                    -4.67983,
+                    26.28704,
+                    4.89628
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 0.67174,
+                    "nearest_distance_mm": 0.67174,
+                    "anterior_globe_intersection_world_mm": [
+                      -40.44275,
+                      -47.43476,
+                      1664.85953
+                    ]
+                  }
+                },
+                "12": {
+                  "id": 11926,
+                  "world_mm": [
+                    -33.8726,
+                    -18.326,
+                    1656.7049
+                  ],
+                  "relative_to_wet_mm": [
+                    1.89032,
+                    33.98204,
+                    -3.25835
+                  ],
+                  "globe_contact": {
+                    "signed_normal_clearance_mm": 1.1526,
+                    "nearest_distance_mm": 1.1526,
+                    "anterior_globe_intersection_world_mm": [
+                      -33.8726,
+                      -53.12003,
+                      1656.7049
+                    ]
+                  }
+                }
+              },
+              "surrounding_surface_sections": {
+                "1.0": {
+                  "world_mm": [
+                    -36.25721,
+                    -55.95183,
+                    1660.91526
+                  ],
+                  "surface_normal": [
+                    0.016787031665444374,
+                    -0.48864051699638367,
+                    -0.8723236918449402
+                  ]
+                },
+                "2.0": {
+                  "world_mm": [
+                    -36.25721,
+                    -55.36617,
+                    1661.91518
+                  ],
+                  "surface_normal": [
+                    -0.25858262181282043,
+                    -0.7989060878753662,
+                    0.5430324673652649
+                  ]
+                },
+                "3.0": {
+                  "world_mm": [
+                    -36.25721,
+                    -54.87703,
+                    1662.91523
+                  ],
+                  "surface_normal": [
+                    -0.2881605625152588,
+                    -0.8701894879341125,
+                    0.3996671140193939
+                  ]
+                },
+                "4.0": {
+                  "world_mm": [
+                    -36.25721,
+                    -54.69504,
+                    1663.91516
+                  ],
+                  "surface_normal": [
+                    -0.21392929553985596,
+                    -0.9024062156677246,
+                    -0.3740287125110626
+                  ]
+                },
+                "6.0": {
+                  "world_mm": [
+                    -36.25721,
+                    -55.6684,
+                    1665.91525
+                  ],
+                  "surface_normal": [
+                    -0.16189847886562347,
+                    -0.7204939723014832,
+                    -0.674297571182251
+                  ]
+                },
+                "8.0": {
+                  "world_mm": [
+                    -36.25721,
+                    -57.44365,
+                    1667.91523
+                  ],
+                  "surface_normal": [
+                    -0.2599313259124756,
+                    -0.7290462255477905,
+                    -0.6331882476806641
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

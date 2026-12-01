@@ -49,7 +49,7 @@ try:
     status = executor.util(code, label='measure_globe_supported_travel_and_orbital_sections')
     facts = json.loads(temp_output.read_text())
     assert status['eyes'] == facts['eye_count'] == 2
-    with Path(__file__).with_name('reopened-orbital-baseline.json').open('x') as output:
+    with Path(__file__).with_name('reopened-orbital-sections.json').open('x') as output:
         json.dump({
             'source_sha256': source_hash, 'source': str(source.relative_to(base)),
             'native_design_sha256': sha256(design_file.read_bytes()).hexdigest(),
