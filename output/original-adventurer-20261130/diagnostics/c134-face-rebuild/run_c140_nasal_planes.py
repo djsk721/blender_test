@@ -20,12 +20,14 @@ proof = folder / 'saved-c140-iris-edge-validation.json'
 atlas = folder / 'c140-iris-edge-nasal-planes-atlas.json'
 gate = folder / 'formal-iris-edge-review/face-gate-report.json'
 arguments = sys.argv[1:]
-retain_gaze = arguments in (['--retain-gaze'], ['--save-retain-gaze'])
-save = arguments in (['--save-selected'], ['--save-retain-gaze'])
+verify_gaze = arguments in (['--verify-gaze'], ['--save-verified-gaze'])
+retain_gaze = arguments in (['--retain-gaze'], ['--save-retain-gaze']) or verify_gaze
+save = arguments in (['--save-selected'], ['--save-retain-gaze'], ['--save-verified-gaze'])
 trace_gaze = arguments == ['--trace-gaze']
 assert not arguments or save or trace_gaze or retain_gaze
-trial_name = 'native-c140-nasal-planes-retain-gaze' if retain_gaze else 'native-c140-nasal-planes'
-author_path = folder / f'{trial_name}-response.json'
+author_name = 'native-c140-nasal-planes-retain-gaze' if retain_gaze else 'native-c140-nasal-planes'
+trial_name = 'native-c140-nasal-planes-verified-gaze' if verify_gaze else author_name
+author_path = folder / f'{author_name}-response.json'
 study_path = folder / f'{trial_name}-validation.json'
 review_path = folder / f'{trial_name}-blind-review/independent-review.json'
 saved_path = folder / 'Tarin_Vey_C140_nasal_planes.blend'
@@ -128,7 +130,7 @@ try:
         'expected_optics': before['optics'], 'original_mesh_names': set(geometry['other_meshes']),
         'orbits': before['orbital_rows_after_patch'], 'report_path': str(raw),
         'render_dir': str(folder / f'{trial_name}-renders'), 'selection': selection,
-        'save_path': str(saved_path) if save else '', 'trace_gaze': trace_gaze,
+        'save_path': str(saved_path) if save else '', 'trace_gaze': trace_gaze, 'verify_gaze': verify_gaze,
     }
     prefix = executor._scene_expr() + '\n'.join(f'{k}={v!r}' for k,v in config.items())
     snapshots = (folder / 'blender_verify_oral_foundation.py').read_text()

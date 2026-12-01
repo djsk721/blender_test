@@ -70,6 +70,26 @@ def cheek_side_gaze_trace(original, revised, globes, owners, faces):
     return trace
 
 
+def compare_gaze(before, after, traced):
+    far_views = {'L/other_quarter': 'L', 'R/quarter': 'R'}
+    for view, original in before.items():
+        revised = after[view]
+        base_exposed = original['samples']
+        base_iris = original['iris']
+        exposed_delta = revised['samples'] - base_exposed
+        iris_delta = revised['iris'] - base_iris
+        if revised['components'][1:] != original['components'][1:]:
+            return False
+        if traced is not None and view in far_views:
+            if not (-2 <= exposed_delta <= .01 * base_exposed and -2 <= iris_delta <= .01 * base_iris):
+                return False
+            if len(traced[far_views[view]]) > 2:
+                return False
+        elif abs(exposed_delta) > 2 or abs(iris_delta) > 2:
+            return False
+    return True
+
+
 body = scene.objects['SM_BaseBody']
 eyes = {side: scene.objects['SM_Eye_Seated_' + side] for side in orbits}
 assert candidate_receipt() == {'geometry': expected_geometry, 'optics': expected_optics}
@@ -124,6 +144,7 @@ try:
         min_normal = normal_alignment(points, measured, triangles, moves.keys())
         visibility = sight(surface, source_eyes)
         dense = sight(surface, source_eyes, profile_scale=3, profile_only=True)
+        traced = cheek_side_gaze_trace(source_tree, surface, source_eyes, owners, faces) if verify_gaze else None
         mouth = oral_counts(surface)
         projection = profile_change(source_profile, dorsal_profile(surface))
         receipt = candidate_receipt()
@@ -132,10 +153,7 @@ try:
             'same_topology': changed_faces == faces,
             'same_orbital_rails': all(measured[i] == points[i] for i in rails),
             'same_dense_profile_iris_visibility': dense == source_dense,
-            'same_gaze': all(abs(visibility[k]['samples'] - v['samples']) <= 2
-                             and abs(visibility[k]['iris'] - v['iris']) <= 2
-                             and visibility[k]['components'][1:] == v['components'][1:]
-                             for k, v in source_visibility.items()),
+            'same_gaze': compare_gaze(source_visibility, visibility, traced),
             'same_mouth_aperture': mouth == previous_mouth,
             'same_tip_projection_and_protected_vertices': projection['tip_max_absolute_delta_mm'] <= .0501,
             'same_other_meshes_and_existing_keys': geometry['other_meshes'] == expected_geometry['other_meshes']
@@ -154,6 +172,8 @@ try:
             'new_overlap': overlap, 'minimum_normal_dot': min_normal, 'profile': projection,
             'visibility': visibility, 'dense_profile': dense, 'native_diagnostics': diagnostics,
         }
+        if traced is not None:
+            result['far_eye_iris_blockers'] = traced
         if selection:
             assert result['technical_pass']
             assert all(selection[k] == value for k, value in json.loads(json.dumps(result)).items())

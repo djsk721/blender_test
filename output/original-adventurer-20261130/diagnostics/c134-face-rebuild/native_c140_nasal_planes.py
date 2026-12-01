@@ -17,7 +17,8 @@ gate = folder / 'formal-iris-edge-review/face-gate-report.json'
 design = base / 'design-spec.md'
 face_render = gate.parent / 'renders/face_material_face_three_quarter.png'
 reference = root / 'references/zelda/zelda_face_hair.png'
-retain_gaze = sys.argv[1:] == ['--retain-gaze']
+compact = sys.argv[1:] == ['--retain-gaze', '--compact']
+retain_gaze = sys.argv[1:] == ['--retain-gaze'] or compact
 assert not sys.argv[1:] or retain_gaze
 inputs = [proof, atlas_path, gate, design]
 suffix = '-retain-gaze' if retain_gaze else ''
@@ -80,6 +81,8 @@ if retain_gaze:
     previous_recipe = _extract_json(json.loads(previous_author.read_text())['response']['text'])
     rejected = json.loads(previous.read_text())['study']['variants'][1:]
     assert all([k for k,v in row['checks'].items() if not v] == ['same_gaze'] for row in rejected)
+    for original, traced in zip(rejected, trace['study']['variants'][1:], strict=True):
+        assert all(original[key] == traced[key] for key in ('label', 'displacement_mm', 'visibility', 'profile'))
     dominant = trace['study']['variants'][-1]
     faces = {
         side: sorted({tuple(row['face_vertices']) for row in entries})
@@ -87,6 +90,20 @@ if retain_gaze:
     }
     blockers = {str(i) for group in faces.values() for f in group for i in f}
     assert blockers
+    if compact:
+        prompt = (
+            'Load the named Blender skills and modify this original adult character using the exact sampled world mesh. '
+            'Return only JSON with rationale and operation_code defining '
+            'plan_tarin_nasal_planes(points, allowed, pinned, strength). The points map native IDs to world Vectors '
+            'in metres. Return (offsets by native ID in metres, diagnostics). Modify only permitted unpinned IDs. '
+            'The attached images show the unchanged blended source, with the last attachment as a quality benchmark. '
+            'Tarin Vey needs a broad nose with shallow paired crest and supratip break. The previous operation '
+            'below worked in profile but extended the crest into eye sight rays from both three-quarter views. '
+            'Place the strong part just below those rays. Keep the valid displacement at the crest and saddle '
+            'anchors and use narrow upper fading across adjacent vertices if justified. All edits must satisfy '
+            '|x| < 28 mm, y < -48 mm, 1630 < z < 1670 mm, leave tip and orbits exact, and use at most 3.2 mm '
+            'displacement and 0.8 mm x/z. Blender trials run at .72 and 1.00. Use math and mathutils only.'
+        )
     prompt += (
         '\nMeasured iteration evidence supersedes the first design target where the two conflict. The operation below '
         'created real dorsal relief and left the tip and profile iris coverage exact. It occluded 15–22 far-eye iris '
@@ -105,7 +122,10 @@ if retain_gaze:
             'blocker_vertex_positions_world_mm': {
                 i: measurements['nasal_and_malar_vertices_world_mm'].get(i) for i in sorted(blockers)
             },
-            'far_eye_iris_blockers_by_camera': dominant['far_eye_iris_blockers'],
+            'far_eye_iris_blockers_by_camera': {
+                side: rows[::4] if compact else rows
+                for side, rows in dominant['far_eye_iris_blockers'].items()
+            },
         }, separators=(',', ':'))
     )
 model = 'openai/gpt-6.2-sol'
