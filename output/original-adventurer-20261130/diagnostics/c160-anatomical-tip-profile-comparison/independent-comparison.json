@@ -1,0 +1,141 @@
+{
+  "checkpoint": "ckpt_160",
+  "source_sha256": "132873fff808c08d4e95c367296b5c397c92931b2133221ff30f44a75d0ac798",
+  "variants": {
+    "A": "distinct_nasal_tip_and_shallow_dorsal_break",
+    "B": "saved_checkpoint_160_face",
+    "C": "defined_tip_below_the_bony_bridge"
+  },
+  "comparison_images": {
+    "face_side_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c160-anatomical-tip-profile/distinct_nasal_tip_and_shallow_dorsal_break_face_side.png",
+        "sha256": "6730810b56bc687555c97184c6489bf8904841fac5790d40ff974332b5c87f7f"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c160-anatomical-tip-profile/saved_checkpoint_160_face_face_side.png",
+        "sha256": "2d82b2ef227e573fdd16e87c6edc76fd4f2ba05931f427370f410941b07890f5"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c160-anatomical-tip-profile/defined_tip_below_the_bony_bridge_face_side.png",
+        "sha256": "9080c092e62cb7a6ca77589f28e2819e7994dd232bf4d0729fa40527cef94f51"
+      }
+    ],
+    "nasal_profile_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c160-anatomical-tip-profile/distinct_nasal_tip_and_shallow_dorsal_break_detail_clay_nasal_profile.png",
+        "sha256": "100d123fc0769cd524f88d06ecd336df11aba1b104b18266125c9df8675294e8"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c160-anatomical-tip-profile/saved_checkpoint_160_face_detail_clay_nasal_profile.png",
+        "sha256": "4ea863122079485f97d05470e8b95fa3a08bc24d9255f132acc7c5d77f69fff4"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c160-anatomical-tip-profile/defined_tip_below_the_bony_bridge_detail_clay_nasal_profile.png",
+        "sha256": "ed09a2e2a25993a0f8821d0b76742b7c43bc11bd325aaa9188339977ef49e9e1"
+      }
+    ],
+    "face_front_lookdev": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c160-anatomical-tip-profile/distinct_nasal_tip_and_shallow_dorsal_break_material_face_front.png",
+        "sha256": "2d8fe2b55e7203822ac2944f38ad00bd74edbc500aede6259d269d6d610da8d9"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c160-anatomical-tip-profile/saved_checkpoint_160_face_material_face_front.png",
+        "sha256": "867162405b2e14f527637038cc2e67dc68927b665d1b41993b4d151e59a18722"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c160-anatomical-tip-profile/defined_tip_below_the_bony_bridge_material_face_front.png",
+        "sha256": "0110f981684e1e7e272ce20b3eb604700c5e61fc13e12cde2dc7cbf8758e601d"
+      }
+    ],
+    "face_three_quarter_lookdev": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c160-anatomical-tip-profile/distinct_nasal_tip_and_shallow_dorsal_break_material_face_three_quarter.png",
+        "sha256": "22b9229dd6cbfcad9a82ad41b719d01da7e4fd6fab11e92af66bd5b0ad24329b"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c160-anatomical-tip-profile/saved_checkpoint_160_face_material_face_three_quarter.png",
+        "sha256": "0f6b5afb2ba3d9ce5fa9b0fe735511e371dfe33521020a06bdeabe2eb5792a9b"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c160-anatomical-tip-profile/defined_tip_below_the_bony_bridge_material_face_three_quarter.png",
+        "sha256": "5fa89c2aaddf5285710793381b32edc6b9b966a32b34f3c7b37bc7b67ead2db4"
+      }
+    ],
+    "muzzle_profile_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c160-anatomical-tip-profile/distinct_nasal_tip_and_shallow_dorsal_break_detail_clay_muzzle_profile.png",
+        "sha256": "f04d449899a212f6ace17f35e468af666f45f81589b091d61a9893937b2c382d"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c160-anatomical-tip-profile/saved_checkpoint_160_face_detail_clay_muzzle_profile.png",
+        "sha256": "d9be13f38abfaa980380944f9cdc757a64862030ebd55db1fa98775b3ebe35ec"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c160-anatomical-tip-profile/defined_tip_below_the_bony_bridge_detail_clay_muzzle_profile.png",
+        "sha256": "d52cee51ede315a528935326c82ab83e0cc5e725cf8d2d46f601053e595b46a6"
+      }
+    ]
+  },
+  "prompt": "Compare three actual matched Blender render series of the same original stylized young adult fantasy adventurer. The source candidate is intentionally withheld. Judge whether the actual nasal tip reads as a distinct form beneath a shallow bridge bump. Check brow-to-root smoothness, tip-to-alar flow and nostril placement in profile. Preserve the broad frontal alar span, natural young adult proportions and an original recognizable nose. Flag a sharp, drooping or pinched tip or a long single convex curve. Say whether the change holds at full-head profile scale. Use the final reference only as a quality benchmark for stylized clarity. This is a diagnostic comparison. Return JSON with preferred_candidate, second_choice, visibly_meaningful_difference, evidence_by_view, and remaining_defect. Compare what is actually visible rather than inferring which Blender operation occurred.",
+  "diagnostic_only": true,
+  "failure": null,
+  "results": {
+    "session_id": "ses_dcf81a3a2ffeJOexi91mZE1i3D",
+    "text": "{\n  \"preferred_candidate\": \"A\",\n  \"second_choice\": \"C\",\n  \"visibly_meaningful_difference\": true,\n  \"evidence_by_view\": {\n    \"face_side_clay.png\": \"A is the only candidate whose lower tip clearly projects as a separate form beneath the shallow bridge bump at full-head scale. C retains the lower turn but loses most of the separation. B reads as a long convex sweep, with the strongest projection above the actual tip.\",\n    \"nasal_profile_clay.png\": \"A has a shallow dip below the bridge bump followed by a distinct lower tip. The tip turns under a little sharply. C has a straighter segment between the bump and the lower turn, so the tip is less distinct. The brow-to-root transition is similar across all three, with a small angular break still visible.\",\n    \"face_front_lookdev.png\": \"The broad alar span and nostril spacing look effectively unchanged. A retains the character's recognizable nose and young-adult proportions without looking pinched from the front.\",\n    \"face_three_quarter_lookdev.png\": \"A gives the tip a slightly clearer read above the near ala without narrowing the wing. The difference is subtler here than in profile.\",\n    \"muzzle_profile_clay.png\": \"A turns back into the underside sooner and more abruptly than C. The visible nostril crease stays low and behind the tip, with no clear shift between candidates. The tip-to-alar transition still looks slightly stepped.\",\n    \"zelda_face_hair.png\": \"Used only as a benchmark for how clearly stylized forms read at head scale, not as a target for nose shape or proportions.\"\n  },\n  \"remaining_defect\": \"A's tip is still slightly sharp in profile, especially where it turns into the underside. It does not clearly droop or pinch, but that corner is more abrupt than the adjacent alar flow.\"\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 8585,
+      "output": 399,
+      "reasoning": 168,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 25.324,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c160-anatomical-tip-profile-comparison/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c160-anatomical-tip-profile-comparison/nasal_profile_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c160-anatomical-tip-profile-comparison/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c160-anatomical-tip-profile-comparison/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c160-anatomical-tip-profile-comparison/muzzle_profile_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "f1f3a97a4ab5b9253717e1a6a09e627637b87c1a7272460aece33a5b331760a6",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "submitted_images": {
+    "face_side_clay.png": "459c78106d661fae2f40e89e082c69faa3fb5d9c291e87e8217d4b0d0cfb98f8",
+    "nasal_profile_clay.png": "c569f1e5a73b842eb4efbdaf7749316879aef62115d94e282b59a7db7697e055",
+    "face_front_lookdev.png": "e07ab23830d7d10caa34200554be29d18bac719fd0677fc0e77c41122108e6b4",
+    "face_three_quarter_lookdev.png": "a0e8d967110026ffb73c21b6bbf81ca3c34498faeee9e5be231db7937deb065a",
+    "muzzle_profile_clay.png": "423e1b5cd781c2fa6a0ae309ca3cc59a88f70624103d89ce942caa26714981ce",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}

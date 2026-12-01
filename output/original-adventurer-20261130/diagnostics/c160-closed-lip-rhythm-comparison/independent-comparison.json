@@ -1,0 +1,141 @@
+{
+  "checkpoint": "ckpt_160",
+  "source_sha256": "132873fff808c08d4e95c367296b5c397c92931b2133221ff30f44a75d0ac798",
+  "variants": {
+    "A": "defined_cupid_bow_and_rounded_closed_lip_curve",
+    "B": "continuous_lip_lobes_with_supported_chin_transition",
+    "C": "saved_checkpoint_160_face"
+  },
+  "comparison_images": {
+    "face_front_lookdev": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c160-closed-lip-rhythm/defined_cupid_bow_and_rounded_closed_lip_curve_material_face_front.png",
+        "sha256": "4e812d662f55f2ea6144a50ff293ac787660900b8b7efd27b80f3c947432de8a"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c160-closed-lip-rhythm/continuous_lip_lobes_with_supported_chin_transition_material_face_front.png",
+        "sha256": "69f89500fa574be719e92591526b2954b78f2cefeced66a0642bb4ec16caa8f8"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c160-closed-lip-rhythm/saved_checkpoint_160_face_material_face_front.png",
+        "sha256": "e1aa686e9dd5920f31df00e6c0bae0dcf0f6c4232002ae823b40e093eec794b9"
+      }
+    ],
+    "face_three_quarter_lookdev": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c160-closed-lip-rhythm/defined_cupid_bow_and_rounded_closed_lip_curve_material_face_three_quarter.png",
+        "sha256": "4866b65012d1845602f9f549b085c0a532d0e8d9afe0d2b22fb699b6bf5c9fcb"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c160-closed-lip-rhythm/continuous_lip_lobes_with_supported_chin_transition_material_face_three_quarter.png",
+        "sha256": "3c573e57caf113797025ce7b1e16ed1daf6d38f6c048b4d7e04efebea1d252f0"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c160-closed-lip-rhythm/saved_checkpoint_160_face_material_face_three_quarter.png",
+        "sha256": "5a2411215d50f701fba1d63bcbf0cad47d195eac02c99c54b31afb31c7e7a87e"
+      }
+    ],
+    "muzzle_front_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c160-closed-lip-rhythm/defined_cupid_bow_and_rounded_closed_lip_curve_detail_clay_muzzle_front.png",
+        "sha256": "e5d9bd3df9d9379747d53997e4295c90c81a3843c6113d5eeaa706f80f5babf9"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c160-closed-lip-rhythm/continuous_lip_lobes_with_supported_chin_transition_detail_clay_muzzle_front.png",
+        "sha256": "17cd46cba868a2e533644ec144a304c0a2fdea2521903c48cba928e8d634ecf7"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c160-closed-lip-rhythm/saved_checkpoint_160_face_detail_clay_muzzle_front.png",
+        "sha256": "38e3621630483cb79e5f8dd7a2aecbdbd611e0c355368acbfa6e5830c688ed9b"
+      }
+    ],
+    "muzzle_three_quarter_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c160-closed-lip-rhythm/defined_cupid_bow_and_rounded_closed_lip_curve_detail_clay_muzzle_three_quarter.png",
+        "sha256": "5c3ad335f3a73455cd2ee6746daf1c47a55a9c85a695aa41f3dca055a8b93165"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c160-closed-lip-rhythm/continuous_lip_lobes_with_supported_chin_transition_detail_clay_muzzle_three_quarter.png",
+        "sha256": "3e3caa174ac28b7be7a5c87d47b2950389b1d394967a46a7107db3e87465a5df"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c160-closed-lip-rhythm/saved_checkpoint_160_face_detail_clay_muzzle_three_quarter.png",
+        "sha256": "7c295568e64709bfe8e62d653e49cf33b6ccc61a1339e494154332bc7d72e8b9"
+      }
+    ],
+    "muzzle_profile_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c160-closed-lip-rhythm/defined_cupid_bow_and_rounded_closed_lip_curve_detail_clay_muzzle_profile.png",
+        "sha256": "36eda5d96445b1cddd1da13e1935caa807f5b8425cdac926c345804ac3a450a6"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c160-closed-lip-rhythm/continuous_lip_lobes_with_supported_chin_transition_detail_clay_muzzle_profile.png",
+        "sha256": "007f3ca815a430d55ca46d6b5cd06c43bd0c4f68ccdde7c31cd13a390cd63181"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c160-closed-lip-rhythm/saved_checkpoint_160_face_detail_clay_muzzle_profile.png",
+        "sha256": "50a38b9e590cdd6be6b549d81354bd58c12ef21c6bcf39de86af4b64af5215a6"
+      }
+    ]
+  },
+  "prompt": "Compare three actual matched Blender render series of the same original stylized young adult fantasy adventurer. The source candidate is intentionally withheld. Judge a dimensional, anatomically consistent, neutral closed mouth. Prefer clearly separate upper and lower lip volumes, a softly curved lip contact line, a believable Cupid bow and a graceful corner as it turns into the cheek. Check for a local gap, lip shelf, sharp crease before the chin, or a newly posed expression. Say if the improvement survives full-head scale. Use the final reference only as a quality benchmark for stylized clarity. This is a diagnostic comparison. Return JSON with preferred_candidate, second_choice, visibly_meaningful_difference, evidence_by_view, and remaining_defect. Compare what is actually visible rather than inferring which Blender operation occurred.",
+  "diagnostic_only": true,
+  "failure": null,
+  "results": {
+    "session_id": "ses_dcf802572ffesvfDOzcYCH8gTZ",
+    "text": "{\n  \"preferred_candidate\": \"C\",\n  \"second_choice\": \"B\",\n  \"visibly_meaningful_difference\": \"Yes in the clay close-ups, especially at the mouth corner. At full-head scale, C still reads as dimensional, closed, and neutral, but its advantage over B is barely visible.\",\n  \"evidence_by_view\": {\n    \"face_front_lookdev.png\": \"All three read as neutral and closed. C retains a distinct lower-lip highlight beneath the contact line, but the differences are too small here to rank confidently.\",\n    \"face_three_quarter_lookdev.png\": \"C still reads as two lip volumes rather than just a line. The corner does not look newly lifted or pulled into a different expression; the three candidates look very similar at this scale.\",\n    \"muzzle_front_clay.png\": \"C has a softly curved contact line, a subtle but readable Cupid's bow, and a rounded lower lip distinct from the upper lip. The image-right corner tapers more evenly than in A or B. A small dark notch on the image-left side is visible in all three, but it does not clearly read as an open gap.\",\n    \"muzzle_three_quarter_clay.png\": \"This is C's clearest advantage: the near corner narrows gradually into the cheek. B has similarly readable lip volumes but a slight kink before the corner; A's taper is less even.\",\n    \"muzzle_profile_clay.png\": \"B has the better-balanced projection: its lower lip sits closer to the upper lip's leading edge. C's upper lip overhangs a little more, giving it a slight shelf. The groove above the chin is visible in all three, but the clay shading does not show a new sharp crease in C.\",\n    \"zelda_face_hair.png\": \"Used only as a benchmark for how clearly a simple mouth reads at head scale, not as a target for the smile or lip shape.\"\n  },\n  \"remaining_defect\": \"C still has a slight upper-lip shelf in profile, and the small dark notch near the image-left corner interrupts the otherwise smooth contact line.\"\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 8581,
+      "output": 446,
+      "reasoning": 108,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 17.353,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c160-closed-lip-rhythm-comparison/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c160-closed-lip-rhythm-comparison/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c160-closed-lip-rhythm-comparison/muzzle_front_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c160-closed-lip-rhythm-comparison/muzzle_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c160-closed-lip-rhythm-comparison/muzzle_profile_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "0cf461eb688278e969d0231a21aeaf1f4a725a3129d820ed7b1ba3e519d8d23b",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "submitted_images": {
+    "face_front_lookdev.png": "380a7efb1f8ed3581fb5df40f9b58bf471b23c02204cad4064ed478e2a20601e",
+    "face_three_quarter_lookdev.png": "52ab5a3c2633bfaf2f3f3e41d2b0e4d5b5f55a3773dce2b3c99daf8446c8d10a",
+    "muzzle_front_clay.png": "776bb240b3b4524b5b8809cf2c8f9af531791719f3438ce7e8f833ed5b8d6320",
+    "muzzle_three_quarter_clay.png": "e20957bccd8e147ef443c6fb191f908cccbbdca28b2dd909ffc2a4e5cfa2fae7",
+    "muzzle_profile_clay.png": "820f0501e8e65dac5f5290778cb60a4c1f5972fae85565668d811afb3a93aee3",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}
