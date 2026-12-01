@@ -20,7 +20,7 @@ assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-se
                      ['--outer-orbit-evaluated-donor'], ['--lash-detail'], ['--temple-uv'], ['--orbital-frame'],
                      ['--orbital-frame-stabilized'], ['--mandibular-turn'], ['--lid-junction'], ['--lid-junction-cheek'],
                      ['--tapered-aperture'], ['--tapered-aperture-contact-refit'], ['--tapered-aperture-limited-contact'],
-                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'])
+                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'])
 kind = arguments[0][2:] if arguments else 'oral'
 ear_review = kind.startswith('ear-')
 aperture_review = kind.startswith('tapered-aperture')
@@ -29,7 +29,7 @@ header = 'reconstruction' if kind == 'midface' else 'rebuild'
 validation_file = directory / f'native-c140-{kind}-{header}-validation.json'
 if kind == 'scalp':
     validation_file = directory / 'scalp-contact-validation.json'
-elif ear_review or aperture_review or lacrimal_review or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids', 'nape-taper', 'bridge-flanks',
+elif ear_review or aperture_review or lacrimal_review or kind == 'complexion' or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids', 'nape-taper', 'bridge-flanks',
                             'lower-orbit', 'upper-orbit', 'outer-orbit', 'outer-orbit-mirror-guide',
                             'outer-orbit-evaluated-donor', 'lash-detail', 'temple-uv', 'orbital-frame',
                             'orbital-frame-stabilized', 'mandibular-turn', 'lid-junction', 'lid-junction-cheek'):
@@ -50,8 +50,10 @@ if kind == 'scalp':
     assert proof['source_restored'] and all(row['replays_previous_geometry'] for row in proof['hair_validation'].values())
     approved = proof['variants']
     names = ('source', 'seated')
-elif kind in ('nape-taper', 'lash-detail', 'temple-uv'):
-    retained = json.loads((directory / 'saved-c140-refined-face-foundation-validation.json').read_text())['saved_foundation']
+elif kind in ('nape-taper', 'lash-detail', 'temple-uv', 'complexion'):
+    source_record = ('saved-c140-temple-uv-validation.json' if kind == 'complexion'
+                     else 'saved-c140-refined-face-foundation-validation.json')
+    retained = json.loads((directory / source_record).read_text())['saved_foundation']
     assert retained['sha256'] == validation['source_sha256']
     proof = validation['study']
     assert proof['source_restored']
@@ -60,6 +62,7 @@ elif kind in ('nape-taper', 'lash-detail', 'temple-uv'):
         'nape-taper': ('full', 'source', 'moderate'),
         'lash-detail': ('moderate', 'source', 'full'),
         'temple-uv': ('mapped', 'source'),
+        'complexion': ('moderate', 'source', 'full'),
     }[kind]
 else:
     if ear_review:
@@ -134,6 +137,8 @@ if kind == 'nape-taper':
 if kind == 'lash-detail':
     views = [('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'clay'),
              ('eyes_three_quarter', 'clay'), ('eyes_three_quarter', 'lookdev'), ('eyes_far_quarter', 'lookdev')]
+if kind == 'complexion':
+    views = [(view, 'lookdev') for view in ('face_front', 'face_three_quarter', 'face_side', 'face_color_close')]
 if kind == 'temple-uv':
     views = [(view, 'lookdev') for view in ('face_front', 'face_three_quarter', 'face_side', 'temple_detail')]
 if ear_review:
@@ -188,6 +193,16 @@ if aperture_review:
         'Rank only visible portrait-scale differences. Ties are allowed. Return strict JSON with preferred_candidate, '
         'visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, '
         'and unresolved_face_defects.'
+    )
+if kind == 'complexion':
+    prompt = (
+        'Blindly compare camera-matched Blender renders of original fantasy warden Tarin Vey. The last image is an '
+        'art-quality benchmark. In the submitted front, side, three-quarter, and closer color views, judge the quality of '
+        'warm umber skin albedo, natural regional hue transitions across lips, brow, cheek and eyelids, the original '
+        'complexion, preservation of the small brow scar and amber gaze, and whether the materials improve a full '
+        'portrait. Look for makeup-like bands, bright spots, color patches, color bleeding or mismatched complexion. '
+        'Assess appearance only. Ties are allowed. Give strict JSON with preferred_candidate, visual_tie, '
+        'improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
     )
 if lacrimal_review:
     prompt = (
