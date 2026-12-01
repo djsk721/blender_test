@@ -23,9 +23,12 @@ ear_report = base / 'face-native-c140-actual-editable-ear-seat-and-lobes-validat
 registered_cages = base / 'face-native-c134-c170-registered-surface-mapped-study.json'
 operations = base / 'face-native-c169-neutral-mouth-assembly-production-controls.json'
 map_gap = sys.argv[1:] == ['--map-gap']
-native_rebuild = sys.argv[1:] == ['--native-rebuild']
+save_foundation = sys.argv[1:] == ['--save-foundation']
+native_rebuild = sys.argv[1:] == ['--native-rebuild'] or save_foundation
 assert not sys.argv[1:] or map_gap or native_rebuild
-if native_rebuild:
+if save_foundation:
+    publication = directory / 'saved-c140-oral-foundation-validation.json'
+elif native_rebuild:
     publication = directory / 'native-c140-oral-rebuild-validation.json'
 elif map_gap:
     publication = directory / 'preserved-oral-gap-map.json'
@@ -34,6 +37,23 @@ else:
 operation = ''
 contact = {}
 author = None
+working_scene = directory / 'Tarin_Vey_C140_neutral_contact.blend'
+saved_inputs = {}
+if save_foundation:
+    assert not working_scene.exists() and not publication.exists()
+    prior_validation = directory / 'native-c140-oral-rebuild-validation.json'
+    review_file = directory / 'native-c140-oral-blind-review/independent-review.json'
+    reviewed = json.loads(review_file.read_text())
+    assert not reviewed['failure'] and reviewed['source_sha256'] == source.sha256
+    assert sha256(prior_validation.read_bytes()).hexdigest() == reviewed['validation_sha256']
+    disposition = _extract_json(reviewed['response']['text'])
+    assert disposition['visual_tie'] and not any(disposition['visible_regressions_by_candidate'].values())
+    recorded = json.loads(prior_validation.read_text())
+    assert recorded['source_sha256'] == source.sha256
+    selected = next(row for row in recorded['measurements']['variants'] if row['strength'] == 1.)
+    assert selected['technical_pass'] and selected['oral_aperture']['front']['area_mm2'] == .88
+    saved_inputs = {'validation_sha256': reviewed['validation_sha256'],
+                    'blind_review_sha256': sha256(review_file.read_bytes()).hexdigest()}
 if native_rebuild:
     receipt = directory / 'native-c140-oral-rebuild-response.json'
     author = json.loads(receipt.read_text())
@@ -50,7 +70,7 @@ if native_rebuild:
     operation = _extract_json(reply['text'])['operation_code']
     parsed = ast.parse(operation)
     assert any(isinstance(n, ast.FunctionDef) and n.name == 'plan_c140_oral_contact' for n in parsed.body)
-    allowed_modules = {'math', 'mathutils', 'collections', 'statistics', 'bisect', 'heapq'}
+    allowed_modules = {'math', 'mathutils', 'collections', 'statistics', 'bisect', 'heapq', 'itertools'}
     for node in ast.walk(parsed):
         if isinstance(node, ast.Import):
             assert all(item.name in allowed_modules for item in node.names)
@@ -99,22 +119,39 @@ try:
     code += f"registered_topology={match['topology_sha256']!r}\nmap_gap={map_gap!r}\n"
     code += f'native_rebuild={native_rebuild!r}\nauthored_contact={contact!r}\n'
     code += f'render_dir={str(directory / "native-rebuild-renders")!r}\n'
+    code += f'save_path={str(working_scene) if save_foundation else ""!r}\n'
+    if save_foundation:
+        code += f'expected_aperture={selected["oral_aperture"]!r}\n'
+    probe = (directory / 'blender_verify_oral_foundation.py').read_text()
+    mesh_probe = extract('c173-orbital-volume-design/blender_compound_revision.py', {'measure_mesh'})
+    geometry_checks = extract('c173-tangent-stitch-repair/blender_repair.py',
+                              {'independent_overlaps', 'triangle_integrity', 'oral_counts'})
     code += '\n\n'.join((
-        extract('c173-orbital-volume-design/blender_compound_revision.py', {'measure_mesh'}),
-        extract('c173-tangent-stitch-repair/blender_repair.py',
-                {'independent_overlaps', 'triangle_integrity', 'oral_counts'}),
-        operation,
-        (directory / 'blender_oral_replay.py').read_text(),
+        mesh_probe, geometry_checks, probe, operation, (directory / 'blender_oral_replay.py').read_text(),
     ))
     proof = executor.util(code, label='test_only_the_registered_15_internal_mouth_controls_on_C140')
     raw = json.loads(result_path.read_text())
     assert proof['restored'] and raw['cage_matches_registered_topology']
+    if save_foundation:
+        assert working_scene.is_file()
+        executor.util(
+            f'bpy.ops.wm.open_mainfile(filepath={str(working_scene)!r}, use_scripts=False, load_ui=False)\n'
+            "print('__ORCH_JSON__:' + json.dumps({'opened': bpy.data.filepath}))",
+            label='reopen_the_editable_Tarin_lip_contact_foundation',
+        )
+        reopened_code = '\n\n'.join((executor._scene_expr(), mesh_probe, geometry_checks, probe))
+        reopened_code += '\nprint("__ORCH_JSON__:" + json.dumps(oral_foundation_snapshot(scene)))'
+        verified = executor.util(reopened_code, label='confirm_the_saved_face_ears_lips_and_inherited_keys')
+        assert verified == raw['selected_scene_snapshot']
+        saved_inputs.update({'file': working_scene.name, 'sha256': sha256(working_scene.read_bytes()).hexdigest(),
+                             'reopened_geometry': verified})
     with publication.open('x') as output:
         json.dump({'source_checkpoint': checkpoint_id, 'source_sha256': source.sha256,
                    'ear_proof_sha256': sha256(ear_report.read_bytes()).hexdigest(),
                    'source_controls_sha256': sha256(operations.read_bytes()).hexdigest(),
                    'model_author_session': author['response']['session_id'] if author else None,
                    'executed_operation_sha256': sha256(operation.encode()).hexdigest() if operation else None,
+                   'saved_foundation': saved_inputs or None,
                    'measurements': raw}, output, indent=2)
         output.write('\n')
     print(proof)
