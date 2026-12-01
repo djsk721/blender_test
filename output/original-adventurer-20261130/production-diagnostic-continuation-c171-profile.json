@@ -1,0 +1,218 @@
+{
+  "recorded_utc": "2026-12-01T11:33:33.818117+00:00",
+  "working_source_checkpoint": "ckpt_171",
+  "working_source": "production-02/checkpoints/171_face_candidate_159.blend",
+  "source_sha256": "d79d210bcb4412538e8e27735c1bea6f95d93b103347336a463b07a5d99345be",
+  "formally_reviewed_head": {
+    "checkpoint_id": "ckpt_172",
+    "candidate": 160,
+    "file": "production-02/checkpoints/172_face_candidate_160.blend",
+    "sha256": "18e829f6b68087b07d94f8b5b9396f159ab3307843ed8867ab79f44269068164",
+    "aggregate": "production-02/candidates/face/160/review.json",
+    "score": 66.0,
+    "scores": [
+      64.0,
+      67.0,
+      66.0
+    ],
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "independent_reopened_geometry_gate": "PASS",
+    "review_reports": [
+      "production-02/candidates/face/160/blind_review_01/review.json",
+      "production-02/candidates/face/160/blind_review_02/review.json",
+      "production-02/candidates/face/160/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/160/renders/evidence.json"
+  },
+  "best_reviewed_head": {
+    "checkpoint_id": "ckpt_134",
+    "file": "production-02/checkpoints/134_face_candidate_122.blend",
+    "sha256": "c2f1642176f7ba22bce5083ee6e56348b8a5f30d9ab2ccf9d18da1ed97779398",
+    "candidate": 122,
+    "scores": [
+      71.0,
+      70.0,
+      72.0
+    ],
+    "score": 71.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "independent_reopened_geometry_gate": "PASS",
+    "aggregate": "production-02/candidates/face/122/review.json",
+    "review_reports": [
+      "production-02/candidates/face/122/blind_review_01/review.json",
+      "production-02/candidates/face/122/blind_review_02/review.json",
+      "production-02/candidates/face/122/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/122/renders/evidence.json"
+  },
+  "stages": {
+    "plan": "PASS",
+    "silhouette": "PASS",
+    "face": "FAIL",
+    "hair": "NOT_STARTED",
+    "costume": "NOT_STARTED",
+    "modeling_gate": "NOT_STARTED",
+    "materials": "NOT_STARTED",
+    "rigging": "NOT_STARTED",
+    "animation": "NOT_STARTED",
+    "final": "NOT_STARTED"
+  },
+  "approved_release": null,
+  "surface_measurements": {
+    "file": "face-native-c171-midface-surface-resolution-study.json",
+    "native_tip_and_supratip": {
+      "front_vertices": 20,
+      "first_hit_polygon_count": 13,
+      "skin_edges": 27,
+      "median_edge_length_mm": 5.670104262486779,
+      "p95_edge_length_mm": 8.987033696304577,
+      "max_edge_length_mm": 9.13397397536847,
+      "x_extent_mm": [
+        -11.864503845572472,
+        11.875560507178307
+      ],
+      "z_extent_mm": [
+        1618.2465553283691,
+        1634.8912715911865
+      ]
+    }
+  },
+  "completed_blender_studies": [
+    {
+      "purpose": "local nasal topology support",
+      "result": "DIAGNOSTIC",
+      "file": "face-native-c171-nasal-patch-support-verified-study.json",
+      "native_edge_splits": 132,
+      "variants": [
+        {
+          "mode": "piecewise_exact_support",
+          "technical_pass": true,
+          "inserted_vertices": 168,
+          "protected_vertices": 13102,
+          "packed_key_count": 62,
+          "mouth_aperture_unchanged": true,
+          "max_original_position_delta_mm": 0.0
+        },
+        {
+          "mode": "curvature_supported_refinement",
+          "technical_pass": true,
+          "inserted_vertices": 168,
+          "protected_vertices": 13102,
+          "packed_key_count": 62,
+          "mouth_aperture_unchanged": true,
+          "max_original_position_delta_mm": 0.0
+        }
+      ],
+      "independent": {
+        "file": "diagnostics/c171-nasal-patch-support-verified-comparison/independent-comparison.json",
+        "session_id": "ses_dcea9271bffea6H40R0a5l6G7P",
+        "preferred_diagnostic": "piecewise_exact_support",
+        "preference": "C",
+        "remaining_defect": "C still has a slight planar break at the lower tip in close profile. Its advantage is visible mainly in the close quarters, not at full-head scale.",
+        "visibly_meaningful_difference": true
+      }
+    },
+    {
+      "purpose": "coordinated lower eyelid support, cheek, nose, muzzle and chin sculpt",
+      "result": "SOURCE_PREFERRED",
+      "file": "face-native-c171-midface-assembly-conditioned-study.json",
+      "native_author_session_id": "ses_dceb1b0b6ffe43ft98gEuyylXd",
+      "variants": [
+        {
+          "name": "saved_c171",
+          "changed_vertices": 0,
+          "validation": true,
+          "oral_aperture_mm2": {
+            "front": 0.025,
+            "right": 0.035,
+            "left": 0.01
+          }
+        },
+        {
+          "name": "connected_midface_sculpt",
+          "changed_vertices": 761,
+          "validation": true,
+          "oral_aperture_mm2": {
+            "front": 0.025,
+            "right": 0.035,
+            "left": 0.01
+          }
+        },
+        {
+          "name": "connected_midface_sculpt_moderate",
+          "changed_vertices": 753,
+          "validation": true,
+          "oral_aperture_mm2": {
+            "front": 0.025,
+            "right": 0.035,
+            "left": 0.01
+          }
+        }
+      ],
+      "independent": {
+        "file": "diagnostics/c171-midface-assembly-conditioned-comparison/independent-comparison.json",
+        "session_id": "ses_dcea84285ffeu2JTp5XtzqXA41",
+        "preferred_diagnostic": "saved_c171",
+        "preference": "B",
+        "remaining_defect": "B's profile still has two abrupt turns: the broad tip turns sharply into the underside of the nose, and the projecting lower lip drops into a noticeable hollow above the chin. Those breaks remain more apparent in profile than in the colored front view.",
+        "visibly_meaningful_difference": true
+      }
+    },
+    {
+      "purpose": "profile corrections on the existing mesh and a locally refined nose mesh",
+      "result": "DIAGNOSTIC",
+      "file": "face-native-c171-profile-transitions-on-two-cages-study.json",
+      "native_author_session_id": "ses_dcea6b988ffeLRHFfWJBWkKS5B",
+      "variants": [
+        {
+          "label": "profile_native_cage",
+          "technical_pass": true,
+          "vertex_count": 13102,
+          "face_count": 14398,
+          "profile_edited_vertices": 90,
+          "absolute_oral_aperture_mm2": {
+            "front": 0.025,
+            "left": 0.01,
+            "right": 0.035
+          }
+        },
+        {
+          "label": "profile_refined_nose_cage",
+          "technical_pass": true,
+          "vertex_count": 13270,
+          "face_count": 14568,
+          "profile_edited_vertices": 114,
+          "absolute_oral_aperture_mm2": {
+            "front": 0.025,
+            "left": 0.01,
+            "right": 0.035
+          }
+        }
+      ],
+      "independent": {
+        "file": "diagnostics/c171-profile-transitions-on-two-cages-comparison/independent-comparison.json",
+        "session_id": "ses_dcea17450ffeJA6DVekPt9NYQ0",
+        "preferred_diagnostic": "profile_refined_nose_cage",
+        "preference": "A",
+        "remaining_defect": "A still has a slight crease where the nose underside meets the nostril wing, and the lower lip remains a little blocky in profile even though it flows more cleanly into the chin.",
+        "visibly_meaningful_difference": {
+          "close_up": true,
+          "whole_head": false
+        }
+      }
+    }
+  ],
+  "editable_profile_study": {
+    "file": "diagnostics/c171-profile-refinement-editable/Tarin_Vey_profile_refinement.blend",
+    "sha256": "26a969d5ad0cf4dc3d85abda89b76a9de10ccdf4f84909030a2ffab70bdf1d88",
+    "role": "diagnostic study",
+    "registered_for_formal_review": false,
+    "independent_reopen_validation": "face-native-c171-profile-refinement-editable-validation.json",
+    "previous_shape_keys_preserved": 62,
+    "actual_vertex_count": 13270
+  }
+}
