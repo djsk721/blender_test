@@ -1,0 +1,122 @@
+{
+  "checkpoint": "ckpt_154",
+  "source_sha256": "da8e1e060e03b227a2a726864513229630894ea81d7f1c11b60ffb8d349d633c",
+  "variants": {
+    "A": "sculpted_cheek_turn_with_mouth_corner_transition",
+    "B": "saved_face_without_cheek_taper",
+    "C": "earlier_cheek_taper_and_readable_jaw"
+  },
+  "comparison_images": {
+    "face_front_lookdev": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c154-cheek-jaw-transition/sculpted_cheek_turn_with_mouth_corner_transition_material_face_front.png",
+        "sha256": "f519b75e3e0578deeaa5b6731ffd4ccd2ce8a09c0a9c2d9904a7a6f8ca25937a"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c154-cheek-jaw-transition/saved_face_without_cheek_taper_material_face_front.png",
+        "sha256": "94414d4ad83f0976f58d5821febdd302856626723e7ef5e12104da5928f11553"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c154-cheek-jaw-transition/earlier_cheek_taper_and_readable_jaw_material_face_front.png",
+        "sha256": "fac2338a869e046f8fd93a95bccc46f493f7dd23963f19e2f173ce10b9bbbcca"
+      }
+    ],
+    "face_three_quarter_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c154-cheek-jaw-transition/sculpted_cheek_turn_with_mouth_corner_transition_face_three_quarter.png",
+        "sha256": "a9bcd47192e943fe8fa169fa9962ee7032f4a28c213beb1a5b229c676ca6fc9a"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c154-cheek-jaw-transition/saved_face_without_cheek_taper_face_three_quarter.png",
+        "sha256": "916e028cb93705bc907e8aea387466daff5e2676479149a4abf38b503fa5ceb8"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c154-cheek-jaw-transition/earlier_cheek_taper_and_readable_jaw_face_three_quarter.png",
+        "sha256": "bf9cf574d5e7286331afff9dbcc52a67933e64a8e2634ea8999257ef135aa3e6"
+      }
+    ],
+    "face_three_quarter_lookdev": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c154-cheek-jaw-transition/sculpted_cheek_turn_with_mouth_corner_transition_material_face_three_quarter.png",
+        "sha256": "9f127c0fea98fc536841edf6fb6a61efd2d900b009e237491543f1e4108941b4"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c154-cheek-jaw-transition/saved_face_without_cheek_taper_material_face_three_quarter.png",
+        "sha256": "c248e162fc9462bc912159c13a89296c9672e18a931bf1147b8b6101beeb28a2"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c154-cheek-jaw-transition/earlier_cheek_taper_and_readable_jaw_material_face_three_quarter.png",
+        "sha256": "b80f5b9da60d88412f1aaa9a24d56dccaf9302f5347b085db73a63e27c184b3f"
+      }
+    ],
+    "face_side_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c154-cheek-jaw-transition/sculpted_cheek_turn_with_mouth_corner_transition_face_side.png",
+        "sha256": "28ef59577ed20ba6d166845ab52a9d8d07611ac6fe516a898d6b771a41554f34"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c154-cheek-jaw-transition/saved_face_without_cheek_taper_face_side.png",
+        "sha256": "1cb8e6d5ef8914b5cb86264b9648043b3c5609a1d84ec2ee9f00275f3eb05bf3"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c154-cheek-jaw-transition/earlier_cheek_taper_and_readable_jaw_face_side.png",
+        "sha256": "271a637ec99ce3a299e2eea31cd2e91b7a102acf502ee68047bb083853180939"
+      }
+    ]
+  },
+  "prompt": "Compare the same original young adult male fantasy adventurer in matched actual Blender views. Rank the visible transition from the cheekbone into the cheek, lower jaw and tapered square chin. Prefer a clearer turn and earlier believable taper over long parallel sides, while retaining an athletic young-adult character. Check neutral mouth corners, the distinction between cheek and muzzle, and the side projection of the chin. Say if the best meaningfully improves the others. Zelda is a quality benchmark for clear stylized forms only. Cite front, oblique and profile panels. Diagnostic only. Return JSON with preferred_candidate, second_choice, meaningfully_improved, evidence and remaining_defect.",
+  "diagnostic_only": true,
+  "failure": null,
+  "results": {
+    "session_id": "ses_dcfc0c4b0ffeJ8YTwrOmiTTx1t",
+    "text": "{\n  \"preferred_candidate\": \"C\",\n  \"second_choice\": \"A\",\n  \"meaningfully_improved\": false,\n  \"evidence\": {\n    \"front\": \"In face_front_lookdev.png, C gives the clearest impression of an inward turn below the cheekbone while keeping a broad, square-ended chin. A is close; B reads slightly straighter through the lower cheek. The mouth corners stay essentially neutral in all three.\",\n    \"oblique\": \"In face_three_quarter_clay.png and face_three_quarter_lookdev.png, C separates the cheekbone from the cheek and mouth-bearing muzzle a little more clearly than A or B. The clay view makes clear how small the difference is: the jaw path is nearly unchanged. Zelda is a benchmark for clear form separation, not for facial proportions.\",\n    \"profile\": \"In face_side_clay.png, A, B, and C have essentially the same chin projection. The chin sits slightly behind the lower lip but still reads as a distinct form. C retains the athletic young-adult proportions, but the profile does not confirm a meaningful change.\"\n  },\n  \"remaining_defect\": \"C still carries a fairly straight outer cheek into the lower jaw before the taper becomes obvious. The cheek-to-muzzle transition also remains soft in clay, so the improvement reads more as clearer surface definition than as an earlier taper.\"\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 5600,
+      "output": 290,
+      "reasoning": 177,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 20.774,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c154-cheek-jaw-transition-comparison/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c154-cheek-jaw-transition-comparison/face_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c154-cheek-jaw-transition-comparison/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c154-cheek-jaw-transition-comparison/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "db5d0ff7596fc782e7dd6a53c063ae499a195091bfca504e1f7cb1882df6064e",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "submitted_images": {
+    "face_front_lookdev.png": "89ca8499dbad189f5a64f3b57fd58d2856dd323287c1a8b28da72bd21d372d6c",
+    "face_three_quarter_clay.png": "85ff735880d1a4da4e74b8ba186167bcefbbbb976a9bf2ba5d8e864d9e136be7",
+    "face_three_quarter_lookdev.png": "3df915848b1167cfc0d2bd12b4b6f84471abe273e0d6b9f1d71f931fc5bb072c",
+    "face_side_clay.png": "1c1606f596daab7d9e4968ee25ecc16f72c853d08bcbcfdc73124e350bd10c48",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}
