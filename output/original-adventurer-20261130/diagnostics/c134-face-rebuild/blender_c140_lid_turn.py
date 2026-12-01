@@ -284,14 +284,19 @@ frame = {'min': [-.537, -.2685, 0.], 'max': [.537, .2685, 1.79],
 detail = LID_TURN_DETAIL_CAMERAS
 source_sight = sight(surface, source_eyes)
 source_lids = lid_witnesses(points)
+source_dense_profile = sight(surface, source_eyes, profile_scale=3, profile_only=True) if palpebral_density else {}
 basis = body.data.shape_keys.reference_key
 key = body.shape_key_add(name='Tarin Vey rebuilt upper and lower lid turns', from_mix=False)
 key.relative_key = basis
 key.value = 1.
 inverse = body.matrix_world.to_3x3().inverted()
 results = []
+trials = (
+    [('strength_068', .68), ('strength_064', .64), ('strength_060', .60), ('strength_056', .56)]
+    if palpebral_balanced else [('moderate', .70), ('full', 1.)]
+)
 try:
-    for label, strength in (('moderate', .70), ('full', 1.)):
+    for label, strength in trials:
         if palpebral_contour:
             native_offsets, diagnostics = plan_tarin_palpebral_contour(
                 dict(enumerate(points)), planner_rows, profiles, fit_contact, signed_globe, strength,
@@ -353,6 +358,12 @@ try:
             'same_eyes_jaw_mouth_and_other_meshes': oral_counts(changed[-1]) == source['mouth_aperture']
                 and all(bc.evaluated_mesh_fingerprint(scene.objects[n]) == v for n, v in source['other_meshes'].items()),
         }
+        if palpebral_balanced:
+            checks['preserves_the_preferred_taper'] = all(
+                row['upper_crest_x_fraction'] < .46 and
+                row['outer_corner_z_mm'] - source_lids[side]['outer_corner_z_mm'] >= .54
+                for side, row in shape.items()
+            )
         result = {
             'label': label, 'strength': strength, 'technical_pass': all(checks.values()), 'checks': checks,
             'aperture_sections': shape, 'visibility': result_sight, 'visibility_checks': visibility,
@@ -371,17 +382,23 @@ try:
         )
         if diagnostic_only:
             result['diagnostic_only'] = True
-        if result['technical_pass'] or diagnostic_only:
+        if palpebral_density:
+            result['dense_profile_diagnostic'] = sight(changed[-1], source_eyes, profile_scale=3, profile_only=True)
+        elif result['technical_pass'] or diagnostic_only:
             result['renders'] = render_lid_turn(label)
         results.append(result)
+        if palpebral_balanced and result['technical_pass']:
+            break
 finally:
     body.shape_key_remove(key)
     bpy.context.view_layer.update()
 assert shape_key_fingerprint(body) == source['shape_keys'] and measure_mesh(body)[0] == points
-results.insert(0, {
-    'label': 'source', 'technical_pass': True, 'visibility': source_sight, 'aperture_sections': source_lids,
-    'renders': render_lid_turn('source'),
-})
+source_result = {'label': 'source', 'technical_pass': True, 'visibility': source_sight, 'aperture_sections': source_lids}
+if palpebral_density:
+    source_result['dense_profile_diagnostic'] = source_dense_profile
+else:
+    source_result['renders'] = render_lid_turn('source')
+results.insert(0, source_result)
 with open(report_path, 'x') as stream:
     json.dump({
         'source_restored': True, 'eligible': len(eligible), 'fixed_wet_vertices': len(wet - eligible),

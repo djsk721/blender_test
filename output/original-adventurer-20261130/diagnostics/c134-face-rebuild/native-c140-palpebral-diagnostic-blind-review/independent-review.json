@@ -1,0 +1,110 @@
+{
+  "source_sha256": "bd9e5e0d6d1fec4bc334967e168367dece737ecf67be57f6cfd1c9550f7a046b",
+  "validation_sha256": "ded2534609ba031da17ee8b3e49b92844ce647fd89f6852ef026d5a50c70518c",
+  "panels": {
+    "A": "moderate",
+    "B": "source",
+    "C": "full"
+  },
+  "views": {
+    "face_front_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/moderate_lookdev_face_front.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/source_lookdev_face_front.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/full_lookdev_face_front.png"
+    },
+    "face_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/moderate_lookdev_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/source_lookdev_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/full_lookdev_face_three_quarter.png"
+    },
+    "face_side_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/moderate_clay_face_side.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/source_clay_face_side.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/full_clay_face_side.png"
+    },
+    "eyes_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/moderate_detail_eyes_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/source_detail_eyes_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/full_detail_eyes_three_quarter.png"
+    },
+    "eyes_far_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/moderate_detail_eyes_far_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/source_detail_eyes_far_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/full_detail_eyes_far_quarter.png"
+    },
+    "eye_corners_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/moderate_detail_eye_corners.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/source_detail_eye_corners.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/full_detail_eye_corners.png"
+    },
+    "orbital_profile_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/moderate_detail_orbital_profile.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/source_detail_orbital_profile.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/full_detail_orbital_profile.png"
+    },
+    "eyes_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/moderate_lookdev_detail_eyes_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/source_lookdev_detail_eyes_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/full_lookdev_detail_eyes_three_quarter.png"
+    },
+    "eye_corners_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/moderate_lookdev_detail_eye_corners.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/source_lookdev_detail_eye_corners.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-renders/full_lookdev_detail_eye_corners.png"
+    }
+  },
+  "model": "openai/gpt-6.2-sol",
+  "response": {
+    "session_id": "ses_dcc52a326ffevKPbx1OX11aqEz",
+    "text": "{\n  \"preferred_candidate\": \"A\",\n  \"visual_tie\": false,\n  \"improvement_at_portrait_scale\": \"Small. A reads a little less round and inset than B, and less pinched than C, without changing Tarin's steady gaze or neutral expression. The portraits are close enough that the preference rests mainly on the crops, where A's upper and lower contours meet more convincingly around the globe.\",\n  \"evidence_by_view\": {\n    \"face_front_lookdev.png\": \"All three retain the same gaze, brow scar, and facial identity. B has the roundest openings, A subtly tapers them, and C makes the outer ends slightly sharper. None reads as wide-eyed surprise or as one eye squinting independently.\",\n    \"face_three_quarter_lookdev.png\": \"A keeps the near opening gently tapered and the far eye readable. B's near opening looks a touch more oval; C's outer taper is more abrupt. Neither eye is visibly closed too far in A, and the visible iris and expression stay essentially the same across candidates.\",\n    \"face_side_clay.png\": \"The socket and head silhouette are nearly identical. No candidate shows a clearly separate bead or a new protrusion at portrait scale.\",\n    \"eyes_three_quarter_clay.png\": \"A's upper arc and lower sweep are distinct and converge without a hard kink, making the globe look better seated. B has the most uniformly oval border. C introduces a more obvious bend in the upper contour as it approaches the outer corner. The lower lid blends into the cheek in all three; A's corner transition looks the least forced.\",\n    \"eyes_far_quarter_clay.png\": \"From the opposite side, A keeps the same moderate taper without crowding the foreshortened eye. B remains rounder, while C's outer upper contour flattens and then turns more abruptly. The scar remains intact in all three.\",\n    \"eye_corners_clay.png\": \"A gives both openings a readable upper arch and shallower lower sweep, with a smoother meeting at the corners. B looks more like paired inset ovals. C's outer corners appear slightly lifted and pinched by comparison, rather than drooping; the kink is clearest in the upper edge, not as a separate new crease in the skin.\",\n    \"orbital_profile_clay.png\": \"All three show a continuous globe surface between the lids, with no detached bead. The lower rim rolls into the cheek in each. The upper lid still projects as a blunt rounded shelf in A, B, and C; the profile does not show a decisive improvement in its thickness.\",\n    \"eyes_three_quarter_lookdev.png\": \"A preserves iris exposure and a coordinated gaze while giving the openings more shape than B. C's sharper taper is visible, but it does not substantially reduce the visible iris or produce a different expression between the two eyes.\",\n    \"eye_corners_lookdev.png\": \"A has the best balance of corner taper and smooth curvature. B is rounder and more uniform; C's upper edge looks slightly wavy toward the outer ends. The brow scar and iris placement stay consistent.\",\n    \"zelda_face_hair.png\": \"Used as a finish benchmark, not an identity or proportion target. Its lid edges taper more decisively and read more clearly against the surrounding face. A moves closest to that clarity at the corners, but all three Tarin variants retain a heavier upper shelf.\"\n  },\n  \"visible_regressions_by_candidate\": {\n    \"A\": [],\n    \"B\": [\n      \"The more uniform openings read as inset ovals in the crops, with less distinction between the upper contour and lower sweep. No clear portrait-scale expression penalty.\"\n    ],\n    \"C\": [\n      \"The stronger outer-corner taper introduces a slight lifted, pinched bend in the upper contour, most visible in the clay crops. It does not clearly close either eye too far or create a separate skin crease.\"\n    ]\n  },\n  \"unresolved_face_defects\": [\n    \"The upper lid shelf is still blunt and fairly even in thickness, especially in profile, rather than tapering convincingly into the corners.\",\n    \"The lower lids connect to the cheeks, but a broad under-eye ridge remains in three-quarter light and softens the distinction between the lid rim and cheek plane.\",\n    \"The scar preserves Tarin's identity, but its raised edge still reads a little like a separate strip in the shaded close-up.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 14154,
+      "output": 928,
+      "reasoning": 57,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 28.59,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-blind-review/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-blind-review/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-blind-review/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-blind-review/eyes_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-blind-review/eyes_far_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-blind-review/eye_corners_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-blind-review/orbital_profile_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-blind-review/eyes_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-palpebral-diagnostic-blind-review/eye_corners_lookdev.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "52c54386db00519ebf91b48a17e967caff9c5ea22abecb20ae4b94ec25976c69",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "prompt": "Independently compare anonymous camera-matched Blender portraits of original adult Tarin Vey. The last image is a modeling quality benchmark. Compare the shape of the visible openings, upper and lower contours, gaze and overall expression in the full portraits before using the close-ups. Which candidate looks like deliberately formed eyelids around a seated globe, with natural eye corner convergence, rather than an inset oval? Check for closing the near or far eye too much, wide-eyed surprise, a raised or drooping corner, reduced visible iris, unequal expression, a separate bead in profile, or new pinched crease. Evaluate the fit of each lower eyelid into the cheek and whether the upper shelf remains overly blunt or evenly thick. Check the scar and overall identity. State the difference between portrait- and crop-scale findings. Ties are allowed. Return strict JSON containing preferred_candidate (letter or null), visual_tie (boolean), improvement_at_portrait_scale, evidence_by_view keyed by submitted image file, visible_regressions_by_candidate (per-candidate arrays, [] if none), and unresolved_face_defects.",
+  "failure": null,
+  "diagnostic_only": true,
+  "submitted_images": {
+    "face_front_lookdev.png": "4228501255b7a77af7787d74f3a37e9b19ab409d91a24df04447397717b3dbc9",
+    "face_three_quarter_lookdev.png": "7ca1d1e581a09778d4e1499d480e447fffe1d1cc7b778f6cab70f79e656de5c8",
+    "face_side_clay.png": "8cf7ad02fc25b161d8b50f49ad5f5e818548103288368b1b7d4dfd908affc1d0",
+    "eyes_three_quarter_clay.png": "3927844ad30f8eae1e3126737b6c613e799f78b0b4f0d70ca38923d8164da2e0",
+    "eyes_far_quarter_clay.png": "511ee94511d29c53288baf19f11a49d885542eb0dd2676ba543c81e4ef5b8e8a",
+    "eye_corners_clay.png": "b7c204b57a8075f977c572708e406590f2dcbf3d49363061725128c94cb923a3",
+    "orbital_profile_clay.png": "a49a36e2bcdbef049d210cd6da5c044ba8b619f6810be2c6463ab08a1b426d02",
+    "eyes_three_quarter_lookdev.png": "3852ee6bee2b8646ff92c8e74e7a876d266b3e94f0b85598bba635acce0dbaed",
+    "eye_corners_lookdev.png": "735f39dcd5adf38c6214d0e9ebbf82021c0bb9d81fdcf9cd26d7c429ac1887ba",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}

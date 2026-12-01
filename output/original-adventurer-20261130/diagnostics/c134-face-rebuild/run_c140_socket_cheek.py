@@ -19,11 +19,14 @@ base = folder.parent.parent
 arguments = sys.argv[1:]
 assert arguments in ([], ['--side-exposure'], ['--lid-flow-anatomical'], ['--lid-turn'],
                      ['--lid-turn-profile'], ['--lid-turn-retain-rim'], ['--palpebral-contour'],
-                     ['--palpebral-iris-fit'], ['--palpebral-profile-clearance'], ['--palpebral-diagnostic'])
+                     ['--palpebral-iris-fit'], ['--palpebral-profile-clearance'], ['--palpebral-diagnostic'],
+                     ['--palpebral-balanced'], ['--palpebral-profile-density'])
+palpebral_density = arguments == ['--palpebral-profile-density']
+palpebral_balanced = arguments == ['--palpebral-balanced']
 palpebral_diagnostic = arguments == ['--palpebral-diagnostic']
 profile_clearance = arguments == ['--palpebral-profile-clearance']
 iris_fit = arguments == ['--palpebral-iris-fit'] or profile_clearance
-palpebral_contour = arguments == ['--palpebral-contour'] or iris_fit or palpebral_diagnostic
+palpebral_contour = arguments == ['--palpebral-contour'] or iris_fit or palpebral_diagnostic or palpebral_balanced or palpebral_density
 retain_rim = arguments == ['--lid-turn-retain-rim']
 profile_turn = arguments == ['--lid-turn-profile']
 lid_turn = arguments == ['--lid-turn'] or profile_turn or retain_rim or palpebral_contour
@@ -31,7 +34,8 @@ proof_path = folder / ('saved-c140-jaw-fold-validation.json' if lid_turn
                        else 'saved-c140-dorsal-lower-planes-validation.json')
 lid_flow = arguments == ['--lid-flow-anatomical']
 side_exposure = arguments == ['--side-exposure'] or lid_flow
-name = ('palpebral-diagnostic' if palpebral_diagnostic else
+name = ('palpebral-profile-density' if palpebral_density else 'palpebral-balanced' if palpebral_balanced
+        else 'palpebral-diagnostic' if palpebral_diagnostic else
         'palpebral-profile-clearance' if profile_clearance else 'palpebral-iris-fit' if iris_fit
         else 'palpebral-contour' if palpebral_contour
         else 'lid-turn-retain-rim' if retain_rim else 'lid-turn-profile' if profile_turn
@@ -148,7 +152,7 @@ for node in ast.walk(tree):
         assert not node.attr.startswith('__')
 
 initial_turn = {}
-if profile_turn or iris_fit or palpebral_diagnostic:
+if profile_turn or iris_fit or palpebral_diagnostic or palpebral_density:
     initial_turn_path = folder / ('native-c140-palpebral-contour-validation.json' if palpebral_contour
                                   else 'native-c140-lid-turn-validation.json')
     prior_turn = json.loads(initial_turn_path.read_text())
@@ -161,6 +165,14 @@ if profile_clearance:
     previous_fit = json.loads(previous_fit_path.read_text())
     assert previous_fit['original_palpebral_validation_sha256'] == digest(initial_turn_path)
     assert previous_fit['source_sha256'] == proof['sha256']
+if palpebral_balanced:
+    diagnostic_path = folder / 'native-c140-palpebral-diagnostic-validation.json'
+    comparison_path = folder / 'native-c140-palpebral-diagnostic-blind-review/independent-review.json'
+    comparison = json.loads(comparison_path.read_text())
+    assert comparison['diagnostic_only'] and comparison['validation_sha256'] == digest(diagnostic_path)
+    verdict = _extract_json(comparison['response']['text'])
+    assert not comparison['failure'] and not verdict['visual_tie']
+    assert comparison['panels'][verdict['preferred_candidate']] == 'moderate'
 tmp = Path(tempfile.mkdtemp(prefix=f'tarin-c140-{name}-'))
 with socket.socket() as listener:
     listener.bind(('127.0.0.1', 0))
@@ -194,6 +206,7 @@ try:
         'profile_turn': profile_turn or retain_rim or palpebral_contour, 'initial_turn': initial_turn,
         'retain_rim': retain_rim, 'palpebral_contour': palpebral_contour, 'iris_fit': iris_fit,
         'profile_clearance': profile_clearance, 'palpebral_diagnostic': palpebral_diagnostic,
+        'palpebral_balanced': palpebral_balanced, 'palpebral_density': palpebral_density,
     }.items()) + '\n'
 
     functions = []
@@ -255,15 +268,17 @@ try:
             record['adapter_repairs'] = ['Use the provided dict/list lookup directly and omit its unused attribute fallback.']
     if profile_turn:
         record['initial_lid_turn_validation_sha256'] = digest(initial_turn_path)
-    if iris_fit or palpebral_diagnostic:
+    if iris_fit or palpebral_diagnostic or palpebral_density:
         record['original_palpebral_validation_sha256'] = digest(initial_turn_path)
-    if palpebral_diagnostic:
+    if palpebral_diagnostic or palpebral_density:
         for expected_variant, variant in zip(prior_turn['study']['variants'], study['variants'], strict=True):
             for field in ('visibility', 'aperture_sections'):
                 assert expected_variant[field] == variant[field]
             assert expected_variant.get('checks') == variant.get('checks')
     if profile_clearance:
         record['prior_iris_fit_validation_sha256'] = digest(previous_fit_path)
+    if palpebral_balanced:
+        record['diagnostic_visual_preference_sha256'] = digest(comparison_path)
     if side_exposure and not lid_flow:
         original = json.loads(initial_path.read_text())
         assert original['source_sha256']==proof['sha256'] and original['author_receipt_sha256']==digest(author_path)

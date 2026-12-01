@@ -73,7 +73,7 @@ def connected_samples(samples):
     return sorted(components, reverse=True)
 
 
-def sight(surface, globes):
+def sight(surface, globes, profile_scale=1, profile_only=False):
     traces = {}
     for side, sign in (('L',1), ('R',-1)):
         sample = globes[side]
@@ -83,6 +83,10 @@ def sight(surface, globes):
             ('front','face_front',False), ('quarter','face_three_quarter',False),
             ('other_quarter','face_three_quarter',True), ('side','face_side',sign < 0),
         ):
+            if profile_only and name != 'side':
+                continue
+            scale = profile_scale if name == 'side' else 1
+            spacing = .00032 / scale
             spec = focus[view]
             offset = Vector(spec['offset'])
             if flip:
@@ -92,9 +96,9 @@ def sight(surface, globes):
             horizontal = direction.cross(Vector((0,0,1))).normalized()
             vertical = horizontal.cross(direction).normalized()
             exposed, iris = set(), set()
-            for x in range(-60,61):
-                for z in range(-38,39):
-                    ray = (target-camera + (horizontal*x + vertical*z)*.00032).normalized()
+            for x in range(-60 * scale, 60 * scale + 1):
+                for z in range(-38 * scale, 38 * scale + 1):
+                    ray = (target-camera + (horizontal*x + vertical*z)*spacing).normalized()
                     hit, _, triangle, eye_depth = tree.ray_cast(camera,ray,1.4)
                     if hit is None:
                         continue
