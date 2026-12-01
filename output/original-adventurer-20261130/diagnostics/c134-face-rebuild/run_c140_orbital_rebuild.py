@@ -19,7 +19,10 @@ base = directory.parent.parent
 manager = CheckpointManager(base / 'production-02')
 checkpoint = manager.verify('ckpt_140')
 measurement_file = directory / 'c140-orbital-sections.json'
-save_trial = sys.argv[1:] in (['--save-preferred'], ['--save-midface'], ['--save-muzzle'],
+save_reblock = sys.argv[1:2] == ['--save-facial-reblock']
+resume_reblock = Path(sys.argv[2]).resolve(strict=True) if save_reblock and len(sys.argv) == 3 else None
+assert not save_reblock or len(sys.argv) in (2, 3)
+save_trial = save_reblock or sys.argv[1:] in (['--save-preferred'], ['--save-midface'], ['--save-muzzle'],
                              ['--save-contacting-lids'], ['--save-lower-orbit'], ['--save-orbital-frame'])
 contacting_lids = sys.argv[1:] in (['--contacting-lids'], ['--save-contacting-lids'])
 bridge = sys.argv[1:] == ['--bridge-flanks']
@@ -36,7 +39,9 @@ limited_contact = sys.argv[1:] == ['--tapered-aperture-limited-contact'] or asse
 seated_contact_refit = sys.argv[1:] == ['--tapered-aperture-contact-refit'] or limited_contact
 tapered_aperture = sys.argv[1:] == ['--tapered-aperture'] or seated_contact_refit
 lacrimal_transition = sys.argv[1:] == ['--lacrimal-transition']
-fair_reblock = sys.argv[1:] == ['--facial-reblock-faired']
+fair_balanced = sys.argv[1:] == ['--facial-reblock-balanced-faired'] or save_reblock
+balance_reblock = sys.argv[1:] == ['--facial-reblock-balanced'] or fair_balanced
+fair_reblock = sys.argv[1:] == ['--facial-reblock-faired'] or balance_reblock
 facial_reblock = sys.argv[1:] == ['--facial-reblock'] or fair_reblock
 temple_source_trial = orbital_frame or mandibular_turn or tapered_aperture or lacrimal_transition or facial_reblock
 outer_evaluated_donor = sys.argv[1:] == ['--outer-orbit-evaluated-donor']
@@ -53,6 +58,8 @@ refined_source = contacting_lids or bridge or lower_orbit or upper_orbit or oute
 assert not sys.argv[1:] or save_trial or midface or reseat or muzzle or refined_source
 region = ('lid-junction-cheek' if reprofile_frame_cheek else 'lid-junction' if lid_junction else
           'mandibular-turn' if mandibular_turn else
+          'facial-reblock-balanced-faired' if fair_balanced else
+          'facial-reblock-balanced' if balance_reblock else
           'facial-reblock-faired' if fair_reblock else
           'facial-reblock' if facial_reblock else
           'lacrimal-transition' if lacrimal_transition else
@@ -72,8 +79,9 @@ stem = f'native-c140-{region}'
 if not (reseat or muzzle or refined_source):
     stem += '-reconstruction' if midface else '-rebuild'
 author_file = directory / ('native-c140-lid-junction-response.json' if reprofile_frame_cheek else
+                           'native-c140-cheek-muzzle-balance-response.json' if balance_reblock else
                            'native-c140-tapered-aperture-response.json' if seated_contact_refit else
-                           'native-c140-facial-reblock-response.json' if fair_reblock else
+                           'native-c140-facial-reblock-response.json' if fair_reblock and not balance_reblock else
                            'native-c140-orbital-frame-response.json' if stabilize_frame else
                            'native-c140-outer-orbit-mirror-guide-response.json' if outer_evaluated_donor else
                            f'{stem}-response.json')
@@ -97,7 +105,7 @@ elif keep_nose:
     tested_file = directory / f'{stem}-cheek-validation.json'
 else:
     tested_file = initial_test
-saved_kind = ('orbital-frame' if save_frame else 'lower-orbit' if lower_orbit else
+saved_kind = ('facial-reblock' if save_reblock else 'orbital-frame' if save_frame else 'lower-orbit' if lower_orbit else
               'contacting-lids' if contacting_lids else
               'refined-face' if muzzle else 'midface' if midface else 'lid')
 output = directory / f'saved-c140-{saved_kind}-foundation-validation.json' if save_trial else tested_file
@@ -110,7 +118,7 @@ reopened = proof['saved_foundation']
 assert measurement['source_sha256'] == (reopened['sha256'] if refined_source else checkpoint.sha256)
 receipts = (author['inputs'] if temple_source_trial or lid_junction else
             author['measurements'] if reseat or muzzle or refined_source else author['inputs'])
-if not (muzzle or bridge or mandibular_turn):
+if not (muzzle or bridge or mandibular_turn or balance_reblock):
     assert sha256(measurement_file.read_bytes()).hexdigest() == receipts[measurement_file.name]
 bridge_trace = {}
 lower_sections = {}
@@ -122,6 +130,9 @@ cheek_witness_sha256 = None
 contact_witness_sha256 = None
 taper_witness_sha256 = None
 reblock_witness_sha256 = None
+balanced_base = None
+balanced_previous_author_session = None
+balance_fairing_witness = None
 if lid_junction:
     saved_path = directory / 'saved-c140-orbital-frame-foundation-validation.json'
     current = json.loads(saved_path.read_text())['saved_foundation']
@@ -161,9 +172,24 @@ elif temple_source_trial:
         current = skin['saved_foundation']
         expected_skin_finish = current['reopened']
         assert all(expected_skin_finish['material'][name] == value for name, value in temple_uv.items())
-        paths = (skin_path, uv_path, measurement_file, directory / 'c140-temple-source-face-planes.json',
-                 directory / 'formal-skin-sheen-review/face-gate-report.json',
-                 directory / 'formal-skin-sheen-review/renders/evidence.json', base / 'design-spec.md')
+        if balance_reblock:
+            comparison_path = directory / 'native-c140-facial-reblock-faired-validation.json'
+            blind_path = directory / 'native-c140-facial-reblock-faired-blind-review/independent-review.json'
+            comparison = json.loads(comparison_path.read_text())
+            review = json.loads(blind_path.read_text())
+            verdict = _extract_json(review['response']['text'])
+            assert not review['failure'] and review['validation_sha256'] == sha256(comparison_path.read_bytes()).hexdigest()
+            assert {review['panels'][panel] for panel in verdict['preferred_candidate']} == {'moderate', 'full'}
+            assert comparison['editable_neutral_foundation_sha256'] == current['sha256']
+            balanced_base = next(row for row in comparison['measurements']['variants'] if row['label'] == 'moderate')
+            balanced_previous_author_session = comparison['model_author_session']
+            assert balanced_base['technical_pass']
+            paths = (skin_path, comparison_path, blind_path, base / 'design-spec.md')
+            reblock_witness_sha256 = sha256(comparison_path.read_bytes()).hexdigest()
+        else:
+            paths = (skin_path, uv_path, measurement_file, directory / 'c140-temple-source-face-planes.json',
+                     directory / 'formal-skin-sheen-review/face-gate-report.json',
+                     directory / 'formal-skin-sheen-review/renders/evidence.json', base / 'design-spec.md')
     elif lacrimal_transition:
         paths = (uv_path, proof_file, measurement_file, directory / 'c140-refined-eye-profile.json',
                  directory / 'formal-refined-review/face-gate-report.json',
@@ -185,7 +211,15 @@ elif temple_source_trial:
                  directory / 'native-c140-temple-uv-validation.json')
     assert (current['file'], current['sha256']) == (author['source_file'], author['source_sha256'])
     assert {path.name: sha256(path.read_bytes()).hexdigest() for path in paths} == receipts
-    if fair_reblock:
+    if fair_balanced:
+        rejected_path = directory / 'native-c140-facial-reblock-balanced-validation.json'
+        rejected = json.loads(rejected_path.read_text())
+        assert rejected['author_receipt_sha256'] == sha256(author_file.read_bytes()).hexdigest()
+        assert rejected['reblock_witness_validation_sha256'] == reblock_witness_sha256
+        assert all(row['skin_crossings'] and [k for k, v in row['checks'].items() if not v] == ['no_new_exterior_overlap']
+                   for row in rejected['measurements']['variants'][1:])
+        balance_fairing_witness = sha256(rejected_path.read_bytes()).hexdigest()
+    if fair_reblock and not balance_reblock:
         previous = directory / 'native-c140-facial-reblock-validation.json'
         tried = json.loads(previous.read_text())
         assert tried['editable_neutral_foundation_sha256'] == current['sha256']
@@ -327,7 +361,9 @@ if profile_support:
     tied = _extract_json(cheek['response']['text'])['visual_tie']
     assert {cheek['panels'][label] for label in tied} == {'moderate', 'full'}
     cheek_review_sha256 = sha256(cheek_path.read_bytes()).hexdigest()
-if save_frame:
+if save_reblock:
+    trial_scene = directory / 'Tarin_Vey_C140_facial_reblock.blend'
+elif save_frame:
     trial_scene = directory / 'Tarin_Vey_C140_orbital_frame.blend'
 elif lower_orbit:
     trial_scene = directory / 'Tarin_Vey_C140_lower_orbit.blend'
@@ -344,17 +380,32 @@ selected = {}
 scalp_offsets = {}
 expected_scalp = {}
 if save_trial:
-    assert not trial_scene.exists()
+    assert trial_scene.exists() == bool(resume_reblock)
     review_region = 'muzzle-profile' if profile_support else 'muzzle-cheek' if keep_nose else region
     reviewed_file = directory / f'native-c140-{review_region}-blind-review/independent-review.json'
     reviewed = json.loads(reviewed_file.read_text())
     expected = sha256(tested_file.read_bytes()).hexdigest()
     assert not reviewed['failure'] and reviewed['validation_sha256'] == expected
-    if lower_orbit or save_frame:
+    if lower_orbit or save_frame or save_reblock:
         assert reviewed['response']['session_id'] != author['response']['session_id']
     decision = _extract_json(reviewed['response']['text'])
     preferred = 'moderate'
-    if save_frame:
+    if save_reblock:
+        panel = decision['preferred_candidate']
+        better = decision.get('improvement_at_portrait_scale')
+        if isinstance(better, dict):
+            better = better.get('visible') is True
+        elif isinstance(better, str):
+            better = isinstance(panel, str) and not decision['visual_tie']
+        chosen = reviewed['panels'].get(panel) if isinstance(panel, str) else None
+        if chosen in ('moderate', 'full') and not decision['visual_tie'] and better is True:
+            preferred = chosen
+            selection_reason = 'The independent reviewer preferred this cheek and muzzle refinement at portrait scale.'
+        else:
+            preferred = 'source'
+            selection_reason = ('The earlier independent review preferred the reblock. The second review did not '
+                                'identify a portrait-scale improvement over that moderate version.')
+    elif save_frame:
         tie = decision['visual_tie']
         assert decision['preferred_candidate'] is None and set(reviewed['panels'][label] for label in tie) == {'moderate', 'full'}
         selection_reason = 'The reviewer tied the revised sculpts and observed less shelf and puffiness than the source. The moderate revision is retained for local comparison.'
@@ -526,6 +577,8 @@ if profile_support:
 parsed = ast.parse(operation)
 if lid_junction:
     entry_point = 'plan_c140_lid_junction'
+elif balance_reblock:
+    entry_point = 'rebalance_tarin_cheek_and_muzzle'
 elif facial_reblock:
     entry_point = 'plan_c140_reblock_face'
 elif lacrimal_transition:
@@ -556,6 +609,8 @@ assert any(isinstance(n, ast.FunctionDef) and n.name == entry_point for n in par
 allowed_modules = {'math', 'mathutils', 'collections', 'collections.abc', 'statistics', 'bisect', 'heapq', 'itertools'}
 if lacrimal_transition:
     allowed_modules.add('mathutils.bvhtree')
+if balance_reblock:
+    allowed_modules.update(('numbers', 'mathutils.kdtree'))
 for node in ast.walk(parsed):
     if isinstance(node, ast.Import):
         assert all(item.name in allowed_modules for item in node.names)
@@ -613,6 +668,10 @@ try:
             'lacrimal_transition': lacrimal_transition,
             'facial_reblock': facial_reblock,
             'fair_reblock': fair_reblock,
+            'balance_reblock': balance_reblock,
+            'fair_balanced': fair_balanced,
+            'balanced_base': ({k: balanced_base[k] for k in ('offsets_world_um', 'setback_mm', 'native_diagnostics')}
+                              if balanced_base else None),
             'expected_skin_finish': expected_skin_finish,
             'seated_contact_refit': seated_contact_refit,
             'assess_taper': assess_taper,
@@ -647,6 +706,11 @@ try:
         uv_function = next(ast.get_source_segment(meter, n) for n in ast.parse(meter).body
                            if isinstance(n, ast.FunctionDef) and n.name == 'temple_uv_snapshot')
         snapshot += '\n\n' + uv_function
+    if facial_reblock:
+        body_script = (directory / 'blender_c140_orbital_rebuild.py').read_text()
+        capture = next(ast.get_source_segment(body_script, n) for n in ast.parse(body_script).body
+                       if isinstance(n, ast.FunctionDef) and n.name == 'skin_finish_snapshot')
+        snapshot += '\n\n' + capture
     if bridge or lacrimal_transition:
         trace_source = (directory / 'blender_measure_c140_canthus.py').read_text()
         trace_function = next(ast.get_source_segment(trace_source, node) for node in ast.parse(trace_source).body
@@ -657,13 +721,27 @@ try:
         lower_function = next(ast.get_source_segment(lower_source, node) for node in ast.parse(lower_source).body
                               if isinstance(node, ast.FunctionDef) and node.name == 'lower_orbit_sections')
         snapshot += '\n\n' + lower_function
-    summary = executor.util(
-        '\n\n'.join((prefix, geometry, benchmarks, snapshot, operation,
-                     (directory / 'blender_c140_orbital_rebuild.py').read_text())),
-        label='validate_the_connected_C140_eyelid_and_cheek_sculpt',
-    )
-    measurements = json.loads(report.read_text())
+    if resume_reblock:
+        measurements = json.loads(resume_reblock.read_text())
+        verified, = measurements['variants']
+        assert verified['technical_pass'] and measurements['candidate_snapshot']['skin_finish']
+        for field in ('label', 'checks', 'oral_aperture', 'aperture', 'globe_visibility', 'offsets_world_um',
+                      'central_arc_deltas_mm', 'wet_rigid_contact_mm', 'optical_transform_proof',
+                      'reblocked_regions', 'station_deltas_y_mm'):
+            assert verified[field] == selected[field], field
+        summary = {'source_restored': measurements['source_restored'], 'resumed_reopen': True}
+    else:
+        summary = executor.util(
+            '\n\n'.join((prefix, geometry, benchmarks, snapshot, operation,
+                         (directory / 'blender_c140_orbital_rebuild.py').read_text())),
+            label='validate_the_connected_C140_eyelid_and_cheek_sculpt',
+        )
+        measurements = json.loads(report.read_text())
     assert summary['source_restored'] and measurements['source_restored']
+    if balance_reblock and not save_trial:
+        actual = measurements['variants'][0]
+        for name in ('offsets_world_um', 'aperture', 'globe_visibility', 'oral_aperture', 'setback_mm'):
+            assert actual[name] == balanced_base[name], name
     if assess_taper:
         for actual, recorded in zip(measurements['variants'], tried['measurements']['variants'], strict=True):
             for field in ('offsets_world_um', 'aperture', 'inner_to_outer_arc_heights_mm', 'wet_contact_depth_delta_mm'):
@@ -675,15 +753,17 @@ try:
             label='reopen_the_C140_lid_and_neutral_contact_scene',
         )
         check = '\n\n'.join((executor._scene_expr(), geometry, benchmarks, snapshot))
-        snapshot_name = ('ear_foundation_snapshot' if muzzle or contacting_lids or lower_orbit or save_frame
+        snapshot_name = ('ear_foundation_snapshot' if muzzle or contacting_lids or lower_orbit or save_frame or save_reblock
                          else 'oral_foundation_snapshot')
         check += f'\nreopened={snapshot_name}(scene)\n'
-        if save_frame:
+        if save_frame or save_reblock:
             check += 'reopened["temple_uv"]=temple_uv_snapshot(scene)\n'
+        if save_reblock:
+            check += f'reopened["skin_finish"]=skin_finish_snapshot(scene, {expected_skin_finish!r})\n'
         check += 'print("__ORCH_JSON__:" + json.dumps(reopened))'
         details = executor.util(check, label='verify_the_saved_face_and_inherited_shape_keys')
         assert details == measurements['candidate_snapshot']
-        assert len(details['shape_keys']) == (45 if contacting_lids or lower_orbit or save_frame else
+        assert len(details['shape_keys']) == (45 if contacting_lids or lower_orbit or save_frame or save_reblock else
                                             44 if muzzle else 42 if midface else 41)
         saved_inputs.update({'file': trial_scene.name, 'sha256': sha256(trial_scene.read_bytes()).hexdigest(),
                              'reopened_geometry': details})
@@ -703,6 +783,10 @@ try:
                    'contact_witness_validation_sha256': contact_witness_sha256,
                    'taper_witness_validation_sha256': taper_witness_sha256,
                    'reblock_witness_validation_sha256': reblock_witness_sha256,
+                   'initial_reblock_author_session': balanced_previous_author_session,
+                   'balance_fairing_witness_sha256': balance_fairing_witness,
+                   'resumed_reblock_measurements_sha256': sha256(resume_reblock.read_bytes()).hexdigest()
+                   if resume_reblock else None,
                    'previous_visibility_validation_sha256': previous_visibility}, stream, indent=2)
         stream.write('\n')
     print(summary)

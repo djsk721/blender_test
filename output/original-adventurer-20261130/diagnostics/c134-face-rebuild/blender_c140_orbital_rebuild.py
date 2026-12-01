@@ -247,14 +247,23 @@ else:
     assert old_key_names[-1] == expected_key
     assert len(old_key_names) == (42 if reseat or muzzle else 41 if midface else 40)
     base_snapshot = oral_foundation_snapshot(scene) if save_path else None
-if expected_skin_finish:
-    material = body.data.materials[body.data.polygons[257].material_index]
+def skin_finish_snapshot(scene, expected_skin_finish):
+    mesh = scene.objects['SM_BaseBody'].data
+    material = mesh.materials[mesh.polygons[257].material_index]
     node = material.node_tree.nodes['Principled BSDF']
-    material_settings = {name: node.inputs[name].default_value for name in expected_skin_finish['principled']}
-    assert material_settings == expected_skin_finish['principled']
-    assert material.name == expected_skin_finish['material']['material']
-    assert sorted([link.from_node.name, link.from_socket.identifier, link.to_node.name, link.to_socket.identifier]
-                  for link in material.node_tree.links) == expected_skin_finish['material']['material_links']
+    return {
+        'principled': {name: node.inputs[name].default_value for name in expected_skin_finish['principled']},
+        'material': material.name,
+        'material_links': sorted([link.from_node.name, link.from_socket.identifier, link.to_node.name, link.to_socket.identifier]
+                                 for link in material.node_tree.links),
+    }
+
+
+if expected_skin_finish:
+    expected_shader = {'principled': expected_skin_finish['principled'],
+                       'material': expected_skin_finish['material']['material'],
+                       'material_links': expected_skin_finish['material']['material_links']}
+    assert skin_finish_snapshot(scene, expected_skin_finish) == expected_shader
 basis = body.data.shape_keys.reference_key
 key = body.shape_key_add(name='Temporary Tarin lid recovery test', from_mix=False)
 key.relative_key = basis
@@ -487,7 +496,7 @@ if outer_orbit_fan:
             evaluated_hinge_corners[face] = matches[0].pop()
         assert source_turns['R']['angle_degrees'] < 7.
 
-def fair_reblock_offsets(moves):
+def fair_reblock_offsets(moves, control=None):
     history = []
     for _ in range(12):
         sample = evaluate(moves)
@@ -503,14 +512,18 @@ def fair_reblock_offsets(moves):
         core = {i for pair in new_pairs for f in pair for i in faces[f]}
         core.update(i for triangle in bent for i in triangle)
         mobile = moves.keys() - wet
+        if control is not None:
+            mobile = {i for i in mobile if i not in dry and (moves[i] - control[i]).length > 1e-6}
         center = core & mobile
         if not center:
             break
         ring = {j for i in center for j in adjacency[i]} & mobile
-        for i in ring - center:
-            moves[i] *= .88
-        for i in center:
-            moves[i] *= .52
+        for region, amount in ((ring - center, .88), (center, .52)):
+            for i in region:
+                if control is None:
+                    moves[i] *= amount
+                else:
+                    moves[i] = control[i].lerp(moves[i], amount)
     return {i: Vector(round(value * 1e6) * 1e-6 for value in delta)
             for i, delta in moves.items() if delta.length > 1e-6}, history
 
@@ -521,8 +534,27 @@ def trial(label, amount):
         moves = {int(i): Vector(delta)*1e-6 for i, delta in selected['offsets_world_um'].items()}
         assert set(moves) <= visible-locked
         diagnostics = selected['native_diagnostics']
-        if structural_orbital_frame:
+        if full_wet_reseat:
             setback = selected['setback_mm']*.001
+    elif balance_reblock:
+        control = {int(i): Vector(v) * 1e-6 for i, v in balanced_base['offsets_world_um'].items()}
+        moves, diagnostics = dict(control), {}
+        setback = balanced_base['setback_mm'] * .001
+        if amount:
+            moves, diagnostics = rebalance_tarin_cheek_and_muzzle(
+                dict(enumerate(p)), control, orbits, wet, locked, amount,
+            )
+            assert set(moves) == set(control)
+            assert all((Vector(v) - control[i]).length < 7e-9 for i, v in moves.items() if i in wet or i in dry)
+            assert all(Vector(v).length <= control[i].length + 1e-9 for i, v in moves.items())
+            assert all(Vector(v).cross(control[i]).length < 1e-10 for i, v in moves.items())
+            assert all(Vector(v).dot(control[i]) > -1e-11 for i, v in moves.items())
+            assert any((Vector(v) - control[i]).length > 1e-5 for i, v in moves.items())
+            if fair_balanced:
+                moves, history = fair_reblock_offsets(moves, control)
+                diagnostics['localized_overlap_fairing'] = history
+            moves = {i: Vector(round(value * 1e6) * 1e-6 for value in delta)
+                     for i, delta in moves.items() if delta.length > 1e-6}
     elif amount:
         if lid_junction_form:
             authored, diagnostics = plan_c140_lid_junction(
@@ -631,7 +663,7 @@ def trial(label, amount):
     if stabilize_orbital_frame and amount and not save_path:
         moves, recovery = stabilize_frame_offsets(moves)
         diagnostics['stabilization_by_iteration'] = recovery
-    if fair_reblock and amount and not save_path:
+    if fair_reblock and amount and not save_path and not balance_reblock:
         moves, history = fair_reblock_offsets(moves)
         diagnostics['localized_overlap_fairing'] = history
     optical = {}
@@ -881,12 +913,16 @@ try:
         replay_fields = ['checks', 'oral_aperture', 'aperture', 'globe_visibility', 'offsets_world_um']
         if lower_orbit_flow:
             replay_fields.append('peak_lower_lid_normal_turn_delta_degrees')
-        if structural_orbital_frame:
+        if full_wet_reseat:
             replay_fields.extend(('central_arc_deltas_mm', 'wet_rigid_contact_mm', 'optical_transform_proof'))
+        if facial_reblock:
+            replay_fields.extend(('reblocked_regions', 'station_deltas_y_mm'))
         for name in replay_fields:
             assert json.loads(json.dumps(verified[name])) == selected[name], name
         assert verified['technical_pass']
-        if structural_orbital_frame:
+        if facial_reblock:
+            key.name = 'Tarin Vey shaped orbits and connected facial planes'
+        elif structural_orbital_frame:
             key.name = 'Tarin Vey continuous orbital frame'
         elif lower_orbit_flow:
             key.name = 'Tarin Vey lower lid to cheek transition'
@@ -928,19 +964,23 @@ try:
                 assert not additional, (name, additional)
             assert measure_mesh(body)[0] == head_with_midface[0]
         candidate_snapshot = (ear_foundation_snapshot(scene)
-                              if muzzle or contacting_lids or lower_orbit_flow or structural_orbital_frame
+                              if muzzle or contacting_lids or lower_orbit_flow or full_wet_reseat
                               else oral_foundation_snapshot(scene))
         assert candidate_snapshot['shape_keys'][:-1] == base_snapshot['shape_keys']
         expected_other_meshes = base_snapshot['other_meshes'] | expected_scalp
-        if structural_orbital_frame:
+        if full_wet_reseat:
             expected_other_meshes.update({name: facts for name, facts in candidate_snapshot['other_meshes'].items()
                                          if name.startswith('SM_Eye_Seated_')})
         assert candidate_snapshot['other_meshes'] == expected_other_meshes
-        assert candidate_snapshot['mouth_aperture'] == (selected['oral_aperture'] if muzzle else expected_mouth)
-        if muzzle or contacting_lids or lower_orbit_flow or structural_orbital_frame:
+        assert candidate_snapshot['mouth_aperture'] == (selected['oral_aperture'] if muzzle or facial_reblock
+                                                        else expected_mouth)
+        if muzzle or contacting_lids or lower_orbit_flow or full_wet_reseat:
             assert candidate_snapshot['ear_shape_keys'] == base_snapshot['ear_shape_keys']
-        if structural_orbital_frame:
+        if full_wet_reseat:
             candidate_snapshot['temple_uv'] = temple_uv_snapshot(scene)
+        if facial_reblock:
+            candidate_snapshot['skin_finish'] = skin_finish_snapshot(scene, expected_skin_finish)
+            assert candidate_snapshot['skin_finish'] == expected_shader
         assert not Path(save_path).exists()
         bpy.ops.wm.save_as_mainfile(filepath=save_path, check_existing=False, copy=True)
         variants = [verified]
