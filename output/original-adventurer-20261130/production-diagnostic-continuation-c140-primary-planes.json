@@ -1,0 +1,61 @@
+{
+  "status": "FACE_GATE_PENDING",
+  "working_editable_candidate": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_malar_nasal_muzzle.blend",
+    "sha256": "55efd1158ae2a91eca36cd014196ad8a9ccd52fd7727cd77aea5942ef66183de"
+  },
+  "saved_candidate_validation": {
+    "file": "diagnostics/c134-face-rebuild/saved-c140-malar-nasal-muzzle-validation.json",
+    "sha256": "da59d2b18e4b9b2ab864b061e2c214cb9cbed9c491469fc84ab64fcb21e0f9ce"
+  },
+  "fresh_surface_measurements": {
+    "file": "diagnostics/c134-face-rebuild/c140-support-ring-face-planes.json",
+    "sha256": "0cb14f752e35340aaae9e0002b5483f600ae9968af504cc7d3a01f94bc2ba3de"
+  },
+  "native_producer": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-malar-nasal-muzzle-response.json",
+    "sha256": "c28d3df2fd94b017a023c08e04d764b4861696d69114c27361c9f0730b8d89a8"
+  },
+  "rejected_initial_sculpt": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-malar-nasal-muzzle-validation.json",
+    "sha256": "031e8a3f5b442b82dd776cad2c446059e45de8c6f4bd59f0dd4049c453b4ef82"
+  },
+  "refit_blender_mcp_validation": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-malar-nasal-muzzle-refit-validation.json",
+    "sha256": "86235931b770abe65470434781022673e2f7652c7a2c7ad4fc88046779d945a2"
+  },
+  "independent_blind_comparison": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-malar-nasal-muzzle-refit-blind-review/independent-review.json",
+    "sha256": "f0c738da532b65b9929a91d34a0f7102d0aa337853c6b86052368ff7c1639766"
+  },
+  "initial_rejection": "Both initial amplitudes produced two new self-intersections near the mouth. The first material check also included the deliberately changed geometry and new shape key. The refit records UV layers, packed pigment, and skin shader separately from geometry.",
+  "selection": {
+    "label": "moderate",
+    "portrait_scale_assessment": "Small, and clearest in three-quarter view. C carries the under-eye plane into the cheek more continuously than A without the rounder mound and stronger shadow beneath it seen in B. The frontal portraits are close to a tie. The nose and lip differences are easier to see in clay than at portrait size.",
+    "unresolved_visual_defects": [
+      "A residual under-eye ledge is still visible in C's close oblique view.",
+      "The commissure and lower-lip-to-chin transition still read more as separate shaded features than as a clean continuous turn."
+    ],
+    "affected_vertices": 278,
+    "max_offset_mm": 2.2947553286650115,
+    "matched_renders": 30,
+    "contact_guard_vertices": 28,
+    "surface_depth_deltas_mm": {
+      "cheek": {
+        "40,1632": 2.203,
+        "-40,1632": 2.189
+      },
+      "nose": {
+        "0,1637": 1.029
+      },
+      "muzzle": {
+        "0,1587": 1.61,
+        "0,1578": 0.431
+      }
+    }
+  },
+  "test_results": {
+    "focused_unit_tests_passed": 44,
+    "live_blender_mcp_fixtures_passed": 2
+  }
+}
