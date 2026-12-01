@@ -41,7 +41,12 @@ tapered_aperture = sys.argv[1:] == ['--tapered-aperture'] or seated_contact_refi
 lacrimal_transition = sys.argv[1:] == ['--lacrimal-transition']
 lamella = sys.argv[1:] == ['--lamella']
 eye_shape_warp = sys.argv[1:] == ['--eye-shape-warp']
-reblock_eye_source = lamella or eye_shape_warp
+brow_transition = sys.argv[1:] == ['--brow-transition']
+optic_profile = sys.argv[1:] == ['--optic-profile']
+canthal_overlap = sys.argv[1:] == ['--canthal-overlap']
+expanded_fairing = sys.argv[1:] == ['--surface-fairing-expanded']
+surface_fairing = sys.argv[1:] == ['--surface-fairing'] or expanded_fairing
+reblock_eye_source = lamella or eye_shape_warp or brow_transition or optic_profile or canthal_overlap or surface_fairing
 fair_balanced = sys.argv[1:] == ['--facial-reblock-balanced-faired'] or save_reblock
 balance_reblock = sys.argv[1:] == ['--facial-reblock-balanced'] or fair_balanced
 fair_reblock = sys.argv[1:] == ['--facial-reblock-faired'] or balance_reblock
@@ -65,6 +70,11 @@ region = ('lid-junction-cheek' if reprofile_frame_cheek else 'lid-junction' if l
           'facial-reblock-balanced' if balance_reblock else
           'facial-reblock-faired' if fair_reblock else
           'facial-reblock' if facial_reblock else
+          'surface-fairing-expanded' if expanded_fairing else
+          'surface-fairing' if surface_fairing else
+          'canthal-overlap' if canthal_overlap else
+          'optic-profile' if optic_profile else
+          'brow-transition' if brow_transition else
           'eye-shape-warp' if eye_shape_warp else
           'lamella' if lamella else
           'lacrimal-transition' if lacrimal_transition else
@@ -83,7 +93,8 @@ region = ('lid-junction-cheek' if reprofile_frame_cheek else 'lid-junction' if l
 stem = f'native-c140-{region}'
 if not (reseat or muzzle or refined_source):
     stem += '-reconstruction' if midface else '-rebuild'
-author_file = directory / ('native-c140-lid-junction-response.json' if reprofile_frame_cheek else
+author_file = directory / ('native-c140-surface-fairing-response.json' if expanded_fairing else
+                           'native-c140-lid-junction-response.json' if reprofile_frame_cheek else
                            'native-c140-cheek-muzzle-balance-response.json' if balance_reblock else
                            'native-c140-tapered-aperture-response.json' if seated_contact_refit else
                            'native-c140-facial-reblock-response.json' if fair_reblock and not balance_reblock else
@@ -141,6 +152,7 @@ reblock_witness_sha256 = None
 balanced_base = None
 balanced_previous_author_session = None
 balance_fairing_witness = None
+expanded_fairing_witness = None
 if reblock_eye_source:
     current = reopened
     assert (current['file'], current['sha256']) == (author['source_file'], author['source_sha256'])
@@ -151,6 +163,29 @@ if reblock_eye_source:
     paths = (proof_file, measurement_file, directory / 'c140-facial-reblock-lower-sections.json',
              directory / 'formal-facial-reblock-review/face-gate-report.json',
              directory / 'formal-facial-reblock-review/renders/evidence.json', base / 'design-spec.md')
+    if surface_fairing:
+        paths += (directory / 'c140-facial-reblock-surface-marks.json',
+                  directory / 'native-c140-canthal-overlap-validation.json',
+                  directory / 'native-c140-canthal-overlap-blind-review/independent-review.json')
+        assert json.loads(paths[-3].read_text())['source_sha256'] == current['sha256']
+        assert json.loads(paths[-2].read_text())['editable_neutral_foundation_sha256'] == current['sha256']
+        assert json.loads(paths[-1].read_text())['validation_sha256'] == sha256(paths[-2].read_bytes()).hexdigest()
+    if canthal_overlap:
+        paths += (directory / 'c140-facial-reblock-eye-profile.json',
+                  directory / 'native-c140-optic-profile-validation.json')
+        assert json.loads(paths[-2].read_text())['source_sha256'] == current['sha256']
+        assert json.loads(paths[-1].read_text())['editable_neutral_foundation_sha256'] == current['sha256']
+    if optic_profile:
+        paths += (directory / 'native-c140-brow-transition-validation.json',
+                  directory / 'native-c140-brow-transition-blind-review/independent-review.json')
+        assert json.loads(paths[-2].read_text())['editable_neutral_foundation_sha256'] == current['sha256']
+        assert json.loads(paths[-1].read_text())['validation_sha256'] == sha256(paths[-2].read_bytes()).hexdigest()
+    if brow_transition:
+        paths += (base / 'production-diagnostic-continuation-c140-eye-framing.json',
+                  directory / 'native-c140-scleral-gradient-blind-review/independent-review.json')
+        transition = json.loads(paths[-2].read_text())
+        assert transition['working_editable_candidate']['sha256'] == current['sha256']
+        assert transition['studies']['scleral-gradient']['independent_review']['sha256'] == sha256(paths[-1].read_bytes()).hexdigest()
     if eye_shape_warp:
         paths += (directory / 'native-c140-lamella-validation.json',
                   directory / 'native-c140-lamella-blind-review/independent-review.json')
@@ -504,6 +539,23 @@ else:
     assert reply['effective_model_id'] == 'openai/gpt-6.2-sol#high'
 assert set(reply['native_skills_loaded']) == {'character-artist', 'retopology', 'sculpting', 'stylized-style'}
 operation = _extract_json(reply['text'])['operation_code']
+if expanded_fairing:
+    witness = directory / 'native-c140-surface-fairing-validation.json'
+    review_witness = directory / 'native-c140-surface-fairing-blind-review/independent-review.json'
+    baseline = json.loads(witness.read_text())
+    blind = json.loads(review_witness.read_text())
+    assert baseline['editable_neutral_foundation_sha256'] == current['sha256']
+    assert baseline['author_receipt_sha256'] == sha256(author_file.read_bytes()).hexdigest()
+    assert blind['validation_sha256'] == sha256(witness.read_bytes()).hexdigest()
+    assert _extract_json(blind['response']['text'])['visual_tie']
+    assert all(row['technical_pass'] and all(not mark['target_met'] for mark in row['native_diagnostics'].values())
+               for row in baseline['measurements']['variants'][1:])
+    expanded_fairing_witness = sha256(review_witness.read_bytes()).hexdigest()
+    search_width = '(min((p(v)-p(u)).length for u in core), v))[:4]'
+    assert operation.count(search_width) == 1
+    operation = operation.replace(search_width, search_width.replace('[:4]', '[:12]'))
+if canthal_overlap:
+    operation = operation.replace('key=u.__getitem__', 'key=lambda index: u[index]')
 if tapered_aperture:
     # Use an indexed callback so the operation respects the attribute guard.
     operation = operation.replace('key=xx.__getitem__', 'key=lambda index: xx[index]')
@@ -607,6 +659,14 @@ elif balance_reblock:
     entry_point = 'rebalance_tarin_cheek_and_muzzle'
 elif facial_reblock:
     entry_point = 'plan_c140_reblock_face'
+elif surface_fairing:
+    entry_point = 'plan_tarin_surface_fairing'
+elif canthal_overlap:
+    entry_point = 'plan_tarin_canthal_overlap'
+elif optic_profile:
+    entry_point = 'tarin_optic_profile_offset'
+elif brow_transition:
+    entry_point = 'plan_tarin_brow_transition'
 elif eye_shape_warp:
     entry_point = 'tarin_eye_shape_offset'
 elif lamella:
@@ -637,7 +697,7 @@ else:
     entry_point = 'plan_c140_midface' if midface else 'plan_c140_lid_form'
 assert any(isinstance(n, ast.FunctionDef) and n.name == entry_point for n in parsed.body)
 allowed_modules = {'math', 'mathutils', 'collections', 'collections.abc', 'statistics', 'bisect', 'heapq', 'itertools'}
-if lacrimal_transition or lamella:
+if lacrimal_transition or lamella or canthal_overlap:
     allowed_modules.add('mathutils.bvhtree')
 if balance_reblock:
     allowed_modules.update(('numbers', 'mathutils.kdtree'))
@@ -698,6 +758,11 @@ try:
             'lacrimal_transition': lacrimal_transition,
             'lamella': lamella,
             'eye_shape_warp': eye_shape_warp,
+            'brow_transition': brow_transition,
+            'optic_profile': optic_profile,
+            'canthal_overlap': canthal_overlap,
+            'surface_fairing': surface_fairing,
+            'expanded_fairing': expanded_fairing,
             'facial_reblock': facial_reblock,
             'fair_reblock': fair_reblock,
             'balance_reblock': balance_reblock,
@@ -817,6 +882,7 @@ try:
                    'reblock_witness_validation_sha256': reblock_witness_sha256,
                    'initial_reblock_author_session': balanced_previous_author_session,
                    'balance_fairing_witness_sha256': balance_fairing_witness,
+                   'expanded_fairing_witness_sha256': expanded_fairing_witness,
                    'resumed_reblock_measurements_sha256': sha256(resume_reblock.read_bytes()).hexdigest()
                    if resume_reblock else None,
                    'previous_visibility_validation_sha256': previous_visibility}, stream, indent=2)

@@ -20,20 +20,24 @@ assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-se
                      ['--outer-orbit-evaluated-donor'], ['--lash-detail'], ['--temple-uv'], ['--orbital-frame'],
                      ['--orbital-frame-stabilized'], ['--mandibular-turn'], ['--lid-junction'], ['--lid-junction-cheek'],
                      ['--tapered-aperture'], ['--tapered-aperture-contact-refit'], ['--tapered-aperture-limited-contact'],
-                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'], ['--facial-reblock'], ['--facial-reblock-faired'], ['--facial-reblock-balanced'], ['--facial-reblock-balanced-faired'], ['--lamella'], ['--eye-shape-warp'], ['--scleral-gradient'])
+                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'], ['--facial-reblock'], ['--facial-reblock-faired'], ['--facial-reblock-balanced'], ['--facial-reblock-balanced-faired'], ['--lamella'], ['--eye-shape-warp'], ['--scleral-gradient'], ['--brow-transition'], ['--optic-profile'], ['--canthal-overlap'], ['--surface-fairing'], ['--surface-fairing-expanded'])
 kind = arguments[0][2:] if arguments else 'oral'
 ear_review = kind.startswith('ear-')
 aperture_review = kind.startswith('tapered-aperture')
 lacrimal_review = kind == 'lacrimal-transition'
 lamella_review = kind == 'lamella'
 eye_shape_review = kind == 'eye-shape-warp'
+brow_transition_review = kind == 'brow-transition'
+optic_profile_review = kind == 'optic-profile'
+canthal_overlap_review = kind == 'canthal-overlap'
+surface_fairing_review = kind.startswith('surface-fairing')
 material_review = kind in ('complexion', 'skin-sheen', 'scleral-gradient')
 reblock_review = kind.startswith('facial-reblock')
 header = 'reconstruction' if kind == 'midface' else 'rebuild'
 validation_file = directory / f'native-c140-{kind}-{header}-validation.json'
 if kind == 'scalp':
     validation_file = directory / 'scalp-contact-validation.json'
-elif ear_review or aperture_review or lacrimal_review or material_review or reblock_review or lamella_review or eye_shape_review or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids', 'nape-taper', 'bridge-flanks',
+elif ear_review or aperture_review or lacrimal_review or material_review or reblock_review or lamella_review or eye_shape_review or brow_transition_review or optic_profile_review or canthal_overlap_review or surface_fairing_review or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids', 'nape-taper', 'bridge-flanks',
                             'lower-orbit', 'upper-orbit', 'outer-orbit', 'outer-orbit-mirror-guide',
                             'outer-orbit-evaluated-donor', 'lash-detail', 'temple-uv', 'orbital-frame',
                             'orbital-frame-stabilized', 'mandibular-turn', 'lid-junction', 'lid-junction-cheek'):
@@ -83,7 +87,7 @@ else:
     if kind.startswith('orbital-frame') or kind == 'mandibular-turn' or aperture_review or lacrimal_review:
         retained = json.loads((directory / 'saved-c140-temple-uv-validation.json').read_text())['saved_foundation']
         assert retained['sha256'] == validation['editable_neutral_foundation_sha256']
-    if lamella_review or eye_shape_review:
+    if lamella_review or eye_shape_review or brow_transition_review or optic_profile_review or canthal_overlap_review or surface_fairing_review:
         retained = json.loads((directory / 'saved-c140-facial-reblock-foundation-validation.json').read_text())['saved_foundation']
         assert retained['sha256'] == validation['editable_neutral_foundation_sha256']
     if reblock_review:
@@ -112,7 +116,7 @@ else:
         names = ('moderate', 'source', 'full')
     if kind.startswith('orbital-frame') or reblock_review:
         names = ('full', 'source', 'moderate')
-    if kind == 'mandibular-turn' or aperture_review or lamella_review or eye_shape_review:
+    if kind == 'mandibular-turn' or aperture_review or lamella_review or eye_shape_review or brow_transition_review or optic_profile_review or canthal_overlap_review or surface_fairing_review:
         names = ('moderate', 'full', 'source')
     if kind.startswith('lid-junction'):
         names = ('moderate', 'source', 'full')
@@ -125,12 +129,12 @@ output.mkdir(exist_ok=True)
 submissions = {}
 inputs = []
 views = [('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'clay')]
-if aperture_review or lacrimal_review or reblock_review or lamella_review or eye_shape_review or kind in ('orbital', 'midface', 'globe-seating', 'globe-supported', 'contacting-lids',
+if aperture_review or lacrimal_review or reblock_review or lamella_review or eye_shape_review or brow_transition_review or optic_profile_review or canthal_overlap_review or surface_fairing_review or kind in ('orbital', 'midface', 'globe-seating', 'globe-supported', 'contacting-lids',
                                'bridge-flanks', 'lower-orbit', 'upper-orbit') or kind.startswith(('outer-orbit', 'orbital-frame', 'lid-junction')):
     views += [('face_three_quarter', 'clay'), ('eyes_three_quarter', 'clay'), ('eyes_far_quarter', 'clay')]
 else:
     views += [('mouth_oblique', 'clay'), ('mouth_profile', 'clay')]
-if lamella_review or eye_shape_review:
+if lamella_review or eye_shape_review or brow_transition_review or optic_profile_review or canthal_overlap_review or surface_fairing_review:
     views += [('orbital_profile', 'clay')]
 if reblock_review:
     views += [('orbital_profile', 'clay'), ('nose_profile', 'clay'), ('muzzle_three_quarter', 'clay')]
@@ -262,6 +266,48 @@ elif reblock_review:
         'identify what can only be seen in close-up. Report specific per-view evidence and any major remaining defects. '
         'Ties are allowed. Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, '
         'evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
+    )
+if surface_fairing_review:
+    prompt = (
+        'Blindly compare matched Blender portraits of original young adult Tarin Vey. The final image is a form-quality '
+        'benchmark. Preserve the intentional diagonal scar in the dark brow. Compare three other short skin creases '
+        'visible in close obliques: under the cheek-side outer corner, in the opposite temple at brow height, and '
+        'beside the nose. Judge whether these actual marks are visibly cleaned up while the original lid shape, '
+        'nose, scar, gaze and facial planes hold. Watch for moved ridge, a filled depression that becomes a bump, '
+        'a flat patch, or a new impression. Decide whether the cleaned details would matter in a game close-up, '
+        'and distinguish this from any full-portrait gain. Ties are allowed. Return strict JSON with preferred_candidate, '
+        'visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
+    )
+if canthal_overlap_review:
+    prompt = (
+        'Blindly compare matched Blender portraits of original young adult Tarin Vey. The final image is a form-quality '
+        'benchmark. Judge if the lower lid overlaps and wraps the globe naturally at the outer corner, if the '
+        'upper/lower junctions turn organically into the face, and if a bright sclera wedge remains. Look for '
+        'detached stray sclera, a point or pinched crease, reduced lower-rim readability, a squint, uneven amber '
+        'gaze or lost expression. Cite differences visible at portrait scale, then close-ups and profile. '
+        'Ties are allowed. Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, '
+        'evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
+    )
+if optic_profile_review:
+    prompt = (
+        'Blindly compare matched Blender portraits of original fantasy warden Tarin Vey. The final image is an '
+        'anatomy benchmark. Judge if exposed globes read as round and seated behind the lids with convincingly '
+        'connected edges. Watch for a flat or concave dish, sunken eye, shiny bead, doubled contact edge, detached '
+        'corner, visible scleral bulge, asymmetry or a softened original gaze. Use the side and orbital profile '
+        'to judge depth, the close obliques for corner support, and the front and three-quarter at portrait scale '
+        'to determine the perceptual effect. Ties are allowed. Return strict JSON with preferred_candidate, '
+        'visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
+    )
+if brow_transition_review:
+    prompt = (
+        'Blindly compare the matched Blender portraits of original young adult Tarin Vey. The final image is a '
+        'sculpt quality benchmark. Judge whether the forehead, brow ridge, orbital shelf and lid make a cohesive '
+        'physical shape, with a cleaner underside and a readable lower lid, or whether it reads as a dark cave and '
+        'a floating eyelid bead. Look for loss of the brow character, a disconnected or creased scar, a new dent, '
+        'softened forehead anatomy, a harsh nasion step, altered gaze or expression. Cite front, three-quarter, '
+        'profile and close-up evidence and say whether improvement is visible at portrait scale. Ties are allowed. '
+        'Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, '
+        'visible_regressions_by_candidate, and unresolved_face_defects.'
     )
 if eye_shape_review:
     prompt = (
