@@ -36,7 +36,9 @@ limited_contact = sys.argv[1:] == ['--tapered-aperture-limited-contact'] or asse
 seated_contact_refit = sys.argv[1:] == ['--tapered-aperture-contact-refit'] or limited_contact
 tapered_aperture = sys.argv[1:] == ['--tapered-aperture'] or seated_contact_refit
 lacrimal_transition = sys.argv[1:] == ['--lacrimal-transition']
-temple_source_trial = orbital_frame or mandibular_turn or tapered_aperture or lacrimal_transition
+fair_reblock = sys.argv[1:] == ['--facial-reblock-faired']
+facial_reblock = sys.argv[1:] == ['--facial-reblock'] or fair_reblock
+temple_source_trial = orbital_frame or mandibular_turn or tapered_aperture or lacrimal_transition or facial_reblock
 outer_evaluated_donor = sys.argv[1:] == ['--outer-orbit-evaluated-donor']
 outer_mirror = sys.argv[1:] == ['--outer-orbit-mirror-guide'] or outer_evaluated_donor
 outer_orbit = sys.argv[1:] == ['--outer-orbit'] or outer_mirror
@@ -51,6 +53,8 @@ refined_source = contacting_lids or bridge or lower_orbit or upper_orbit or oute
 assert not sys.argv[1:] or save_trial or midface or reseat or muzzle or refined_source
 region = ('lid-junction-cheek' if reprofile_frame_cheek else 'lid-junction' if lid_junction else
           'mandibular-turn' if mandibular_turn else
+          'facial-reblock-faired' if fair_reblock else
+          'facial-reblock' if facial_reblock else
           'lacrimal-transition' if lacrimal_transition else
           'tapered-aperture-assess-taper' if assess_taper else
           'tapered-aperture-limited-contact' if limited_contact else
@@ -69,6 +73,7 @@ if not (reseat or muzzle or refined_source):
     stem += '-reconstruction' if midface else '-rebuild'
 author_file = directory / ('native-c140-lid-junction-response.json' if reprofile_frame_cheek else
                            'native-c140-tapered-aperture-response.json' if seated_contact_refit else
+                           'native-c140-facial-reblock-response.json' if fair_reblock else
                            'native-c140-orbital-frame-response.json' if stabilize_frame else
                            'native-c140-outer-orbit-mirror-guide-response.json' if outer_evaluated_donor else
                            f'{stem}-response.json')
@@ -111,10 +116,12 @@ bridge_trace = {}
 lower_sections = {}
 previous_donor = None
 temple_uv = {}
+expected_skin_finish = {}
 frame_recovery_sha256 = None
 cheek_witness_sha256 = None
 contact_witness_sha256 = None
 taper_witness_sha256 = None
+reblock_witness_sha256 = None
 if lid_junction:
     saved_path = directory / 'saved-c140-orbital-frame-foundation-validation.json'
     current = json.loads(saved_path.read_text())['saved_foundation']
@@ -143,12 +150,21 @@ if lid_junction:
 elif temple_source_trial:
     uv_path = directory / 'saved-c140-temple-uv-validation.json'
     current = json.loads(uv_path.read_text())['saved_foundation']
-    assert (current['file'], current['sha256']) == (author['source_file'], author['source_sha256'])
     assert json.loads(uv_path.read_text())['source_sha256'] == reopened['sha256']
     temple_uv = current['reopened']
     assert temple_uv['body_evaluated_geometry'] == reopened['reopened_geometry']['body_evaluated_geometry']
     assert temple_uv['body_shape_keys'] == reopened['reopened_geometry']['shape_keys']
-    if lacrimal_transition:
+    if facial_reblock:
+        skin_path = directory / 'saved-c140-skin-sheen-validation.json'
+        skin = json.loads(skin_path.read_text())
+        assert skin['source_sha256'] == current['sha256']
+        current = skin['saved_foundation']
+        expected_skin_finish = current['reopened']
+        assert all(expected_skin_finish['material'][name] == value for name, value in temple_uv.items())
+        paths = (skin_path, uv_path, measurement_file, directory / 'c140-temple-source-face-planes.json',
+                 directory / 'formal-skin-sheen-review/face-gate-report.json',
+                 directory / 'formal-skin-sheen-review/renders/evidence.json', base / 'design-spec.md')
+    elif lacrimal_transition:
         paths = (uv_path, proof_file, measurement_file, directory / 'c140-refined-eye-profile.json',
                  directory / 'formal-refined-review/face-gate-report.json',
                  directory / 'native-c140-tapered-aperture-assess-taper-validation.json',
@@ -167,7 +183,21 @@ elif temple_source_trial:
                  directory / 'formal-refined-review/face-gate-report.json',
                  directory / 'native-c140-upper-orbit-blind-review/independent-review.json',
                  directory / 'native-c140-temple-uv-validation.json')
+    assert (current['file'], current['sha256']) == (author['source_file'], author['source_sha256'])
     assert {path.name: sha256(path.read_bytes()).hexdigest() for path in paths} == receipts
+    if fair_reblock:
+        previous = directory / 'native-c140-facial-reblock-validation.json'
+        tried = json.loads(previous.read_text())
+        assert tried['editable_neutral_foundation_sha256'] == current['sha256']
+        assert tried['author_receipt_sha256'] == sha256(author_file.read_bytes()).hexdigest()
+        audited = tried['measurements']['variants']
+        assert audited[0]['technical_pass']
+        for row in audited[1:]:
+            assert row['skin_crossings'] and not row['checks']['no_new_exterior_overlap']
+            assert row['wet_rigid_contact_mm']['max_coordinate_error_mm'] < .001
+            assert all(row['oral_aperture'][name]['area_mm2'] <= source['area_mm2']
+                       for name, source in audited[0]['oral_aperture'].items())
+        reblock_witness_sha256 = sha256(previous.read_bytes()).hexdigest()
     if seated_contact_refit:
         previous = directory / ('native-c140-tapered-aperture-contact-refit-validation.json' if limited_contact
                                 else 'native-c140-tapered-aperture-validation.json')
@@ -386,7 +416,7 @@ if save_trial:
         saved_inputs['scalp_review_sha256'] = sha256(scalp_review.read_bytes()).hexdigest()
         saved_inputs['scalp_validation_sha256'] = sha256(scalp_proof.read_bytes()).hexdigest()
 reply = author['response']
-if lacrimal_transition:
+if lacrimal_transition or facial_reblock:
     assert reply['effective_model_id'] == 'openai/gpt-6.2-sol#medium'
 elif tapered_aperture and author.get('previous_timeout_sha256'):
     prior = directory / 'native-c140-tapered-aperture-high-timeout.json'
@@ -496,6 +526,8 @@ if profile_support:
 parsed = ast.parse(operation)
 if lid_junction:
     entry_point = 'plan_c140_lid_junction'
+elif facial_reblock:
+    entry_point = 'plan_c140_reblock_face'
 elif lacrimal_transition:
     entry_point = 'plan_c140_lacrimal_transition'
 elif tapered_aperture:
@@ -579,6 +611,9 @@ try:
             'contacting_lids': contacting_lids,
             'tapered_aperture': tapered_aperture,
             'lacrimal_transition': lacrimal_transition,
+            'facial_reblock': facial_reblock,
+            'fair_reblock': fair_reblock,
+            'expected_skin_finish': expected_skin_finish,
             'seated_contact_refit': seated_contact_refit,
             'assess_taper': assess_taper,
             'bridge_flanks': bridge,
@@ -667,6 +702,7 @@ try:
                    'cheek_witness_validation_sha256': cheek_witness_sha256,
                    'contact_witness_validation_sha256': contact_witness_sha256,
                    'taper_witness_validation_sha256': taper_witness_sha256,
+                   'reblock_witness_validation_sha256': reblock_witness_sha256,
                    'previous_visibility_validation_sha256': previous_visibility}, stream, indent=2)
         stream.write('\n')
     print(summary)
