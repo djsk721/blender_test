@@ -20,6 +20,8 @@ directories = {
     'lower_face': 'c174-lower-face-structure',
     'integrated_portrait': 'c175-integrated-portrait', 'integrated_portrait_contact': 'c175-integrated-portrait-contact',
     'integrated_portrait_continuous': 'c175-continuous-portrait',
+    'integrated_portrait_reconstruction': 'c175-face-surface-reconstruction',
+    'integrated_portrait_reconstruction_repair': 'c175-face-surface-reconstruction-repair',
 }
 directory = directory.with_name(directories[kind])
 study = json.loads((directory / 'blender-revision-validation.json').read_text())
@@ -36,6 +38,8 @@ detail_views = {
     'integrated_portrait': ('eyes_three_quarter', 'portrait_muzzle_three_quarter'),
     'integrated_portrait_contact': ('eyes_three_quarter', 'portrait_muzzle_three_quarter'),
     'integrated_portrait_continuous': ('eyes_three_quarter', 'eyes_far_quarter', 'portrait_muzzle_three_quarter'),
+    'integrated_portrait_reconstruction': ('eyes_three_quarter', 'eyes_far_quarter', 'portrait_muzzle_three_quarter'),
+    'integrated_portrait_reconstruction_repair': ('eyes_three_quarter', 'eyes_far_quarter', 'portrait_muzzle_three_quarter'),
 }.get(kind, ('eyes_three_quarter', 'eyes_far_quarter'))
 views = [('face_front','lookdev'), ('face_three_quarter','lookdev'), ('face_side','clay'), ('face_three_quarter','clay')]
 for view, mode in views + [(view, 'details') for view in detail_views]:

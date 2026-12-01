@@ -32,17 +32,25 @@ settings = {
                                     'plan_integrated_portrait'),
     'integrated_portrait_continuous': ('c175-continuous-portrait', 'native-continuous-portrait-response.json',
                                       'plan_continuous_portrait'),
+    'integrated_portrait_reconstruction': ('c175-face-surface-reconstruction',
+                                          'native-surface-reconstruction-response.json', 'plan_face_surface'),
+    'integrated_portrait_reconstruction_repair': ('c175-face-surface-reconstruction-repair',
+                                                 'native-surface-reconstruction-response.json', 'plan_face_surface'),
 }
 assert kind in settings and len(sys.argv) <= 2
 directory_name, receipt_name, entry_point = settings[kind]
 broad_structure = kind.startswith('brow_malar')
 integrated_portrait = kind.startswith('integrated_portrait')
+reconstruct_face = kind.startswith('integrated_portrait_reconstruction')
+repair_reconstruction = kind == 'integrated_portrait_reconstruction_repair'
 directory = program_directory.with_name(directory_name)
 author_directory = directory
 if kind == 'brow_malar_contact':
     author_directory = directory.with_name('c173-brow-malar-refined')
 elif kind == 'integrated_portrait_contact':
     author_directory = directory.with_name('c175-integrated-portrait')
+elif repair_reconstruction:
+    author_directory = directory.with_name('c175-face-surface-reconstruction')
 receipt_path = author_directory / receipt_name
 directory.mkdir(exist_ok=True)
 receipt = json.loads(receipt_path.read_text())
@@ -139,6 +147,9 @@ if kind == 'brow_malar_contact':
 repair_body_faces = []
 repair_attestation = None
 guarded_edges = {}
+repair_edge_keys = set()
+repair_triangles = set()
+reconstruction_repair_sha256 = None
 if kind == 'integrated_portrait_contact':
     failed_path = author_directory / 'blender-revision-validation.json'
     failed = json.loads(failed_path.read_text())
@@ -151,11 +162,12 @@ if kind == 'integrated_portrait_contact':
     repair_body_faces = sorted(set(repair_body_faces))
     assert repair_body_faces
     repair_attestation = sha256(failed_path.read_bytes()).hexdigest()
-elif kind == 'integrated_portrait_continuous':
+elif kind == 'integrated_portrait_continuous' or reconstruct_face:
     previous = directory.with_name('c175-integrated-portrait-contact')
     trial_proof = previous / 'blender-revision-validation.json'
     surface_proof = previous / 'surface-mark-measurements.json'
-    review_proof = previous / 'blind-comparison/independent-comparison.json'
+    review_directory = directory.with_name('c175-continuous-portrait') if reconstruct_face else previous
+    review_proof = review_directory / 'blind-comparison/independent-comparison.json'
     assert sha256(trial_proof.read_bytes()).hexdigest() == receipt['trial_receipt_sha256']
     assert sha256(surface_proof.read_bytes()).hexdigest() == receipt['surface_marks_sha256']
     assert sha256(review_proof.read_bytes()).hexdigest() == receipt['preceding_blind_review_sha256']
@@ -169,6 +181,23 @@ elif kind == 'integrated_portrait_continuous':
     repair_body_faces = contact_revision['local_body_contact_faces']
     assert repair_body_faces
     repair_attestation = sha256(trial_proof.read_bytes()).hexdigest()
+    if repair_reconstruction:
+        prior = author_directory / 'blender-revision-validation.json'
+        failing = json.loads(prior.read_text())
+        assert failing['source_sha256'] == source_hash
+        assert failing['author_response_sha256'] == sha256(receipt_path.read_bytes()).hexdigest()
+        for row in failing['form']['variants']:
+            if row['label'] == 'source':
+                continue
+            assert {key for key, passed in row['gates'].items() if not passed} <= {
+                'no_new_reversed_or_collapsed_triangles', 'no_sharpening_above_3_degrees_at_measured_defects',
+            }
+            repair_edge_keys.update(tuple(record['edge']) for record in row['measured_defect_edges']
+                                    if record['change_deg'] > 3.)
+            repair_triangles.update(tuple(t) for t in row['triangle_quality']['reversed'])
+            repair_triangles.update(tuple(t) for t in row['triangle_quality']['collapsed'])
+        assert repair_edge_keys and repair_triangles
+        reconstruction_repair_sha256 = sha256(prior.read_bytes()).hexdigest()
 skills = {'character-artist', 'stylized-style', 'sculpting', 'retopology'}
 producer = receipt['response']
 assert not receipt['failure'] and producer['effective_model_id'] == 'openai/gpt-6.2-sol#high'
@@ -176,6 +205,12 @@ assert set(producer['native_skills_loaded']) == skills
 payload = _extract_json(producer['text'])
 assert payload is not None and isinstance(payload.get('operation_code'), str)
 operation = payload['operation_code']
+if reconstruct_face:
+    # The executor supplies visible as a set. Use normal membership syntax.
+    operation = operation.replace(
+        "visible.get if hasattr(visible,'get') else visible.__contains__",
+        "(lambda index: index in visible)",
+    )
 tree = ast.parse(operation)
 assert any(isinstance(n, ast.FunctionDef) and n.name == entry_point for n in tree.body)
 for node in ast.walk(tree):
@@ -229,6 +264,9 @@ try:
         'revision_kind': 'brow_malar' if broad_structure else 'integrated_portrait' if integrated_portrait else kind,
         'repair_body_faces': repair_body_faces,
         'guarded_edges': guarded_edges,
+        'reconstruct_face': reconstruct_face,
+        'repair_edge_keys': sorted(repair_edge_keys),
+        'repair_triangles': sorted(repair_triangles),
         'lock_stitch_neighborhood': integrated_portrait or kind in {
             'brow_malar_refined', 'brow_malar_contact', 'lid_loft', 'eye_proportion', 'connected_rail', 'lower_face',
         },
@@ -249,11 +287,13 @@ try:
             'revision_kind': kind, 'source': source_path, 'source_sha256': source_hash,
             'model_author_session': producer['session_id'], 'model_id': producer['effective_model_id'],
             'author_response_sha256': sha256(receipt_path.read_bytes()).hexdigest(),
+            'executed_operation_sha256': sha256(operation.encode()).hexdigest(),
             'source_measurements_sha256': sha256(measurement_path.read_bytes()).hexdigest(),
             'topology_proof_sha256': sha256(topology_proof_file.read_bytes()).hexdigest() if topology_base else None,
             'scar_contact_faces_pinned': scar_triangles,
             'local_body_contact_faces': repair_body_faces, 'contact_repair_source_sha256': repair_attestation,
             'surface_marks_sha256': receipt.get('surface_marks_sha256'),
+            'reconstruction_repair_sha256': reconstruction_repair_sha256,
             'source_failed_contact_report_sha256': sha256(failed_contact_path.read_bytes()).hexdigest() if scar_triangles else None,
             'form': info,
         }, transfer, separators=(',', ':'))

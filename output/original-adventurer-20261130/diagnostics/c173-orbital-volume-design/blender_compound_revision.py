@@ -90,6 +90,7 @@ section_columns = {
 forward = Vector((0., 1., 0.))
 visible = set(orbit_index)
 added_dry_orbital_vertices = set()
+added_oblique_muzzle_vertices = set()
 if inserted:
     visible = set(inserted_indices) | {row[r] for cols in orbits.values() for row in cols for r in (5, 6)}
 adjacency = {}
@@ -152,11 +153,19 @@ if revision_kind == 'integrated_portrait':
         hit = original_tree.ray_cast(Vector((x, -.25, z)), forward, .28)[0]
         if hit is not None and abs(hit.y - y) <= .0026:
             visible.add(i)
+        elif reconstruct_face and .014 <= abs(x) <= .047 and 1.562 <= z <= 1.635:
+            # A front ray can hide the surface where the muzzle turns into the cheek.
+            direction = Vector((-.43 if x > 0 else .43, 1., 0.)).normalized()
+            point = Vector((x, y, z))
+            oblique_hit = original_tree.ray_cast(point - .20 * direction, direction, .23)[0]
+            if oblique_hit is not None and (oblique_hit - point).length <= .00022:
+                visible.add(i)
+                added_oblique_muzzle_vertices.add(i)
         xx = abs(x)
         mid = 1.5823 + .00033 * exp(-.5*((xx-.0034)/.0034)**2) - .00036 * exp(-.5*((xx-.012)/.0044)**2)
         touches_lips = (xx < .0195 and abs(z-mid) < .0007) or (.016 < xx < .0235 and abs(z-1.58205) < .0019)
         is_nose_tip = xx < .012 and 1.613 < z < 1.628 and y < -.082
-        if touches_lips or is_nose_tip:
+        if (touches_lips and not reconstruct_face) or is_nose_tip:
             locked.add(i)
     adjacency = {i: set() for i in range(len(p))}
     for face in faces:
@@ -177,6 +186,12 @@ def integrated_stations(tree):
         ('muzzle_side', 26., 1589.), ('lower_lid_support', 31., 1649.), ('medial_wall', 17., 1656.),
         ('below_orbit', 36., 1638.), ('lower_outer_turn', 43., 1644.),
     )
+    if reconstruct_face:
+        stations += (
+            ('upper_lip_border', 9., 1590.), ('lip_corner', 19., 1583.),
+            ('lateral_muzzle_upper', 24., 1595.), ('lateral_muzzle_lower', 26., 1583.),
+            ('anterior_cheek', 34., 1592.), ('medial_lower_lid', 22., 1650.),
+        )
     return {
         side: {
             label: None if hit is None else {'y_mm': hit.y * 1000., 'normal': list(normal)}
@@ -195,6 +210,33 @@ def guarded_angles(points):
         return area.normalized()
 
     return {edge: degrees(normal(a).angle(normal(b), 0.)) for edge, (a, b) in guarded_edges.items()}
+
+def restore_local_face_orientation(displacements):
+    patches = [set().union(*(faces[f] for f in guarded_edges[edge])) for edge in repair_edge_keys]
+    patches.extend(set(triangle) for triangle in repair_triangles)
+    regions = []
+    while patches:
+        patch = patches.pop()
+        joined = [p for p in patches if patch & p]
+        if joined:
+            patches = [p for p in patches if p not in joined]
+            patches.append(patch.union(*joined))
+        else:
+            regions.append(patch)
+    all_core = set().union(*regions)
+    improved = dict(displacements)
+    zero = Vector()
+    for region in regions:
+        # A common offset preserves orientation and retains broad projection.
+        shift = zero
+        if region <= visible - locked:
+            shift = sum((displacements.get(i, zero) for i in sorted(region)), Vector()) / len(region)
+        first_ring = set().union(*(adjacency[i] for i in region)) - all_core
+        for vertex in first_ring.intersection(displacements):
+            improved[vertex] = displacements[vertex].lerp(shift, .33)
+        for vertex in sorted((region & visible) - locked):
+            improved[vertex] = shift.copy()
+    return improved, [sorted(region) for region in regions]
 
 def lower_plane_stations(tree):
     side_slices = (
@@ -420,7 +462,11 @@ def measure_variant(label, strength):
     elif revision_kind == 'lower_face':
         authored, diagnostics = plan_lower_face_planes(dict(enumerate(p)), adjacency, visible, locked, strength)
     elif revision_kind == 'integrated_portrait':
-        if guarded_edges:
+        if reconstruct_face:
+            authored, diagnostics = plan_face_surface(
+                dict(enumerate(p)), adjacency, visible, orbit_index, locked, strength, set(guarded_edges),
+            )
+        elif guarded_edges:
             authored, diagnostics = plan_continuous_portrait(
                 dict(enumerate(p)), adjacency, visible, orbit_index, locked, strength, set(guarded_edges),
             )
@@ -441,9 +487,15 @@ def measure_variant(label, strength):
             'one_ring_vertex_weights': {i: .60 for i in sorted(neighbors & authored.keys())},
         }}
         authored = {i: Vector(v) * (.60 if i in neighbors else 1.) for i, v in authored.items() if i not in inner}
+    if strength and (repair_edge_keys or repair_triangles):
+        authored, patched = restore_local_face_orientation(authored)
+        diagnostics['local_face_orientation_repair'] = patched
+        assert set(authored) <= visible and not set(authored) & locked
     moves = {i: Vector(round(v * 1e6) * 1e-6 for v in delta)
              for i, delta in authored.items() if Vector(delta).length > 5e-7}
     maximum_offset = {'aperture': .003102, 'contour': .002502, 'brow_malar': .004502, 'lid_loft': .003502, 'eye_proportion': .003002, 'connected_rail': .001202, 'lower_face': .004202, 'integrated_portrait': .004002}[revision_kind]
+    if reconstruct_face:
+        maximum_offset = .005502
     assert all(v.length <= maximum_offset and all(isfinite(value) for value in v) for v in moves.values())
     candidate_transforms = set_trial_globes(style) if proportion_fits else eye_transforms
     evaluated = apply_field(moves)
@@ -622,5 +674,6 @@ with Path(report_path).open('x') as output:
     json.dump({'source_restored': True, 'source_apertures': base_apertures, 'source_repaired_stitches': base_stitches,
                'locked_vertices': sorted(locked), 'approved_scope_vertices': len(visible),
                'atlas_verified_dry_orbital_vertices_beyond_front_ray': sorted(added_dry_orbital_vertices),
+               'oblique_exterior_vertices_beyond_front_ray': sorted(added_oblique_muzzle_vertices),
                'connected_rail_vertices': inserted, 'variants': results}, output, separators=(',', ':'))
 print('__ORCH_JSON__:' + json.dumps({'variants': len(results), 'passes': [r['label'] for r in results if r['technical_pass']]}))
