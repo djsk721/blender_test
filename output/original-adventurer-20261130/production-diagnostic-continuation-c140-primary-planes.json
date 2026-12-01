@@ -57,5 +57,117 @@
   "test_results": {
     "focused_unit_tests_passed": 44,
     "live_blender_mcp_fixtures_passed": 2
-  }
+  },
+  "formal_face_gate": {
+    "file": "diagnostics/c134-face-rebuild/formal-primary-planes-review/face-gate-report.json",
+    "sha256": "92eed135667f33125f51214a6a4b02b66fc768bfbab5f113f758066af53a1809"
+  },
+  "formal_independent_reports": [
+    {
+      "file": "diagnostics/c134-face-rebuild/formal-primary-planes-review/blind_review_01/review.json",
+      "sha256": "614c048d395528c792f910580bfb703ef915d53644db2a1d19bf825a5ccd73a9"
+    },
+    {
+      "file": "diagnostics/c134-face-rebuild/formal-primary-planes-review/blind_review_02/review.json",
+      "sha256": "5838ac0bd28be698851c71dc89ade8304809e88f86bfe6f8d7eb0814c0ff0528"
+    },
+    {
+      "file": "diagnostics/c134-face-rebuild/formal-primary-planes-review/blind_review_03/review.json",
+      "sha256": "e40d1f5dd172df9d57446d57a591c973ff21d659a9c31ca61950b17fb51f51d3"
+    }
+  ],
+  "formal_scores": [
+    67.0,
+    68.0,
+    66.0
+  ],
+  "formal_technical_pass": true,
+  "formal_visual_pass": false,
+  "outstanding_major_defects": [
+    {
+      "defect_id": "R1-D1",
+      "region": "eyes",
+      "observed": "The upper rims form thick ledges, lower rims fade into the cheeks, and the corners do not clearly join the two lids around the globe. Globe exposure remains apparent in profile.",
+      "expected_correction": "Rebuild the upper and lower lid margins and both canthi around each globe. Bring the lower margin into contact with the globe, tuck the corners posteriorly by roughly 0.001\u20130.003 m where needed, and form a shallow crease above the upper lid without changing iris spacing.",
+      "severity": "MAJOR",
+      "verification_criterion": "Front and three-quarter clay show continuous upper and lower rims meeting at both corners; side clay shows both margins following the globe without an isolated exposed sliver or projecting shelf.",
+      "category": "orbital-lid-integration",
+      "object": null,
+      "reference_image": "zelda_face_hair.png",
+      "reference_viewpoint": "face",
+      "structural": true,
+      "review_index": 1
+    },
+    {
+      "defect_id": "R1-D2",
+      "region": "face",
+      "observed": "The nose is broad, but the bridge-to-tip transition reads as one smooth arc. The lower lip and chin are present, yet the shallow break between them and the soft cheek-to-jaw transition make the lower face look blocky in three-quarter.",
+      "expected_correction": "Add a shallow anterior bridge rise of roughly 0.001\u20130.002 m while preserving alar width. Define the lower lip-to-chin groove and turn the cheek into the jaw more distinctly without narrowing the square chin.",
+      "severity": "MAJOR",
+      "verification_criterion": "Side clay shows a modest bridge bump and separate lower-lip and chin contours; three-quarter clay shows a clearer cheek-to-jaw plane change while the front retains the broad nose and tapered square jaw.",
+      "category": "profile-and-facial-planes",
+      "object": null,
+      "reference_image": "zelda_front_side_back.png.jpg",
+      "reference_viewpoint": "side",
+      "structural": false,
+      "review_index": 1
+    },
+    {
+      "defect_id": "R2-D1",
+      "region": "eyes",
+      "observed": "The openings read as punched ovals in front and as exposed globe slivers in profile. The lower lids and canthi do not convincingly enclose the globes.",
+      "expected_correction": "Rebuild the orbital opening and both lid rims around each globe. Seat the visible globe about 0.002\u20130.004 m farther back as needed, wrap the lower rims forward around the sclera, and join upper and lower lids at defined inner and outer corners while preserving eye spacing and iris centers.",
+      "severity": "MAJOR",
+      "verification_criterion": "Front, three-quarter, and side clay views show continuous lid contact and clean corners with no exposed globe edge; the material views keep both amber irises readable.",
+      "category": "orbital_lid_integration",
+      "object": null,
+      "reference_image": "zelda_face_hair.png",
+      "reference_viewpoint": "face",
+      "structural": true,
+      "review_index": 2
+    },
+    {
+      "defect_id": "R2-D2",
+      "region": "face",
+      "observed": "The cheek rises abruptly below and outside the near eye, forming a hard diagonal break in three-quarter view instead of a gradual transition from lower lid through orbital rim to cheekbone.",
+      "expected_correction": "Reduce the abrupt under-eye cheek rise by roughly 0.002\u20130.003 m and blend the lower orbital rim into the outer cheek. Preserve the cheekbone width, nose base, and square jaw taper.",
+      "severity": "MAJOR",
+      "verification_criterion": "Three-quarter clay lighting shows separate but connected lower-lid, orbital-rim, and cheek planes without a sharp trough or pinched highlight.",
+      "category": "cheek_plane_transition",
+      "object": null,
+      "reference_image": "zelda_face_hair.png",
+      "reference_viewpoint": "face",
+      "structural": false,
+      "review_index": 2
+    },
+    {
+      "defect_id": "R3-D1",
+      "region": "eyes",
+      "observed": "Both openings read as oval cutouts in front and as exposed globes beneath short upper rims in three-quarter. Lower lid rims and the inner and outer corner joins are not defined in clay.",
+      "expected_correction": "Rebuild the local lid openings around the existing globes. Form continuous upper and lower rims, turn both rims back toward the globe at the corners, and carry the lower lid into a shallow orbital plane before it blends into the cheek. Preserve iris size and gaze.",
+      "severity": "MAJOR",
+      "verification_criterion": "Front, three-quarter, and side clay close-ups show continuous globe contact, distinct corner joins, and a readable lower rim without a visible gap or bulging globe edge.",
+      "category": "lid-wrap",
+      "object": null,
+      "reference_image": "zelda_face_hair.png",
+      "reference_viewpoint": "face",
+      "structural": true,
+      "review_index": 3
+    },
+    {
+      "defect_id": "R3-D3",
+      "region": "face",
+      "observed": "The lip seam is visible, but the upper lip and mouth corners blend into the surrounding surface. In three-quarter, the cheek rolls into the mouth area and the jaw angle fades into the neck.",
+      "expected_correction": "Define the upper lip and turn the corners into the cheek without widening the mouth. Add a shallow fold below the lower lip and clarify the cheek-to-mouth and under-jaw transitions while retaining the tapered square chin outline.",
+      "severity": "MAJOR",
+      "verification_criterion": "Clay front and three-quarter views distinguish both lips, the mouth corners, and the chin without relying on color; side clay shows a clear jaw-to-neck transition without changing the overall chin silhouette.",
+      "category": "lower-face-planes",
+      "object": null,
+      "reference_image": "zelda_face_hair.png",
+      "reference_viewpoint": "face",
+      "structural": false,
+      "review_index": 3
+    }
+  ],
+  "next_iteration": "Rework the upper and lower lid profile together with both corner joins. Seat the globe behind the lids without hiding the far iris. The new reviews also call for an anterior dorsal rise and clearer lower-face planes."
 }
