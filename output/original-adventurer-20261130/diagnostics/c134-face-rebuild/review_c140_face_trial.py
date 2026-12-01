@@ -20,17 +20,18 @@ assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-se
                      ['--outer-orbit-evaluated-donor'], ['--lash-detail'], ['--temple-uv'], ['--orbital-frame'],
                      ['--orbital-frame-stabilized'], ['--mandibular-turn'], ['--lid-junction'], ['--lid-junction-cheek'],
                      ['--tapered-aperture'], ['--tapered-aperture-contact-refit'], ['--tapered-aperture-limited-contact'],
-                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'])
+                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'], ['--facial-reblock'], ['--facial-reblock-faired'], ['--facial-reblock-balanced'], ['--facial-reblock-balanced-faired'])
 kind = arguments[0][2:] if arguments else 'oral'
 ear_review = kind.startswith('ear-')
 aperture_review = kind.startswith('tapered-aperture')
 lacrimal_review = kind == 'lacrimal-transition'
 skin_material_review = kind in ('complexion', 'skin-sheen')
+reblock_review = kind.startswith('facial-reblock')
 header = 'reconstruction' if kind == 'midface' else 'rebuild'
 validation_file = directory / f'native-c140-{kind}-{header}-validation.json'
 if kind == 'scalp':
     validation_file = directory / 'scalp-contact-validation.json'
-elif ear_review or aperture_review or lacrimal_review or skin_material_review or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids', 'nape-taper', 'bridge-flanks',
+elif ear_review or aperture_review or lacrimal_review or skin_material_review or reblock_review or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids', 'nape-taper', 'bridge-flanks',
                             'lower-orbit', 'upper-orbit', 'outer-orbit', 'outer-orbit-mirror-guide',
                             'outer-orbit-evaluated-donor', 'lash-detail', 'temple-uv', 'orbital-frame',
                             'orbital-frame-stabilized', 'mandibular-turn', 'lid-junction', 'lid-junction-cheek'):
@@ -78,6 +79,9 @@ else:
     if kind.startswith('orbital-frame') or kind == 'mandibular-turn' or aperture_review or lacrimal_review:
         retained = json.loads((directory / 'saved-c140-temple-uv-validation.json').read_text())['saved_foundation']
         assert retained['sha256'] == validation['editable_neutral_foundation_sha256']
+    if reblock_review:
+        retained = json.loads((directory / 'saved-c140-skin-sheen-validation.json').read_text())['saved_foundation']
+        assert retained['sha256'] == validation['editable_neutral_foundation_sha256']
     if kind.startswith('lid-junction'):
         retained = json.loads((directory / 'saved-c140-orbital-frame-foundation-validation.json').read_text())['saved_foundation']
         assert retained['sha256'] == validation['editable_neutral_foundation_sha256']
@@ -99,7 +103,7 @@ else:
         names = ('full', 'source', 'moderate')
     if kind.startswith('outer-orbit'):
         names = ('moderate', 'source', 'full')
-    if kind.startswith('orbital-frame'):
+    if kind.startswith('orbital-frame') or reblock_review:
         names = ('full', 'source', 'moderate')
     if kind == 'mandibular-turn' or aperture_review:
         names = ('moderate', 'full', 'source')
@@ -114,11 +118,13 @@ output.mkdir(exist_ok=True)
 submissions = {}
 inputs = []
 views = [('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'clay')]
-if aperture_review or lacrimal_review or kind in ('orbital', 'midface', 'globe-seating', 'globe-supported', 'contacting-lids',
+if aperture_review or lacrimal_review or reblock_review or kind in ('orbital', 'midface', 'globe-seating', 'globe-supported', 'contacting-lids',
                                'bridge-flanks', 'lower-orbit', 'upper-orbit') or kind.startswith(('outer-orbit', 'orbital-frame', 'lid-junction')):
     views += [('face_three_quarter', 'clay'), ('eyes_three_quarter', 'clay'), ('eyes_far_quarter', 'clay')]
 else:
     views += [('mouth_oblique', 'clay'), ('mouth_profile', 'clay')]
+if reblock_review:
+    views += [('orbital_profile', 'clay'), ('nose_profile', 'clay'), ('muzzle_three_quarter', 'clay')]
 if kind == 'midface':
     views += [('nose_profile', 'clay'), ('muzzle_three_quarter', 'clay')]
 if kind == 'bridge-flanks':
@@ -214,6 +220,27 @@ if kind == 'skin-sheen':
         'softness or a changed umber complexion. Check preservation of amber eyes and the small brow scar. Say whether '
         'any meaningful material improvement remains visible in full portraits and cite angle-specific evidence. '
         'Ties are allowed. Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, '
+        'evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
+    )
+if kind.startswith('facial-reblock-balanced'):
+    prompt = (
+        'Blindly compare camera-matched Blender portraits of the same original young adult fantasy warden. '
+        'The final image is an anatomy benchmark. Judge whether the cheek has a continuous readable plane without '
+        'a lump or hollow and whether the lip corners return softly into the muzzle without a pinched tail. '
+        'Preserve the separation of the two lips, upper-lip volume, neutral closure, nose and even gaze. '
+        'Check the full portrait before using the crops. Identify angle-specific differences and regressions. Ties '
+        'are allowed. Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, '
+        'evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
+    )
+elif reblock_review:
+    prompt = (
+        'Blindly compare the camera-matched Blender portraits of original young adult Tarin Vey. The last image is '
+        'an anatomy and finish benchmark. Evaluate the connected orbital socket, upper and lower wrap, cheek plane, '
+        'nasal profile, lip volumes and corners, and preserve the underlying mature look, brow scar and forward gaze. '
+        'Look for deep eye holes, detached or obscured globe, raised lid tube, scar overlap, pinching, a sharp nose '
+        'step, flat or swollen lip, double seam or an expression change. Prioritize a cleaner overall portrait and '
+        'identify what can only be seen in close-up. Report specific per-view evidence and any major remaining defects. '
+        'Ties are allowed. Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, '
         'evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
     )
 if lacrimal_review:
