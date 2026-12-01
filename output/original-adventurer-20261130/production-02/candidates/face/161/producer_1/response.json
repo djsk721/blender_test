@@ -1,0 +1,41 @@
+{
+  "session_id": "ses_dce944decffegzHgXTnNuXZxBm",
+  "text": "```python\nimport json\nfrom hashlib import sha256\nfrom pathlib import Path\nfrom mathutils import Vector\n\ncontrol = Path(bpy.data.filepath).resolve().parents[2] / 'face-native-c171-foundation-reintegration-production-controls.json'\nraw = control.read_bytes()\nassert sha256(raw).hexdigest() == 'c57ba3f05400198f33e12cc9cff8066899d97a22ab3403d754b7afe539993d0b'\nmeasured = json.loads(raw)\nbody = scene.objects['SM_BaseBody']\nname = 'Tarin registered brow cheek and jaw | C173'\nvalues = measured['SM_BaseBody'][name]\nassert len(values) == 660 and not measured['eye_world_matrices']\nbasis = body.data.shape_keys.reference_key\nassert body.data.shape_keys.use_relative and name not in body.data.shape_keys.key_blocks\ninverse = body.matrix_world.to_3x3().inverted()\nlocal = {int(i):inverse @ (Vector(v) * 1e-6) for i,v in values.items()}\nkey = body.shape_key_add(name=name,from_mix=False)\nassert key.name == name\nkey.relative_key = basis\nfor i,vertex in enumerate(key.data):\n    vertex.co = basis.data[i].co + local.get(i,Vector())\nkey.value = 1.0\nfor i,vertex in enumerate(key.data):\n    assert (vertex.co - basis.data[i].co - local.get(i,Vector())).length < 7e-7\nbpy.context.view_layer.update()\n```",
+  "errors": [],
+  "compactions": 0,
+  "tokens": {
+    "input": 3342,
+    "output": 334,
+    "reasoning": 116,
+    "cache": {
+      "read": 4608,
+      "write": 0
+    }
+  },
+  "returncode": 0,
+  "duration_sec": 24.249,
+  "quota_blocked": null,
+  "stderr": "",
+  "timed_out": false,
+  "attached_files": [],
+  "model_id": "openai/gpt-6.2-sol",
+  "effective_model_id": "openai/gpt-6.2-sol#high",
+  "effective_prompt_sha256": "c81e3857e8eedb25b788f08a47ebc78644e4704bd5e775e3a9db4e3046dc8662",
+  "native_skills_required": [
+    "character-artist",
+    "sculpting",
+    "retopology"
+  ],
+  "native_skills_loaded": [
+    "character-artist",
+    "retopology",
+    "sculpting"
+  ],
+  "native_skill_reads": [
+    "character-artist/references/body-proportions.md",
+    "character-artist/references/facial-topology.md",
+    "retopology/references/facial-retopo.md",
+    "retopology/references/game-cinematic-topo.md",
+    "sculpting/references/brush-guide.md"
+  ]
+}
