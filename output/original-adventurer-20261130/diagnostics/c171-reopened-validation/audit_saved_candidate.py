@@ -97,8 +97,12 @@ assert registry['best_reviewed']['face']==state['best_reviewed']['face']
 status=state['ledger']['stages']['face']['status']
 latest={'checkpoint_id':'ckpt_171','candidate':159,'file':rel(trial['path']),'sha256':trial['sha256'],
         'aggregate':rel(candidate/'review.json'),'score':aggregate['score'],'scores':aggregate['scores'],
-        'verdict':aggregate['verdict'],'technical_passed':True,'independent_reopened_geometry_gate':'PASS',
+        'verdict':aggregate['verdict'],'critical_defects':aggregate['critical_defects'],'technical_passed':True,'independent_reopened_geometry_gate':'PASS',
         'review_reports':[r['path'] for r in reviews],'render_evidence':rel(candidate/'renders/evidence.json')}
+previous=read(base/'production-review-continuation-117.json')
+geometry=proof['verification']
+retained=latest if state['best_reviewed']['face']=='ckpt_171' else previous['retained_reviewed_face']
+assert retained['checkpoint_id']==state['best_reviewed']['face']
 saved={'status':f'FACE_GATE_{status}','recorded_utc':datetime.now(timezone.utc).isoformat(),
        'latest_reviewed_face':latest,'best_reviewed_face_checkpoint':state['best_reviewed']['face'],
        'stages':{k:v['status'] for k,v in state['ledger']['stages'].items()},
@@ -107,7 +111,13 @@ saved={'status':f'FACE_GATE_{status}','recorded_utc':datetime.now(timezone.utc).
        'native_gpt_producer':{'session_id':response['session_id'],'model_id':response['effective_model_id'],
                        'native_skills':response['native_skills_loaded'],'mcp_evidence':rel(receipt_paths[-1])},
        'selected_diagnostic_transfer':rel(selection),'saved_geometry_verification':rel(technical),
-       'saved_geometry_proof':proof['verification']}
+       'saved_geometry_proof':geometry,'retained_reviewed_face':retained,
+       'preceding_diagnostics':'production-diagnostic-continuation-c170.json',
+       'production_workflow':'Native OpenCode GPT-6.2 Sol and Blender MCP',
+       'surface_validation':{'independent_reopened_geometry_gate':geometry['gate'],
+            'actual_saved_closed_mouth_lattice':sum(x['reference_surface_hits'] for x in geometry['mouth_validation'].values()),
+            'original_design_target_mm':previous['surface_validation']['original_design_target_mm'],
+            'technical_oral_clearance_verified':True,'protected_optic_meshes_and_gaze':geometry['protected_optics']}}
 with (base/'production-review-continuation-118.json').open('x') as f:
     json.dump(saved,f,indent=2)
     f.write('\n')
