@@ -1,0 +1,3781 @@
+{
+  "source_checkpoint": "ckpt_140",
+  "source_sha256": "15707ed743e455e6380f4d2c14909953ba29c4514298d78ba87f5441a848137f",
+  "editable_neutral_foundation_sha256": "a3637eab06b72df6c4229d1d1f45f2a47b19eac3873a65e561f299cd61edf9c1",
+  "author_receipt_sha256": "98a43753781efca816245cfdc494b6210ffa9ea927703ab93da6fb0ace06dbd8",
+  "operation_sha256": "c3d95d3337d6b831f94d6b3a7b75ef42612cf0d7288223832e8d8f4e935b88e9",
+  "model_author_session": "ses_dcdab7066ffeB4tGl7oX0yDx43",
+  "measurements": {
+    "source_restored": true,
+    "variants": [
+      {
+        "label": "source",
+        "strength": 0.0,
+        "technical_pass": true,
+        "checks": {
+          "wet_aperture_and_globes_preserved": true,
+          "no_new_detached_or_obscured_globe": true,
+          "preserved_neutral_mouth": true,
+          "no_new_exterior_overlap": true,
+          "no_new_dry_lid_penetration": true,
+          "no_reversed_or_collapsed_triangles": true
+        },
+        "aperture": {
+          "L": {
+            "width_mm": 25.74016898870468,
+            "height_mm": 9.59103093519209,
+            "inner_world_mm": [
+              19.061119079589844,
+              -46.90361785888672,
+              1654.1480712890625
+            ],
+            "outer_world_mm": [
+              44.80128860473633,
+              -46.3903923034668,
+              1655.735595703125
+            ],
+            "tilt_degrees": 3.529214026447454
+          },
+          "R": {
+            "width_mm": 25.739852339029312,
+            "height_mm": 9.590820050138893,
+            "inner_world_mm": [
+              -19.061283111572266,
+              -46.90974044799805,
+              1654.1514892578125
+            ],
+            "outer_world_mm": [
+              -44.8011360168457,
+              -46.390228271484375,
+              1655.7327880859375
+            ],
+            "tilt_degrees": 3.515510976579933
+          }
+        },
+        "oral_aperture": {
+          "front": {
+            "gap_samples": 176,
+            "area_mm2": 0.88,
+            "sample_signature": "27feb4cf91ba989f2d30ab4eaf717611d62200fbc64dc5460bb2ef7e74c21f67"
+          },
+          "right": {
+            "gap_samples": 177,
+            "area_mm2": 0.885,
+            "sample_signature": "2df0906d40e9e1a21935982d034b597fa9a7bc5c76b7d05c0cf1d137a9e316d8"
+          },
+          "left": {
+            "gap_samples": 175,
+            "area_mm2": 0.875,
+            "sample_signature": "28be97e2a006cd961757543eaa9522b102506029a80d740edb93688a631ea667"
+          }
+        },
+        "globe_visibility": {
+          "L/front": {
+            "visible_samples": 1524,
+            "components": [
+              1524
+            ]
+          },
+          "L/quarter": {
+            "visible_samples": 1113,
+            "components": [
+              1113
+            ]
+          },
+          "L/other_quarter": {
+            "visible_samples": 613,
+            "components": [
+              613
+            ]
+          },
+          "R/front": {
+            "visible_samples": 1524,
+            "components": [
+              1524
+            ]
+          },
+          "R/quarter": {
+            "visible_samples": 597,
+            "components": [
+              597
+            ]
+          },
+          "R/other_quarter": {
+            "visible_samples": 1114,
+            "components": [
+              1114
+            ]
+          }
+        },
+        "skin_crossings": [],
+        "component_crossings": {},
+        "new_dry_penetrations": {
+          "L": [],
+          "R": []
+        },
+        "triangle_integrity": {
+          "sample_count": 0,
+          "minimum_area_ratio": 1.0,
+          "collapsed": [],
+          "reversed": []
+        },
+        "offsets_world_um": {},
+        "native_diagnostics": {},
+        "medial_globe_visibility_delta_samples": {
+          "L": {
+            "portrait_near": 0,
+            "portrait_far": 0,
+            "steep_far": 0
+          },
+          "R": {
+            "portrait_near": 0,
+            "portrait_far": 0,
+            "steep_far": 0
+          }
+        },
+        "bridge_occlusion": {
+          "L": {
+            "front_open_samples": 910,
+            "profiles": {
+              "portrait_near": {
+                "camera_world_mm": [
+                  143.99999380111694,
+                  -286.00001335144043,
+                  1664.0000343322754
+                ],
+                "samples_by_zone": {
+                  "medial": {
+                    "visible": 255
+                  },
+                  "central": {
+                    "visible": 398
+                  },
+                  "lateral": {
+                    "visible": 257
+                  }
+                },
+                "frequent_medial_occluders": []
+              },
+              "portrait_far": {
+                "camera_world_mm": [
+                  -143.99999380111694,
+                  -286.00001335144043,
+                  1664.0000343322754
+                ],
+                "samples_by_zone": {
+                  "medial": {
+                    "nasal_wall": 56,
+                    "visible": 198,
+                    "medial_dry_fold": 1
+                  },
+                  "central": {
+                    "visible": 398
+                  },
+                  "lateral": {
+                    "visible": 257
+                  }
+                },
+                "frequent_medial_occluders": [
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      6.43,
+                      -71.295,
+                      1657.701
+                    ],
+                    "globe_sample_world_mm": [
+                      21.761,
+                      -49.413,
+                      1657.059
+                    ],
+                    "distance_in_front_of_globe_mm": 26.725739240646362,
+                    "vertices": [
+                      9624,
+                      9712,
+                      10343,
+                      10342
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5033,
+                    "hits": 38
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      6.375,
+                      -71.949,
+                      1653.649
+                    ],
+                    "globe_sample_world_mm": [
+                      22.211,
+                      -49.408,
+                      1652.559
+                    ],
+                    "distance_in_front_of_globe_mm": 27.56926417350769,
+                    "vertices": [
+                      10287,
+                      9624,
+                      10342,
+                      10380
+                    ],
+                    "registered_rails": {},
+                    "polygon": 4956,
+                    "hits": 18
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      22.029,
+                      -51.309,
+                      1651.292
+                    ],
+                    "globe_sample_world_mm": [
+                      23.111,
+                      -49.779,
+                      1651.209
+                    ],
+                    "distance_in_front_of_globe_mm": 1.8762946128845215,
+                    "vertices": [
+                      10879,
+                      10892,
+                      10893,
+                      10880
+                    ],
+                    "registered_rails": {
+                      "10879": [
+                        37,
+                        5
+                      ],
+                      "10892": [
+                        38,
+                        5
+                      ],
+                      "10893": [
+                        38,
+                        6
+                      ],
+                      "10880": [
+                        37,
+                        6
+                      ]
+                    },
+                    "polygon": 10826,
+                    "hits": 1
+                  }
+                ]
+              },
+              "steep_far": {
+                "camera_world_mm": [
+                  -178.00000309944153,
+                  -286.00001335144043,
+                  1664.0000343322754
+                ],
+                "samples_by_zone": {
+                  "medial": {
+                    "nasal_wall": 132,
+                    "visible": 122,
+                    "medial_dry_fold": 1
+                  },
+                  "central": {
+                    "visible": 398
+                  },
+                  "lateral": {
+                    "visible": 255,
+                    "globe_turns_away": 2
+                  }
+                },
+                "frequent_medial_occluders": [
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      6.438,
+                      -71.182,
+                      1658.485
+                    ],
+                    "globe_sample_world_mm": [
+                      24.011,
+                      -50.714,
+                      1657.959
+                    ],
+                    "distance_in_front_of_globe_mm": 26.981860399246216,
+                    "vertices": [
+                      9624,
+                      9712,
+                      10343,
+                      10342
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5033,
+                    "hits": 54
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      -0.108,
+                      -76.38,
+                      1653.06
+                    ],
+                    "globe_sample_world_mm": [
+                      22.661,
+                      -49.55,
+                      1651.659
+                    ],
+                    "distance_in_front_of_globe_mm": 35.21692752838135,
+                    "vertices": [
+                      10380,
+                      10342,
+                      8785,
+                      9448
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5830,
+                    "hits": 29
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      6.384,
+                      -72.324,
+                      1652.377
+                    ],
+                    "globe_sample_world_mm": [
+                      24.911,
+                      -50.854,
+                      1651.209
+                    ],
+                    "distance_in_front_of_globe_mm": 28.38239073753357,
+                    "vertices": [
+                      10287,
+                      9624,
+                      10342,
+                      10380
+                    ],
+                    "registered_rails": {},
+                    "polygon": 4956,
+                    "hits": 28
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      0.013,
+                      -74.416,
+                      1657.399
+                    ],
+                    "globe_sample_world_mm": [
+                      21.311,
+                      -49.101,
+                      1656.609
+                    ],
+                    "distance_in_front_of_globe_mm": 33.0924391746521,
+                    "vertices": [
+                      8873,
+                      8785,
+                      10342,
+                      10343
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5871,
+                    "hits": 21
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      23.008,
+                      -52.566,
+                      1658.449
+                    ],
+                    "globe_sample_world_mm": [
+                      24.461,
+                      -50.878,
+                      1658.409
+                    ],
+                    "distance_in_front_of_globe_mm": 2.2277235984802246,
+                    "vertices": [
+                      10671,
+                      10684,
+                      10685,
+                      10672
+                    ],
+                    "registered_rails": {
+                      "10671": [
+                        21,
+                        5
+                      ],
+                      "10684": [
+                        22,
+                        5
+                      ],
+                      "10685": [
+                        22,
+                        6
+                      ],
+                      "10672": [
+                        21,
+                        6
+                      ]
+                    },
+                    "polygon": 10810,
+                    "hits": 1
+                  }
+                ]
+              }
+            }
+          },
+          "R": {
+            "front_open_samples": 910,
+            "profiles": {
+              "portrait_near": {
+                "camera_world_mm": [
+                  -143.99999380111694,
+                  -286.00001335144043,
+                  1664.0000343322754
+                ],
+                "samples_by_zone": {
+                  "medial": {
+                    "visible": 255
+                  },
+                  "central": {
+                    "visible": 398
+                  },
+                  "lateral": {
+                    "visible": 257
+                  }
+                },
+                "frequent_medial_occluders": []
+              },
+              "portrait_far": {
+                "camera_world_mm": [
+                  143.99999380111694,
+                  -286.00001335144043,
+                  1664.0000343322754
+                ],
+                "samples_by_zone": {
+                  "medial": {
+                    "nasal_wall": 60,
+                    "visible": 194,
+                    "medial_dry_fold": 1
+                  },
+                  "central": {
+                    "visible": 398
+                  },
+                  "lateral": {
+                    "visible": 257
+                  }
+                },
+                "frequent_medial_occluders": [
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      -6.651,
+                      -72.37,
+                      1653.252
+                    ],
+                    "globe_sample_world_mm": [
+                      -22.661,
+                      -49.667,
+                      1652.109
+                    ],
+                    "distance_in_front_of_globe_mm": 27.804523706436157,
+                    "vertices": [
+                      10380,
+                      10342,
+                      8785,
+                      9448
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5830,
+                    "hits": 37
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      -6.338,
+                      -71.431,
+                      1657.705
+                    ],
+                    "globe_sample_world_mm": [
+                      -21.761,
+                      -49.419,
+                      1657.059
+                    ],
+                    "distance_in_front_of_globe_mm": 26.885986328125,
+                    "vertices": [
+                      8873,
+                      8785,
+                      10342,
+                      10343
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5871,
+                    "hits": 23
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      -22.036,
+                      -51.302,
+                      1651.292
+                    ],
+                    "globe_sample_world_mm": [
+                      -23.111,
+                      -49.783,
+                      1651.209
+                    ],
+                    "distance_in_front_of_globe_mm": 1.8628835678100586,
+                    "vertices": [
+                      11568,
+                      11581,
+                      11582,
+                      11569
+                    ],
+                    "registered_rails": {
+                      "11568": [
+                        26,
+                        5
+                      ],
+                      "11581": [
+                        27,
+                        5
+                      ],
+                      "11582": [
+                        27,
+                        6
+                      ],
+                      "11569": [
+                        26,
+                        6
+                      ]
+                    },
+                    "polygon": 11756,
+                    "hits": 1
+                  }
+                ]
+              },
+              "steep_far": {
+                "camera_world_mm": [
+                  178.00000309944153,
+                  -286.00001335144043,
+                  1664.0000343322754
+                ],
+                "samples_by_zone": {
+                  "medial": {
+                    "nasal_wall": 140,
+                    "visible": 114,
+                    "medial_dry_fold": 1
+                  },
+                  "central": {
+                    "visible": 398
+                  },
+                  "lateral": {
+                    "visible": 255,
+                    "globe_turns_away": 2
+                  }
+                },
+                "frequent_medial_occluders": [
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      -6.745,
+                      -72.597,
+                      1652.38
+                    ],
+                    "globe_sample_world_mm": [
+                      -25.361,
+                      -51.092,
+                      1651.209
+                    ],
+                    "distance_in_front_of_globe_mm": 28.4670889377594,
+                    "vertices": [
+                      10380,
+                      10342,
+                      8785,
+                      9448
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5830,
+                    "hits": 49
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      -6.321,
+                      -71.321,
+                      1658.488
+                    ],
+                    "globe_sample_world_mm": [
+                      -24.011,
+                      -50.718,
+                      1657.959
+                    ],
+                    "distance_in_front_of_globe_mm": 27.16115117073059,
+                    "vertices": [
+                      8873,
+                      8785,
+                      10342,
+                      10343
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5871,
+                    "hits": 42
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      0.058,
+                      -74.534,
+                      1657.0
+                    ],
+                    "globe_sample_world_mm": [
+                      -21.311,
+                      -49.139,
+                      1656.159
+                    ],
+                    "distance_in_front_of_globe_mm": 33.20032358169556,
+                    "vertices": [
+                      9624,
+                      9712,
+                      10343,
+                      10342
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5033,
+                    "hits": 25
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      0.087,
+                      -76.361,
+                      1653.058
+                    ],
+                    "globe_sample_world_mm": [
+                      -22.661,
+                      -49.556,
+                      1651.659
+                    ],
+                    "distance_in_front_of_globe_mm": 35.18408536911011,
+                    "vertices": [
+                      10287,
+                      9624,
+                      10342,
+                      10380
+                    ],
+                    "registered_rails": {},
+                    "polygon": 4956,
+                    "hits": 24
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      -23.006,
+                      -52.572,
+                      1658.45
+                    ],
+                    "globe_sample_world_mm": [
+                      -24.461,
+                      -50.882,
+                      1658.409
+                    ],
+                    "distance_in_front_of_globe_mm": 2.2311806678771973,
+                    "vertices": [
+                      11776,
+                      11789,
+                      11790,
+                      11777
+                    ],
+                    "registered_rails": {
+                      "11776": [
+                        42,
+                        5
+                      ],
+                      "11789": [
+                        43,
+                        5
+                      ],
+                      "11790": [
+                        43,
+                        6
+                      ],
+                      "11777": [
+                        42,
+                        6
+                      ]
+                    },
+                    "polygon": 11772,
+                    "hits": 1
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "renders": [
+          {
+            "view": "face_front",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/source_clay_face_front.png",
+            "bytes": 227357,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "d653f594d352d0b3704e243ac311514949a6d2973e3ac5c678e268b6fdb83201"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/source_clay_face_three_quarter.png",
+            "bytes": 230743,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "f78a46ac415d418a08638425367048ddc181da1aa654fe5ba32e7b40d6742736"
+          },
+          {
+            "view": "face_side",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/source_clay_face_side.png",
+            "bytes": 231984,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "b8e6e53e17dc921f317b8c5644e244d668776d7661422e368b72c03561f913fb"
+          },
+          {
+            "view": "face_front",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/source_lookdev_face_front.png",
+            "bytes": 247946,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "7068bbe34b4dc39ef153b86d0ed4e9e9e6b65b1a753196e2d51f7509f1ba9984"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/source_lookdev_face_three_quarter.png",
+            "bytes": 252649,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "31cf93c8ac923ba72c1ab07aa3bef4479508604f026017c6194cfb5f754a1bc4"
+          },
+          {
+            "view": "face_side",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/source_lookdev_face_side.png",
+            "bytes": 251614,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "d60f800ce2512e9b400c87aa5d63e1ef0378052403ae2895427b4024c37ecd29"
+          },
+          {
+            "view": "eyes_three_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/source_detail_eyes_three_quarter.png",
+            "bytes": 391859,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "dd33547185cd75a789c4af148bd30f8309c7f9229bdc9bbf617975d8ba40d048"
+          },
+          {
+            "view": "eyes_far_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/source_detail_eyes_far_quarter.png",
+            "bytes": 386877,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "a57d7be18e959e9bf3a3c8c4009ed0c44ba84c940b8d366e6fc383dca59dcd78"
+          },
+          {
+            "view": "nose_profile",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/source_detail_nose_profile.png",
+            "bytes": 305863,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "d00089f2d552b874a266c7405593c1050ff46fdcac36e72f1f02b4874db0af37"
+          }
+        ]
+      },
+      {
+        "label": "moderate",
+        "strength": 0.7,
+        "technical_pass": true,
+        "checks": {
+          "wet_aperture_and_globes_preserved": true,
+          "no_new_detached_or_obscured_globe": true,
+          "preserved_neutral_mouth": true,
+          "no_new_exterior_overlap": true,
+          "no_new_dry_lid_penetration": true,
+          "no_reversed_or_collapsed_triangles": true
+        },
+        "aperture": {
+          "L": {
+            "width_mm": 25.74016898870468,
+            "height_mm": 9.59103093519209,
+            "inner_world_mm": [
+              19.061119079589844,
+              -46.90361785888672,
+              1654.1480712890625
+            ],
+            "outer_world_mm": [
+              44.80128860473633,
+              -46.3903923034668,
+              1655.735595703125
+            ],
+            "tilt_degrees": 3.529214026447454
+          },
+          "R": {
+            "width_mm": 25.739852339029312,
+            "height_mm": 9.590820050138893,
+            "inner_world_mm": [
+              -19.061283111572266,
+              -46.90974044799805,
+              1654.1514892578125
+            ],
+            "outer_world_mm": [
+              -44.8011360168457,
+              -46.390228271484375,
+              1655.7327880859375
+            ],
+            "tilt_degrees": 3.515510976579933
+          }
+        },
+        "oral_aperture": {
+          "front": {
+            "gap_samples": 176,
+            "area_mm2": 0.88,
+            "sample_signature": "27feb4cf91ba989f2d30ab4eaf717611d62200fbc64dc5460bb2ef7e74c21f67"
+          },
+          "right": {
+            "gap_samples": 177,
+            "area_mm2": 0.885,
+            "sample_signature": "2df0906d40e9e1a21935982d034b597fa9a7bc5c76b7d05c0cf1d137a9e316d8"
+          },
+          "left": {
+            "gap_samples": 175,
+            "area_mm2": 0.875,
+            "sample_signature": "28be97e2a006cd961757543eaa9522b102506029a80d740edb93688a631ea667"
+          }
+        },
+        "globe_visibility": {
+          "L/front": {
+            "visible_samples": 1524,
+            "components": [
+              1524
+            ]
+          },
+          "L/quarter": {
+            "visible_samples": 1113,
+            "components": [
+              1113
+            ]
+          },
+          "L/other_quarter": {
+            "visible_samples": 675,
+            "components": [
+              675
+            ]
+          },
+          "R/front": {
+            "visible_samples": 1524,
+            "components": [
+              1524
+            ]
+          },
+          "R/quarter": {
+            "visible_samples": 655,
+            "components": [
+              655
+            ]
+          },
+          "R/other_quarter": {
+            "visible_samples": 1114,
+            "components": [
+              1114
+            ]
+          }
+        },
+        "skin_crossings": [],
+        "component_crossings": {},
+        "new_dry_penetrations": {
+          "L": [],
+          "R": []
+        },
+        "triangle_integrity": {
+          "sample_count": 91,
+          "minimum_area_ratio": 0.6587686665072618,
+          "collapsed": [],
+          "reversed": []
+        },
+        "offsets_world_um": {
+          "8719": [
+            0,
+            394,
+            0
+          ],
+          "8785": [
+            0,
+            1135,
+            0
+          ],
+          "8816": [
+            0,
+            576,
+            0
+          ],
+          "8873": [
+            0,
+            1146,
+            0
+          ],
+          "8881": [
+            0,
+            204,
+            0
+          ],
+          "9104": [
+            0,
+            3,
+            0
+          ],
+          "9448": [
+            0,
+            1177,
+            0
+          ],
+          "9558": [
+            0,
+            116,
+            0
+          ],
+          "9624": [
+            0,
+            1142,
+            0
+          ],
+          "9655": [
+            0,
+            691,
+            0
+          ],
+          "9712": [
+            0,
+            1134,
+            0
+          ],
+          "9720": [
+            0,
+            160,
+            0
+          ],
+          "9943": [
+            0,
+            13,
+            0
+          ],
+          "10287": [
+            0,
+            1253,
+            0
+          ]
+        },
+        "native_diagnostics": {
+          "strength": 0.7,
+          "moved_vertices": 15,
+          "max_displacement_mm": 1.2535,
+          "max_abs_lateral_mm": 0.0,
+          "max_abs_vertical_mm": 0.0,
+          "outward_slope_limited_vertices_at_full_strength": 3,
+          "source_occlusion_on_255_fixed_samples_per_view": {
+            "L_portrait_far": {
+              "nasal_wall": 56,
+              "visible": 198,
+              "medial_dry_fold": 1
+            },
+            "L_steep_far": {
+              "nasal_wall": 132,
+              "visible": 122,
+              "medial_dry_fold": 1
+            },
+            "R_portrait_far": {
+              "nasal_wall": 60,
+              "visible": 194,
+              "medial_dry_fold": 1
+            },
+            "R_steep_far": {
+              "nasal_wall": 140,
+              "visible": 114,
+              "medial_dry_fold": 1
+            }
+          },
+          "representative_wall_hit_y_relief_proxy": {
+            "L_portrait_far": [
+              {
+                "polygon": 5033,
+                "source_hits": 38,
+                "source_hit_world_mm": [
+                  6.43,
+                  -71.295,
+                  1657.701
+                ],
+                "estimated_positive_y_mm": 1.0783
+              },
+              {
+                "polygon": 4956,
+                "source_hits": 18,
+                "source_hit_world_mm": [
+                  6.375,
+                  -71.949,
+                  1653.649
+                ],
+                "estimated_positive_y_mm": 1.1441
+              }
+            ],
+            "L_steep_far": [
+              {
+                "polygon": 5033,
+                "source_hits": 54,
+                "source_hit_world_mm": [
+                  6.438,
+                  -71.182,
+                  1658.485
+                ],
+                "estimated_positive_y_mm": 1.0638
+              },
+              {
+                "polygon": 5830,
+                "source_hits": 29,
+                "source_hit_world_mm": [
+                  -0.108,
+                  -76.38,
+                  1653.06
+                ],
+                "estimated_positive_y_mm": 0.0197
+              },
+              {
+                "polygon": 4956,
+                "source_hits": 28,
+                "source_hit_world_mm": [
+                  6.384,
+                  -72.324,
+                  1652.377
+                ],
+                "estimated_positive_y_mm": 1.1509
+              },
+              {
+                "polygon": 5871,
+                "source_hits": 21,
+                "source_hit_world_mm": [
+                  0.013,
+                  -74.416,
+                  1657.399
+                ],
+                "estimated_positive_y_mm": 0.0055
+              }
+            ],
+            "R_portrait_far": [
+              {
+                "polygon": 5830,
+                "source_hits": 37,
+                "source_hit_world_mm": [
+                  -6.651,
+                  -72.37,
+                  1653.252
+                ],
+                "estimated_positive_y_mm": 1.1597
+              },
+              {
+                "polygon": 5871,
+                "source_hits": 23,
+                "source_hit_world_mm": [
+                  -6.338,
+                  -71.431,
+                  1657.705
+                ],
+                "estimated_positive_y_mm": 1.1085
+              }
+            ],
+            "R_steep_far": [
+              {
+                "polygon": 5830,
+                "source_hits": 49,
+                "source_hit_world_mm": [
+                  -6.745,
+                  -72.597,
+                  1652.38
+                ],
+                "estimated_positive_y_mm": 1.1649
+              },
+              {
+                "polygon": 5871,
+                "source_hits": 42,
+                "source_hit_world_mm": [
+                  -6.321,
+                  -71.321,
+                  1658.488
+                ],
+                "estimated_positive_y_mm": 1.0916
+              },
+              {
+                "polygon": 5033,
+                "source_hits": 25,
+                "source_hit_world_mm": [
+                  0.058,
+                  -74.534,
+                  1657.0
+                ],
+                "estimated_positive_y_mm": 0.0028
+              },
+              {
+                "polygon": 4956,
+                "source_hits": 24,
+                "source_hit_world_mm": [
+                  0.087,
+                  -76.361,
+                  1653.058
+                ],
+                "estimated_positive_y_mm": 0.0154
+              }
+            ]
+          },
+          "after_occlusion": null,
+          "validation": "Re-trace the unchanged paired sample population and cameras. Hit relief is a local interpolation, not a ray trace or a count of recovered samples."
+        },
+        "medial_globe_visibility_delta_samples": {
+          "L": {
+            "portrait_near": 0,
+            "portrait_far": 12,
+            "steep_far": 23
+          },
+          "R": {
+            "portrait_near": 0,
+            "portrait_far": 13,
+            "steep_far": 28
+          }
+        },
+        "bridge_occlusion": {
+          "L": {
+            "front_open_samples": 910,
+            "profiles": {
+              "portrait_near": {
+                "camera_world_mm": [
+                  143.99999380111694,
+                  -286.00001335144043,
+                  1664.0000343322754
+                ],
+                "samples_by_zone": {
+                  "medial": {
+                    "visible": 255
+                  },
+                  "central": {
+                    "visible": 398
+                  },
+                  "lateral": {
+                    "visible": 257
+                  }
+                },
+                "frequent_medial_occluders": []
+              },
+              "portrait_far": {
+                "camera_world_mm": [
+                  -143.99999380111694,
+                  -286.00001335144043,
+                  1664.0000343322754
+                ],
+                "samples_by_zone": {
+                  "medial": {
+                    "nasal_wall": 42,
+                    "medial_dry_fold": 3,
+                    "visible": 210
+                  },
+                  "central": {
+                    "visible": 398
+                  },
+                  "lateral": {
+                    "visible": 257
+                  }
+                },
+                "frequent_medial_occluders": [
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      6.615,
+                      -70.161,
+                      1657.266
+                    ],
+                    "globe_sample_world_mm": [
+                      21.311,
+                      -49.101,
+                      1656.609
+                    ],
+                    "distance_in_front_of_globe_mm": 25.68984031677246,
+                    "vertices": [
+                      9624,
+                      9712,
+                      10343,
+                      10342
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5033,
+                    "hits": 29
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      6.399,
+                      -70.916,
+                      1653.211
+                    ],
+                    "globe_sample_world_mm": [
+                      21.761,
+                      -48.947,
+                      1652.109
+                    ],
+                    "distance_in_front_of_globe_mm": 26.829630136489868,
+                    "vertices": [
+                      10287,
+                      9624,
+                      10342,
+                      10380
+                    ],
+                    "registered_rails": {},
+                    "polygon": 4956,
+                    "hits": 13
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      6.983,
+                      -70.174,
+                      1653.579
+                    ],
+                    "globe_sample_world_mm": [
+                      21.761,
+                      -49.048,
+                      1652.559
+                    ],
+                    "distance_in_front_of_globe_mm": 25.80183744430542,
+                    "vertices": [
+                      9624,
+                      10835,
+                      10822
+                    ],
+                    "registered_rails": {
+                      "10835": [
+                        34,
+                        0
+                      ],
+                      "10822": [
+                        33,
+                        0
+                      ]
+                    },
+                    "polygon": 10417,
+                    "hits": 1
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      7.608,
+                      -69.377,
+                      1653.948
+                    ],
+                    "globe_sample_world_mm": [
+                      21.761,
+                      -49.154,
+                      1653.009
+                    ],
+                    "distance_in_front_of_globe_mm": 24.701237678527832,
+                    "vertices": [
+                      9624,
+                      10809,
+                      10796
+                    ],
+                    "registered_rails": {
+                      "10809": [
+                        32,
+                        0
+                      ],
+                      "10796": [
+                        31,
+                        0
+                      ]
+                    },
+                    "polygon": 10415,
+                    "hits": 1
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      22.029,
+                      -51.309,
+                      1651.292
+                    ],
+                    "globe_sample_world_mm": [
+                      23.111,
+                      -49.779,
+                      1651.209
+                    ],
+                    "distance_in_front_of_globe_mm": 1.8762946128845215,
+                    "vertices": [
+                      10879,
+                      10892,
+                      10893,
+                      10880
+                    ],
+                    "registered_rails": {
+                      "10879": [
+                        37,
+                        5
+                      ],
+                      "10892": [
+                        38,
+                        5
+                      ],
+                      "10893": [
+                        38,
+                        6
+                      ],
+                      "10880": [
+                        37,
+                        6
+                      ]
+                    },
+                    "polygon": 10826,
+                    "hits": 1
+                  }
+                ]
+              },
+              "steep_far": {
+                "camera_world_mm": [
+                  -178.00000309944153,
+                  -286.00001335144043,
+                  1664.0000343322754
+                ],
+                "samples_by_zone": {
+                  "medial": {
+                    "nasal_wall": 105,
+                    "medial_dry_fold": 5,
+                    "visible": 145
+                  },
+                  "central": {
+                    "visible": 398
+                  },
+                  "lateral": {
+                    "visible": 255,
+                    "globe_turns_away": 2
+                  }
+                },
+                "frequent_medial_occluders": [
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      6.477,
+                      -70.491,
+                      1655.176
+                    ],
+                    "globe_sample_world_mm": [
+                      23.561,
+                      -50.533,
+                      1654.359
+                    ],
+                    "distance_in_front_of_globe_mm": 26.283323764801025,
+                    "vertices": [
+                      9624,
+                      9712,
+                      10343,
+                      10342
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5033,
+                    "hits": 37
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      -0.097,
+                      -76.368,
+                      1653.059
+                    ],
+                    "globe_sample_world_mm": [
+                      22.661,
+                      -49.55,
+                      1651.659
+                    ],
+                    "distance_in_front_of_globe_mm": 35.200536251068115,
+                    "vertices": [
+                      10380,
+                      10342,
+                      8785,
+                      9448
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5830,
+                    "hits": 29
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      0.016,
+                      -74.412,
+                      1657.399
+                    ],
+                    "globe_sample_world_mm": [
+                      21.311,
+                      -49.101,
+                      1656.609
+                    ],
+                    "distance_in_front_of_globe_mm": 33.08749198913574,
+                    "vertices": [
+                      8873,
+                      8785,
+                      10342,
+                      10343
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5871,
+                    "hits": 21
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      6.227,
+                      -71.181,
+                      1652.746
+                    ],
+                    "globe_sample_world_mm": [
+                      24.011,
+                      -50.443,
+                      1651.659
+                    ],
+                    "distance_in_front_of_globe_mm": 27.340799570083618,
+                    "vertices": [
+                      10287,
+                      9624,
+                      10342,
+                      10380
+                    ],
+                    "registered_rails": {},
+                    "polygon": 4956,
+                    "hits": 18
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      7.583,
+                      -69.264,
+                      1656.366
+                    ],
+                    "globe_sample_world_mm": [
+                      23.561,
+                      -50.603,
+                      1655.709
+                    ],
+                    "distance_in_front_of_globe_mm": 24.57568049430847,
+                    "vertices": [
+                      9712,
+                      9624,
+                      10783
+                    ],
+                    "registered_rails": {
+                      "10783": [
+                        30,
+                        0
+                      ]
+                    },
+                    "polygon": 10413,
+                    "hits": 3
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      6.81,
+                      -70.565,
+                      1653.122
+                    ],
+                    "globe_sample_world_mm": [
+                      24.011,
+                      -50.513,
+                      1652.109
+                    ],
+                    "distance_in_front_of_globe_mm": 26.43829584121704,
+                    "vertices": [
+                      9624,
+                      10287,
+                      10835
+                    ],
+                    "registered_rails": {
+                      "10835": [
+                        34,
+                        0
+                      ]
+                    },
+                    "polygon": 10418,
+                    "hits": 1
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      23.008,
+                      -52.566,
+                      1658.449
+                    ],
+                    "globe_sample_world_mm": [
+                      24.461,
+                      -50.878,
+                      1658.409
+                    ],
+                    "distance_in_front_of_globe_mm": 2.2277235984802246,
+                    "vertices": [
+                      10671,
+                      10684,
+                      10685,
+                      10672
+                    ],
+                    "registered_rails": {
+                      "10671": [
+                        21,
+                        5
+                      ],
+                      "10684": [
+                        22,
+                        5
+                      ],
+                      "10685": [
+                        22,
+                        6
+                      ],
+                      "10672": [
+                        21,
+                        6
+                      ]
+                    },
+                    "polygon": 10810,
+                    "hits": 1
+                  }
+                ]
+              }
+            }
+          },
+          "R": {
+            "front_open_samples": 910,
+            "profiles": {
+              "portrait_near": {
+                "camera_world_mm": [
+                  -143.99999380111694,
+                  -286.00001335144043,
+                  1664.0000343322754
+                ],
+                "samples_by_zone": {
+                  "medial": {
+                    "visible": 255
+                  },
+                  "central": {
+                    "visible": 398
+                  },
+                  "lateral": {
+                    "visible": 257
+                  }
+                },
+                "frequent_medial_occluders": []
+              },
+              "portrait_far": {
+                "camera_world_mm": [
+                  143.99999380111694,
+                  -286.00001335144043,
+                  1664.0000343322754
+                ],
+                "samples_by_zone": {
+                  "medial": {
+                    "nasal_wall": 41,
+                    "medial_dry_fold": 7,
+                    "visible": 207
+                  },
+                  "central": {
+                    "visible": 398
+                  },
+                  "lateral": {
+                    "visible": 257
+                  }
+                },
+                "frequent_medial_occluders": [
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      -6.656,
+                      -71.359,
+                      1652.814
+                    ],
+                    "globe_sample_world_mm": [
+                      -22.211,
+                      -49.197,
+                      1651.659
+                    ],
+                    "distance_in_front_of_globe_mm": 27.100682258605957,
+                    "vertices": [
+                      10380,
+                      10342,
+                      8785,
+                      9448
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5830,
+                    "hits": 28
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      -5.338,
+                      -71.066,
+                      1657.305
+                    ],
+                    "globe_sample_world_mm": [
+                      -20.861,
+                      -48.724,
+                      1656.609
+                    ],
+                    "distance_in_front_of_globe_mm": 27.213722467422485,
+                    "vertices": [
+                      8873,
+                      8785,
+                      10342,
+                      10343
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5871,
+                    "hits": 13
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      -6.648,
+                      -70.121,
+                      1657.265
+                    ],
+                    "globe_sample_world_mm": [
+                      -21.311,
+                      -49.108,
+                      1656.609
+                    ],
+                    "distance_in_front_of_globe_mm": 25.632143020629883,
+                    "vertices": [
+                      8785,
+                      8873,
+                      11706
+                    ],
+                    "registered_rails": {
+                      "11706": [
+                        37,
+                        0
+                      ]
+                    },
+                    "polygon": 11368,
+                    "hits": 4
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      -6.891,
+                      -70.478,
+                      1654.405
+                    ],
+                    "globe_sample_world_mm": [
+                      -21.761,
+                      -49.238,
+                      1653.459
+                    ],
+                    "distance_in_front_of_globe_mm": 25.944441556930542,
+                    "vertices": [
+                      9448,
+                      8785,
+                      11654
+                    ],
+                    "registered_rails": {
+                      "11654": [
+                        33,
+                        0
+                      ]
+                    },
+                    "polygon": 11363,
+                    "hits": 1
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      -7.777,
+                      -69.267,
+                      1654.761
+                    ],
+                    "globe_sample_world_mm": [
+                      -21.761,
+                      -49.299,
+                      1653.909
+                    ],
+                    "distance_in_front_of_globe_mm": 24.39287304878235,
+                    "vertices": [
+                      8785,
+                      11667,
+                      11654
+                    ],
+                    "registered_rails": {
+                      "11667": [
+                        34,
+                        0
+                      ],
+                      "11654": [
+                        33,
+                        0
+                      ]
+                    },
+                    "polygon": 11364,
+                    "hits": 1
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      -22.036,
+                      -51.302,
+                      1651.292
+                    ],
+                    "globe_sample_world_mm": [
+                      -23.111,
+                      -49.783,
+                      1651.209
+                    ],
+                    "distance_in_front_of_globe_mm": 1.8628835678100586,
+                    "vertices": [
+                      11568,
+                      11581,
+                      11582,
+                      11569
+                    ],
+                    "registered_rails": {
+                      "11568": [
+                        26,
+                        5
+                      ],
+                      "11581": [
+                        27,
+                        5
+                      ],
+                      "11582": [
+                        27,
+                        6
+                      ],
+                      "11569": [
+                        26,
+                        6
+                      ]
+                    },
+                    "polygon": 11756,
+                    "hits": 1
+                  }
+                ]
+              },
+              "steep_far": {
+                "camera_world_mm": [
+                  178.00000309944153,
+                  -286.00001335144043,
+                  1664.0000343322754
+                ],
+                "samples_by_zone": {
+                  "medial": {
+                    "nasal_wall": 110,
+                    "medial_dry_fold": 3,
+                    "visible": 142
+                  },
+                  "central": {
+                    "visible": 398
+                  },
+                  "lateral": {
+                    "visible": 255,
+                    "globe_turns_away": 2
+                  }
+                },
+                "frequent_medial_occluders": [
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      -6.67,
+                      -71.371,
+                      1652.744
+                    ],
+                    "globe_sample_world_mm": [
+                      -24.461,
+                      -50.693,
+                      1651.659
+                    ],
+                    "distance_in_front_of_globe_mm": 27.29976177215576,
+                    "vertices": [
+                      10380,
+                      10342,
+                      8785,
+                      9448
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5830,
+                    "hits": 34
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      -5.59,
+                      -70.789,
+                      1658.075
+                    ],
+                    "globe_sample_world_mm": [
+                      -23.111,
+                      -50.25,
+                      1657.509
+                    ],
+                    "distance_in_front_of_globe_mm": 27.002424001693726,
+                    "vertices": [
+                      8873,
+                      8785,
+                      10342,
+                      10343
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5871,
+                    "hits": 27
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      0.057,
+                      -74.532,
+                      1657.0
+                    ],
+                    "globe_sample_world_mm": [
+                      -21.311,
+                      -49.139,
+                      1656.159
+                    ],
+                    "distance_in_front_of_globe_mm": 33.198148012161255,
+                    "vertices": [
+                      9624,
+                      9712,
+                      10343,
+                      10342
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5033,
+                    "hits": 25
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      0.08,
+                      -76.352,
+                      1653.058
+                    ],
+                    "globe_sample_world_mm": [
+                      -22.661,
+                      -49.556,
+                      1651.659
+                    ],
+                    "distance_in_front_of_globe_mm": 35.17341613769531,
+                    "vertices": [
+                      10287,
+                      9624,
+                      10342,
+                      10380
+                    ],
+                    "registered_rails": {},
+                    "polygon": 4956,
+                    "hits": 24
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      -7.709,
+                      -69.081,
+                      1655.532
+                    ],
+                    "globe_sample_world_mm": [
+                      -23.561,
+                      -50.564,
+                      1654.809
+                    ],
+                    "distance_in_front_of_globe_mm": 24.38563108444214,
+                    "vertices": [
+                      8785,
+                      11680,
+                      11667
+                    ],
+                    "registered_rails": {
+                      "11680": [
+                        35,
+                        0
+                      ],
+                      "11667": [
+                        34,
+                        0
+                      ]
+                    },
+                    "polygon": 11365,
+                    "hits": 1
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      -7.705,
+                      -69.008,
+                      1658.435
+                    ],
+                    "globe_sample_world_mm": [
+                      -23.561,
+                      -50.479,
+                      1657.959
+                    ],
+                    "distance_in_front_of_globe_mm": 24.391621351242065,
+                    "vertices": [
+                      8785,
+                      8873,
+                      11706
+                    ],
+                    "registered_rails": {
+                      "11706": [
+                        37,
+                        0
+                      ]
+                    },
+                    "polygon": 11368,
+                    "hits": 1
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      -23.006,
+                      -52.572,
+                      1658.45
+                    ],
+                    "globe_sample_world_mm": [
+                      -24.461,
+                      -50.882,
+                      1658.409
+                    ],
+                    "distance_in_front_of_globe_mm": 2.2311806678771973,
+                    "vertices": [
+                      11776,
+                      11789,
+                      11790,
+                      11777
+                    ],
+                    "registered_rails": {
+                      "11776": [
+                        42,
+                        5
+                      ],
+                      "11789": [
+                        43,
+                        5
+                      ],
+                      "11790": [
+                        43,
+                        6
+                      ],
+                      "11777": [
+                        42,
+                        6
+                      ]
+                    },
+                    "polygon": 11772,
+                    "hits": 1
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "renders": [
+          {
+            "view": "face_front",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/moderate_clay_face_front.png",
+            "bytes": 227278,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "84c625e34e32e6e84740dacc3b0aebd74440b196ea53fa3af8f6f477e5096e4e"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/moderate_clay_face_three_quarter.png",
+            "bytes": 230803,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "29d1874fc875eb8f3ad3b2eaabbd5615c0fd30cc7ed9ba2533ac2b29c03ee627"
+          },
+          {
+            "view": "face_side",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/moderate_clay_face_side.png",
+            "bytes": 231768,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "78ae34987cc6a68cb338478fb68e057bd81262017d97f4f56944a2460735a619"
+          },
+          {
+            "view": "face_front",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/moderate_lookdev_face_front.png",
+            "bytes": 248133,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "26f588126b92906c815619be572584122f58da87d768680ed11e989260416811"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/moderate_lookdev_face_three_quarter.png",
+            "bytes": 252702,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "02302a200a5229f034a08ed5ba1fa75faafc9db4dc4a953c655b86581a7510b0"
+          },
+          {
+            "view": "face_side",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/moderate_lookdev_face_side.png",
+            "bytes": 251620,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "3a834523dbe0bd9302d3fdcb3dd437784aeb80cdc17463ab376bb1a54840c6c8"
+          },
+          {
+            "view": "eyes_three_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/moderate_detail_eyes_three_quarter.png",
+            "bytes": 391748,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "2b0ad1a6cf8c14dbb443cb07e506f1d2fd9fc0e102363db0db921a2555e31a79"
+          },
+          {
+            "view": "eyes_far_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/moderate_detail_eyes_far_quarter.png",
+            "bytes": 387119,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "d06f31be516b14a2d6492c7ba99bebf4c42f51e511653bbb8f992a01e4b92d77"
+          },
+          {
+            "view": "nose_profile",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/moderate_detail_nose_profile.png",
+            "bytes": 305910,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "450640f5c3f7bd3cf900390c9dcb0404afd45fdffac87929eaa4da2072a93102"
+          }
+        ]
+      },
+      {
+        "label": "full",
+        "strength": 1.0,
+        "technical_pass": true,
+        "checks": {
+          "wet_aperture_and_globes_preserved": true,
+          "no_new_detached_or_obscured_globe": true,
+          "preserved_neutral_mouth": true,
+          "no_new_exterior_overlap": true,
+          "no_new_dry_lid_penetration": true,
+          "no_reversed_or_collapsed_triangles": true
+        },
+        "aperture": {
+          "L": {
+            "width_mm": 25.74016898870468,
+            "height_mm": 9.59103093519209,
+            "inner_world_mm": [
+              19.061119079589844,
+              -46.90361785888672,
+              1654.1480712890625
+            ],
+            "outer_world_mm": [
+              44.80128860473633,
+              -46.3903923034668,
+              1655.735595703125
+            ],
+            "tilt_degrees": 3.529214026447454
+          },
+          "R": {
+            "width_mm": 25.739852339029312,
+            "height_mm": 9.590820050138893,
+            "inner_world_mm": [
+              -19.061283111572266,
+              -46.90974044799805,
+              1654.1514892578125
+            ],
+            "outer_world_mm": [
+              -44.8011360168457,
+              -46.390228271484375,
+              1655.7327880859375
+            ],
+            "tilt_degrees": 3.515510976579933
+          }
+        },
+        "oral_aperture": {
+          "front": {
+            "gap_samples": 176,
+            "area_mm2": 0.88,
+            "sample_signature": "27feb4cf91ba989f2d30ab4eaf717611d62200fbc64dc5460bb2ef7e74c21f67"
+          },
+          "right": {
+            "gap_samples": 177,
+            "area_mm2": 0.885,
+            "sample_signature": "2df0906d40e9e1a21935982d034b597fa9a7bc5c76b7d05c0cf1d137a9e316d8"
+          },
+          "left": {
+            "gap_samples": 175,
+            "area_mm2": 0.875,
+            "sample_signature": "28be97e2a006cd961757543eaa9522b102506029a80d740edb93688a631ea667"
+          }
+        },
+        "globe_visibility": {
+          "L/front": {
+            "visible_samples": 1524,
+            "components": [
+              1524
+            ]
+          },
+          "L/quarter": {
+            "visible_samples": 1113,
+            "components": [
+              1113
+            ]
+          },
+          "L/other_quarter": {
+            "visible_samples": 684,
+            "components": [
+              684
+            ]
+          },
+          "R/front": {
+            "visible_samples": 1524,
+            "components": [
+              1524
+            ]
+          },
+          "R/quarter": {
+            "visible_samples": 671,
+            "components": [
+              671
+            ]
+          },
+          "R/other_quarter": {
+            "visible_samples": 1114,
+            "components": [
+              1114
+            ]
+          }
+        },
+        "skin_crossings": [],
+        "component_crossings": {},
+        "new_dry_penetrations": {
+          "L": [],
+          "R": []
+        },
+        "triangle_integrity": {
+          "sample_count": 91,
+          "minimum_area_ratio": 0.5458293192935968,
+          "collapsed": [],
+          "reversed": []
+        },
+        "offsets_world_um": {
+          "8719": [
+            0,
+            563,
+            0
+          ],
+          "8785": [
+            0,
+            1621,
+            0
+          ],
+          "8816": [
+            0,
+            823,
+            0
+          ],
+          "8873": [
+            0,
+            1636,
+            0
+          ],
+          "8881": [
+            0,
+            291,
+            0
+          ],
+          "9104": [
+            0,
+            5,
+            0
+          ],
+          "9448": [
+            0,
+            1681,
+            0
+          ],
+          "9558": [
+            0,
+            166,
+            0
+          ],
+          "9624": [
+            0,
+            1631,
+            0
+          ],
+          "9655": [
+            0,
+            988,
+            0
+          ],
+          "9712": [
+            0,
+            1621,
+            0
+          ],
+          "9720": [
+            0,
+            228,
+            0
+          ],
+          "9943": [
+            0,
+            19,
+            0
+          ],
+          "10287": [
+            0,
+            1791,
+            0
+          ]
+        },
+        "native_diagnostics": {
+          "strength": 1.0,
+          "moved_vertices": 15,
+          "max_displacement_mm": 1.7907,
+          "max_abs_lateral_mm": 0.0,
+          "max_abs_vertical_mm": 0.0,
+          "outward_slope_limited_vertices_at_full_strength": 3,
+          "source_occlusion_on_255_fixed_samples_per_view": {
+            "L_portrait_far": {
+              "nasal_wall": 56,
+              "visible": 198,
+              "medial_dry_fold": 1
+            },
+            "L_steep_far": {
+              "nasal_wall": 132,
+              "visible": 122,
+              "medial_dry_fold": 1
+            },
+            "R_portrait_far": {
+              "nasal_wall": 60,
+              "visible": 194,
+              "medial_dry_fold": 1
+            },
+            "R_steep_far": {
+              "nasal_wall": 140,
+              "visible": 114,
+              "medial_dry_fold": 1
+            }
+          },
+          "representative_wall_hit_y_relief_proxy": {
+            "L_portrait_far": [
+              {
+                "polygon": 5033,
+                "source_hits": 38,
+                "source_hit_world_mm": [
+                  6.43,
+                  -71.295,
+                  1657.701
+                ],
+                "estimated_positive_y_mm": 1.5404
+              },
+              {
+                "polygon": 4956,
+                "source_hits": 18,
+                "source_hit_world_mm": [
+                  6.375,
+                  -71.949,
+                  1653.649
+                ],
+                "estimated_positive_y_mm": 1.6344
+              }
+            ],
+            "L_steep_far": [
+              {
+                "polygon": 5033,
+                "source_hits": 54,
+                "source_hit_world_mm": [
+                  6.438,
+                  -71.182,
+                  1658.485
+                ],
+                "estimated_positive_y_mm": 1.5198
+              },
+              {
+                "polygon": 5830,
+                "source_hits": 29,
+                "source_hit_world_mm": [
+                  -0.108,
+                  -76.38,
+                  1653.06
+                ],
+                "estimated_positive_y_mm": 0.0281
+              },
+              {
+                "polygon": 4956,
+                "source_hits": 28,
+                "source_hit_world_mm": [
+                  6.384,
+                  -72.324,
+                  1652.377
+                ],
+                "estimated_positive_y_mm": 1.6442
+              },
+              {
+                "polygon": 5871,
+                "source_hits": 21,
+                "source_hit_world_mm": [
+                  0.013,
+                  -74.416,
+                  1657.399
+                ],
+                "estimated_positive_y_mm": 0.0079
+              }
+            ],
+            "R_portrait_far": [
+              {
+                "polygon": 5830,
+                "source_hits": 37,
+                "source_hit_world_mm": [
+                  -6.651,
+                  -72.37,
+                  1653.252
+                ],
+                "estimated_positive_y_mm": 1.6568
+              },
+              {
+                "polygon": 5871,
+                "source_hits": 23,
+                "source_hit_world_mm": [
+                  -6.338,
+                  -71.431,
+                  1657.705
+                ],
+                "estimated_positive_y_mm": 1.5836
+              }
+            ],
+            "R_steep_far": [
+              {
+                "polygon": 5830,
+                "source_hits": 49,
+                "source_hit_world_mm": [
+                  -6.745,
+                  -72.597,
+                  1652.38
+                ],
+                "estimated_positive_y_mm": 1.6641
+              },
+              {
+                "polygon": 5871,
+                "source_hits": 42,
+                "source_hit_world_mm": [
+                  -6.321,
+                  -71.321,
+                  1658.488
+                ],
+                "estimated_positive_y_mm": 1.5594
+              },
+              {
+                "polygon": 5033,
+                "source_hits": 25,
+                "source_hit_world_mm": [
+                  0.058,
+                  -74.534,
+                  1657.0
+                ],
+                "estimated_positive_y_mm": 0.0039
+              },
+              {
+                "polygon": 4956,
+                "source_hits": 24,
+                "source_hit_world_mm": [
+                  0.087,
+                  -76.361,
+                  1653.058
+                ],
+                "estimated_positive_y_mm": 0.022
+              }
+            ]
+          },
+          "after_occlusion": null,
+          "validation": "Re-trace the unchanged paired sample population and cameras. Hit relief is a local interpolation, not a ray trace or a count of recovered samples."
+        },
+        "medial_globe_visibility_delta_samples": {
+          "L": {
+            "portrait_near": 0,
+            "portrait_far": 12,
+            "steep_far": 24
+          },
+          "R": {
+            "portrait_near": 0,
+            "portrait_far": 13,
+            "steep_far": 29
+          }
+        },
+        "bridge_occlusion": {
+          "L": {
+            "front_open_samples": 910,
+            "profiles": {
+              "portrait_near": {
+                "camera_world_mm": [
+                  143.99999380111694,
+                  -286.00001335144043,
+                  1664.0000343322754
+                ],
+                "samples_by_zone": {
+                  "medial": {
+                    "visible": 255
+                  },
+                  "central": {
+                    "visible": 398
+                  },
+                  "lateral": {
+                    "visible": 257
+                  }
+                },
+                "frequent_medial_occluders": []
+              },
+              "portrait_far": {
+                "camera_world_mm": [
+                  -143.99999380111694,
+                  -286.00001335144043,
+                  1664.0000343322754
+                ],
+                "samples_by_zone": {
+                  "medial": {
+                    "nasal_wall": 32,
+                    "medial_dry_fold": 13,
+                    "visible": 210
+                  },
+                  "central": {
+                    "visible": 398
+                  },
+                  "lateral": {
+                    "visible": 257
+                  }
+                },
+                "frequent_medial_occluders": [
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      6.032,
+                      -70.06,
+                      1657.274
+                    ],
+                    "globe_sample_world_mm": [
+                      20.861,
+                      -48.716,
+                      1656.609
+                    ],
+                    "distance_in_front_of_globe_mm": 25.998026132583618,
+                    "vertices": [
+                      9624,
+                      9712,
+                      10343,
+                      10342
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5033,
+                    "hits": 22
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      6.083,
+                      -70.564,
+                      1653.613
+                    ],
+                    "globe_sample_world_mm": [
+                      21.311,
+                      -48.705,
+                      1652.559
+                    ],
+                    "distance_in_front_of_globe_mm": 26.660650968551636,
+                    "vertices": [
+                      10287,
+                      9624,
+                      10342,
+                      10380
+                    ],
+                    "registered_rails": {},
+                    "polygon": 4956,
+                    "hits": 10
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      7.227,
+                      -69.283,
+                      1657.239
+                    ],
+                    "globe_sample_world_mm": [
+                      21.311,
+                      -49.101,
+                      1656.609
+                    ],
+                    "distance_in_front_of_globe_mm": 24.619072675704956,
+                    "vertices": [
+                      9712,
+                      9624,
+                      10783
+                    ],
+                    "registered_rails": {
+                      "10783": [
+                        30,
+                        0
+                      ]
+                    },
+                    "polygon": 10413,
+                    "hits": 8
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      6.408,
+                      -70.191,
+                      1654.0
+                    ],
+                    "globe_sample_world_mm": [
+                      21.311,
+                      -48.809,
+                      1653.009
+                    ],
+                    "distance_in_front_of_globe_mm": 26.082545518875122,
+                    "vertices": [
+                      9624,
+                      10287,
+                      10835
+                    ],
+                    "registered_rails": {
+                      "10835": [
+                        34,
+                        0
+                      ]
+                    },
+                    "polygon": 10418,
+                    "hits": 1
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      7.011,
+                      -70.041,
+                      1653.167
+                    ],
+                    "globe_sample_world_mm": [
+                      21.761,
+                      -48.947,
+                      1652.109
+                    ],
+                    "distance_in_front_of_globe_mm": 25.761157274246216,
+                    "vertices": [
+                      9624,
+                      10835,
+                      10822
+                    ],
+                    "registered_rails": {
+                      "10835": [
+                        34,
+                        0
+                      ],
+                      "10822": [
+                        33,
+                        0
+                      ]
+                    },
+                    "polygon": 10417,
+                    "hits": 1
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      7.463,
+                      -69.486,
+                      1653.546
+                    ],
+                    "globe_sample_world_mm": [
+                      21.761,
+                      -49.048,
+                      1652.559
+                    ],
+                    "distance_in_front_of_globe_mm": 24.962246417999268,
+                    "vertices": [
+                      9624,
+                      10822,
+                      10809
+                    ],
+                    "registered_rails": {
+                      "10822": [
+                        33,
+                        0
+                      ],
+                      "10809": [
+                        32,
+                        0
+                      ]
+                    },
+                    "polygon": 10416,
+                    "hits": 1
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      7.755,
+                      -69.166,
+                      1653.938
+                    ],
+                    "globe_sample_world_mm": [
+                      21.761,
+                      -49.154,
+                      1653.009
+                    ],
+                    "distance_in_front_of_globe_mm": 24.443775415420532,
+                    "vertices": [
+                      9624,
+                      10809,
+                      10796
+                    ],
+                    "registered_rails": {
+                      "10809": [
+                        32,
+                        0
+                      ],
+                      "10796": [
+                        31,
+                        0
+                      ]
+                    },
+                    "polygon": 10415,
+                    "hits": 1
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      22.029,
+                      -51.309,
+                      1651.292
+                    ],
+                    "globe_sample_world_mm": [
+                      23.111,
+                      -49.779,
+                      1651.209
+                    ],
+                    "distance_in_front_of_globe_mm": 1.8762946128845215,
+                    "vertices": [
+                      10879,
+                      10892,
+                      10893,
+                      10880
+                    ],
+                    "registered_rails": {
+                      "10879": [
+                        37,
+                        5
+                      ],
+                      "10892": [
+                        38,
+                        5
+                      ],
+                      "10893": [
+                        38,
+                        6
+                      ],
+                      "10880": [
+                        37,
+                        6
+                      ]
+                    },
+                    "polygon": 10826,
+                    "hits": 1
+                  }
+                ]
+              },
+              "steep_far": {
+                "camera_world_mm": [
+                  -178.00000309944153,
+                  -286.00001335144043,
+                  1664.0000343322754
+                ],
+                "samples_by_zone": {
+                  "medial": {
+                    "nasal_wall": 98,
+                    "medial_dry_fold": 11,
+                    "visible": 146
+                  },
+                  "central": {
+                    "visible": 398
+                  },
+                  "lateral": {
+                    "visible": 255,
+                    "globe_turns_away": 2
+                  }
+                },
+                "frequent_medial_occluders": [
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      6.592,
+                      -69.611,
+                      1658.042
+                    ],
+                    "globe_sample_world_mm": [
+                      23.111,
+                      -50.246,
+                      1657.509
+                    ],
+                    "distance_in_front_of_globe_mm": 25.458842515945435,
+                    "vertices": [
+                      9624,
+                      9712,
+                      10343,
+                      10342
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5033,
+                    "hits": 34
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      -0.093,
+                      -76.363,
+                      1653.059
+                    ],
+                    "globe_sample_world_mm": [
+                      22.661,
+                      -49.55,
+                      1651.659
+                    ],
+                    "distance_in_front_of_globe_mm": 35.19448637962341,
+                    "vertices": [
+                      10380,
+                      10342,
+                      8785,
+                      9448
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5830,
+                    "hits": 29
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      0.017,
+                      -74.411,
+                      1657.399
+                    ],
+                    "globe_sample_world_mm": [
+                      21.311,
+                      -49.101,
+                      1656.609
+                    ],
+                    "distance_in_front_of_globe_mm": 33.08567404747009,
+                    "vertices": [
+                      8873,
+                      8785,
+                      10342,
+                      10343
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5871,
+                    "hits": 21
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      6.086,
+                      -70.7,
+                      1653.14
+                    ],
+                    "globe_sample_world_mm": [
+                      23.561,
+                      -50.262,
+                      1652.109
+                    ],
+                    "distance_in_front_of_globe_mm": 26.9106924533844,
+                    "vertices": [
+                      10287,
+                      9624,
+                      10342,
+                      10380
+                    ],
+                    "registered_rails": {},
+                    "polygon": 4956,
+                    "hits": 14
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      7.161,
+                      -70.092,
+                      1652.689
+                    ],
+                    "globe_sample_world_mm": [
+                      24.011,
+                      -50.443,
+                      1651.659
+                    ],
+                    "distance_in_front_of_globe_mm": 25.905102491378784,
+                    "vertices": [
+                      9624,
+                      10287,
+                      10835
+                    ],
+                    "registered_rails": {
+                      "10835": [
+                        34,
+                        0
+                      ]
+                    },
+                    "polygon": 10418,
+                    "hits": 3
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      7.569,
+                      -69.241,
+                      1655.538
+                    ],
+                    "globe_sample_world_mm": [
+                      23.561,
+                      -50.561,
+                      1654.809
+                    ],
+                    "distance_in_front_of_globe_mm": 24.6008038520813,
+                    "vertices": [
+                      9624,
+                      10796,
+                      10783
+                    ],
+                    "registered_rails": {
+                      "10796": [
+                        31,
+                        0
+                      ],
+                      "10783": [
+                        30,
+                        0
+                      ]
+                    },
+                    "polygon": 10414,
+                    "hits": 3
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      7.901,
+                      -69.293,
+                      1653.057
+                    ],
+                    "globe_sample_world_mm": [
+                      24.011,
+                      -50.513,
+                      1652.109
+                    ],
+                    "distance_in_front_of_globe_mm": 24.761319160461426,
+                    "vertices": [
+                      9624,
+                      10822,
+                      10809
+                    ],
+                    "registered_rails": {
+                      "10822": [
+                        33,
+                        0
+                      ],
+                      "10809": [
+                        32,
+                        0
+                      ]
+                    },
+                    "polygon": 10416,
+                    "hits": 2
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      7.244,
+                      -69.505,
+                      1654.312
+                    ],
+                    "globe_sample_world_mm": [
+                      23.561,
+                      -50.435,
+                      1653.459
+                    ],
+                    "distance_in_front_of_globe_mm": 25.113046169281006,
+                    "vertices": [
+                      9624,
+                      10809,
+                      10796
+                    ],
+                    "registered_rails": {
+                      "10809": [
+                        32,
+                        0
+                      ],
+                      "10796": [
+                        31,
+                        0
+                      ]
+                    },
+                    "polygon": 10415,
+                    "hits": 1
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      7.694,
+                      -69.119,
+                      1655.947
+                    ],
+                    "globe_sample_world_mm": [
+                      23.561,
+                      -50.587,
+                      1655.259
+                    ],
+                    "distance_in_front_of_globe_mm": 24.406105279922485,
+                    "vertices": [
+                      9712,
+                      9624,
+                      10783
+                    ],
+                    "registered_rails": {
+                      "10783": [
+                        30,
+                        0
+                      ]
+                    },
+                    "polygon": 10413,
+                    "hits": 1
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      23.008,
+                      -52.566,
+                      1658.449
+                    ],
+                    "globe_sample_world_mm": [
+                      24.461,
+                      -50.878,
+                      1658.409
+                    ],
+                    "distance_in_front_of_globe_mm": 2.2277235984802246,
+                    "vertices": [
+                      10671,
+                      10684,
+                      10685,
+                      10672
+                    ],
+                    "registered_rails": {
+                      "10671": [
+                        21,
+                        5
+                      ],
+                      "10684": [
+                        22,
+                        5
+                      ],
+                      "10685": [
+                        22,
+                        6
+                      ],
+                      "10672": [
+                        21,
+                        6
+                      ]
+                    },
+                    "polygon": 10810,
+                    "hits": 1
+                  }
+                ]
+              }
+            }
+          },
+          "R": {
+            "front_open_samples": 910,
+            "profiles": {
+              "portrait_near": {
+                "camera_world_mm": [
+                  -143.99999380111694,
+                  -286.00001335144043,
+                  1664.0000343322754
+                ],
+                "samples_by_zone": {
+                  "medial": {
+                    "visible": 255
+                  },
+                  "central": {
+                    "visible": 398
+                  },
+                  "lateral": {
+                    "visible": 257
+                  }
+                },
+                "frequent_medial_occluders": []
+              },
+              "portrait_far": {
+                "camera_world_mm": [
+                  143.99999380111694,
+                  -286.00001335144043,
+                  1664.0000343322754
+                ],
+                "samples_by_zone": {
+                  "medial": {
+                    "nasal_wall": 36,
+                    "medial_dry_fold": 12,
+                    "visible": 207
+                  },
+                  "central": {
+                    "visible": 398
+                  },
+                  "lateral": {
+                    "visible": 257
+                  }
+                },
+                "frequent_medial_occluders": [
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      -6.299,
+                      -71.063,
+                      1653.219
+                    ],
+                    "globe_sample_world_mm": [
+                      -21.761,
+                      -48.951,
+                      1652.109
+                    ],
+                    "distance_in_front_of_globe_mm": 27.005404233932495,
+                    "vertices": [
+                      10380,
+                      10342,
+                      8785,
+                      9448
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5830,
+                    "hits": 23
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      -5.929,
+                      -70.216,
+                      1657.279
+                    ],
+                    "globe_sample_world_mm": [
+                      -20.861,
+                      -48.724,
+                      1656.609
+                    ],
+                    "distance_in_front_of_globe_mm": 26.17853879928589,
+                    "vertices": [
+                      8873,
+                      8785,
+                      10342,
+                      10343
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5871,
+                    "hits": 13
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      -7.402,
+                      -69.748,
+                      1654.372
+                    ],
+                    "globe_sample_world_mm": [
+                      -21.761,
+                      -49.238,
+                      1653.459
+                    ],
+                    "distance_in_front_of_globe_mm": 25.05376935005188,
+                    "vertices": [
+                      9448,
+                      8785,
+                      11654
+                    ],
+                    "registered_rails": {
+                      "11654": [
+                        33,
+                        0
+                      ]
+                    },
+                    "polygon": 11363,
+                    "hits": 4
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      -7.795,
+                      -69.241,
+                      1654.76
+                    ],
+                    "globe_sample_world_mm": [
+                      -21.761,
+                      -49.299,
+                      1653.909
+                    ],
+                    "distance_in_front_of_globe_mm": 24.361640214920044,
+                    "vertices": [
+                      8785,
+                      11667,
+                      11654
+                    ],
+                    "registered_rails": {
+                      "11667": [
+                        34,
+                        0
+                      ],
+                      "11654": [
+                        33,
+                        0
+                      ]
+                    },
+                    "polygon": 11364,
+                    "hits": 2
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      -7.256,
+                      -69.269,
+                      1656.414
+                    ],
+                    "globe_sample_world_mm": [
+                      -21.311,
+                      -49.129,
+                      1655.709
+                    ],
+                    "distance_in_front_of_globe_mm": 24.569839239120483,
+                    "vertices": [
+                      8785,
+                      11693,
+                      11680
+                    ],
+                    "registered_rails": {
+                      "11693": [
+                        36,
+                        0
+                      ],
+                      "11680": [
+                        35,
+                        0
+                      ]
+                    },
+                    "polygon": 11366,
+                    "hits": 2
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      -7.233,
+                      -69.311,
+                      1656.827
+                    ],
+                    "globe_sample_world_mm": [
+                      -21.311,
+                      -49.139,
+                      1656.159
+                    ],
+                    "distance_in_front_of_globe_mm": 24.608343839645386,
+                    "vertices": [
+                      8785,
+                      11706,
+                      11693
+                    ],
+                    "registered_rails": {
+                      "11706": [
+                        37,
+                        0
+                      ],
+                      "11693": [
+                        36,
+                        0
+                      ]
+                    },
+                    "polygon": 11367,
+                    "hits": 1
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      -7.134,
+                      -69.424,
+                      1657.243
+                    ],
+                    "globe_sample_world_mm": [
+                      -21.311,
+                      -49.108,
+                      1656.609
+                    ],
+                    "distance_in_front_of_globe_mm": 24.782031774520874,
+                    "vertices": [
+                      8785,
+                      8873,
+                      11706
+                    ],
+                    "registered_rails": {
+                      "11706": [
+                        37,
+                        0
+                      ]
+                    },
+                    "polygon": 11368,
+                    "hits": 1
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      -7.507,
+                      -70.147,
+                      1652.751
+                    ],
+                    "globe_sample_world_mm": [
+                      -22.211,
+                      -49.197,
+                      1651.659
+                    ],
+                    "distance_in_front_of_globe_mm": 25.618791580200195,
+                    "vertices": [
+                      9448,
+                      11654,
+                      11641
+                    ],
+                    "registered_rails": {
+                      "11654": [
+                        33,
+                        0
+                      ],
+                      "11641": [
+                        32,
+                        0
+                      ]
+                    },
+                    "polygon": 11362,
+                    "hits": 1
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      -22.036,
+                      -51.302,
+                      1651.292
+                    ],
+                    "globe_sample_world_mm": [
+                      -23.111,
+                      -49.783,
+                      1651.209
+                    ],
+                    "distance_in_front_of_globe_mm": 1.8628835678100586,
+                    "vertices": [
+                      11568,
+                      11581,
+                      11582,
+                      11569
+                    ],
+                    "registered_rails": {
+                      "11568": [
+                        26,
+                        5
+                      ],
+                      "11581": [
+                        27,
+                        5
+                      ],
+                      "11582": [
+                        27,
+                        6
+                      ],
+                      "11569": [
+                        26,
+                        6
+                      ]
+                    },
+                    "polygon": 11756,
+                    "hits": 1
+                  }
+                ]
+              },
+              "steep_far": {
+                "camera_world_mm": [
+                  178.00000309944153,
+                  -286.00001335144043,
+                  1664.0000343322754
+                ],
+                "samples_by_zone": {
+                  "medial": {
+                    "nasal_wall": 100,
+                    "medial_dry_fold": 12,
+                    "visible": 143
+                  },
+                  "central": {
+                    "visible": 398
+                  },
+                  "lateral": {
+                    "visible": 255,
+                    "globe_turns_away": 2
+                  }
+                },
+                "frequent_medial_occluders": [
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      -6.639,
+                      -70.768,
+                      1653.132
+                    ],
+                    "globe_sample_world_mm": [
+                      -24.011,
+                      -50.517,
+                      1652.109
+                    ],
+                    "distance_in_front_of_globe_mm": 26.7009437084198,
+                    "vertices": [
+                      10380,
+                      10342,
+                      8785,
+                      9448
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5830,
+                    "hits": 29
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      0.077,
+                      -76.349,
+                      1653.058
+                    ],
+                    "globe_sample_world_mm": [
+                      -22.661,
+                      -49.556,
+                      1651.659
+                    ],
+                    "distance_in_front_of_globe_mm": 35.1693332195282,
+                    "vertices": [
+                      10287,
+                      9624,
+                      10342,
+                      10380
+                    ],
+                    "registered_rails": {},
+                    "polygon": 4956,
+                    "hits": 25
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      0.056,
+                      -74.532,
+                      1657.0
+                    ],
+                    "globe_sample_world_mm": [
+                      -21.311,
+                      -49.139,
+                      1656.159
+                    ],
+                    "distance_in_front_of_globe_mm": 33.1973135471344,
+                    "vertices": [
+                      9624,
+                      9712,
+                      10343,
+                      10342
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5033,
+                    "hits": 24
+                  },
+                  {
+                    "zone": "nasal_wall",
+                    "occluder_world_mm": [
+                      -6.329,
+                      -70.019,
+                      1656.401
+                    ],
+                    "globe_sample_world_mm": [
+                      -23.111,
+                      -50.355,
+                      1655.709
+                    ],
+                    "distance_in_front_of_globe_mm": 25.86132287979126,
+                    "vertices": [
+                      8873,
+                      8785,
+                      10342,
+                      10343
+                    ],
+                    "registered_rails": {},
+                    "polygon": 5871,
+                    "hits": 22
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      -7.853,
+                      -68.835,
+                      1658.43
+                    ],
+                    "globe_sample_world_mm": [
+                      -23.561,
+                      -50.479,
+                      1657.959
+                    ],
+                    "distance_in_front_of_globe_mm": 24.164140224456787,
+                    "vertices": [
+                      8785,
+                      8873,
+                      11706
+                    ],
+                    "registered_rails": {
+                      "11706": [
+                        37,
+                        0
+                      ]
+                    },
+                    "polygon": 11368,
+                    "hits": 5
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      -7.628,
+                      -69.727,
+                      1653.901
+                    ],
+                    "globe_sample_world_mm": [
+                      -24.011,
+                      -50.639,
+                      1653.009
+                    ],
+                    "distance_in_front_of_globe_mm": 25.17014741897583,
+                    "vertices": [
+                      9448,
+                      8785,
+                      11654
+                    ],
+                    "registered_rails": {
+                      "11654": [
+                        33,
+                        0
+                      ]
+                    },
+                    "polygon": 11363,
+                    "hits": 3
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      -7.313,
+                      -69.518,
+                      1655.136
+                    ],
+                    "globe_sample_world_mm": [
+                      -23.561,
+                      -50.537,
+                      1654.359
+                    ],
+                    "distance_in_front_of_globe_mm": 24.997562170028687,
+                    "vertices": [
+                      8785,
+                      11667,
+                      11654
+                    ],
+                    "registered_rails": {
+                      "11667": [
+                        34,
+                        0
+                      ],
+                      "11654": [
+                        33,
+                        0
+                      ]
+                    },
+                    "polygon": 11364,
+                    "hits": 1
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      -7.824,
+                      -68.947,
+                      1655.527
+                    ],
+                    "globe_sample_world_mm": [
+                      -23.561,
+                      -50.564,
+                      1654.809
+                    ],
+                    "distance_in_front_of_globe_mm": 24.209707975387573,
+                    "vertices": [
+                      8785,
+                      11680,
+                      11667
+                    ],
+                    "registered_rails": {
+                      "11680": [
+                        35,
+                        0
+                      ],
+                      "11667": [
+                        34,
+                        0
+                      ]
+                    },
+                    "polygon": 11365,
+                    "hits": 1
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      -8.037,
+                      -69.707,
+                      1652.247
+                    ],
+                    "globe_sample_world_mm": [
+                      -24.461,
+                      -50.613,
+                      1651.209
+                    ],
+                    "distance_in_front_of_globe_mm": 25.207728147506714,
+                    "vertices": [
+                      9448,
+                      11641,
+                      11628
+                    ],
+                    "registered_rails": {
+                      "11641": [
+                        32,
+                        0
+                      ],
+                      "11628": [
+                        31,
+                        0
+                      ]
+                    },
+                    "polygon": 11361,
+                    "hits": 1
+                  },
+                  {
+                    "zone": "medial_dry_fold",
+                    "occluder_world_mm": [
+                      -23.006,
+                      -52.572,
+                      1658.45
+                    ],
+                    "globe_sample_world_mm": [
+                      -24.461,
+                      -50.882,
+                      1658.409
+                    ],
+                    "distance_in_front_of_globe_mm": 2.2311806678771973,
+                    "vertices": [
+                      11776,
+                      11789,
+                      11790,
+                      11777
+                    ],
+                    "registered_rails": {
+                      "11776": [
+                        42,
+                        5
+                      ],
+                      "11789": [
+                        43,
+                        5
+                      ],
+                      "11790": [
+                        43,
+                        6
+                      ],
+                      "11777": [
+                        42,
+                        6
+                      ]
+                    },
+                    "polygon": 11772,
+                    "hits": 1
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "renders": [
+          {
+            "view": "face_front",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/full_clay_face_front.png",
+            "bytes": 227441,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "bf22ff84189c47b88efe6045d56435c53d55e9289f31315b0a8f99abe07a8daa"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/full_clay_face_three_quarter.png",
+            "bytes": 230658,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "4ffa9423926144db295d8a2599faa348bf81108248a6013d40ead29cfb0d90f2"
+          },
+          {
+            "view": "face_side",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/full_clay_face_side.png",
+            "bytes": 231541,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "6b7b18d1f9b8a4952842d42803799e45252ee6156b3c55f1dbb8dd984c2c6115"
+          },
+          {
+            "view": "face_front",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/full_lookdev_face_front.png",
+            "bytes": 247973,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "5ddbf7d1ef5420fad74940077adf665a27bee1bf74cb2f356ca433940663fee1"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/full_lookdev_face_three_quarter.png",
+            "bytes": 252788,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "bc70de0cd85f1096a5596d28843c7f1821d1a6f0f9b254202d59f1e8fc3aacbf"
+          },
+          {
+            "view": "face_side",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/full_lookdev_face_side.png",
+            "bytes": 251709,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "ec3bc849d2afe1fef2bc38fe7d54c53644223babe4072477c90e0804a3c6958c"
+          },
+          {
+            "view": "eyes_three_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/full_detail_eyes_three_quarter.png",
+            "bytes": 391518,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "98d38dc59705f257890f4cedae8ee99e1066c4a5d6be9b9e73802f3383802321"
+          },
+          {
+            "view": "eyes_far_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/full_detail_eyes_far_quarter.png",
+            "bytes": 387026,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "cda9ba1dfb51eed5e10b1f7dda05b6655c55e2513b8a933b184503cc9979fab0"
+          },
+          {
+            "view": "nose_profile",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-bridge-flanks-renders/full_detail_nose_profile.png",
+            "bytes": 306090,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "3de648df8045227800385b405c648f756174f858442797fbed08d4b0cd134f49"
+          }
+        ]
+      }
+    ],
+    "visible_vertices": 194,
+    "scar_support_vertices": [
+      8716,
+      8813
+    ],
+    "locked_vertices": 1666,
+    "candidate_snapshot": null,
+    "scalp_combination": {},
+    "muzzle_scope": {
+      "bridge_flank_vertices": 16
+    },
+    "far_eye_projected_area_evaluated_visually": false
+  },
+  "saved_foundation": null,
+  "previous_reseat_review_sha256": null,
+  "previous_muzzle_review_sha256": null,
+  "cheek_review_sha256": null,
+  "previous_visibility_validation_sha256": null
+}

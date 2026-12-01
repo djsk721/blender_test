@@ -21,6 +21,7 @@ checkpoint = manager.verify('ckpt_140')
 measurement_file = directory / 'c140-orbital-sections.json'
 save_trial = sys.argv[1:] in (['--save-preferred'], ['--save-midface'], ['--save-muzzle'], ['--save-contacting-lids'])
 contacting_lids = sys.argv[1:] in (['--contacting-lids'], ['--save-contacting-lids'])
+bridge = sys.argv[1:] == ['--bridge-flanks']
 midface = sys.argv[1:] in (['--midface'], ['--save-midface'])
 profile_support = sys.argv[1:] in (['--muzzle-profile'], ['--save-muzzle'])
 keep_nose = sys.argv[1:] == ['--muzzle-cheek'] or profile_support
@@ -28,14 +29,14 @@ muzzle = sys.argv[1:] == ['--muzzle'] or keep_nose
 retain_lower_lid = sys.argv[1:] == ['--reseat-supported']
 reseat_visibility = sys.argv[1:] == ['--reseat-visual'] or retain_lower_lid
 reseat = sys.argv[1:] == ['--reseat'] or reseat_visibility
-assert not sys.argv[1:] or save_trial or midface or reseat or muzzle or contacting_lids
-region = ('contacting-lids' if contacting_lids else 'muzzle-planes' if muzzle else
+assert not sys.argv[1:] or save_trial or midface or reseat or muzzle or contacting_lids or bridge
+region = ('bridge-flanks' if bridge else 'contacting-lids' if contacting_lids else 'muzzle-planes' if muzzle else
           'globe-seating' if reseat else 'midface' if midface else 'orbital')
 stem = f'native-c140-{region}'
-if not (reseat or muzzle or contacting_lids):
+if not (reseat or muzzle or contacting_lids or bridge):
     stem += '-reconstruction' if midface else '-rebuild'
 author_file = directory / f'{stem}-response.json'
-if contacting_lids:
+if contacting_lids or bridge:
     proof_file = directory / 'saved-c140-refined-face-foundation-validation.json'
     measurement_file = directory / 'c140-refined-orbital-sections.json'
 elif reseat or muzzle:
@@ -63,11 +64,20 @@ proof = json.loads(proof_file.read_text())
 measurement = json.loads(measurement_file.read_text())
 assert not author['failure'] and proof['source_sha256'] == checkpoint.sha256
 reopened = proof['saved_foundation']
-assert measurement['source_sha256'] == (reopened['sha256'] if contacting_lids else checkpoint.sha256)
-receipts = author['measurements'] if reseat or muzzle or contacting_lids else author['inputs']
-if not muzzle:
+assert measurement['source_sha256'] == (reopened['sha256'] if contacting_lids or bridge else checkpoint.sha256)
+receipts = author['measurements'] if reseat or muzzle or contacting_lids or bridge else author['inputs']
+if not (muzzle or bridge):
     assert sha256(measurement_file.read_bytes()).hexdigest() == receipts[measurement_file.name]
-if contacting_lids:
+bridge_trace = {}
+if bridge:
+    assert (reopened['file'], reopened['sha256']) == (author['source_file'], author['source_sha256'])
+    trace_file = directory / 'c140-refined-canthus-occlusion.json'
+    paths = (proof_file, trace_file, directory / 'native-c140-contacting-lids-validation.json',
+             directory / 'native-c140-contacting-lids-blind-review/independent-review.json')
+    assert {path.name: sha256(path.read_bytes()).hexdigest() for path in paths} == receipts
+    assert measurement['source_snapshot_sha256'] == receipts[proof_file.name]
+    bridge_trace = json.loads(trace_file.read_text())['measurements']
+elif contacting_lids:
     assert (reopened['file'], reopened['sha256']) == (author['source_file'], author['source_sha256'])
     for path in (proof_file, directory / 'formal-refined-review/face-gate-report.json',
                  directory / 'native-c140-globe-supported-blind-review/independent-review.json'):
@@ -151,11 +161,10 @@ if save_trial:
     if contacting_lids or muzzle:
         preferred = reviewed['panels'].get(decision['preferred_candidate'])
         assert preferred in ('moderate', 'full') and not decision['visual_tie']
-        selection_reason = (
-            'The independent reviewer preferred the revised opening and continuous upper lid.'
-            if contacting_lids else
-            'The independent reviewer preferred the revised cheek and muzzle while the retained nose profile held.'
-        )
+        if contacting_lids:
+            selection_reason = 'The independent reviewer preferred the revised opening and continuous upper lid.'
+        else:
+            selection_reason = 'The independent reviewer preferred the revised cheek and muzzle while the retained nose profile held.'
     elif midface:
         assert decision['improvement_at_portrait_scale']['visible']
         assert not decision['visual_tie'] and reviewed['panels'][decision['preferred_candidate']] == 'moderate'
@@ -206,6 +215,18 @@ reply = author['response']
 assert reply['effective_model_id'] == 'openai/gpt-6.2-sol#high'
 assert set(reply['native_skills_loaded']) == {'character-artist', 'retopology', 'sculpting', 'stylized-style'}
 operation = _extract_json(reply['text'])['operation_code']
+if bridge:
+    # The Blender harness supplies sets for both masks.
+    mask_adapter = (
+        "    vis_get = getattr(visible, 'get', None)\n"
+        "    lock_get = getattr(locked, 'get', None)\n\n"
+        "    def in_mask(mask, getter, i):\n"
+        "        return bool(getter(i, False)) if getter is not None else i in mask\n\n"
+    )
+    assert operation.count(mask_adapter) == 1
+    operation = operation.replace(mask_adapter, '')
+    operation = operation.replace('in_mask(visible, vis_get, i) and not in_mask(locked, lock_get, i)',
+                                  'i in visible and i not in locked')
 if midface:
     operation = operation.replace('key=u.__getitem__', 'key=lambda column: u[column]')
 if keep_nose:
@@ -240,7 +261,9 @@ if profile_support:
     assert operation.count(old_sample) == 1
     operation = operation.replace(old_sample, softened)
 parsed = ast.parse(operation)
-if contacting_lids:
+if bridge:
+    entry_point = 'plan_c140_bridge_flanks'
+elif contacting_lids:
     entry_point = 'plan_refined_contacting_lids'
 elif muzzle:
     entry_point = 'plan_c140_muzzle_planes'
@@ -303,6 +326,8 @@ try:
             'selected': selected,
             'midface': midface,
             'contacting_lids': contacting_lids,
+            'bridge_flanks': bridge,
+            'expected_occlusion': bridge_trace,
             'muzzle': muzzle,
             'reseat': reseat,
             'reseat_visibility': reseat_visibility,
@@ -316,6 +341,11 @@ try:
     benchmarks = extract('c173-tangent-stitch-repair/blender_repair.py',
                          {'oral_counts', 'orbital_sight', 'triangle_integrity', 'independent_overlaps'})
     snapshot = (directory / 'blender_verify_oral_foundation.py').read_text()
+    if bridge:
+        trace_source = (directory / 'blender_measure_c140_canthus.py').read_text()
+        trace_function = next(ast.get_source_segment(trace_source, node) for node in ast.parse(trace_source).body
+                              if isinstance(node, ast.FunctionDef) and node.name == 'trace_canthus_occlusion')
+        snapshot += '\n\nfrom collections import Counter\n\n' + trace_function
     summary = executor.util(
         '\n\n'.join((prefix, geometry, benchmarks, snapshot, operation,
                      (directory / 'blender_c140_orbital_rebuild.py').read_text())),

@@ -63,7 +63,7 @@ if contacting_lids:
     mobile_contact = {i: side for side, rows in orbits.items() for row in rows for i in row[7:9]}
     locked.difference_update(mobile_contact.keys() - rim_support)
     visible.update(mobile_contact)
-if midface or reseat or muzzle or contacting_lids:
+if midface or reseat or muzzle or contacting_lids or bridge_flanks:
     for name, (_, _, _, _, tree) in secondary.items():
         if not name.startswith('SM_Brow_'):
             continue
@@ -77,12 +77,14 @@ if midface or reseat or muzzle or contacting_lids:
 
 view_directions = [Vector((dx, 1., 0.)).normalized() for dx in (0., -.40, .40)]
 oral = set()
-if muzzle:
+if muzzle or bridge_flanks:
     locked.update(dry)
     visible.clear()
 for i, pos in enumerate(p):
     x, y, z = pos
-    if muzzle:
+    if bridge_flanks:
+        in_scope = .002 < abs(x) < .019 and 1.640 < z < 1.674 and y < -.050
+    elif muzzle:
         in_scope = abs(x) <= .059 and -.112 < y < -.018 and 1.550 < z < 1.663
         if in_scope and abs(x) <= .025 and y < -.046 and 1.572 < z < 1.596:
             oral.add(i)
@@ -95,7 +97,7 @@ for i, pos in enumerate(p):
         in_scope = .010 <= abs(x) <= .063 and -.109 < y < -.016 and 1.620 < z < 1.682
     if not in_scope:
         continue
-    if not (midface or muzzle) and abs(x) < .016 and y < -.071:
+    if not (midface or muzzle or bridge_flanks) and abs(x) < .016 and y < -.071:
         locked.add(i)
         continue
     for ray in view_directions:
@@ -112,6 +114,9 @@ if muzzle:
                                                    for i in visible-locked)
     scope_measurements['dorsum'] = sum(abs(p[i].x) < .015 and 1.635 < p[i].z < 1.657 for i in visible-locked)
     assert all(scope_measurements.values()), scope_measurements
+elif bridge_flanks:
+    scope_measurements = {'bridge_flank_vertices': len(visible-locked)}
+    assert visible-locked
 else:
     scope_measurements = {}
     assert len(visible-locked) >= 800
@@ -124,12 +129,17 @@ detail_focus = {
 if midface or muzzle:
     detail_focus['nose_profile'] = {'target': [0., -.078, 1.637], 'offset': [.31, -.017, .01], 'lens': 83.}
     detail_focus['muzzle_three_quarter'] = {'target': [0., -.068, 1.596], 'offset': [.159, -.267, .012], 'lens': 77.}
+if bridge_flanks:
+    detail_focus['nose_profile'] = {'target': [0., -.078, 1.637], 'offset': [.31, -.017, .01], 'lens': 83.}
 if muzzle:
     detail_focus['muzzle_profile'] = {'target': [0., -.068, 1.603], 'offset': [.327, -.025, .012], 'lens': 75.}
 frame = {'min': [-.537, -.2685, 0.], 'max': [.537, .2685, 1.79],
          'center': [0., 0., .895], 'size': [1.074, .537, 1.79]}
 baseline_sight = orbital_sight(original_tree, eye_trees)
 baseline_skin_crossings = independent_overlaps(original)
+if bridge_flanks:
+    metrics, fixed_globe_samples = trace_canthus_occlusion(scene, original, orbits)
+    assert json.loads(json.dumps(metrics)) == expected_occlusion
 baseline_openings = {side: aperture(p, side) for side in orbits}
 assert oral_counts(original_tree) == expected_mouth
 signed = {side: {i: signed_clearance(eye_trees[side], p[i])[0] for ring in rows for i in ring[:7]}
@@ -138,7 +148,7 @@ baseline_wet = {i: signed_clearance(eye_trees[side], p[i])[0] for i, side in mob
 old_key_names = tuple(body.data.shape_keys.key_blocks.keys())
 expected_key = ('Tarin Vey shaped midface and seated canthi' if reseat or muzzle else
                 'Tarin Vey rounded eyelid wrap' if midface else 'Tarin Vey neutral lip contact')
-if contacting_lids:
+if contacting_lids or bridge_flanks:
     assert old_key_names[-1] == 'Tarin Vey cheek and muzzle planes' and len(old_key_names) == 44
     base_snapshot = ear_foundation_snapshot(scene) if save_path else None
 elif muzzle and save_path:
@@ -259,7 +269,9 @@ def trial(label, amount):
         assert set(moves) <= visible-locked
         diagnostics = selected['native_diagnostics']
     elif amount:
-        if contacting_lids:
+        if bridge_flanks:
+            authored, diagnostics = plan_c140_bridge_flanks(dict(enumerate(p)), adjacency, visible, locked, amount)
+        elif contacting_lids:
             authored, diagnostics = plan_refined_contacting_lids(
                 dict(enumerate(p)), orbits, adjacency, visible, locked, project_contact, amount,
             )
@@ -282,8 +294,11 @@ def trial(label, amount):
             authored, diagnostics = plan_c140_lid_form(dict(enumerate(p)), orbits, visible, locked, adjacency, amount)
         assert isinstance(authored, dict) and isinstance(diagnostics, dict) and authored
         assert set(authored) <= visible-locked
-        bound = .004801 if contacting_lids else .005501 if reseat else .005001 if midface or muzzle else .004201
+        bound = (.002801 if bridge_flanks else .004801 if contacting_lids else
+                 .005501 if reseat else .005001 if midface or muzzle else .004201)
         assert all(Vector(v).length <= bound and all(map(isfinite, v)) for v in authored.values())
+        if bridge_flanks:
+            assert all(hypot(v[0], v[2]) <= .000351 for v in authored.values())
         if muzzle:
             assert all(hypot(delta[0], delta[2]) < 1e-7 for i, delta in authored.items()
                        if ((abs(p[i].x) < .027 and 1.572 < p[i].z < 1.607)
@@ -406,6 +421,14 @@ def trial(label, amount):
                    for name in ('width_mm', 'height_mm')}
             for side in orbits
         }
+    if bridge_flanks:
+        occlusion, _ = trace_canthus_occlusion(scene, sample, orbits, fixed_globe_samples)
+        result['medial_globe_visibility_delta_samples'] = {
+            side: {angle: (r['samples_by_zone']['medial']['visible'] -
+                           metrics[side]['profiles'][angle]['samples_by_zone']['medial']['visible'])
+                   for angle, r in eye['profiles'].items()} for side, eye in occlusion.items()
+        }
+        result['bridge_occlusion'] = occlusion
     if reseat:
         result['setback_mm'] = amount*1000.
         result['wet_signed_clearance_delta_mm'] = contact_errors

@@ -1,0 +1,95 @@
+{
+  "source_sha256": "15707ed743e455e6380f4d2c14909953ba29c4514298d78ba87f5441a848137f",
+  "validation_sha256": "9f686e7fcb9dce11a56640d281100107648efef522c1ec0c2789839290856270",
+  "panels": {
+    "A": "source",
+    "B": "full",
+    "C": "moderate"
+  },
+  "views": {
+    "face_front_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-bridge-flanks-renders/source_lookdev_face_front.png",
+      "B": "diagnostics/c134-face-rebuild/native-bridge-flanks-renders/full_lookdev_face_front.png",
+      "C": "diagnostics/c134-face-rebuild/native-bridge-flanks-renders/moderate_lookdev_face_front.png"
+    },
+    "face_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-bridge-flanks-renders/source_lookdev_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-bridge-flanks-renders/full_lookdev_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-bridge-flanks-renders/moderate_lookdev_face_three_quarter.png"
+    },
+    "face_side_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-bridge-flanks-renders/source_clay_face_side.png",
+      "B": "diagnostics/c134-face-rebuild/native-bridge-flanks-renders/full_clay_face_side.png",
+      "C": "diagnostics/c134-face-rebuild/native-bridge-flanks-renders/moderate_clay_face_side.png"
+    },
+    "face_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-bridge-flanks-renders/source_clay_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-bridge-flanks-renders/full_clay_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-bridge-flanks-renders/moderate_clay_face_three_quarter.png"
+    },
+    "eyes_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-bridge-flanks-renders/source_detail_eyes_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-bridge-flanks-renders/full_detail_eyes_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-bridge-flanks-renders/moderate_detail_eyes_three_quarter.png"
+    },
+    "eyes_far_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-bridge-flanks-renders/source_detail_eyes_far_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-bridge-flanks-renders/full_detail_eyes_far_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-bridge-flanks-renders/moderate_detail_eyes_far_quarter.png"
+    },
+    "nose_profile_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-bridge-flanks-renders/source_detail_nose_profile.png",
+      "B": "diagnostics/c134-face-rebuild/native-bridge-flanks-renders/full_detail_nose_profile.png",
+      "C": "diagnostics/c134-face-rebuild/native-bridge-flanks-renders/moderate_detail_nose_profile.png"
+    }
+  },
+  "model": "openai/gpt-6.2-sol",
+  "response": {
+    "session_id": "ses_dcda67791ffeAUUVPKaq9KWPeW",
+    "text": "{\n  \"preferred_candidate\": null,\n  \"visual_tie\": true,\n  \"improvement_at_portrait_scale\": false,\n  \"evidence_by_view\": {\n    \"face_front_lookdev.png\": \"The bridge reads coherently between the eyes in all three candidates. The nose tip, brow scar, lid arcs, and neutral expression remain recognizable.\",\n    \"face_three_quarter_lookdev.png\": \"The far iris and upper lid remain naturally legible behind the bridge in A, B, and C. None gives the far eye a meaningfully clearer read or improves the portrait.\",\n    \"face_side_clay.png\": \"The brow-to-root outline, nasal projection, and tip silhouette are effectively unchanged.\",\n    \"face_three_quarter_clay.png\": \"The upper bridge turns into the inner socket in much the same way across all three. No distinct new groove or broken plane is visible at this framing.\",\n    \"eyes_three_quarter_clay.png\": \"B shows a slightly sharper shadow transition where the upper bridge meets the inner socket. A and C read a little softer there. The difference does not convincingly read as a new cut or hollow.\",\n    \"eyes_far_quarter_clay.png\": \"The bridge occludes a similar portion of the far eye in all three. The visible lid arc stays continuous, and the nearby scar marks remain recognizable.\",\n    \"nose_profile_clay.png\": \"There is a shallow angular turn at the root in all three, but no clear candidate-specific notch in the outline. The tip and nostril silhouette are preserved.\",\n    \"zelda_face_hair.png\": \"The benchmark shows a cleaner separation of lid, socket, and bridge planes while keeping the far eye easy to read. It is a quality reference, not a fourth candidate.\"\n  },\n  \"visible_regressions_by_candidate\": {\n    \"A\": [],\n    \"B\": [\"Slightly harder bridge-to-socket shading in the clay close-up; not a clear regression at portrait scale.\"],\n    \"C\": []\n  },\n  \"unresolved_face_defects\": [\n    \"The upper bridge-to-inner-socket transition remains slightly angular in close-up across all three candidates.\",\n    \"The lower lids still read as rounded rims rather than cleanly turning into the cheek, especially in clay.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 11321,
+      "output": 479,
+      "reasoning": 82,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 17.87,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-bridge-flanks-blind-review/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-bridge-flanks-blind-review/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-bridge-flanks-blind-review/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-bridge-flanks-blind-review/face_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-bridge-flanks-blind-review/eyes_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-bridge-flanks-blind-review/eyes_far_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-bridge-flanks-blind-review/nose_profile_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "bc5a30df3a439bce5261fc4d3c2360070f8ac753a31dba7bbe412e1655d6f962",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "prompt": "Independently compare these camera-matched Blender portraits of the same original fantasy warden. The final image is a sculpt-quality benchmark. Inspect the turn from the upper nasal bridge into the inner eye, the natural legibility of the far eye, and coherence of the frontal profile. Look for a new groove, hollow, pinch or broken plane near the nasal root. Confirm that the tip and nasal silhouette, scarring, lid arc and expression remain recognizable. Determine whether any difference is visible and preferable in ordinary three-quarter portrait framing. Ties are allowed. Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.",
+  "failure": null,
+  "submitted_images": {
+    "face_front_lookdev.png": "2dfb7fc27dd385ab7d85b50fea8d6369f39d6841cc7da0f289a1c634ee64e9b1",
+    "face_three_quarter_lookdev.png": "92e995d5f9cad75ce932de7112cb8dec0906428e28ab56284a9d0e3ed823e032",
+    "face_side_clay.png": "7b3026369319f29aea40de79a847ffe82c54bdc2a72149317a6ab02706bf4138",
+    "face_three_quarter_clay.png": "8cbd01727283d01a015bf7f68b7f5048b6fdc2e41069476ea881d6c8bdf18251",
+    "eyes_three_quarter_clay.png": "ff43053e278dd6f9842c7fa4d4dd84cffd4a3fe6b636a2a33be8b7a9c6665428",
+    "eyes_far_quarter_clay.png": "5e108bed85d39570bcaff6e699a159f57ad0982b7be2999e7c4b40372b4fce9c",
+    "nose_profile_clay.png": "6a40729f4b1c11ec21f3613abc7e2d32c8491ed781870c82feeb6e0c20864a1f",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}

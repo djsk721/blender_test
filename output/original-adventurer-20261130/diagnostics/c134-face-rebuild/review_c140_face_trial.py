@@ -15,14 +15,14 @@ base = directory.parent.parent
 arguments = sys.argv[1:]
 assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-seating'], ['--globe-supported'],
                      ['--ear-cartilage'], ['--ear-exterior'], ['--ear-integration'], ['--muzzle-planes'], ['--muzzle-cheek'],
-                     ['--muzzle-profile'], ['--contacting-lids'])
+                     ['--muzzle-profile'], ['--contacting-lids'], ['--nape-taper'], ['--bridge-flanks'])
 kind = arguments[0][2:] if arguments else 'oral'
 ear_review = kind.startswith('ear-')
 header = 'reconstruction' if kind == 'midface' else 'rebuild'
 validation_file = directory / f'native-c140-{kind}-{header}-validation.json'
 if kind == 'scalp':
     validation_file = directory / 'scalp-contact-validation.json'
-elif ear_review or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids'):
+elif ear_review or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids', 'nape-taper', 'bridge-flanks'):
     validation_file = directory / f'native-c140-{kind}-validation.json'
 if kind == 'globe-seating':
     validation_file = directory / 'native-c140-globe-seating-visual-validation.json'
@@ -40,13 +40,20 @@ if kind == 'scalp':
     assert proof['source_restored'] and all(row['replays_previous_geometry'] for row in proof['hair_validation'].values())
     approved = proof['variants']
     names = ('source', 'seated')
+elif kind == 'nape-taper':
+    retained = json.loads((directory / 'saved-c140-refined-face-foundation-validation.json').read_text())['saved_foundation']
+    assert retained['sha256'] == validation['source_sha256']
+    proof = validation['study']
+    assert proof['source_restored']
+    approved = {row['label']: row['renders'] for row in proof['variants'] if row['technical_pass']}
+    names = ('full', 'source', 'moderate')
 else:
     if ear_review:
         retained = json.loads((directory / 'saved-c140-midface-foundation-validation.json').read_text())['saved_foundation']
         assert retained['sha256'] == validation['source_sha256']
     else:
         assert CheckpointManager(base / 'production-02').verify('ckpt_140').sha256 == validation['source_sha256']
-    if kind == 'contacting-lids':
+    if kind in ('contacting-lids', 'bridge-flanks'):
         retained = json.loads((directory / 'saved-c140-refined-face-foundation-validation.json').read_text())['saved_foundation']
         assert retained['sha256'] == validation['editable_neutral_foundation_sha256']
     proof = validation['measurements']
@@ -70,18 +77,22 @@ output.mkdir(exist_ok=True)
 submissions = {}
 inputs = []
 views = [('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'clay')]
-if kind in ('orbital', 'midface', 'globe-seating', 'globe-supported', 'contacting-lids'):
+if kind in ('orbital', 'midface', 'globe-seating', 'globe-supported', 'contacting-lids', 'bridge-flanks'):
     views += [('face_three_quarter', 'clay'), ('eyes_three_quarter', 'clay'), ('eyes_far_quarter', 'clay')]
 else:
     views += [('mouth_oblique', 'clay'), ('mouth_profile', 'clay')]
 if kind == 'midface':
     views += [('nose_profile', 'clay'), ('muzzle_three_quarter', 'clay')]
+if kind == 'bridge-flanks':
+    views += [('nose_profile', 'clay')]
 if kind.startswith('muzzle-'):
     views = [('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'clay'),
              ('face_three_quarter', 'clay'), ('nose_profile', 'clay'), ('muzzle_three_quarter', 'clay'),
              ('muzzle_profile', 'clay')]
 if kind == 'scalp':
     views = [(view, 'lookdev') for view in ('face_front', 'face_side', 'face_rear', 'face_three_quarter')]
+if kind == 'nape-taper':
+    views = [(view, 'lookdev') for view in ('face_rear', 'face_rear_quarter', 'face_side', 'face_three_quarter')]
 if ear_review:
     views = [('face_side', 'lookdev'), ('face_three_quarter', 'lookdev')]
     views += [(f'ear_{view}_{side}', 'clay') for side in ('L', 'R') for view in ('profile', 'oblique')]
@@ -122,6 +133,17 @@ if kind == 'orbital':
         'visible in the full portrait and whether nose, lips, cheek, and original character identity hold. Ties are allowed. '
         'Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, '
         'visible_regressions_by_candidate, and unresolved_face_defects. Do not guess how the geometry was authored.'
+    )
+if kind == 'bridge-flanks':
+    prompt = (
+        'Independently compare these camera-matched Blender portraits of the same original fantasy warden. '
+        'The final image is a sculpt-quality benchmark. Inspect the turn from the upper nasal bridge into the '
+        'inner eye, the natural legibility of the far eye, and coherence of the frontal profile. Look for a new '
+        'groove, hollow, pinch or broken plane near the nasal root. Confirm that the tip and nasal silhouette, '
+        'scarring, lid arc and expression remain recognizable. Determine whether any difference is visible and '
+        'preferable in ordinary three-quarter portrait framing. Ties are allowed. Return JSON with preferred_candidate, '
+        'visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, '
+        'and unresolved_face_defects.'
     )
 if kind == 'midface':
     prompt = (
@@ -164,6 +186,16 @@ if kind == 'contacting-lids':
         'apparent gaze and expression. Inspect the far eye for gaps, pinched corners, an abrupt cutoff or reduced legibility. '
         'Compare which differences matter at portrait scale and whether the scar and surrounding facial planes hold. Ties '
         'are allowed. Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, '
+        'visible_regressions_by_candidate, and unresolved_face_defects.'
+    )
+if kind == 'nape-taper':
+    prompt = (
+        'Independently compare these matching Blender portraits of an original fantasy warden. The last image is '
+        'a quality benchmark for readable hair form. Judge the short hair at the nape in both rear views. Look for '
+        'natural taper, full coverage, a clean boundary around the ears, and convincing attachment under the broad '
+        'curl. Identify gaps, pinches, jagged outlines or an exposed insert effect. Compare the side and front-quarter '
+        'silhouettes and choose which panel reads best at portrait scale. Ties are allowed. Return JSON with '
+        'preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, '
         'visible_regressions_by_candidate, and unresolved_face_defects.'
     )
 if ear_review:
