@@ -21,7 +21,8 @@ proof = json.loads(ear_proof.read_text())
 assert proof['candidate_sha256'] == checkpoint.sha256 and proof['verification']['gate'] == 'PASS'
 nape = sys.argv[1:] == ['--nape']
 canthus = sys.argv[1:] == ['--canthus']
-refined = sys.argv[1:] == ['--refined'] or nape or canthus
+lower_orbit = sys.argv[1:] == ['--lower-orbit']
+refined = sys.argv[1:] == ['--refined'] or nape or canthus or lower_orbit
 assert not sys.argv[1:] or refined
 latest_proof = directory / 'saved-c140-refined-face-foundation-validation.json'
 if refined:
@@ -32,7 +33,8 @@ if refined:
     expected_keys = len(current['saved_foundation']['reopened_geometry']['shape_keys'])
     assert expected_keys == 44
     report_name = ('c140-refined-nape-sections.json' if nape else
-                   'c140-refined-canthus-occlusion.json' if canthus else 'c140-refined-orbital-sections.json')
+                   'c140-refined-canthus-occlusion.json' if canthus else
+                   'c140-refined-lower-orbit-sections.json' if lower_orbit else 'c140-refined-orbital-sections.json')
 else:
     source_scene = None
     source_sha = checkpoint.sha256
@@ -69,19 +71,23 @@ try:
     capture_mesh = next(ast.get_source_segment(shared, n) for n in ast.parse(shared).body
                         if isinstance(n, ast.FunctionDef) and n.name == 'measure_mesh')
     prefix = executor._scene_expr() + f'rails={rows!r}\nreport_path={str(output_file)!r}\n'
-    if nape or canthus:
+    if nape or canthus or lower_orbit:
         expected = current['saved_foundation']['reopened_geometry']
         prefix += f'expected={expected!r}\n'
     script = ('blender_measure_c140_nape.py' if nape else
-              'blender_measure_c140_canthus.py' if canthus else 'blender_measure_c140_orbits.py')
+              'blender_measure_c140_canthus.py' if canthus else
+              'blender_measure_c140_lower_orbit.py' if lower_orbit else 'blender_measure_c140_orbits.py')
     operation = '\n\n'.join((prefix, capture_mesh, (directory / script).read_text()))
     summary = executor.util(operation, label='measure_the_evaluated_nape' if nape else
                             'trace_the_far_eye_occlusion' if canthus else
+                            'measure_the_lower_lid_to_cheek_surface' if lower_orbit else
                             'measure_real_C140_tarsal_and_canthal_sections')
     if nape:
         assert summary['shape_keys'] == expected_keys and summary['profile_columns'] > 15
     elif canthus:
         assert summary['shape_keys'] == expected_keys and all(t > 200 for t in summary['front_open_samples'].values())
+    elif lower_orbit:
+        assert summary['shape_keys'] == expected_keys and summary['connected_sections'] >= 20
     else:
         assert summary == {'registered_orbital_vertices': 1664, 'sections': 96, 'shape_keys': expected_keys}
     with (directory / report_name).open('x') as output:
