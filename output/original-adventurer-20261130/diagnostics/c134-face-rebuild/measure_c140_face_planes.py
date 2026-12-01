@@ -16,10 +16,13 @@ folder = Path(__file__).resolve().parent
 base = folder.parent.parent
 temple_source = sys.argv[1:] == ['--temple-source']
 support_ring = sys.argv[1:] == ['--support-ring']
-assert not sys.argv[1:] or temple_source or support_ring
-measured = folder / ('saved-c140-support-ring-validation.json' if support_ring else
+primary_planes = sys.argv[1:] == ['--primary-planes']
+assert not sys.argv[1:] or temple_source or support_ring or primary_planes
+measured = folder / ('saved-c140-malar-nasal-muzzle-validation.json' if primary_planes else
+                     'saved-c140-support-ring-validation.json' if support_ring else
                      'saved-c140-temple-uv-validation.json' if temple_source else 'saved-c140-midface-foundation-validation.json')
-gate = folder / ('formal-support-ring-review' if support_ring else
+gate = folder / ('formal-primary-planes-review' if primary_planes else
+                 'formal-support-ring-review' if support_ring else
                  'formal-refined-review' if temple_source else 'formal-midface-review') / 'face-gate-report.json'
 record = json.loads(measured.read_text())
 proof = record['saved_foundation']
@@ -54,16 +57,18 @@ try:
                    if isinstance(n, ast.FunctionDef) and n.name == 'measure_mesh')
     prefix = executor._scene_expr() + f'report_path={str(tmp_output)!r}\n'
     prefix += f'expected_head={reopened["body_evaluated_geometry"]!r}\n'
-    render_dir = folder / ('support-ring-muzzle-plane-renders' if support_ring else
+    render_dir = folder / ('primary-planes-muzzle-renders' if primary_planes else
+                           'support-ring-muzzle-plane-renders' if support_ring else
                            'temple-source-muzzle-plane-renders' if temple_source else 'muzzle-plane-renders')
-    prefix += f'output_renders={str(render_dir)!r}\ntemple_source={bool(temple_source or support_ring)!r}\n'
+    prefix += f'output_renders={str(render_dir)!r}\ntemple_source={bool(temple_source or support_ring or primary_planes)!r}\n'
     result = executor.util(
         '\n\n'.join((prefix, capture, (folder / 'blender_measure_c140_face_planes.py').read_text())),
         label='measure_the_current_nasal_lip_and_jaw_planes',
     )
     assert result['recovered_face_rays'] >= 300 and result['details'] == 3
     payload = json.loads(tmp_output.read_text())
-    file_name = ('c140-support-ring-face-planes.json' if support_ring else
+    file_name = ('c140-primary-planes-face-sections.json' if primary_planes else
+                 'c140-support-ring-face-planes.json' if support_ring else
                  'c140-temple-source-face-planes.json' if temple_source else 'c140-current-face-planes.json')
     with (folder / file_name).open('x') as output:
         json.dump({'candidate_sha256': proof['sha256'], 'review_sha256': sha256(gate.read_bytes()).hexdigest(),

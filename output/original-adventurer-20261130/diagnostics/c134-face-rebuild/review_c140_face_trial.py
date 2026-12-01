@@ -20,7 +20,7 @@ assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-se
                      ['--outer-orbit-evaluated-donor'], ['--lash-detail'], ['--temple-uv'], ['--orbital-frame'],
                      ['--orbital-frame-stabilized'], ['--mandibular-turn'], ['--lid-junction'], ['--lid-junction-cheek'],
                      ['--tapered-aperture'], ['--tapered-aperture-contact-refit'], ['--tapered-aperture-limited-contact'],
-                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'], ['--facial-reblock'], ['--facial-reblock-faired'], ['--facial-reblock-balanced'], ['--facial-reblock-balanced-faired'], ['--lamella'], ['--eye-shape-warp'], ['--scleral-gradient'], ['--brow-transition'], ['--optic-profile'], ['--canthal-overlap'], ['--surface-fairing'], ['--surface-fairing-expanded'], ['--support-ring'], ['--lower-lid-loft'], ['--malar-nasal-muzzle-refit'], ['--joined-lid-fit-profile'], ['--joined-lid-retune'], ['--orbital-transition'])
+                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'], ['--facial-reblock'], ['--facial-reblock-faired'], ['--facial-reblock-balanced'], ['--facial-reblock-balanced-faired'], ['--lamella'], ['--eye-shape-warp'], ['--scleral-gradient'], ['--brow-transition'], ['--optic-profile'], ['--canthal-overlap'], ['--surface-fairing'], ['--surface-fairing-expanded'], ['--support-ring'], ['--lower-lid-loft'], ['--malar-nasal-muzzle-refit'], ['--joined-lid-fit-profile'], ['--joined-lid-retune'], ['--orbital-transition'], ['--dorsal-lower-planes'])
 kind = arguments[0][2:] if arguments else 'oral'
 ear_review = kind.startswith('ear-')
 aperture_review = kind.startswith('tapered-aperture')
@@ -33,7 +33,8 @@ canthal_overlap_review = kind == 'canthal-overlap'
 surface_fairing_review = kind.startswith('surface-fairing')
 support_ring_review = kind == 'support-ring'
 loft_review = kind == 'lower-lid-loft'
-planes_review = kind == 'malar-nasal-muzzle-refit'
+dorsal_review = kind == 'dorsal-lower-planes'
+planes_review = kind == 'malar-nasal-muzzle-refit' or dorsal_review
 orbital_transition_review = kind == 'orbital-transition'
 joined_lid_review = kind in ('joined-lid-fit-profile', 'joined-lid-retune') or orbital_transition_review
 material_review = kind in ('complexion', 'skin-sheen', 'scleral-gradient')
@@ -64,7 +65,7 @@ if kind == 'scalp':
     approved = proof['variants']
     names = ('source', 'seated')
 elif material_review or support_ring_review or loft_review or planes_review or joined_lid_review or kind in ('nape-taper', 'lash-detail', 'temple-uv'):
-    source_record = ('saved-c140-malar-nasal-muzzle-validation.json' if joined_lid_review else
+    source_record = ('saved-c140-malar-nasal-muzzle-validation.json' if joined_lid_review or dorsal_review else
                      'saved-c140-support-ring-validation.json' if loft_review or planes_review else
                      'saved-c140-facial-reblock-foundation-validation.json' if kind == 'scleral-gradient' or support_ring_review else
                      'saved-c140-temple-uv-validation.json' if material_review else
@@ -87,6 +88,7 @@ elif material_review or support_ring_review or loft_review or planes_review or j
         'joined-lid-fit-profile': ('moderate', 'source', 'full'),
         'joined-lid-retune': ('full', 'source', 'moderate'),
         'orbital-transition': ('moderate', 'full', 'source'),
+        'dorsal-lower-planes': ('source', 'full', 'moderate'),
     }[kind]
 else:
     if ear_review:
@@ -172,6 +174,8 @@ if planes_review:
     views = [('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'clay'),
              ('face_three_quarter', 'clay'), ('muzzle_frontal', 'clay'), ('muzzle_oblique', 'clay'),
              ('muzzle_profile', 'clay'), ('malar_oblique', 'clay')]
+if dorsal_review:
+    views += [('dorsal_profile', 'clay')]
 if kind == 'scalp':
     views = [(view, 'lookdev') for view in ('face_front', 'face_side', 'face_rear', 'face_three_quarter')]
 if kind == 'nape-taper':
@@ -323,6 +327,17 @@ if planes_review:
         'Evaluate actual visible distinctions only. Ties are allowed. Return strict JSON with preferred_candidate, '
         'visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and '
         'unresolved_face_defects.'
+    )
+if dorsal_review:
+    prompt = (
+        'Blindly compare matched Blender portraits of original adult Tarin Vey. The last image is a form '
+        'benchmark. Judge which broad nose has a shallow readable dorsal bridge rise while the alar width, '
+        'tip and expression hold. Watch for a new hard ridge, hooked silhouette, pinching or far iris loss. '
+        'Evaluate upper lip peaks, lower lip volume, sublabial fold, cheek-to-side-jaw turn, and neutral mouth '
+        'closure. Watch for a sharp crease, stacked lip ledges, chin shift or heavy jaw streak. Identify changes '
+        'that read in the actual portrait separately from close-up-only differences. Rank visible changes '
+        'only and allow ties. Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, '
+        'evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
     )
 if loft_review:
     prompt = (
