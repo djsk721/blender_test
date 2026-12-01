@@ -22,13 +22,17 @@ assert proof['candidate_sha256'] == checkpoint.sha256 and proof['verification'][
 nape = sys.argv[1:] == ['--nape']
 canthus = sys.argv[1:] == ['--canthus']
 frame_lower = sys.argv[1:] == ['--orbital-frame-lower']
-lower_orbit = sys.argv[1:] == ['--lower-orbit'] or frame_lower
+reblock_lower = sys.argv[1:] == ['--reblock-lower']
+reblock_orbits = sys.argv[1:] == ['--reblock-orbits']
+reblock_source = reblock_lower or reblock_orbits
+lower_orbit = sys.argv[1:] == ['--lower-orbit'] or frame_lower or reblock_lower
 eye_profile = sys.argv[1:] == ['--eye-profile']
 surface_marks = sys.argv[1:] == ['--surface-marks']
 temple_pigment = sys.argv[1:] == ['--temple-pigment']
-refined = sys.argv[1:] == ['--refined'] or nape or canthus or lower_orbit or eye_profile or surface_marks or temple_pigment
+refined = sys.argv[1:] == ['--refined'] or nape or canthus or lower_orbit or eye_profile or surface_marks or temple_pigment or reblock_source
 assert not sys.argv[1:] or refined
-latest_proof = directory / ('saved-c140-orbital-frame-foundation-validation.json' if frame_lower else
+latest_proof = directory / ('saved-c140-facial-reblock-foundation-validation.json' if reblock_source else
+                            'saved-c140-orbital-frame-foundation-validation.json' if frame_lower else
                             'saved-c140-refined-face-foundation-validation.json')
 if refined:
     current = json.loads(latest_proof.read_text())
@@ -36,8 +40,13 @@ if refined:
     source_sha = current['saved_foundation']['sha256']
     assert source_sha == sha256(source_scene.read_bytes()).hexdigest()
     expected_keys = len(current['saved_foundation']['reopened_geometry']['shape_keys'])
-    assert expected_keys == (45 if frame_lower else 44)
-    report_name = ('c140-orbital-frame-lower-sections.json' if frame_lower else
+    assert expected_keys == (45 if frame_lower or reblock_source else 44)
+    if reblock_source:
+        gate = json.loads((directory / 'formal-facial-reblock-review/face-gate-report.json').read_text())
+        assert gate['candidate_sha256'] == source_sha
+    report_name = ('c140-facial-reblock-lower-sections.json' if reblock_lower else
+                   'c140-facial-reblock-orbital-sections.json' if reblock_orbits else
+                   'c140-orbital-frame-lower-sections.json' if frame_lower else
                    'c140-refined-nape-sections.json' if nape else
                    'c140-refined-canthus-occlusion.json' if canthus else
                    'c140-refined-eye-profile.json' if eye_profile else
