@@ -1,0 +1,114 @@
+{
+  "status": "FACE_GATE_PENDING",
+  "working_editable_candidate": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_malar_nasal_muzzle.blend",
+    "sha256": "55efd1158ae2a91eca36cd014196ad8a9ccd52fd7727cd77aea5942ef66183de"
+  },
+  "saved_candidate_validation": {
+    "file": "diagnostics/c134-face-rebuild/saved-c140-malar-nasal-muzzle-validation.json",
+    "sha256": "da59d2b18e4b9b2ab864b061e2c214cb9cbed9c491469fc84ab64fcb21e0f9ce"
+  },
+  "native_producer": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-joined-lid-fit-response.json",
+    "sha256": "a966decf703e14da930d53918ec673d09f337f05f036cd20d0c7b55977c33a89"
+  },
+  "initial_blender_mcp_validation": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-joined-lid-fit-validation.json",
+    "sha256": "41c4081744480eae30f956abd9543af94e29dbcf4c6789542d83e696c4149161"
+  },
+  "profile_validation": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-joined-lid-fit-profile-validation.json",
+    "sha256": "7e3ef488cf32da124f193127626fb37337f6169942e4f6447ce237c2f04db246"
+  },
+  "independent_visual_comparison": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-joined-lid-fit-profile-blind-review/independent-review.json",
+    "sha256": "73f91b832ebe451ecd7d3623f3ee58cb0a9a812220b5b425836e0e9b52877184"
+  },
+  "decision": "Retain the last independently preferred editable scene. The moderate wrap passes geometry checks and ties in the blind comparison. The full wrap intersects the inner socket and reduces far iris visibility.",
+  "profile_measurement": "Profile globe area is the silhouette measure. Profile iris coverage is retained for the independent comparison and front and quarter iris coverage remains a technical check. The profile rerun reproduced the geometry and ray counts exactly.",
+  "moderate_witness": {
+    "globe_setback_mm": 1.6575,
+    "profile_globe_samples_source_then_trial": {
+      "L/side": [
+        259,
+        215
+      ],
+      "R/side": [
+        259,
+        215
+      ]
+    },
+    "far_iris_samples_source_then_trial": {
+      "L/other_quarter": [
+        568,
+        481
+      ],
+      "R/quarter": [
+        561,
+        470
+      ]
+    }
+  },
+  "full_witness": {
+    "globe_setback_mm": 2.55,
+    "new_deep_socket_intersections": 77,
+    "new_normal_reversal": true
+  },
+  "unresolved_face_defects": [
+    "The upper crease and moving lid rim do not separate cleanly; the upper lid still reads as a padded roll.",
+    "The lower rim follows the globe but breaks into a shelf before blending into the cheek.",
+    "The inner corner stays blunt and the outer corner tapers abruptly, so the lids do not join naturally at both ends."
+  ],
+  "retuned_producer": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-response.json",
+    "sha256": "b7d1e82eac41dd0b3ce8649fc7906e3f7e17f0cf3959d6d4b11dcf8d41254a8a"
+  },
+  "retuned_blender_mcp_validation": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-validation.json",
+    "sha256": "6b0aefb6593f36d234dc27cadfe6bbb82b16913c4270ebcee7d27a166576a88f"
+  },
+  "independent_retuned_comparison": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-blind-review/independent-review.json",
+    "sha256": "c6f18d20d1667eeb30a5336bd5a7d345f451152ed8ea4205f8a4dcb5440e21ba"
+  },
+  "retuned_witnesses": [
+    {
+      "label": "moderate",
+      "globe_setback_mm": 1.6575,
+      "wet_max_error_mm": 0.0011866274576277647,
+      "profile_globe_samples": {
+        "L/side": 208,
+        "R/side": 209
+      },
+      "far_iris_samples": {
+        "L/other_quarter": 481,
+        "R/quarter": 470
+      }
+    },
+    {
+      "label": "full",
+      "globe_setback_mm": 1.6575,
+      "wet_max_error_mm": 0.0014353063306771219,
+      "profile_globe_samples": {
+        "L/side": 195,
+        "R/side": 195
+      },
+      "far_iris_samples": {
+        "L/other_quarter": 483,
+        "R/quarter": 473
+      }
+    }
+  ],
+  "retuned_decision": "Both revisions passed every measured technical check and tied in a fresh independent portrait comparison. The current editable scene remains the face checkpoint.",
+  "retuned_unresolved_face_defects": [
+    "The lids still trace the exposed globes like oval cutouts in the clay crops, especially on the near eye. The upper crease and globe-contact rim could read more distinctly as separate forms.",
+    "The lower lid curves around the globe but turns too abruptly into the under-eye plane. The inner corner is blunt and the outer corner pinches rather than tapering smoothly into the cheek.",
+    "The stills support a judgment of visible seating, but cannot establish whether the lids stay in contact with the globes during a blink or gaze change."
+  ],
+  "formal_face_gate": {
+    "file": "diagnostics/c134-face-rebuild/formal-primary-planes-review/face-gate-report.json",
+    "sha256": "92eed135667f33125f51214a6a4b02b66fc768bfbab5f113f758066af53a1809"
+  },
+  "next_trial": "Measure and remodel the skin transitions beyond the registered eyelid rings. The sustained defect is a visible under-eye ledge and padded upper rim with weak corners.",
+  "focused_unit_tests_passed": 44
+}

@@ -1,0 +1,95 @@
+{
+  "source_sha256": "55efd1158ae2a91eca36cd014196ad8a9ccd52fd7727cd77aea5942ef66183de",
+  "validation_sha256": "6b0aefb6593f36d234dc27cadfe6bbb82b16913c4270ebcee7d27a166576a88f",
+  "panels": {
+    "A": "full",
+    "B": "source",
+    "C": "moderate"
+  },
+  "views": {
+    "face_front_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-renders/full_lookdev_face_front.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-renders/source_lookdev_face_front.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-renders/moderate_lookdev_face_front.png"
+    },
+    "face_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-renders/full_lookdev_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-renders/source_lookdev_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-renders/moderate_lookdev_face_three_quarter.png"
+    },
+    "face_side_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-renders/full_clay_face_side.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-renders/source_clay_face_side.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-renders/moderate_clay_face_side.png"
+    },
+    "face_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-renders/full_clay_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-renders/source_clay_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-renders/moderate_clay_face_three_quarter.png"
+    },
+    "eyes_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-renders/full_detail_eyes_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-renders/source_detail_eyes_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-renders/moderate_detail_eyes_three_quarter.png"
+    },
+    "eyes_far_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-renders/full_detail_eyes_far_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-renders/source_detail_eyes_far_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-renders/moderate_detail_eyes_far_quarter.png"
+    },
+    "orbital_profile_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-renders/full_detail_orbital_profile.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-renders/source_detail_orbital_profile.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-renders/moderate_detail_orbital_profile.png"
+    }
+  },
+  "model": "openai/gpt-6.2-sol",
+  "response": {
+    "session_id": "ses_dccd4d89bffeNmsQykojwb0bo3",
+    "text": "{\n  \"preferred_candidate\": null,\n  \"visual_tie\": true,\n  \"improvement_at_portrait_scale\": false,\n  \"evidence_by_view\": {\n    \"face_front_lookdev.png\": \"Both eyes read clearly in all three. B opens them a little wider, showing more white without an apparent change in iris size or gaze. A and C read slightly narrower but not squinted. All three retain the alert expression and brow scar.\",\n    \"face_three_quarter_lookdev.png\": \"The far iris remains readable in all three despite foreshortening. B gives the far eye a little more room, but the near eye also reads wider. That is a visible expression change, not a clear gain in seating or naturalness. A and C are effectively indistinguishable here.\",\n    \"face_side_clay.png\": \"The exposed globe is a small sliver inside the socket in each portrait. B's is slightly more conspicuous, but none reads clearly as a detached piece at this scale.\",\n    \"face_three_quarter_clay.png\": \"Both openings survive the turn in all three. B's wider opening makes the near globe look a little more like an oval insert. No candidate visibly improves the lower-lid-to-cheek transition at portrait scale.\",\n    \"eyes_three_quarter_clay.png\": \"The crop separates a soft upper crease from the rim at the globe, but the rim still reads mostly as a smooth outline rather than a distinct lid wrapping the sphere. B elongates that outline. Across all three, the lower edge follows the globe before flattening into a shallow under-eye shelf. The inner join is blunt and the outer join pinches to a point; neither shows a clear hook at portrait scale.\",\n    \"eyes_far_quarter_clay.png\": \"The foreshortened eye stays under its upper lid in all three; none collapses into a squint. B opens it slightly more but still has the rounded insert contour. A and C keep it readable without that extra width. Differences in the corner joins are minor and crop-only.\",\n    \"orbital_profile_clay.png\": \"The crop shows the exposed globe between upper and lower lid contacts in all three, rather than a clearly floating sliver. B's upper rim projects a little more like a lip. All three have a short ledge where the lower rim turns into the cheek, not a clearly separate tube.\",\n    \"zelda_face_hair.png\": \"As a modeling benchmark, the reference has a clearer upper-lid arc, more decisive corner tapers, and a far eye that reads cleanly through the turn. Those are useful comparisons without borrowing its eye size or expression for Tarin.\"\n  },\n  \"visible_regressions_by_candidate\": {\n    \"A\": {\n      \"portrait_scale\": \"No distinct regression. The narrower opening still reads as alert.\",\n      \"crops\": \"The oval globe outline and shallow lower-lid shelf remain.\"\n    },\n    \"B\": {\n      \"portrait_scale\": \"The extra width and sclera make the expression slightly wider without materially improving far-eye readability.\",\n      \"crops\": \"The longer oval outline strengthens the insert effect, and the upper rim looks more projecting in profile.\"\n    },\n    \"C\": {\n      \"portrait_scale\": \"No distinct regression relative to A; the far eye remains readable.\",\n      \"crops\": \"The lower-rim transition and corner joins are not visibly cleaner than A's.\"\n    }\n  },\n  \"unresolved_face_defects\": [\n    \"The lids still trace the exposed globes like oval cutouts in the clay crops, especially on the near eye. The upper crease and globe-contact rim could read more distinctly as separate forms.\",\n    \"The lower lid curves around the globe but turns too abruptly into the under-eye plane. The inner corner is blunt and the outer corner pinches rather than tapering smoothly into the cheek.\",\n    \"The stills support a judgment of visible seating, but cannot establish whether the lids stay in contact with the globes during a blink or gaze change.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 11365,
+      "output": 841,
+      "reasoning": 160,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 29.737,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-blind-review/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-blind-review/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-blind-review/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-blind-review/face_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-blind-review/eyes_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-blind-review/eyes_far_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-joined-lid-retune-blind-review/orbital_profile_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "4fb974a43d771006e786b346c27d25b4c0440aabb9e35339b1f0804aed5d9a71",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "prompt": "Independently compare anonymized matched Blender portraits of original young adult Tarin Vey. The last image is a facial modeling benchmark. Judge the physical seating of each globe, the upper crease and moving rim, how the lower rim curves from eyeball into cheek, and whether its two corners join naturally. Check that both eyes still read in the portrait, especially the far eye, and that gaze, iris size, alertness and brow scar hold. Look for a wide or narrow expression, oval insert, floating profile sliver, squinting, sharp corner hook, tubelike ridge, or abrupt under-eye plane. Identify what is visible at normal portrait scale separately from details in the crops. Prefer a candidate only for a visible gain. Ties are allowed. Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.",
+  "failure": null,
+  "submitted_images": {
+    "face_front_lookdev.png": "18aaf1805da6331b385dc5efba84656ea6a948e9c8597776d0c10e025453f8b3",
+    "face_three_quarter_lookdev.png": "58bd9c914f50e2c0bec466f9eb9ee0bdc5d5dbdf53e0b2c4a52138fe65b99cae",
+    "face_side_clay.png": "8d36598f27ea19d1fe4132cc4db9b03f8214b6bbf68bd90a804411c00afc24e0",
+    "face_three_quarter_clay.png": "8fbef8d116ea62bcdc34f9f2619d2ab4aaf4570a9d2b321ac113b9192f38a98c",
+    "eyes_three_quarter_clay.png": "d9422bb9744a8c9ea9d92558be4f70ecbd99fbcd01d6f1bc7640f5ba90b513e0",
+    "eyes_far_quarter_clay.png": "c1ff35cd4dfeb462fa0222fd62128ee12c390304b0f815a35aa4416ba9589d30",
+    "orbital_profile_clay.png": "34897b706cc4455ee44e6fb2ec0e6d8867de67f773e7d1ead9acb41256265906",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}
