@@ -21,21 +21,24 @@ proof = json.loads(ear_proof.read_text())
 assert proof['candidate_sha256'] == checkpoint.sha256 and proof['verification']['gate'] == 'PASS'
 nape = sys.argv[1:] == ['--nape']
 canthus = sys.argv[1:] == ['--canthus']
-lower_orbit = sys.argv[1:] == ['--lower-orbit']
+frame_lower = sys.argv[1:] == ['--orbital-frame-lower']
+lower_orbit = sys.argv[1:] == ['--lower-orbit'] or frame_lower
 eye_profile = sys.argv[1:] == ['--eye-profile']
 surface_marks = sys.argv[1:] == ['--surface-marks']
 temple_pigment = sys.argv[1:] == ['--temple-pigment']
 refined = sys.argv[1:] == ['--refined'] or nape or canthus or lower_orbit or eye_profile or surface_marks or temple_pigment
 assert not sys.argv[1:] or refined
-latest_proof = directory / 'saved-c140-refined-face-foundation-validation.json'
+latest_proof = directory / ('saved-c140-orbital-frame-foundation-validation.json' if frame_lower else
+                            'saved-c140-refined-face-foundation-validation.json')
 if refined:
     current = json.loads(latest_proof.read_text())
     source_scene = directory / current['saved_foundation']['file']
     source_sha = current['saved_foundation']['sha256']
     assert source_sha == sha256(source_scene.read_bytes()).hexdigest()
     expected_keys = len(current['saved_foundation']['reopened_geometry']['shape_keys'])
-    assert expected_keys == 44
-    report_name = ('c140-refined-nape-sections.json' if nape else
+    assert expected_keys == (45 if frame_lower else 44)
+    report_name = ('c140-orbital-frame-lower-sections.json' if frame_lower else
+                   'c140-refined-nape-sections.json' if nape else
                    'c140-refined-canthus-occlusion.json' if canthus else
                    'c140-refined-eye-profile.json' if eye_profile else
                    'c140-refined-surface-mark-rays.json' if surface_marks else
