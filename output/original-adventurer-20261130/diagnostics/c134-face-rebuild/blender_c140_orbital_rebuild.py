@@ -67,7 +67,8 @@ if contacting_lids:
     mobile_contact = {i: side for side, rows in orbits.items() for row in rows for i in row[7:9]}
     locked.difference_update(mobile_contact.keys() - rim_support)
     visible.update(mobile_contact)
-if midface or moving_optics or muzzle or contacting_lids or bridge_flanks or lower_orbit_flow or upper_orbit_form or outer_orbit_fan:
+if (midface or moving_optics or muzzle or contacting_lids or bridge_flanks or lower_orbit_flow or
+        upper_orbit_form or outer_orbit_fan or lid_junction_form):
     for name, (_, _, _, _, tree) in secondary.items():
         if not name.startswith('SM_Brow_'):
             continue
@@ -89,7 +90,7 @@ if mandibular_turn:
         if name.startswith('SM_Ear_'):
             locked.update(i for f, _ in pairs for i in faces[f])
     view_directions.extend((Vector((-1., 0., 0.)), Vector((1., 0., 0.))))
-if structural_orbital_frame:
+if structural_orbital_frame or lid_junction_form:
     visible.intersection_update(wet | {i for i in dry if
         .015 < abs(p[i].x) < .066 and -.104 < p[i].y < -.022 and 1.613 < p[i].z < 1.698})
 if outer_orbit_fan:
@@ -115,7 +116,7 @@ for i, pos in enumerate(p):
     x, y, z = pos
     if mandibular_turn:
         in_scope = .026 < abs(x) < .073 and -.058 < y < .025 and 1.544 < z < 1.612
-    elif structural_orbital_frame:
+    elif structural_orbital_frame or lid_junction_form:
         in_scope = .015 < abs(x) < .066 and -.104 < y < -.022 and 1.613 < z < 1.698
     elif outer_orbit_fan:
         center = Vector((.04566 if x > 0 else -.04566, -.05727, 1.64098))
@@ -143,7 +144,7 @@ for i, pos in enumerate(p):
     if not in_scope:
         continue
     if not (midface or muzzle or bridge_flanks or lower_orbit_flow or upper_orbit_form or outer_orbit_fan or
-            structural_orbital_frame) and abs(x) < .016 and y < -.071:
+            structural_orbital_frame or lid_junction_form) and abs(x) < .016 and y < -.071:
         locked.add(i)
         continue
     for ray in view_directions:
@@ -187,7 +188,7 @@ if midface or muzzle:
     detail_focus['muzzle_three_quarter'] = {'target': [0., -.068, 1.596], 'offset': [.159, -.267, .012], 'lens': 77.}
 if bridge_flanks:
     detail_focus['nose_profile'] = {'target': [0., -.078, 1.637], 'offset': [.31, -.017, .01], 'lens': 83.}
-if structural_orbital_frame:
+if structural_orbital_frame or lid_junction_form:
     detail_focus['orbital_profile'] = {'target': [.033, -.055, 1.657], 'offset': [.32, -.028, .01], 'lens': 77.}
 if mandibular_turn:
     detail_focus['mandible_three_quarter'] = {'target': [0., -.036, 1.574], 'offset': [.226, -.215, .013], 'lens': 77.}
@@ -212,7 +213,10 @@ baseline_wet = {i: signed_clearance(eye_trees[side], p[i])[0] for i, side in mob
 old_key_names = tuple(body.data.shape_keys.key_blocks.keys())
 expected_key = ('Tarin Vey shaped midface and seated canthi' if reseat or muzzle else
                 'Tarin Vey rounded eyelid wrap' if midface else 'Tarin Vey neutral lip contact')
-if contacting_lids or bridge_flanks or lower_orbit_flow or upper_orbit_form or outer_orbit_fan or expected_temple_uv:
+if lid_junction_form:
+    assert old_key_names[-1] == 'Tarin Vey continuous orbital frame' and len(old_key_names) == 45
+    base_snapshot = ear_foundation_snapshot(scene) if save_path else None
+elif contacting_lids or bridge_flanks or lower_orbit_flow or upper_orbit_form or outer_orbit_fan or expected_temple_uv:
     assert old_key_names[-1] == 'Tarin Vey cheek and muzzle planes' and len(old_key_names) == 44
     base_snapshot = ear_foundation_snapshot(scene) if save_path else None
 elif muzzle and save_path:
@@ -424,7 +428,11 @@ def trial(label, amount):
         if structural_orbital_frame:
             setback = selected['setback_mm']*.001
     elif amount:
-        if mandibular_turn:
+        if lid_junction_form:
+            authored, diagnostics = plan_c140_lid_junction(
+                dict(enumerate(p)), orbits, adjacency, visible-locked, locked, globe_signed, amount,
+            )
+        elif mandibular_turn:
             authored, diagnostics = plan_c140_mandibular_turn(dict(enumerate(p)), adjacency, visible-locked, locked, amount)
         elif structural_orbital_frame:
             authored, setback, diagnostics = plan_c140_orbital_frame(
@@ -469,9 +477,9 @@ def trial(label, amount):
         else:
             authored, diagnostics = plan_c140_lid_form(dict(enumerate(p)), orbits, visible, locked, adjacency, amount)
         assert isinstance(authored, dict) and isinstance(diagnostics, dict)
-        assert authored or outer_orbit_fan or structural_orbital_frame or mandibular_turn, diagnostics
+        assert authored or outer_orbit_fan or structural_orbital_frame or mandibular_turn or lid_junction_form, diagnostics
         assert set(authored) <= visible-locked
-        bound = (.004201 if mandibular_turn else .007001 if structural_orbital_frame else
+        bound = (.003601 if lid_junction_form else .004201 if mandibular_turn else .007001 if structural_orbital_frame else
                  .002101 if outer_orbit_fan else .002801 if bridge_flanks else
                  .004801 if contacting_lids or lower_orbit_flow or upper_orbit_form else
                  .005501 if reseat else .005001 if midface or muzzle else .004201)
@@ -486,6 +494,8 @@ def trial(label, amount):
             assert all(hypot(v[0], v[2]) <= .002801 for v in authored.values())
         if mandibular_turn:
             assert all(abs(v[2]) <= 1e-8 for v in authored.values())
+        if lid_junction_form:
+            assert all(hypot(v[0], v[2]) <= .001001 for v in authored.values())
         if outer_orbit_fan:
             assert all(hypot(v[0], v[2]) <= .000801 for v in authored.values())
         if muzzle:
@@ -661,7 +671,7 @@ def trial(label, amount):
             assert result['outer_orbit_shared_face_turn_degrees']['R']['trial'] == source_turns['R']
         if outer_evaluated_donor:
             result['evaluated_quad_hinge_corners'] = evaluated_hinge_corners
-    if structural_orbital_frame:
+    if structural_orbital_frame or lid_junction_form:
         result['central_arc_deltas_mm'] = lid_profile_deltas(moved)
         result['support_vertices_moved_at_least_one_mm'] = sum(
             change.length >= .001 for i, change in moves.items() if i not in dry and i not in wet)

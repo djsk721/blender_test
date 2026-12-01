@@ -1,0 +1,95 @@
+{
+  "source_sha256": "15707ed743e455e6380f4d2c14909953ba29c4514298d78ba87f5441a848137f",
+  "validation_sha256": "4c31a42a08ba880ef163f83befce1e6fbb6474aae9ccab1cf6239543c578f23d",
+  "panels": {
+    "A": "moderate",
+    "B": "source",
+    "C": "full"
+  },
+  "views": {
+    "face_front_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-lid-junction-renders/moderate_lookdev_face_front.png",
+      "B": "diagnostics/c134-face-rebuild/native-lid-junction-renders/source_lookdev_face_front.png",
+      "C": "diagnostics/c134-face-rebuild/native-lid-junction-renders/full_lookdev_face_front.png"
+    },
+    "face_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-lid-junction-renders/moderate_lookdev_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-lid-junction-renders/source_lookdev_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-lid-junction-renders/full_lookdev_face_three_quarter.png"
+    },
+    "face_side_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-lid-junction-renders/moderate_clay_face_side.png",
+      "B": "diagnostics/c134-face-rebuild/native-lid-junction-renders/source_clay_face_side.png",
+      "C": "diagnostics/c134-face-rebuild/native-lid-junction-renders/full_clay_face_side.png"
+    },
+    "face_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-lid-junction-renders/moderate_clay_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-lid-junction-renders/source_clay_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-lid-junction-renders/full_clay_face_three_quarter.png"
+    },
+    "eyes_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-lid-junction-renders/moderate_detail_eyes_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-lid-junction-renders/source_detail_eyes_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-lid-junction-renders/full_detail_eyes_three_quarter.png"
+    },
+    "eyes_far_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-lid-junction-renders/moderate_detail_eyes_far_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-lid-junction-renders/source_detail_eyes_far_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-lid-junction-renders/full_detail_eyes_far_quarter.png"
+    },
+    "orbital_profile_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-lid-junction-renders/moderate_detail_orbital_profile.png",
+      "B": "diagnostics/c134-face-rebuild/native-lid-junction-renders/source_detail_orbital_profile.png",
+      "C": "diagnostics/c134-face-rebuild/native-lid-junction-renders/full_detail_orbital_profile.png"
+    }
+  },
+  "model": "openai/gpt-6.2-sol",
+  "response": {
+    "session_id": "ses_dcd64366bffe6TAfOfnZhxYx1F",
+    "text": "{\n  \"improvement_at_portrait_scale\": {\n    \"visible\": false,\n    \"assessment\": \"A, B, and C read alike in the full-face renders. The gaze stays coherent and the expression neutral. Small differences in lid-edge definition show up in the clay crops, but none visibly improves the lid wrap or lid-to-cheek transition at portrait scale.\"\n  },\n  \"preferred_candidate\": null,\n  \"visual_tie\": true,\n  \"evidence_by_view\": {\n    \"face_front_lookdev.png\": \"All three preserve the same forward gaze and neutral expression. The upper arcs frame the irises clearly; the lower rims and corner folds are too subtle at this scale to separate the candidates.\",\n    \"face_three_quarter_lookdev.png\": \"The nearer eye keeps a clean opening in all three. The cheek highlight runs up toward the lower rim, but the portrait does not show a clear difference in how the two surfaces join.\",\n    \"face_side_clay.png\": \"The socket and cheek have essentially the same contour in all three. No candidate introduces a distinct lower-lid shelf in the full profile.\",\n    \"face_three_quarter_clay.png\": \"The upper lid reads as a rounded fold over the globe. The lower lid is less distinct, especially near the inner corner, so its turn into the cheek is harder to read.\",\n    \"eyes_three_quarter_clay.png\": \"The upper rim tracks the globe more convincingly than the lower rim. The outer corner tapers toward a join, but the inner corner reads more like a dark contact seam than two folds meeting. A and C look slightly crisper along the upper edge than B.\",\n    \"eyes_far_quarter_clay.png\": \"The near eye has a broad, somewhat bare-looking lower globe edge in all three. The lower rim fades before the inner join is clearly established, and a small notch-like mark sits on the upper cheek toward the nose.\",\n    \"orbital_profile_clay.png\": \"The upper lid projects as a rounded lip over a visible sliver of globe. Below it, the cheek rises toward the eye, but a shallow hollow makes the lower-lid turn less convincing. There is no clear separate raised lower band in any candidate.\",\n    \"zelda_face_hair.png\": \"As a readability benchmark, the final image shows clearer upper and lower eye contours that meet at the corners. None of the warden variants matches that clarity in the lower rim and corner joins; the benchmark's different proportions and expression are not scored against them.\"\n  },\n  \"visible_regressions_by_candidate\": {\n    \"A\": \"No distinct portrait-scale regression. The weak lower rim and inner-corner join are shared with B and C.\",\n    \"B\": \"The upper rim looks slightly softer in the three-quarter detail, making the globe edge a little less framed there. No visible loss of gaze or neutrality at portrait scale.\",\n    \"C\": \"The slightly crisper upper contact line also makes the dark inner seam a little more apparent in detail. No distinct portrait-scale regression.\"\n  },\n  \"unresolved_face_defects\": [\n    \"The inner corners still read more as seams or small hollows than as joined lid folds; the outer corners taper more successfully but remain softly defined.\",\n    \"The lower rim loses definition against the globe, then fades into the cheek without a clearly readable turn. The problem is weak continuity rather than a prominent raised shelf.\",\n    \"A small notch-like mark on the upper cheek near the nose persists across the detail views.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 11323,
+      "output": 733,
+      "reasoning": 42,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 27.185,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-junction-blind-review/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-junction-blind-review/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-junction-blind-review/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-junction-blind-review/face_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-junction-blind-review/eyes_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-junction-blind-review/eyes_far_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lid-junction-blind-review/orbital_profile_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "ee957dcdf19292641bb7f09f808322696d451684a20d6fe3bfacfb9a48793f76",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "prompt": "Independently compare camera-matched Blender portraits of the same original young adult fantasy warden. The final image is a sculpt-quality benchmark. Judge whether the upper and lower eyelids convincingly turn around the eyes, whether inner and outer corners read as joined folds, and whether the lower lid becomes one connected cheek plane. Look for a raised shelving band, bare looking globe, hollow, notch, or loss of a clean gaze and neutral expression. Check full face, profile and detail. Report visibility at portrait scale before making a preference. Ties are allowed. Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.",
+  "failure": null,
+  "submitted_images": {
+    "face_front_lookdev.png": "a192f78ed722128e5c8ea870f37a5e2f86ef1fa33e62ab9f49c3cf7b637b9615",
+    "face_three_quarter_lookdev.png": "a78ae12373bb76a971d24cde1ec7d02833697f89ff7085d60ba3690c5b750f9a",
+    "face_side_clay.png": "b772ea4ff24532df3b164e46aaf8a67655edaaa0d033c5808b1eed916412c581",
+    "face_three_quarter_clay.png": "302dda8232d0271f04328c8fe9e2fa12c730e4d90f5716cb6f976454a27f79ff",
+    "eyes_three_quarter_clay.png": "be3d9b1911a9d21b797c24f5b8091c6726bb8b604d8c6efca6389f81341d7c97",
+    "eyes_far_quarter_clay.png": "48cc78ba93457494bb33b8c998d0a1816ad36ac6b63cc54b0e75e8bd95b00302",
+    "orbital_profile_clay.png": "932402af64431a4d99129900c60d86cb7927b007011783cd8e4172727e645a5a",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}
