@@ -20,7 +20,7 @@ assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-se
                      ['--outer-orbit-evaluated-donor'], ['--lash-detail'], ['--temple-uv'], ['--orbital-frame'],
                      ['--orbital-frame-stabilized'], ['--mandibular-turn'], ['--lid-junction'], ['--lid-junction-cheek'],
                      ['--tapered-aperture'], ['--tapered-aperture-contact-refit'], ['--tapered-aperture-limited-contact'],
-                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'], ['--facial-reblock'], ['--facial-reblock-faired'], ['--facial-reblock-balanced'], ['--facial-reblock-balanced-faired'], ['--lamella'], ['--eye-shape-warp'], ['--scleral-gradient'], ['--brow-transition'], ['--optic-profile'], ['--canthal-overlap'], ['--surface-fairing'], ['--surface-fairing-expanded'], ['--support-ring'], ['--lower-lid-loft'], ['--malar-nasal-muzzle-refit'], ['--joined-lid-fit-profile'], ['--joined-lid-retune'], ['--orbital-transition'], ['--dorsal-lower-planes'], ['--lid-shell'], ['--lid-shell-profile-fit'])
+                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'], ['--facial-reblock'], ['--facial-reblock-faired'], ['--facial-reblock-balanced'], ['--facial-reblock-balanced-faired'], ['--lamella'], ['--eye-shape-warp'], ['--scleral-gradient'], ['--brow-transition'], ['--optic-profile'], ['--canthal-overlap'], ['--surface-fairing'], ['--surface-fairing-expanded'], ['--support-ring'], ['--lower-lid-loft'], ['--malar-nasal-muzzle-refit'], ['--joined-lid-fit-profile'], ['--joined-lid-retune'], ['--orbital-transition'], ['--dorsal-lower-planes'], ['--lid-shell'], ['--lid-shell-profile-fit'], ['--lid-finish'], ['--medial-canthus'])
 kind = arguments[0][2:] if arguments else 'oral'
 ear_review = kind.startswith('ear-')
 aperture_review = kind.startswith('tapered-aperture')
@@ -36,7 +36,9 @@ loft_review = kind == 'lower-lid-loft'
 dorsal_review = kind == 'dorsal-lower-planes'
 planes_review = kind == 'malar-nasal-muzzle-refit' or dorsal_review
 orbital_transition_review = kind == 'orbital-transition'
-lid_shell_review = kind in ('lid-shell','lid-shell-profile-fit')
+lid_finish_review = kind == 'lid-finish'
+medial_review = kind == 'medial-canthus'
+lid_shell_review = kind in ('lid-shell','lid-shell-profile-fit') or lid_finish_review or medial_review
 joined_lid_review = kind in ('joined-lid-fit-profile', 'joined-lid-retune') or orbital_transition_review or lid_shell_review
 material_review = kind in ('complexion', 'skin-sheen', 'scleral-gradient')
 reblock_review = kind.startswith('facial-reblock')
@@ -93,6 +95,8 @@ elif material_review or support_ring_review or loft_review or planes_review or j
         'dorsal-lower-planes': ('source', 'full', 'moderate'),
         'lid-shell': ('full', 'source', 'moderate'),
         'lid-shell-profile-fit': ('moderate', 'full', 'source'),
+        'lid-finish': ('full', 'source', 'moderate'),
+        'medial-canthus': ('source', 'moderate', 'full'),
     }[kind]
 else:
     if ear_review:
@@ -180,6 +184,12 @@ if planes_review:
              ('muzzle_profile', 'clay'), ('malar_oblique', 'clay')]
 if lid_shell_review:
     views += [('eye_corners', 'clay')]
+if lid_finish_review:
+    views = [('face_front','lookdev'), ('face_three_quarter','lookdev'), ('face_side','lookdev'),
+             ('face_three_quarter','clay'), ('eye_corners','lookdev'), ('eyes_three_quarter','lookdev'),
+             ('eyes_far_quarter','lookdev'), ('eye_corners','clay'), ('orbital_profile','clay')]
+if medial_review:
+    views += [('eye_corners','lookdev'), ('eyes_three_quarter','lookdev')]
 if dorsal_review:
     views += [('dorsal_profile', 'clay')]
 if kind == 'scalp':
@@ -342,6 +352,28 @@ if lid_shell_review:
         'alertness, gaze and scar. Look for squint, floating globe, black notch, tube-like rim, puffy roll, thick '
         'tear duct, crease spike or disconnected shoulder. Evaluate visible differences first in full portraits, '
         'then use eye corners and profile to identify close-up changes separately. Ties are allowed. Return '
+        'strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, '
+        'visible_regressions_by_candidate, and unresolved_face_defects.'
+    )
+if lid_finish_review:
+    prompt = (
+        'Independently compare the anonymous matched Blender portraits of original adult Tarin Vey. The last image '
+        'is a form and finish benchmark. Judge whether the lower lid and both canthi read as actual skin wrapping '
+        'the globe, and whether the upper crease adds restrained definition. Check that paired eyes, iris read, '
+        'skin tone, scar and adult neutral expression hold. Look for makeup-like outlines, a red dot, a bruise, '
+        'a pale halo, uneven application, edge aliasing or a diffuse painted shadow. Compare color to clay to '
+        'distinguish effects of surface tone and shape. Rank only visible gains at portrait and detail scales. '
+        'Ties are allowed. Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, '
+        'evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
+    )
+if medial_review:
+    prompt = (
+        'Independently compare anonymous camera-matched Blender portraits of original adult Tarin Vey. The last '
+        'image is a sculpt quality benchmark. Compare how upper and lower lids converge at the nose-side corners '
+        'and whether the lower return turns around the globe. Check for a softer, anatomically joined taper and '
+        'watch for a needle tip, purse-like dimple, black notch, isolated whites, flat lower edge, lopsided '
+        'expression or a change in gaze. Check both sides in front and far-quarter renders and distinguish '
+        'portrait changes from crop-only details. Rank actual visible changes only. Ties are allowed. Return '
         'strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, '
         'visible_regressions_by_candidate, and unresolved_face_defects.'
     )
