@@ -1,0 +1,573 @@
+{
+  "status": "FACE_GATE_FAIL",
+  "recorded_utc": "2026-12-01T04:03:50.094549+00:00",
+  "recovered_preflight": "PASS",
+  "production_workflow": "Native OpenCode GPT-6.2 Sol and Blender MCP",
+  "stages": {
+    "plan": "PASS",
+    "silhouette": "PASS",
+    "face": "FAIL",
+    "hair": "NOT_STARTED",
+    "costume": "NOT_STARTED",
+    "modeling_gate": "NOT_STARTED",
+    "materials": "NOT_STARTED",
+    "rigging": "NOT_STARTED",
+    "animation": "NOT_STARTED",
+    "final": "NOT_STARTED"
+  },
+  "latest_reviewed_face": {
+    "checkpoint_id": "ckpt_141",
+    "file": "production-02/checkpoints/141_face_candidate_129.blend",
+    "sha256": "b451f9b34c708fb1992fa35ba0c918658149f5fccbaf07a9045d923d2b0a097d",
+    "candidate": 129,
+    "scores": [
+      67.0,
+      62.0,
+      67.0
+    ],
+    "score": 67.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "independent_reopened_geometry_gate": "PASS",
+    "aggregate": "production-02/candidates/face/129/review.json",
+    "review_reports": [
+      "production-02/candidates/face/129/blind_review_01/review.json",
+      "production-02/candidates/face/129/blind_review_02/review.json",
+      "production-02/candidates/face/129/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/129/renders/evidence.json"
+  },
+  "retained_reviewed_face": {
+    "checkpoint_id": "ckpt_134",
+    "file": "production-02/checkpoints/134_face_candidate_122.blend",
+    "sha256": "c2f1642176f7ba22bce5083ee6e56348b8a5f30d9ab2ccf9d18da1ed97779398",
+    "candidate": 122,
+    "scores": [
+      71.0,
+      70.0,
+      72.0
+    ],
+    "score": 71.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "independent_reopened_geometry_gate": "PASS",
+    "aggregate": "production-02/candidates/face/122/review.json",
+    "review_reports": [
+      "production-02/candidates/face/122/blind_review_01/review.json",
+      "production-02/candidates/face/122/blind_review_02/review.json",
+      "production-02/candidates/face/122/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/122/renders/evidence.json"
+  },
+  "repair": {
+    "active_stage": {
+      "name": "face",
+      "status": "FAIL"
+    },
+    "candidate": 129,
+    "checkpoint_id": "ckpt_141",
+    "working_checkpoint": "ckpt_140",
+    "retained_checkpoint": "ckpt_134",
+    "status": "FAIL",
+    "exit_code": 1,
+    "work_order": "face-native-shape-the-sealed-lips-and-seat-the-hairline.md",
+    "log": "production-02-resume-138.log",
+    "resume_archive": "production-02/resume_history/134/stage_extension.json",
+    "verified_protected_mesh_count": 38,
+    "scoped_meshes_changed": [
+      "SM_BaseBody",
+      "SM_Hair_BrowRoll",
+      "SM_Hair_CroppedScalp",
+      "SM_Hair_CrownRoll",
+      "SM_Hair_NapeRoll"
+    ],
+    "producer_attempts": 1,
+    "rendered_views_with_pixel_differences": [
+      "face_front.png",
+      "face_three_quarter.png",
+      "face_side.png",
+      "face_rear.png",
+      "face_face_front.png",
+      "face_face_three_quarter.png",
+      "face_face_side.png",
+      "face_material_face_front.png",
+      "face_material_face_three_quarter.png"
+    ],
+    "retained_checkpoint_native_baseline": "face-native-c140-lip-and-hairline-production-selection.json",
+    "saved_native_validation": "face-native-c141-actual-lip-and-hairline-reopen-validation.json",
+    "preceding_verified_mouth_production_audit": "production-review-continuation-53.json",
+    "native_opencode_producer": {
+      "session_id": "ses_dd04012d6ffe7iQRGDD3HBUJT0",
+      "model_id": "openai/gpt-6.2-sol#high",
+      "verified_loaded_skills": [
+        "character-artist",
+        "retopology",
+        "sculpting"
+      ],
+      "supporting_skill_documents_read": [
+        "character-artist/references/body-proportions.md",
+        "character-artist/references/facial-topology.md",
+        "retopology/references/facial-retopo.md",
+        "retopology/references/game-cinematic-topo.md",
+        "sculpting/references/brush-guide.md"
+      ],
+      "asset_sha256": "98326de29e125b61801bc076010d0026dcc85aaf29e69230d7c29585f81a62ed",
+      "mcp_evidence": "production-02/candidates/face/129/producer_1/mcp.json"
+    }
+  },
+  "surface_validation": {
+    "independent_reopened_geometry_gate": "PASS",
+    "verified_all_other_meshes_unchanged": [
+      "SM_Acc_RearSatchel",
+      "SM_Acc_SatchelFlap",
+      "SM_Acc_SatchelKeeper_-131",
+      "SM_Acc_SatchelKeeper_-73",
+      "SM_Acc_SatchelRivet",
+      "SM_Belt_CrossbodyHarness",
+      "SM_Belt_WaistAnchor",
+      "SM_Boot_Climbing_L",
+      "SM_Boot_Climbing_R",
+      "SM_Boot_HeelCounter_L",
+      "SM_Boot_HeelCounter_R",
+      "SM_Boot_LayeredSole_L",
+      "SM_Boot_LayeredSole_R",
+      "SM_Bottom_ClimbingTrousers",
+      "SM_Brow_HealedCut_R",
+      "SM_Collar_Lapel_L",
+      "SM_Collar_Lapel_R",
+      "SM_Collar_Stand",
+      "SM_Ear_ConchaHelix_L",
+      "SM_Ear_ConchaHelix_R",
+      "SM_Eye_Seated_L",
+      "SM_Eye_Seated_R",
+      "SM_Glove_ArticulatedLeather",
+      "SM_Glove_Cuff_L",
+      "SM_Glove_Cuff_R",
+      "SM_Sleeve_IronLame1",
+      "SM_Sleeve_IronLame2",
+      "SM_Sleeve_IronLame3",
+      "SM_Sleeve_WrapForearm",
+      "SM_Sleeve_WrapUpper",
+      "SM_Top_ClosureHigh",
+      "SM_Top_ClosureLow",
+      "SM_Top_ClosureStudHigh0",
+      "SM_Top_ClosureStudHigh1",
+      "SM_Top_ClosureStudLow0",
+      "SM_Top_ClosureStudLow1",
+      "SM_Top_SplitWeatherCoat",
+      "SM_Top_WoolShirt"
+    ],
+    "technical_oral_clearance_verified": true,
+    "actual_saved_closed_mouth_lattice": 108962,
+    "matched_diagnostic_modeling_views": {
+      "diagnostics/c140-mouth-and-hairline-comparison/shaped_lips_and_seated_hair_face_front.png": "91a644abc308b841b1498404bac8de1a047811c669e8cae88a62d26d3344f937",
+      "diagnostics/c140-mouth-and-hairline-comparison/shaped_lips_and_seated_hair_face_side.png": "b2872474829a6ffafcfe87b023f5aa1c381cc17ec223978905ddb0b9e7be27aa",
+      "diagnostics/c140-mouth-and-hairline-comparison/shaped_lips_and_seated_hair_face_three_quarter.png": "02a2e275c64f8202b2bf5e8e247717c3b237be38a287cd42f5fb8c143876e23b",
+      "diagnostics/c140-mouth-and-hairline-comparison/shaped_lips_and_seated_hair_material_face_front.png": "ae95ec77668f6be17859415b17f0a5d791472ad8232c6f210be0f9b8704a3599",
+      "diagnostics/c140-mouth-and-hairline-comparison/shaped_lips_and_seated_hair_material_face_side.png": "42e32188cec91e90de5d9dd6f925ce788e0571344b6125774e098f821a5f92e0",
+      "diagnostics/c140-mouth-and-hairline-comparison/shaped_lips_and_seated_hair_material_face_three_quarter.png": "0aab9afc0c60d9de82717c08ec37c115c9fa6222ce0c39dab85b32eba549dbc8"
+    },
+    "independent_visual_status": "FAIL",
+    "original_design_target_mm": {
+      "inner_canthal_gap": 31,
+      "opening_width": 33
+    },
+    "native_reopened_lip_and_hairline_proof": {
+      "exact_scoped_meshes": {
+        "SM_BaseBody": {
+          "max_world_residual_m": 5.955035590307013e-08,
+          "change_outside_edit_m": 0.0,
+          "exact_control_count": 953,
+          "requested_key_name": "Tarin_ContinuousUpperLipAndMandiblePlanes",
+          "saved_key_name": "C140_ClosedLip_JawPlane",
+          "new_nonadjacent_triangle_intersections": 0,
+          "original_keys_preserved": [
+            "Basis",
+            "SK_Stylization",
+            "Tarin_MandibleMembrane",
+            "P2_FacialStructure_LoopRecovery",
+            "MandibularPlane_09",
+            "OrbitalBed_09",
+            "P2_OrbitalAndMidfaceReconstruction",
+            "Tarin native face remodel",
+            "P2_C14_NativeOrbitalAndMidface",
+            "P2_30_Sectional_Facial_Skin",
+            "P2 \u00b7 Scalp contact and facial planes",
+            "P2_52 Malar and mandibular planes",
+            "P2_52 Globe-guided orbital lanes",
+            "P2_R53_ConnectedOrbitalRows_Dorsum",
+            "F089_LowerOrbit_MalarPlane",
+            "F089_SupraorbitalTransition",
+            "F089_NasalDorsalBreak",
+            "F090_RearMandibularTurn",
+            "F090_SeatedGlobe_ContinuousTarsalRoll",
+            "F090_OrbitalSupport_IntoMalarPlane",
+            "TV_F091_Connected_Orbital_Rim_Fit",
+            "C103_OrbitalAperture",
+            "C103_SealedMouth",
+            "Tarin_SeatedEarAttachment",
+            "Tarin_MouthBackingContactRelease",
+            "Tarin_CornealWrapAndDorsalProfile",
+            "Tarin_JawAndVermilionPlanes",
+            "Tarin_CamberedLidContact",
+            "Tarin_RecessedOrbitalTissue",
+            "Tarin_LowerLidRollAndCanthus",
+            "Tarin_JoinedOuterCanthalTissue",
+            "Tarin_CurveFittedOrbitalLids",
+            "Tarin_CupidBowAndCommissurePlanes",
+            "Tarin_ConformalOrbitalTissueAndCheekPlanes",
+            "Tarin_SeatedCanthiDorsalBridgeAndChin",
+            "Tarin_ContinuousCanthalCornerWarps",
+            "Tarin_CleanCanthiAndDefinedNasalBridge",
+            "Tarin_DefinedTarsalRollsAndMeasuredMuzzle",
+            "Tarin_FairedLateralHeadToEar"
+          ],
+          "original_weights_primary_and_projection_uvs_and_slots_unchanged": true
+        },
+        "SM_Hair_CroppedScalp": {
+          "max_world_residual_m": 5.941770626119814e-08,
+          "change_outside_edit_m": 0.0,
+          "exact_control_count": 102,
+          "requested_key_name": "Tarin_SnugTempleScalpClearance",
+          "saved_key_name": "C140_HairlineSeat",
+          "new_nonadjacent_triangle_intersections": 0,
+          "original_keys_preserved": [],
+          "original_weights_primary_and_projection_uvs_and_slots_unchanged": true
+        },
+        "SM_Hair_CrownRoll": {
+          "max_world_residual_m": 3.5540427694742423e-09,
+          "change_outside_edit_m": 0.0,
+          "exact_control_count": 16,
+          "requested_key_name": "Tarin_SeatedTerminalHairTaper",
+          "saved_key_name": "C140_HairlineSeat",
+          "new_nonadjacent_triangle_intersections": 0,
+          "original_keys_preserved": [],
+          "original_weights_primary_and_projection_uvs_and_slots_unchanged": true
+        },
+        "SM_Hair_BrowRoll": {
+          "max_world_residual_m": 1.7519285553007032e-09,
+          "change_outside_edit_m": 0.0,
+          "exact_control_count": 11,
+          "requested_key_name": "Tarin_SeatedTerminalHairTaper",
+          "saved_key_name": "C140_HairlineSeat",
+          "new_nonadjacent_triangle_intersections": 0,
+          "original_keys_preserved": [],
+          "original_weights_primary_and_projection_uvs_and_slots_unchanged": true
+        },
+        "SM_Hair_NapeRoll": {
+          "max_world_residual_m": 3.779914252239796e-09,
+          "change_outside_edit_m": 0.0,
+          "exact_control_count": 59,
+          "requested_key_name": "Tarin_SeatedTerminalHairTaper",
+          "saved_key_name": "C140_HairlineSeat",
+          "new_nonadjacent_triangle_intersections": 0,
+          "original_keys_preserved": [],
+          "original_weights_primary_and_projection_uvs_and_slots_unchanged": true
+        }
+      },
+      "protected_meshes": [
+        "SM_Acc_RearSatchel",
+        "SM_Acc_SatchelFlap",
+        "SM_Acc_SatchelKeeper_-131",
+        "SM_Acc_SatchelKeeper_-73",
+        "SM_Acc_SatchelRivet",
+        "SM_Belt_CrossbodyHarness",
+        "SM_Belt_WaistAnchor",
+        "SM_Boot_Climbing_L",
+        "SM_Boot_Climbing_R",
+        "SM_Boot_HeelCounter_L",
+        "SM_Boot_HeelCounter_R",
+        "SM_Boot_LayeredSole_L",
+        "SM_Boot_LayeredSole_R",
+        "SM_Bottom_ClimbingTrousers",
+        "SM_Brow_HealedCut_R",
+        "SM_Collar_Lapel_L",
+        "SM_Collar_Lapel_R",
+        "SM_Collar_Stand",
+        "SM_Ear_ConchaHelix_L",
+        "SM_Ear_ConchaHelix_R",
+        "SM_Eye_Seated_L",
+        "SM_Eye_Seated_R",
+        "SM_Glove_ArticulatedLeather",
+        "SM_Glove_Cuff_L",
+        "SM_Glove_Cuff_R",
+        "SM_Sleeve_IronLame1",
+        "SM_Sleeve_IronLame2",
+        "SM_Sleeve_IronLame3",
+        "SM_Sleeve_WrapForearm",
+        "SM_Sleeve_WrapUpper",
+        "SM_Top_ClosureHigh",
+        "SM_Top_ClosureLow",
+        "SM_Top_ClosureStudHigh0",
+        "SM_Top_ClosureStudHigh1",
+        "SM_Top_ClosureStudLow0",
+        "SM_Top_ClosureStudLow1",
+        "SM_Top_SplitWeatherCoat",
+        "SM_Top_WoolShirt"
+      ],
+      "mouth_closure_six_views": {
+        "0": {
+          "aligned_surface_rays": 21081,
+          "new_deep_openings": 0,
+          "maximum_depth_displacement_mm": 5.25057315826416
+        },
+        "1": {
+          "aligned_surface_rays": 21061,
+          "new_deep_openings": 0,
+          "maximum_depth_displacement_mm": 6.82947039604187
+        },
+        "2": {
+          "aligned_surface_rays": 17283,
+          "new_deep_openings": 0,
+          "maximum_depth_displacement_mm": 4.451066255569458
+        },
+        "3": {
+          "aligned_surface_rays": 17281,
+          "new_deep_openings": 0,
+          "maximum_depth_displacement_mm": 9.788915514945984
+        },
+        "4": {
+          "aligned_surface_rays": 16123,
+          "new_deep_openings": 0,
+          "maximum_depth_displacement_mm": 7.171079516410828
+        },
+        "5": {
+          "aligned_surface_rays": 16133,
+          "new_deep_openings": 0,
+          "maximum_depth_displacement_mm": 13.900041580200195
+        }
+      },
+      "gate": "PASS"
+    }
+  },
+  "fixed_renders": [
+    {
+      "name": "front",
+      "file": "production-02/candidates/face/129/renders/face_front.png",
+      "sha256": "889f5dd9c8b3b7397f639946f4cadb5cc35fe98593329e43f12d9b9beb9e1238",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        104,
+        49,
+        356,
+        500
+      ]
+    },
+    {
+      "name": "three_quarter",
+      "file": "production-02/candidates/face/129/renders/face_three_quarter.png",
+      "sha256": "90af640065ff91a67df169d37496cd363705ecb09ea78a783d0385e83f4cda6b",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        120,
+        50,
+        365,
+        551
+      ]
+    },
+    {
+      "name": "side",
+      "file": "production-02/candidates/face/129/renders/face_side.png",
+      "sha256": "dffccc52540a9375e4f39c071810238a4d6036f738e0aad84d887a9e0e372592",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        204,
+        49,
+        288,
+        537
+      ]
+    },
+    {
+      "name": "rear",
+      "file": "production-02/candidates/face/129/renders/face_rear.png",
+      "sha256": "9db9d0c7361d79659ece7cd7e1c6c89d4ce5205454fe1019fa5624af45031525",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        116,
+        49,
+        321,
+        546
+      ]
+    },
+    {
+      "name": "face_front",
+      "file": "production-02/candidates/face/129/renders/face_face_front.png",
+      "sha256": "15ecd734ff0cb0036b2928370f9b7387fb1cf4ab0dbec09fc94ebdb6efefadf6",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        0,
+        71,
+        480,
+        600
+      ]
+    },
+    {
+      "name": "face_three_quarter",
+      "file": "production-02/candidates/face/129/renders/face_face_three_quarter.png",
+      "sha256": "b7ab61855d4b3aa9972b9e49e597517cb37586dd5006ed246ee501c722bc2e26",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        0,
+        73,
+        480,
+        600
+      ]
+    },
+    {
+      "name": "face_side",
+      "file": "production-02/candidates/face/129/renders/face_face_side.png",
+      "sha256": "a6545f1247b29f4718364b95197e6da7ef2f5909df629c081fcb91ad238bc433",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        85,
+        73,
+        467,
+        600
+      ]
+    },
+    {
+      "name": "face_front_material",
+      "file": "production-02/candidates/face/129/renders/face_material_face_front.png",
+      "sha256": "f1abe4291c63f362c614ef6115dcdb62ab2660d3e079348d21562ac4de8554aa",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        0,
+        0,
+        480,
+        600
+      ]
+    },
+    {
+      "name": "face_three_quarter_material",
+      "file": "production-02/candidates/face/129/renders/face_material_face_three_quarter.png",
+      "sha256": "978dc15fa30606edbb67e5a0872d3f26b6d15f05eba7600bd80aee14a5e9c41b",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        0,
+        0,
+        480,
+        600
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "session_id": "ses_dd03d57cdffeNVGQCTr4hm55DI",
+      "score": 67.0,
+      "verdict": "FAIL",
+      "major_defects": [
+        {
+          "defect_id": "D1",
+          "region": "eyes",
+          "observed": "The openings read as oval cutouts rather than lids wrapping recessed globes. The lower rims fade into the cheek, and the near outer corner pinches in three-quarter view.",
+          "expected_correction": "Rebuild the local socket and lid forms around the existing eye centers. Create roughly 0.002\u20130.004 m of recess toward +Y under the orbital rim where needed, form a continuous lower-lid roll, and turn both lid ends back around the globe into the corners. Preserve iris size and spacing.",
+          "severity": "MAJOR",
+          "verification_criterion": "Front and three-quarter clay show a clear lid-to-globe wrap and distinct inner and outer corners; material close-ups show no gaps, pinches, or exposed globe edge outside the opening.",
+          "category": "orbital-lid-integration",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": true
+        },
+        {
+          "defect_id": "D3",
+          "region": "face",
+          "observed": "The cheek, rear jaw, and upper neck blend broadly in oblique and side views; the lower lip and chin also lack a clear intervening plane break.",
+          "expected_correction": "Set the sub-cheek and submandibular surfaces inward by roughly 0.002\u20130.004 m, keeping the existing front jaw width and chin position. Add a shallow recess toward +Y just below the lower lip rather than projecting both lips farther.",
+          "severity": "MAJOR",
+          "verification_criterion": "Clay three-quarter and side renders show a cheek plane, a continuous jaw edge into the chin, and a shallow lip-to-chin break without hard creases or a longer chin.",
+          "category": "cheek-jaw-planes",
+          "object": null,
+          "reference_image": "zelda_front_side_back.png.jpg",
+          "reference_viewpoint": "side",
+          "structural": false
+        }
+      ]
+    },
+    {
+      "session_id": "ses_dd03d57edffeQrjRMtSBAFPiH5",
+      "score": 62.0,
+      "verdict": "FAIL",
+      "major_defects": [
+        {
+          "defect_id": "D1",
+          "region": "eyes",
+          "observed": "The clay eyes read as oval inserts with thin, shallow rims. In three-quarter view the near lower lid loses thickness toward the corner and the globe looks insufficiently seated in the orbit.",
+          "expected_correction": "Rebuild both lid surrounds into continuous wraps with formed inner and outer corners. Recess the visible globe-to-rim relationship by roughly 0.002\u20130.003 m at the outer half, bring the upper lid over the globe, and carry the lower rim back into the orbital cheek without enlarging the eye openings.",
+          "severity": "MAJOR",
+          "verification_criterion": "Front and three-quarter clay show continuous rims and clear corners on both eyes, with a seated globe and no visible gap or intersection; the side view shows the upper lid wrapping forward of the globe.",
+          "category": "orbital_lid_integration",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": true
+        },
+        {
+          "defect_id": "D2",
+          "region": "face",
+          "observed": "The broad nose is present, but the bridge bump is weak. The cheek reads as a localized mound, the profile lips form two abrupt ledges, and the frontal chin rounds off the intended tapered square jaw.",
+          "expected_correction": "Keep the broad nasal base and give the upper-to-mid bridge a shallow forward break of about 0.001\u20130.002 m. Blend the cheek mound laterally toward the temple and down into the jaw, soften the projecting lip ledges by about 0.001\u20130.002 m, and define a short, flatter chin front and a shallow lower-lip-to-chin break.",
+          "severity": "MAJOR",
+          "verification_criterion": "Side clay shows a shallow bridge bump distinct from the tip and separate lip and chin contours; front and three-quarter clay show a tapered square jaw and continuous cheek planes without a hard stripe.",
+          "category": "facial_planes",
+          "object": null,
+          "reference_image": "zelda_front_side_back.png.jpg",
+          "reference_viewpoint": "side",
+          "structural": false
+        }
+      ]
+    },
+    {
+      "session_id": "ses_dd03d580affeeERnCWBGX3H7Jp",
+      "score": 67.0,
+      "verdict": "FAIL",
+      "major_defects": [
+        {
+          "defect_id": "D1",
+          "region": "eyes",
+          "observed": "The lids outline the openings in front view but do not read as volumes wrapping the globes. The inner corners and lower orbital rims lose definition at oblique angles, and the profile shows a small exposed wedge.",
+          "expected_correction": "Rebuild the lid margins and corner junctions around the existing globes. Carry the upper lid down and over the sphere and turn the lower lid up to meet it at anatomically seated corners. Shape the lower orbital transition a few millimetres into the cheek without enlarging the eye openings or shifting iris spacing.",
+          "severity": "MAJOR",
+          "verification_criterion": "Front and three-quarter clay show continuous upper and lower lids joining cleanly at both corners. Side clay shows the lids enclosing the visible globe rather than leaving an exposed wedge; material views retain the amber irises and even gaze.",
+          "category": "lid_socket_integration",
+          "object": "Eyelids and orbital surfaces; mesh names not visible",
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": true
+        },
+        {
+          "defect_id": "D3",
+          "region": "face",
+          "observed": "The cheek highlights sit on rounded bulges with a weak turn into the side face. The lips are distinct in profile, but the mouth line carries most of the definition in front and the square jaw taper softens in three-quarter.",
+          "expected_correction": "Flatten the broad lateral cheek bulges slightly and carry the cheekbone plane laterally toward the temple. Strengthen the turn below that plane and the transition beneath the lower lip by a few millimetres at most, preserving jaw width and chin height.",
+          "severity": "MAJOR",
+          "verification_criterion": "Clay lighting distinguishes the lower orbit, cheekbone, side cheek, lip volumes, and chin pad in three-quarter without relying on color or changing the front jaw silhouette.",
+          "category": "facial_plane_definition",
+          "object": "Cheek, mouth, and jaw surfaces; mesh name not visible",
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": false
+        }
+      ]
+    }
+  ],
+  "review_evidence_recheck": {
+    "new_distinct_sessions": 3,
+    "new_production_views": 9,
+    "render_attachment_hashes_verified": true,
+    "total_sessions_since_ckpt_060": 246,
+    "total_views_since_ckpt_060": 738
+  },
+  "comparison": {
+    "sculpt_source_score": 68.0,
+    "trial_median_score": 67.0,
+    "changed_visual_iteration": true,
+    "remaining_major_regions": [
+      "eyes",
+      "face"
+    ]
+  },
+  "approved_release": null
+}
