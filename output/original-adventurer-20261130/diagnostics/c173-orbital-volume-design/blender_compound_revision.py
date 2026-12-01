@@ -89,6 +89,7 @@ section_columns = {
 }
 forward = Vector((0., 1., 0.))
 visible = set(orbit_index)
+added_dry_orbital_vertices = set()
 if inserted:
     visible = set(inserted_indices) | {row[r] for cols in orbits.values() for row in cols for r in (5, 6)}
 adjacency = {}
@@ -162,6 +163,11 @@ if revision_kind == 'integrated_portrait':
         for a, b in zip(face, (*face[1:], face[0])):
             adjacency[a].add(b)
             adjacency[b].add(a)
+    if guarded_edges:
+        # The front ray can miss the convex dry orbital strips that turn into the cheek.
+        added_dry_orbital_vertices = {i for i, (_, _, rail) in orbit_index.items() if rail <= 6} - visible
+        visible.update(added_dry_orbital_vertices)
+        locked.update(i for face in repair_body_faces for i in faces[face])
     assert len(visible - locked) > 300
 
 def integrated_stations(tree):
@@ -178,6 +184,17 @@ def integrated_stations(tree):
             for hit, normal, _, _ in [tree.ray_cast(Vector((s*x*.001, -.25, z*.001)), forward, .28)]
         } for side, s in (('L', 1), ('R', -1))
     }
+
+def guarded_angles(points):
+    def normal(face):
+        ids = faces[face]
+        root = points[ids[0]]
+        area = Vector()
+        for left, right in zip(ids[1:], ids[2:]):
+            area += (points[left] - root).cross(points[right] - root)
+        return area.normalized()
+
+    return {edge: degrees(normal(a).angle(normal(b), 0.)) for edge, (a, b) in guarded_edges.items()}
 
 def lower_plane_stations(tree):
     side_slices = (
@@ -325,6 +342,7 @@ def repaired_stitches(points):
 
 base_apertures = {side: aperture(p, side) for side in orbits}
 base_stitches = repaired_stitches(p)
+baseline_guarded = guarded_angles(p)
 base_planes = measured_portrait_planes(original_tree) if revision_kind == 'brow_malar' else {}
 initial_lower = lower_plane_stations(original_tree) if revision_kind == 'lower_face' else {}
 initial_integrated = integrated_stations(original_tree) if revision_kind == 'integrated_portrait' else {}
@@ -402,7 +420,12 @@ def measure_variant(label, strength):
     elif revision_kind == 'lower_face':
         authored, diagnostics = plan_lower_face_planes(dict(enumerate(p)), adjacency, visible, locked, strength)
     elif revision_kind == 'integrated_portrait':
-        authored, diagnostics = plan_integrated_portrait(dict(enumerate(p)), adjacency, visible, orbit_index, locked, strength)
+        if guarded_edges:
+            authored, diagnostics = plan_continuous_portrait(
+                dict(enumerate(p)), adjacency, visible, orbit_index, locked, strength, set(guarded_edges),
+            )
+        else:
+            authored, diagnostics = plan_integrated_portrait(dict(enumerate(p)), adjacency, visible, orbit_index, locked, strength)
     elif revision_kind == 'eye_proportion':
         authored, diagnostics = plan_proportion_skin(dict(enumerate(p)), orbits, locked, fitted, style)
         assert all(i in authored and (Vector(authored[i]) - delta).length < 1e-9 for i, delta in fitted.items())
@@ -410,7 +433,7 @@ def measure_variant(label, strength):
         authored, diagnostics = plan_brow_malar_form(dict(enumerate(p)), adjacency, visible, orbit_index, locked, strength)
     assert isinstance(authored, dict) and isinstance(diagnostics, dict)
     assert set(authored) <= visible and not set(authored) & locked
-    if repair_body_faces and strength:
+    if repair_body_faces and strength and not guarded_edges:
         inner = {i for face in repair_body_faces for i in faces[face]}
         neighbors = {i for j in inner for i in adjacency[j]} - inner
         diagnostics = {**diagnostics, 'contact_constraint': {
@@ -526,6 +549,11 @@ def measure_variant(label, strength):
     }
     profile_ok = all(rails[5]['delta_world_mm'][1] >= .35
                      for name, rails in sampled_contours.items() if name.endswith('/lower'))
+    edge_angles = [
+        {'edge': edge, 'source_deg': baseline_guarded[edge], 'trial_deg': angle,
+         'change_deg': angle - baseline_guarded[edge]}
+        for edge, angle in guarded_angles(moved).items()
+    ]
     gates = {
         'target_aperture': not strength or target_ok,
         'lower_ridge_projection_reduced': not strength or revision_kind != 'contour' or profile_ok,
@@ -540,6 +568,10 @@ def measure_variant(label, strength):
         'no_new_overlap_with_existing_head_components': not any(change['added_polygon_pairs']
                                                                   for change in component_contact_changes.values()),
     }
+    if guarded_edges:
+        gates['no_sharpening_above_3_degrees_at_measured_defects'] = all(
+            edge['change_deg'] <= 3. for edge in edge_angles
+        )
     result = {
         'label': label, 'technical_pass': all(gates.values()), 'gates': gates, 'native_diagnostics': diagnostics,
         'changed_vertices': len(moves), 'shaped_inserted_vertices': len(set(moves).intersection(inserted_indices)),
@@ -550,6 +582,7 @@ def measure_variant(label, strength):
         'max_outside_drift_m': max_unscoped, 'max_contact_drift_mm': contact,
         'new_dry_penetrations': new_dry_penetrations, 'new_nonadjacent_overlaps': overlaps,
         'nearby_component_contacts': component_contact_changes,
+        'measured_defect_edges': edge_angles,
         'eye_proportion_style': style, 'added_dry_globe_polygon_pairs': extra_globe_contacts,
         'eye_world_matrices': {side: [list(row) for row in matrix] for side, matrix in candidate_transforms.items()},
         'max_globe_world_fit_error_m': max_globe_fit_error,
@@ -588,5 +621,6 @@ assert all(eye.matrix_world == eye_transforms[side] for side, eye in eyes.items(
 with Path(report_path).open('x') as output:
     json.dump({'source_restored': True, 'source_apertures': base_apertures, 'source_repaired_stitches': base_stitches,
                'locked_vertices': sorted(locked), 'approved_scope_vertices': len(visible),
+               'atlas_verified_dry_orbital_vertices_beyond_front_ray': sorted(added_dry_orbital_vertices),
                'connected_rail_vertices': inserted, 'variants': results}, output, separators=(',', ':'))
 print('__ORCH_JSON__:' + json.dumps({'variants': len(results), 'passes': [r['label'] for r in results if r['technical_pass']]}))

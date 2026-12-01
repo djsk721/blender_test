@@ -30,6 +30,8 @@ settings = {
     'integrated_portrait': ('c175-integrated-portrait', 'native-portrait-author-response.json', 'plan_integrated_portrait'),
     'integrated_portrait_contact': ('c175-integrated-portrait-contact', 'native-portrait-author-response.json',
                                     'plan_integrated_portrait'),
+    'integrated_portrait_continuous': ('c175-continuous-portrait', 'native-continuous-portrait-response.json',
+                                      'plan_continuous_portrait'),
 }
 assert kind in settings and len(sys.argv) <= 2
 directory_name, receipt_name, entry_point = settings[kind]
@@ -56,7 +58,7 @@ elif kind == 'connected_rail':
 elif kind == 'lower_face':
     measurement_path = directory / 'lower-face-structure-measurements.json'
 elif integrated_portrait:
-    measurement_path = author_directory / 'integrated-portrait-measurements.json'
+    measurement_path = directory.with_name('c175-integrated-portrait') / 'integrated-portrait-measurements.json'
 else:
     measurement_path = sections_path
 measurements = json.loads(measurement_path.read_text())
@@ -136,6 +138,7 @@ if kind == 'brow_malar_contact':
     assert scar_triangles
 repair_body_faces = []
 repair_attestation = None
+guarded_edges = {}
 if kind == 'integrated_portrait_contact':
     failed_path = author_directory / 'blender-revision-validation.json'
     failed = json.loads(failed_path.read_text())
@@ -148,6 +151,24 @@ if kind == 'integrated_portrait_contact':
     repair_body_faces = sorted(set(repair_body_faces))
     assert repair_body_faces
     repair_attestation = sha256(failed_path.read_bytes()).hexdigest()
+elif kind == 'integrated_portrait_continuous':
+    previous = directory.with_name('c175-integrated-portrait-contact')
+    trial_proof = previous / 'blender-revision-validation.json'
+    surface_proof = previous / 'surface-mark-measurements.json'
+    review_proof = previous / 'blind-comparison/independent-comparison.json'
+    assert sha256(trial_proof.read_bytes()).hexdigest() == receipt['trial_receipt_sha256']
+    assert sha256(surface_proof.read_bytes()).hexdigest() == receipt['surface_marks_sha256']
+    assert sha256(review_proof.read_bytes()).hexdigest() == receipt['preceding_blind_review_sha256']
+    contact_revision = json.loads(trial_proof.read_text())
+    measured_edges = json.loads(surface_proof.read_text())
+    assert contact_revision['source_sha256'] == measured_edges['checkpoint_sha256'] == source_hash
+    for region in measured_edges['changes']['full'].values():
+        for edge in region['largest_edge_sharpening'][:2]:
+            guarded_edges[tuple(edge['vertices'])] = tuple(edge['faces'])
+    assert len(guarded_edges) >= 6
+    repair_body_faces = contact_revision['local_body_contact_faces']
+    assert repair_body_faces
+    repair_attestation = sha256(trial_proof.read_bytes()).hexdigest()
 skills = {'character-artist', 'stylized-style', 'sculpting', 'retopology'}
 producer = receipt['response']
 assert not receipt['failure'] and producer['effective_model_id'] == 'openai/gpt-6.2-sol#high'
@@ -207,6 +228,7 @@ try:
         'report_path': str(local_report), 'render_directory': str(directory / 'renders'),
         'revision_kind': 'brow_malar' if broad_structure else 'integrated_portrait' if integrated_portrait else kind,
         'repair_body_faces': repair_body_faces,
+        'guarded_edges': guarded_edges,
         'lock_stitch_neighborhood': integrated_portrait or kind in {
             'brow_malar_refined', 'brow_malar_contact', 'lid_loft', 'eye_proportion', 'connected_rail', 'lower_face',
         },
@@ -231,6 +253,7 @@ try:
             'topology_proof_sha256': sha256(topology_proof_file.read_bytes()).hexdigest() if topology_base else None,
             'scar_contact_faces_pinned': scar_triangles,
             'local_body_contact_faces': repair_body_faces, 'contact_repair_source_sha256': repair_attestation,
+            'surface_marks_sha256': receipt.get('surface_marks_sha256'),
             'source_failed_contact_report_sha256': sha256(failed_contact_path.read_bytes()).hexdigest() if scar_triangles else None,
             'form': info,
         }, transfer, separators=(',', ':'))

@@ -19,6 +19,7 @@ directories = {
     'connected_rail': 'c174-connected-lid-rail',
     'lower_face': 'c174-lower-face-structure',
     'integrated_portrait': 'c175-integrated-portrait', 'integrated_portrait_contact': 'c175-integrated-portrait-contact',
+    'integrated_portrait_continuous': 'c175-continuous-portrait',
 }
 directory = directory.with_name(directories[kind])
 study = json.loads((directory / 'blender-revision-validation.json').read_text())
@@ -34,6 +35,7 @@ detail_views = {
     'lower_face': ('lower_face_three_quarter', 'lower_face_other_quarter'),
     'integrated_portrait': ('eyes_three_quarter', 'portrait_muzzle_three_quarter'),
     'integrated_portrait_contact': ('eyes_three_quarter', 'portrait_muzzle_three_quarter'),
+    'integrated_portrait_continuous': ('eyes_three_quarter', 'eyes_far_quarter', 'portrait_muzzle_three_quarter'),
 }.get(kind, ('eyes_three_quarter', 'eyes_far_quarter'))
 views = [('face_front','lookdev'), ('face_three_quarter','lookdev'), ('face_side','clay'), ('face_three_quarter','clay')]
 for view, mode in views + [(view, 'details') for view in detail_views]:
