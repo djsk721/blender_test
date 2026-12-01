@@ -1,0 +1,78 @@
+{
+  "source_file": "Tarin_Vey_C140_temple_uv.blend",
+  "source_sha256": "bf6f7856d1e104dfc313c218244759ca5cfbc8892c153fddb84208cbb518b208",
+  "inputs": {
+    "saved-c140-temple-uv-validation.json": "3181c44b1eea6ea1ab7d5a72dd997299bb9ea2161420d9e4f82f11e6ddf49127",
+    "saved-c140-refined-face-foundation-validation.json": "2fd25c0d5eb5b929e16cdbbdf0464b83f2ebce71fe9e4fc9af7eedda93f08fd7",
+    "c140-refined-orbital-sections.json": "2f52ab61946aebf14ac0a58019303b95b15c24378e4720caa0396cb5cdb389d2",
+    "c140-refined-eye-profile.json": "9f6bdc174bc206433d8bba25457d373ed68fb73a5c577ab1c379c3549d4b8306",
+    "face-gate-report.json": "6efd8933853f6070c374451ae949a28e10838e2df1114f071fd7165d4b50d263",
+    "native-c140-complexion-validation.json": "1565d54c97fc83f1bb7a943f98f4a514fb5599270d3a9f91e1d0025349728e2e",
+    "independent-review.json": "5ff7a84cafc91e329a6e66bb81b45e9bc0bb133de4130830a1a292f5e00e5f72",
+    "native-c140-temple-uv-validation.json": "42bac664fd30dfe39edda2bf23a2d9641e196a1ed36d562238595db7fac8b9f7"
+  },
+  "images": {
+    "output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-complexion-renders/source_face_front.png": "cb5067d63620149435c6f60fe881dc2a2cab4ef1d063e5dd4000d000fb04a87e",
+    "output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-complexion-renders/source_face_three_quarter.png": "faaabe9d7b0b0574d2f083ce6cff7b6c4b345fe8206070cecd8ab1fdf5cf68a0",
+    "output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-complexion-renders/source_face_side.png": "560605f953013e85b01ebdc5d38c0387e1fbc700bcd3a62d2dfd9f65f019f85c",
+    "output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-complexion-renders/source_detail_face_color_close.png": "82d483f54360dabeb6923cd65c88d52df0f7007f1989bf30db89c3eb81e9b435",
+    "references/zelda/zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  },
+  "prompt": "Load the requested native Blender skills. Fix the waxy broad cheek and upper lip sheen reported in these actual color portraits of Tarin Vey, an original young adult fantasy warden. Last reference is a material quality benchmark only. Previous localized albedo changes yielded a tie. Keep the actual warm umber albedo, lighting, geometry, brow/scar, gaze, head and costume. The tested source facial Principled inputs are {\"Roughness\": 0.58, \"Specular IOR Level\": 0.5, \"IOR\": 1.5, \"Subsurface Weight\": 0.0, \"Subsurface Scale\": 0.005, \"Coat Weight\": 0.0}. Author two distinctly different plausible stylized skin BRDF settings that reduce the reported waxy reflection and keep controlled face-volume readability. One balanced finish and one visibly drier finish. Aim for selective soft reflections with muted upper-lip and cheek hotspots. Preserve some material highlights and avoid chalk, baked shadows, pore noise, cel wiping and plastic. Choose replacement scalar values for Principled Roughness, Specular IOR Level, and optionally low SSS Weight and Scale, without any node generation or render changes. The test runs in real Blender at world-meter human scale. Return only strict JSON with design_rationale and variants keyed by balanced and dry, each containing exactly the four scalar input names Roughness, Specular IOR Level, Subsurface Weight, Subsurface Scale. Keep roughness .59\u2013.88, specular .15\u2013.45, SSS weight 0\u2013.12 and scale .001\u2013.005 m. Do not claim results.",
+  "response": {
+    "session_id": "ses_dcd414c7bffe4iXAp5vKDfba8d",
+    "text": "{\n  \"design_rationale\": \"Both variants target the cheek and upper-lip sheen by lowering specular intensity and softening the reflection, rather than changing the warm umber albedo. Balanced keeps a restrained satin highlight and adds a trace of short-range subsurface scattering. Dry uses higher roughness, weaker but nonzero specular, and no subsurface scattering, relying more on the existing lighting and facial planes for volume.\",\n  \"variants\": {\n    \"balanced\": {\n      \"Roughness\": 0.67,\n      \"Specular IOR Level\": 0.32,\n      \"Subsurface Weight\": 0.05,\n      \"Subsurface Scale\": 0.002\n    },\n    \"dry\": {\n      \"Roughness\": 0.81,\n      \"Specular IOR Level\": 0.20,\n      \"Subsurface Weight\": 0.0,\n      \"Subsurface Scale\": 0.002\n    }\n  }\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 2573,
+      "output": 207,
+      "reasoning": 45,
+      "cache": {
+        "read": 7040,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 19.424,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-complexion-renders/source_face_front.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-complexion-renders/source_face_three_quarter.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-complexion-renders/source_face_side.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-complexion-renders/source_detail_face_color_close.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol#medium",
+    "effective_prompt_sha256": "146d6e287e33ffdd9ef1cc30c3e25523544c87a93c678a86e6c64057993226ab",
+    "native_skills_required": [
+      "character-artist",
+      "stylized-style",
+      "materials",
+      "texture-workflow"
+    ],
+    "native_skills_loaded": [
+      "character-artist",
+      "materials",
+      "stylized-style",
+      "texture-workflow"
+    ],
+    "native_skill_reads": [
+      "character-artist/references/facial-topology.md",
+      "materials/references/surface-recipes.md",
+      "stylized-style/references/palette-examples.md"
+    ]
+  },
+  "failure": null,
+  "baseline": {
+    "Roughness": 0.58,
+    "Specular IOR Level": 0.5,
+    "IOR": 1.5,
+    "Subsurface Weight": 0.0,
+    "Subsurface Scale": 0.005,
+    "Coat Weight": 0.0
+  }
+}

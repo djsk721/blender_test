@@ -20,16 +20,17 @@ assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-se
                      ['--outer-orbit-evaluated-donor'], ['--lash-detail'], ['--temple-uv'], ['--orbital-frame'],
                      ['--orbital-frame-stabilized'], ['--mandibular-turn'], ['--lid-junction'], ['--lid-junction-cheek'],
                      ['--tapered-aperture'], ['--tapered-aperture-contact-refit'], ['--tapered-aperture-limited-contact'],
-                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'])
+                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'])
 kind = arguments[0][2:] if arguments else 'oral'
 ear_review = kind.startswith('ear-')
 aperture_review = kind.startswith('tapered-aperture')
 lacrimal_review = kind == 'lacrimal-transition'
+skin_material_review = kind in ('complexion', 'skin-sheen')
 header = 'reconstruction' if kind == 'midface' else 'rebuild'
 validation_file = directory / f'native-c140-{kind}-{header}-validation.json'
 if kind == 'scalp':
     validation_file = directory / 'scalp-contact-validation.json'
-elif ear_review or aperture_review or lacrimal_review or kind == 'complexion' or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids', 'nape-taper', 'bridge-flanks',
+elif ear_review or aperture_review or lacrimal_review or skin_material_review or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids', 'nape-taper', 'bridge-flanks',
                             'lower-orbit', 'upper-orbit', 'outer-orbit', 'outer-orbit-mirror-guide',
                             'outer-orbit-evaluated-donor', 'lash-detail', 'temple-uv', 'orbital-frame',
                             'orbital-frame-stabilized', 'mandibular-turn', 'lid-junction', 'lid-junction-cheek'):
@@ -50,8 +51,8 @@ if kind == 'scalp':
     assert proof['source_restored'] and all(row['replays_previous_geometry'] for row in proof['hair_validation'].values())
     approved = proof['variants']
     names = ('source', 'seated')
-elif kind in ('nape-taper', 'lash-detail', 'temple-uv', 'complexion'):
-    source_record = ('saved-c140-temple-uv-validation.json' if kind == 'complexion'
+elif skin_material_review or kind in ('nape-taper', 'lash-detail', 'temple-uv'):
+    source_record = ('saved-c140-temple-uv-validation.json' if skin_material_review
                      else 'saved-c140-refined-face-foundation-validation.json')
     retained = json.loads((directory / source_record).read_text())['saved_foundation']
     assert retained['sha256'] == validation['source_sha256']
@@ -63,6 +64,7 @@ elif kind in ('nape-taper', 'lash-detail', 'temple-uv', 'complexion'):
         'lash-detail': ('moderate', 'source', 'full'),
         'temple-uv': ('mapped', 'source'),
         'complexion': ('moderate', 'source', 'full'),
+        'skin-sheen': ('dry', 'balanced', 'source'),
     }[kind]
 else:
     if ear_review:
@@ -137,7 +139,7 @@ if kind == 'nape-taper':
 if kind == 'lash-detail':
     views = [('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'clay'),
              ('eyes_three_quarter', 'clay'), ('eyes_three_quarter', 'lookdev'), ('eyes_far_quarter', 'lookdev')]
-if kind == 'complexion':
+if skin_material_review:
     views = [(view, 'lookdev') for view in ('face_front', 'face_three_quarter', 'face_side', 'face_color_close')]
 if kind == 'temple-uv':
     views = [(view, 'lookdev') for view in ('face_front', 'face_three_quarter', 'face_side', 'temple_detail')]
@@ -203,6 +205,16 @@ if kind == 'complexion':
         'portrait. Look for makeup-like bands, bright spots, color patches, color bleeding or mismatched complexion. '
         'Assess appearance only. Ties are allowed. Give strict JSON with preferred_candidate, visual_tie, '
         'improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
+    )
+if kind == 'skin-sheen':
+    prompt = (
+        'Blindly compare camera-matched Blender renders of original fantasy warden Tarin Vey. The final image is a '
+        'material-quality benchmark. In neutral color views, judge whether the forehead, cheek, nose and upper-lip '
+        'highlights read as natural stylized skin without broad waxy sheen, dead chalk, loss of form, excessive '
+        'softness or a changed umber complexion. Check preservation of amber eyes and the small brow scar. Say whether '
+        'any meaningful material improvement remains visible in full portraits and cite angle-specific evidence. '
+        'Ties are allowed. Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, '
+        'evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
     )
 if lacrimal_review:
     prompt = (
