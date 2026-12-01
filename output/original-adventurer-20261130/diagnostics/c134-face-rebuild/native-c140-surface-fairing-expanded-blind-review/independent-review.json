@@ -1,0 +1,95 @@
+{
+  "source_sha256": "15707ed743e455e6380f4d2c14909953ba29c4514298d78ba87f5441a848137f",
+  "validation_sha256": "303249133ccd8e6a60b8850d4d1131927a434bb472b9783709a2397f8461d004",
+  "panels": {
+    "A": "moderate",
+    "B": "full",
+    "C": "source"
+  },
+  "views": {
+    "face_front_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-surface-fairing-expanded-renders/moderate_lookdev_face_front.png",
+      "B": "diagnostics/c134-face-rebuild/native-surface-fairing-expanded-renders/full_lookdev_face_front.png",
+      "C": "diagnostics/c134-face-rebuild/native-surface-fairing-expanded-renders/source_lookdev_face_front.png"
+    },
+    "face_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-surface-fairing-expanded-renders/moderate_lookdev_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-surface-fairing-expanded-renders/full_lookdev_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-surface-fairing-expanded-renders/source_lookdev_face_three_quarter.png"
+    },
+    "face_side_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-surface-fairing-expanded-renders/moderate_clay_face_side.png",
+      "B": "diagnostics/c134-face-rebuild/native-surface-fairing-expanded-renders/full_clay_face_side.png",
+      "C": "diagnostics/c134-face-rebuild/native-surface-fairing-expanded-renders/source_clay_face_side.png"
+    },
+    "face_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-surface-fairing-expanded-renders/moderate_clay_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-surface-fairing-expanded-renders/full_clay_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-surface-fairing-expanded-renders/source_clay_face_three_quarter.png"
+    },
+    "eyes_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-surface-fairing-expanded-renders/moderate_detail_eyes_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-surface-fairing-expanded-renders/full_detail_eyes_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-surface-fairing-expanded-renders/source_detail_eyes_three_quarter.png"
+    },
+    "eyes_far_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-surface-fairing-expanded-renders/moderate_detail_eyes_far_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-surface-fairing-expanded-renders/full_detail_eyes_far_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-surface-fairing-expanded-renders/source_detail_eyes_far_quarter.png"
+    },
+    "orbital_profile_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-surface-fairing-expanded-renders/moderate_detail_orbital_profile.png",
+      "B": "diagnostics/c134-face-rebuild/native-surface-fairing-expanded-renders/full_detail_orbital_profile.png",
+      "C": "diagnostics/c134-face-rebuild/native-surface-fairing-expanded-renders/source_detail_orbital_profile.png"
+    }
+  },
+  "model": "openai/gpt-6.2-sol",
+  "response": {
+    "session_id": "ses_dcd034af2ffeY49q7qN8EElNk8",
+    "text": "{\n  \"preferred_candidate\": null,\n  \"visual_tie\": true,\n  \"improvement_at_portrait_scale\": false,\n  \"evidence_by_view\": {\n    \"face_front_lookdev.png\": \"A, B, and C retain the diagonal scar through the dark brow, the same lid openings and gaze, and the same nose and cheek planes. No full-portrait gain is visible.\",\n    \"face_three_quarter_lookdev.png\": \"The outer-lid contour and cheek-to-temple shading read alike across all three. No localized cleanup is clear at this scale.\",\n    \"face_side_clay.png\": \"The brow, orbital depth, nose silhouette, and cheek projection hold across A, B, and C.\",\n    \"face_three_quarter_clay.png\": \"The lid volumes and broad facial planes read the same. This view does not separate the candidates on the short marks.\",\n    \"eyes_three_quarter_clay.png\": \"The short notch below the cheek-side outer eye corner remains visible in A, B, and C. None shows a convincing reduction in the notch.\",\n    \"eyes_far_quarter_clay.png\": \"The small temple crease at brow height and the short horizontal crease beside the nose remain visible at the same locations in all three. The intentional diagonal scar is distinct from both and remains intact.\",\n    \"orbital_profile_clay.png\": \"The under-eye notch still catches the light in profile. The lid rim and orbital-to-cheek transition hold, with no clear shift in the surrounding ridge.\",\n    \"zelda_face_hair.png\": \"Form-quality benchmark only. Its clean transitions help illustrate the goal, but its different facial proportions are not a reason to favor any candidate.\",\n    \"game_close_up\": \"The three residual marks can read as stray cuts in a tight oblique shot, especially under directional light. Removing them cleanly would matter there, but none of the candidates shows a reliable close-up gain.\"\n  },\n  \"visible_regressions_by_candidate\": {\n    \"A\": [],\n    \"B\": [],\n    \"C\": []\n  },\n  \"unresolved_face_defects\": [\n    \"Short notch below the cheek-side outer eye corner.\",\n    \"Short crease at brow height on the opposite temple.\",\n    \"Short horizontal crease beside the nose.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 11353,
+      "output": 479,
+      "reasoning": 26,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 15.341,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-surface-fairing-expanded-blind-review/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-surface-fairing-expanded-blind-review/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-surface-fairing-expanded-blind-review/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-surface-fairing-expanded-blind-review/face_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-surface-fairing-expanded-blind-review/eyes_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-surface-fairing-expanded-blind-review/eyes_far_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-surface-fairing-expanded-blind-review/orbital_profile_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "5f3fb8fafc5fa9d565d828649b28ae3f3ad40c1fc91d534ebbed71f1592abe9b",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "prompt": "Blindly compare matched Blender portraits of original young adult Tarin Vey. The final image is a form-quality benchmark. Preserve the intentional diagonal scar in the dark brow. Compare three other short skin creases visible in close obliques: under the cheek-side outer corner, in the opposite temple at brow height, and beside the nose. Judge whether these actual marks are visibly cleaned up while the original lid shape, nose, scar, gaze and facial planes hold. Watch for moved ridge, a filled depression that becomes a bump, a flat patch, or a new impression. Decide whether the cleaned details would matter in a game close-up, and distinguish this from any full-portrait gain. Ties are allowed. Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.",
+  "failure": null,
+  "submitted_images": {
+    "face_front_lookdev.png": "560f0732c4b95fc39e299554123b8a5b49a846d8f109f0a1c51d64a48a852137",
+    "face_three_quarter_lookdev.png": "0b14bd2bdba3a9ffa13cf5fb2aa3fe53bb00b2ffdcc10b60cd1c9cce0a253964",
+    "face_side_clay.png": "084b799f4363ae0046160e3647867c07cef252a8c7f7f4711f047af02feeb974",
+    "face_three_quarter_clay.png": "0577c630a0d3653b7d1f3bec6d6c74a372c1ba24a63e24489062ed91dacebee9",
+    "eyes_three_quarter_clay.png": "274f61dc3859d4df75f3b0dcb6d8a7d6c9b44060553d528065cd712a09da4334",
+    "eyes_far_quarter_clay.png": "546066dc8c72fae9796054712e299242ceea64102b1f0a2f100aa0cf5883a284",
+    "orbital_profile_clay.png": "8c99d18ee3ec3e8d3169229297db5245fccc0ac648ef4490075f528e13664ec4",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}

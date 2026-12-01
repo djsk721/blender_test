@@ -1,0 +1,805 @@
+{
+  "status": "FACE_GATE_PENDING",
+  "working_editable_candidate": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_facial_reblock.blend",
+    "sha256": "f6107a9f256ee2982b61c1f0f949782de37ebd0bdc0b6ec4dff50555f125fd30"
+  },
+  "saved_candidate_validation": {
+    "file": "diagnostics/c134-face-rebuild/saved-c140-facial-reblock-foundation-validation.json",
+    "sha256": "e680b3b458b40405ab218046aae9bb457719554ff667b6990a91b78bba4a08c5"
+  },
+  "formal_face_gate": {
+    "file": "diagnostics/c134-face-rebuild/formal-facial-reblock-review/face-gate-report.json",
+    "sha256": "ceacd32e854628cd6a76b62b4103b7b8a3c64a2ccb2875717de2e127b44792fe"
+  },
+  "formal_scores": [
+    71.0,
+    69.0,
+    70.0
+  ],
+  "evaluated_eyeball_measurement": {
+    "file": "diagnostics/c134-face-rebuild/c140-facial-reblock-eye-profile.json",
+    "sha256": "c00aa9ddc2832ce7ab675f1f3e3e15ae887c235717a8829cdd8d6d16bad4dff3"
+  },
+  "evaluated_peak_y_mm": {
+    "L": -51.82479,
+    "R": -51.81099
+  },
+  "camera_ray_surface_mark_measurement": {
+    "file": "diagnostics/c134-face-rebuild/c140-facial-reblock-surface-marks.json",
+    "sha256": "3cb06eb0be9857e78218e620ce6b8f96dadfa816fcb1e66203aa47723f2b8dfe"
+  },
+  "studies": {
+    "brow-transition": {
+      "producer": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-brow-transition-response.json",
+        "sha256": "9e79d26928ae1db4ac76c5808bbe7e88d3037427db52f9c67a0e234a66f02cb0"
+      },
+      "blender_validation": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-brow-transition-validation.json",
+        "sha256": "8cacf6f77ab048b89a24a1908732f96d0970acacfe2a9c98ab7b3218c0a73d18"
+      },
+      "variants": {
+        "source": {
+          "technical_pass": true,
+          "brow_depth_stations_mm": {
+            "L": {
+              "15,1663": 0.0,
+              "15,1667": 0.0,
+              "15,1671": 0.0,
+              "15,1676": 0.0,
+              "15,1681": 0.0,
+              "15,1687": 0.0,
+              "15,1693": 0.0,
+              "15,1699": 0.0,
+              "22,1663": 0.0,
+              "22,1667": 0.0,
+              "22,1671": 0.0,
+              "22,1676": 0.0,
+              "22,1681": 0.0,
+              "22,1687": 0.0,
+              "22,1693": 0.0,
+              "22,1699": 0.0,
+              "30,1663": 0.0,
+              "30,1667": 0.0,
+              "30,1671": 0.0,
+              "30,1676": 0.0,
+              "30,1681": 0.0,
+              "30,1687": 0.0,
+              "30,1693": 0.0,
+              "30,1699": 0.0,
+              "38,1663": 0.0,
+              "38,1667": 0.0,
+              "38,1671": 0.0,
+              "38,1676": 0.0,
+              "38,1681": 0.0,
+              "38,1687": 0.0,
+              "38,1693": 0.0,
+              "38,1699": 0.0,
+              "46,1663": 0.0,
+              "46,1667": 0.0,
+              "46,1671": 0.0,
+              "46,1676": 0.0,
+              "46,1681": 0.0,
+              "46,1687": 0.0,
+              "46,1693": 0.0,
+              "46,1699": 0.0,
+              "54,1663": 0.0,
+              "54,1667": 0.0,
+              "54,1671": 0.0,
+              "54,1676": 0.0,
+              "54,1681": 0.0,
+              "54,1687": 0.0,
+              "54,1693": 0.0,
+              "54,1699": 0.0
+            },
+            "R": {
+              "15,1663": 0.0,
+              "15,1667": 0.0,
+              "15,1671": 0.0,
+              "15,1676": 0.0,
+              "15,1681": 0.0,
+              "15,1687": 0.0,
+              "15,1693": 0.0,
+              "15,1699": 0.0,
+              "22,1663": 0.0,
+              "22,1667": 0.0,
+              "22,1671": 0.0,
+              "22,1676": 0.0,
+              "22,1681": 0.0,
+              "22,1687": 0.0,
+              "22,1693": 0.0,
+              "22,1699": 0.0,
+              "30,1663": 0.0,
+              "30,1667": 0.0,
+              "30,1671": 0.0,
+              "30,1676": 0.0,
+              "30,1681": 0.0,
+              "30,1687": 0.0,
+              "30,1693": 0.0,
+              "30,1699": 0.0,
+              "38,1663": 0.0,
+              "38,1667": 0.0,
+              "38,1671": 0.0,
+              "38,1676": 0.0,
+              "38,1681": 0.0,
+              "38,1687": 0.0,
+              "38,1693": 0.0,
+              "38,1699": 0.0,
+              "46,1663": 0.0,
+              "46,1667": 0.0,
+              "46,1671": 0.0,
+              "46,1676": 0.0,
+              "46,1681": 0.0,
+              "46,1687": 0.0,
+              "46,1693": 0.0,
+              "46,1699": 0.0,
+              "54,1663": 0.0,
+              "54,1667": 0.0,
+              "54,1671": 0.0,
+              "54,1676": 0.0,
+              "54,1681": 0.0,
+              "54,1687": 0.0,
+              "54,1693": 0.0,
+              "54,1699": 0.0
+            }
+          }
+        },
+        "moderate": {
+          "technical_pass": true,
+          "brow_depth_stations_mm": {
+            "L": {
+              "15,1663": -0.7634609937667847,
+              "15,1667": -1.6172081232070923,
+              "15,1671": -1.4847368001937866,
+              "15,1676": -0.8193701505661011,
+              "15,1681": -0.021979212760925293,
+              "15,1687": 0.6093978881835938,
+              "15,1693": 0.5195736885070801,
+              "15,1699": 0.4718899726867676,
+              "22,1663": -0.08174777030944824,
+              "22,1667": -2.197444438934326,
+              "22,1671": -2.1215230226516724,
+              "22,1676": -0.5774050951004028,
+              "22,1681": 0.9759366512298584,
+              "22,1687": 2.4396777153015137,
+              "22,1693": 2.528861165046692,
+              "22,1699": 1.507103443145752,
+              "30,1663": 0.0,
+              "30,1667": -1.4500916004180908,
+              "30,1671": -2.0925551652908325,
+              "30,1676": -0.6088018417358398,
+              "30,1681": 1.1592209339141846,
+              "30,1687": 2.6100724935531616,
+              "30,1693": 2.6327520608901978,
+              "30,1699": 1.7113685607910156,
+              "38,1663": 0.0,
+              "38,1667": -1.6654431819915771,
+              "38,1671": -1.9425302743911743,
+              "38,1676": -0.38951635360717773,
+              "38,1681": 1.1253952980041504,
+              "38,1687": 2.575695514678955,
+              "38,1693": 2.51615047454834,
+              "38,1699": 1.0981857776641846,
+              "46,1663": -0.5629509687423706,
+              "46,1667": -1.0227113962173462,
+              "46,1671": -0.6921142339706421,
+              "46,1676": 0.09290874004364014,
+              "46,1681": 1.1949986219406128,
+              "46,1687": 1.7964094877243042,
+              "46,1693": 1.5307515859603882,
+              "46,1699": 0.5618035793304443,
+              "54,1663": -0.016435980796813965,
+              "54,1667": -0.01080334186553955,
+              "54,1671": -0.02281367778778076,
+              "54,1676": 0.2338886260986328,
+              "54,1681": 0.45308470726013184,
+              "54,1687": 0.4786849021911621,
+              "54,1693": 0.16826391220092773,
+              "54,1699": 0.0
+            },
+            "R": {
+              "15,1663": -0.7356107234954834,
+              "15,1667": -1.5759319067001343,
+              "15,1671": -1.527532935142517,
+              "15,1676": -0.8008480072021484,
+              "15,1681": 0.0008642673492431641,
+              "15,1687": 0.6206482648849487,
+              "15,1693": 0.6251037120819092,
+              "15,1699": 0.4566013813018799,
+              "22,1663": -0.07772445678710938,
+              "22,1667": -2.1712779998779297,
+              "22,1671": -2.136901021003723,
+              "22,1676": -0.6434023380279541,
+              "22,1681": 1.0143816471099854,
+              "22,1687": 2.3693442344665527,
+              "22,1693": 2.5268346071243286,
+              "22,1699": 1.5202611684799194,
+              "30,1663": 0.0,
+              "30,1667": -1.4912784099578857,
+              "30,1671": -1.8610209226608276,
+              "30,1676": -0.8799880743026733,
+              "30,1681": 0.4172027111053467,
+              "30,1687": 2.4684369564056396,
+              "30,1693": 2.6275068521499634,
+              "30,1699": 1.7148107290267944,
+              "38,1663": 0.0,
+              "38,1667": -1.2883096933364868,
+              "38,1671": -0.05204975605010986,
+              "38,1676": 0.0059157609939575195,
+              "38,1681": 0.34114718437194824,
+              "38,1687": 1.771971583366394,
+              "38,1693": 2.5032758712768555,
+              "38,1699": 1.5678703784942627,
+              "46,1663": -0.6032437086105347,
+              "46,1667": -0.9587854146957397,
+              "46,1671": -0.39233267307281494,
+              "46,1676": 0.24940073490142822,
+              "46,1681": 0.6136596202850342,
+              "46,1687": 1.7217397689819336,
+              "46,1693": 1.4585554599761963,
+              "46,1699": 0.5068331956863403,
+              "54,1663": -0.016450881958007812,
+              "54,1667": -0.016376376152038574,
+              "54,1671": -0.0028461217880249023,
+              "54,1676": 0.25041401386260986,
+              "54,1681": 0.45450031757354736,
+              "54,1687": 0.478208065032959,
+              "54,1693": 0.21255016326904297,
+              "54,1699": 0.0
+            }
+          }
+        },
+        "full": {
+          "technical_pass": true,
+          "brow_depth_stations_mm": {
+            "L": {
+              "15,1663": -1.090511679649353,
+              "15,1667": -2.3102611303329468,
+              "15,1671": -2.121061086654663,
+              "15,1676": -1.1700540781021118,
+              "15,1681": -0.03129243850708008,
+              "15,1687": 0.870436429977417,
+              "15,1693": 0.7414370775222778,
+              "15,1699": 0.673443078994751,
+              "22,1663": -0.11673569679260254,
+              "22,1667": -3.1393468379974365,
+              "22,1671": -3.0309706926345825,
+              "22,1676": -0.8245855569839478,
+              "22,1681": 1.3939738273620605,
+              "22,1687": 3.485351800918579,
+              "22,1693": 3.6130696535110474,
+              "22,1699": 2.152681350708008,
+              "30,1663": 0.0,
+              "30,1667": -2.071976661682129,
+              "30,1671": -2.988860011100769,
+              "30,1676": -0.8701831102371216,
+              "30,1681": 1.6558319330215454,
+              "30,1687": 3.728806972503662,
+              "30,1693": 3.760620951652527,
+              "30,1699": 2.445206046104431,
+              "38,1663": 0.0,
+              "38,1667": -2.379879355430603,
+              "38,1671": -2.775430679321289,
+              "38,1676": -0.5564242601394653,
+              "38,1681": 1.6071945428848267,
+              "38,1687": 3.6794841289520264,
+              "38,1693": 3.5949349403381348,
+              "38,1699": 1.569017767906189,
+              "46,1663": -0.8040517568588257,
+              "46,1667": -1.4608502388000488,
+              "46,1671": -0.9888410568237305,
+              "46,1676": 0.13329088687896729,
+              "46,1681": 1.7070621252059937,
+              "46,1687": 2.5657564401626587,
+              "46,1693": 2.187088131904602,
+              "46,1699": 0.8026808500289917,
+              "54,1663": -0.022590160369873047,
+              "54,1667": -0.014677643775939941,
+              "54,1671": -0.03224611282348633,
+              "54,1676": 0.33408403396606445,
+              "54,1681": 0.6476640701293945,
+              "54,1687": 0.6841272115707397,
+              "54,1693": 0.24048984050750732,
+              "54,1699": 0.0
+            },
+            "R": {
+              "15,1663": -1.0510385036468506,
+              "15,1667": -2.251550555229187,
+              "15,1671": -2.18258798122406,
+              "15,1676": -1.1442601680755615,
+              "15,1681": 0.0016093254089355469,
+              "15,1687": 0.8869767189025879,
+              "15,1693": 0.8932352066040039,
+              "15,1699": 0.6519407033920288,
+              "22,1663": -0.11134147644042969,
+              "22,1667": -3.101855516433716,
+              "22,1671": -3.053337335586548,
+              "22,1676": -0.9194761514663696,
+              "22,1681": 1.4492422342300415,
+              "22,1687": 3.3842772245407104,
+              "22,1693": 3.6090463399887085,
+              "22,1699": 2.171620726585388,
+              "30,1663": 0.0,
+              "30,1667": -2.1301954984664917,
+              "30,1671": -2.6589184999465942,
+              "30,1676": -1.256406307220459,
+              "30,1681": 0.5962103605270386,
+              "30,1687": 3.5255998373031616,
+              "30,1693": 3.7535279989242554,
+              "30,1699": 2.4487823247909546,
+              "38,1663": 0.0,
+              "38,1667": -1.8404722213745117,
+              "38,1671": -0.07481873035430908,
+              "38,1676": 0.008434057235717773,
+              "38,1681": 0.48713386058807373,
+              "38,1687": 2.5310516357421875,
+              "38,1693": 3.5762637853622437,
+              "38,1699": 2.2396445274353027,
+              "46,1663": -0.8620470762252808,
+              "46,1667": -1.3695508241653442,
+              "46,1671": -0.5603879690170288,
+              "46,1676": 0.3557354211807251,
+              "46,1681": 0.876501202583313,
+              "46,1687": 2.459481358528137,
+              "46,1693": 2.0839422941207886,
+              "46,1699": 0.7238984107971191,
+              "54,1663": -0.023737549781799316,
+              "54,1667": -0.02327561378479004,
+              "54,1671": -0.003769993782043457,
+              "54,1676": 0.3574192523956299,
+              "54,1681": 0.6490796804428101,
+              "54,1687": 0.6825029850006104,
+              "54,1693": 0.30371546745300293,
+              "54,1699": 0.0
+            }
+          }
+        }
+      },
+      "independent_review": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-brow-transition-blind-review/independent-review.json",
+        "sha256": "104090d9893b5f3c54e771c23a4068999c00ae4266140c66591369d82e050dc2"
+      },
+      "remaining_defects": [
+        "All three retain a deep upper-orbit shadow. In profile and close-up, the rounded lid edge can still read as a bead against the recess rather than a form supported by the orbital shelf.",
+        "The lower lid still blends into the cheek, especially toward the inner corner.",
+        "The brow scar remains somewhat crease-like in clay, though no candidate clearly worsens its continuity."
+      ],
+      "portrait_comparison": false
+    },
+    "optic-profile": {
+      "producer": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-optic-profile-response.json",
+        "sha256": "2631d38cd75f4f7da9b357b0dcf1216f4b51d7e2246723e4a6cb0db87f51127f"
+      },
+      "blender_validation": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-optic-profile-validation.json",
+        "sha256": "859ff9f57dd337c475ae4f7a653773a8bc5df8c5e1e0bb68b129fc19d4b10eed"
+      },
+      "variants": {
+        "source": {
+          "technical_pass": true,
+          "front_profile_and_fixed_iris_projection": {
+            "L": {
+              "iris_rect_mm": [
+                24.607200175523758,
+                39.56618532538414,
+                1648.5729217529297,
+                1663.309097290039
+              ],
+              "protected_vertex_count": 261,
+              "packed_texture_sha256": "85997f6364a655a2210f61a880b9e2079c1e76b5408dde8d21c6e3d18ec1d3a7",
+              "uv_sha256": "4ce17d85104231bc8eb45a00609ee78d5b6bc868247606e387e32003086bb434",
+              "maximum_iris_vertex_drift_mm": 0.0,
+              "iris_drift_axes": "XZ projection",
+              "maximum_posterior_delta_mm": 0.0,
+              "front_pole_y_delta_mm": 0.0,
+              "maximum_pair_mapping_error_mm": 0.0,
+              "maximum_xz_change_mm": [
+                0.0,
+                0.0
+              ]
+            },
+            "R": {
+              "iris_rect_mm": [
+                -39.56301882863045,
+                -24.602916091680527,
+                1648.576259613037,
+                1663.3071899414062
+              ],
+              "protected_vertex_count": 261,
+              "packed_texture_sha256": "85997f6364a655a2210f61a880b9e2079c1e76b5408dde8d21c6e3d18ec1d3a7",
+              "uv_sha256": "3128058a188c64f19aff759a949503ff621e04dc0c72a7276df090b5bc94a727",
+              "maximum_iris_vertex_drift_mm": 0.0,
+              "iris_drift_axes": "XZ projection",
+              "maximum_posterior_delta_mm": 0.0,
+              "front_pole_y_delta_mm": 0.0,
+              "maximum_pair_mapping_error_mm": 0.0,
+              "maximum_xz_change_mm": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "wet_max_contact_drift_mm": 0.0
+        },
+        "moderate": {
+          "technical_pass": false,
+          "front_profile_and_fixed_iris_projection": {
+            "L": {
+              "iris_rect_mm": [
+                24.607200175523758,
+                39.56618532538414,
+                1648.5729217529297,
+                1663.309097290039
+              ],
+              "protected_vertex_count": 261,
+              "packed_texture_sha256": "85997f6364a655a2210f61a880b9e2079c1e76b5408dde8d21c6e3d18ec1d3a7",
+              "uv_sha256": "4ce17d85104231bc8eb45a00609ee78d5b6bc868247606e387e32003086bb434",
+              "maximum_iris_vertex_drift_mm": 0.0,
+              "iris_drift_axes": "XZ projection",
+              "maximum_posterior_delta_mm": 0.0,
+              "front_pole_y_delta_mm": 0.0,
+              "maximum_pair_mapping_error_mm": 0.0,
+              "maximum_xz_change_mm": [
+                0.0,
+                0.0
+              ]
+            },
+            "R": {
+              "iris_rect_mm": [
+                -39.56301882863045,
+                -24.602916091680527,
+                1648.576259613037,
+                1663.3071899414062
+              ],
+              "protected_vertex_count": 261,
+              "packed_texture_sha256": "85997f6364a655a2210f61a880b9e2079c1e76b5408dde8d21c6e3d18ec1d3a7",
+              "uv_sha256": "3128058a188c64f19aff759a949503ff621e04dc0c72a7276df090b5bc94a727",
+              "maximum_iris_vertex_drift_mm": 0.0,
+              "iris_drift_axes": "XZ projection",
+              "maximum_posterior_delta_mm": 0.0,
+              "front_pole_y_delta_mm": 0.0,
+              "maximum_pair_mapping_error_mm": 0.0,
+              "maximum_xz_change_mm": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "wet_max_contact_drift_mm": 0.0
+        },
+        "full": {
+          "technical_pass": false,
+          "front_profile_and_fixed_iris_projection": {
+            "L": {
+              "iris_rect_mm": [
+                24.607200175523758,
+                39.56618532538414,
+                1648.5729217529297,
+                1663.309097290039
+              ],
+              "protected_vertex_count": 261,
+              "packed_texture_sha256": "85997f6364a655a2210f61a880b9e2079c1e76b5408dde8d21c6e3d18ec1d3a7",
+              "uv_sha256": "4ce17d85104231bc8eb45a00609ee78d5b6bc868247606e387e32003086bb434",
+              "maximum_iris_vertex_drift_mm": 0.0,
+              "iris_drift_axes": "XZ projection",
+              "maximum_posterior_delta_mm": 0.0,
+              "front_pole_y_delta_mm": 0.0,
+              "maximum_pair_mapping_error_mm": 0.0,
+              "maximum_xz_change_mm": [
+                0.0,
+                0.0
+              ]
+            },
+            "R": {
+              "iris_rect_mm": [
+                -39.56301882863045,
+                -24.602916091680527,
+                1648.576259613037,
+                1663.3071899414062
+              ],
+              "protected_vertex_count": 261,
+              "packed_texture_sha256": "85997f6364a655a2210f61a880b9e2079c1e76b5408dde8d21c6e3d18ec1d3a7",
+              "uv_sha256": "3128058a188c64f19aff759a949503ff621e04dc0c72a7276df090b5bc94a727",
+              "maximum_iris_vertex_drift_mm": 0.0,
+              "iris_drift_axes": "XZ projection",
+              "maximum_posterior_delta_mm": 0.0,
+              "front_pole_y_delta_mm": 0.0,
+              "maximum_pair_mapping_error_mm": 0.0,
+              "maximum_xz_change_mm": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "wet_max_contact_drift_mm": 0.0
+        }
+      },
+      "decision": "Retreat trial made zero displacement. The original depth assumption mixed the base mesh and evaluated mesh."
+    },
+    "canthal-overlap": {
+      "producer": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-canthal-overlap-response.json",
+        "sha256": "948ea1322840353aca00cfbd9fe5febe50140631c62c878c97c7574340a3e280"
+      },
+      "blender_validation": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-canthal-overlap-validation.json",
+        "sha256": "1ecbf13531507aad1bcc788e2e57ef3f48f4b19e781cd5532b5eb5c167bddb10"
+      },
+      "variants": {
+        "source": {
+          "technical_pass": true,
+          "wet_max_contact_drift_mm": 0.0,
+          "temporal_rise_mm": {
+            "L": 0.0,
+            "R": 0.0
+          }
+        },
+        "moderate": {
+          "technical_pass": true,
+          "wet_max_contact_drift_mm": 0.0011648713638123809,
+          "temporal_rise_mm": {
+            "L": 0.8820295333862305,
+            "R": 0.8820295333862305
+          }
+        },
+        "full": {
+          "technical_pass": true,
+          "wet_max_contact_drift_mm": 0.0012766560075760935,
+          "temporal_rise_mm": {
+            "L": 1.2600421905517578,
+            "R": 1.2600421905517578
+          }
+        }
+      },
+      "independent_review": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-canthal-overlap-blind-review/independent-review.json",
+        "sha256": "4a166240a69fa0b1532e41457e76479a1a5c119abea49770dc9eb8533d7c0f12"
+      },
+      "remaining_defects": [
+        "The bright outer sclera wedge remains visible in all three. No detached sclera is clearly resolved in the supplied views.",
+        "Even in C, the lower rim fades into the cheek sooner than the benchmark's, and the inner lid junction remains soft.",
+        "A short crease beside the nose below the eye persists in the far-quarter close-up."
+      ],
+      "portrait_comparison": "No clear improvement over A at portrait scale. C wins on the close-ups: the lower lid follows the globe more continuously into the outer corner. The amber gaze and neutral expression remain intact, and the bright outer sclera wedge is still visible."
+    },
+    "surface-fairing": {
+      "producer": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-surface-fairing-response.json",
+        "sha256": "8914d7bbecf3373344b6015e0fa7a9bf6c2f1a8c384b655ece849fec3e36730e"
+      },
+      "blender_validation": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-surface-fairing-validation.json",
+        "sha256": "e241b6b21c9ee64c2fc89b2e6f6721c7d190fadad754a181f950a948b400f624"
+      },
+      "variants": {
+        "source": {
+          "technical_pass": true,
+          "crease_hinge_turns_degrees": {
+            "outer_lower_left": {
+              "source_degrees": 38.3813942672404,
+              "trial_degrees": 38.3813942672404,
+              "edge": [
+                9530,
+                10226
+              ],
+              "native_region_count": 14
+            },
+            "outer_upper_right": {
+              "source_degrees": 34.15960311483675,
+              "trial_degrees": 34.15960311483675,
+              "edge": [
+                8734,
+                8763
+              ],
+              "native_region_count": 20
+            },
+            "nasal_right": {
+              "source_degrees": 41.59777474362901,
+              "trial_degrees": 41.59777474362901,
+              "edge": [
+                8828,
+                8881
+              ],
+              "native_region_count": 14
+            }
+          }
+        },
+        "moderate": {
+          "technical_pass": true,
+          "crease_hinge_turns_degrees": {
+            "outer_lower_left": {
+              "source_degrees": 38.3813942672404,
+              "trial_degrees": 34.22817138391451,
+              "edge": [
+                9530,
+                10226
+              ],
+              "native_region_count": 14
+            },
+            "outer_upper_right": {
+              "source_degrees": 34.15960311483675,
+              "trial_degrees": 24.858090993667886,
+              "edge": [
+                8734,
+                8763
+              ],
+              "native_region_count": 20
+            },
+            "nasal_right": {
+              "source_degrees": 41.59777474362901,
+              "trial_degrees": 36.42285459821217,
+              "edge": [
+                8828,
+                8881
+              ],
+              "native_region_count": 14
+            }
+          }
+        },
+        "full": {
+          "technical_pass": true,
+          "crease_hinge_turns_degrees": {
+            "outer_lower_left": {
+              "source_degrees": 38.3813942672404,
+              "trial_degrees": 34.23542162971847,
+              "edge": [
+                9530,
+                10226
+              ],
+              "native_region_count": 14
+            },
+            "outer_upper_right": {
+              "source_degrees": 34.15960311483675,
+              "trial_degrees": 24.882119599167993,
+              "edge": [
+                8734,
+                8763
+              ],
+              "native_region_count": 20
+            },
+            "nasal_right": {
+              "source_degrees": 41.59777474362901,
+              "trial_degrees": 36.752534169070344,
+              "edge": [
+                8828,
+                8881
+              ],
+              "native_region_count": 14
+            }
+          }
+        }
+      },
+      "independent_review": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-surface-fairing-blind-review/independent-review.json",
+        "sha256": "64a5e33b6826a4c1df424115c8044ca4e1939758645c7c74cca1fe09283882a6"
+      },
+      "remaining_defects": [
+        "The three targeted marks remain visible: the nick below the outer eye corner, the opposite temple crease at brow height, and the line beside the nose.",
+        "Cleaning those marks would be worthwhile for a tight game close-up, particularly at oblique angles, but none of the candidates demonstrates that gain. No candidate-specific bump, flat patch, shifted ridge, or new impression is discernible."
+      ],
+      "portrait_comparison": false
+    },
+    "surface-fairing-expanded": {
+      "producer": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-surface-fairing-response.json",
+        "sha256": "8914d7bbecf3373344b6015e0fa7a9bf6c2f1a8c384b655ece849fec3e36730e"
+      },
+      "blender_validation": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-surface-fairing-expanded-validation.json",
+        "sha256": "303249133ccd8e6a60b8850d4d1131927a434bb472b9783709a2397f8461d004"
+      },
+      "variants": {
+        "source": {
+          "technical_pass": true,
+          "crease_hinge_turns_degrees": {
+            "outer_lower_left": {
+              "source_degrees": 38.3813942672404,
+              "trial_degrees": 38.3813942672404,
+              "edge": [
+                9530,
+                10226
+              ],
+              "native_region_count": 19
+            },
+            "outer_upper_right": {
+              "source_degrees": 34.15960311483675,
+              "trial_degrees": 34.15960311483675,
+              "edge": [
+                8734,
+                8763
+              ],
+              "native_region_count": 28
+            },
+            "nasal_right": {
+              "source_degrees": 41.59777474362901,
+              "trial_degrees": 41.59777474362901,
+              "edge": [
+                8828,
+                8881
+              ],
+              "native_region_count": 21
+            }
+          }
+        },
+        "moderate": {
+          "technical_pass": true,
+          "crease_hinge_turns_degrees": {
+            "outer_lower_left": {
+              "source_degrees": 38.3813942672404,
+              "trial_degrees": 34.3207614283032,
+              "edge": [
+                9530,
+                10226
+              ],
+              "native_region_count": 19
+            },
+            "outer_upper_right": {
+              "source_degrees": 34.15960311483675,
+              "trial_degrees": 24.858090993667886,
+              "edge": [
+                8734,
+                8763
+              ],
+              "native_region_count": 28
+            },
+            "nasal_right": {
+              "source_degrees": 41.59777474362901,
+              "trial_degrees": 36.316293401876216,
+              "edge": [
+                8828,
+                8881
+              ],
+              "native_region_count": 21
+            }
+          }
+        },
+        "full": {
+          "technical_pass": true,
+          "crease_hinge_turns_degrees": {
+            "outer_lower_left": {
+              "source_degrees": 38.3813942672404,
+              "trial_degrees": 34.22984136516657,
+              "edge": [
+                9530,
+                10226
+              ],
+              "native_region_count": 19
+            },
+            "outer_upper_right": {
+              "source_degrees": 34.15960311483675,
+              "trial_degrees": 24.904958044205223,
+              "edge": [
+                8734,
+                8763
+              ],
+              "native_region_count": 28
+            },
+            "nasal_right": {
+              "source_degrees": 41.59777474362901,
+              "trial_degrees": 36.65732133204037,
+              "edge": [
+                8828,
+                8881
+              ],
+              "native_region_count": 21
+            }
+          }
+        }
+      },
+      "independent_review": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-surface-fairing-expanded-blind-review/independent-review.json",
+        "sha256": "2e9217cb97622a53791c2e62de4fa42563fcef2ea1407a42fd1b0b660d3cc235"
+      },
+      "remaining_defects": [
+        "Short notch below the cheek-side outer eye corner.",
+        "Short crease at brow height on the opposite temple.",
+        "Short horizontal crease beside the nose."
+      ],
+      "portrait_comparison": false
+    }
+  },
+  "decision": "Keep the current facial sculpt. Brow and lid overlap variants were rejected in blind review, and the two seam fairing passes did not visually remove the defects.",
+  "approved_asset": null
+}

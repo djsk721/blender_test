@@ -1,0 +1,1237 @@
+{
+  "source_checkpoint": "ckpt_140",
+  "source_sha256": "15707ed743e455e6380f4d2c14909953ba29c4514298d78ba87f5441a848137f",
+  "editable_neutral_foundation_sha256": "f6107a9f256ee2982b61c1f0f949782de37ebd0bdc0b6ec4dff50555f125fd30",
+  "author_receipt_sha256": "8914d7bbecf3373344b6015e0fa7a9bf6c2f1a8c384b655ece849fec3e36730e",
+  "operation_sha256": "75c8781ad1c8fe5a102f2ca0d5fb720a3071688376f0f3a15ca8e595698aff99",
+  "model_author_session": "ses_dcd094c4cffeFlION5lRAZNfZ2",
+  "measurements": {
+    "source_restored": true,
+    "variants": [
+      {
+        "label": "source",
+        "strength": 0.0,
+        "technical_pass": true,
+        "checks": {
+          "wet_aperture_and_globes_preserved": true,
+          "no_new_detached_or_obscured_globe": true,
+          "preserved_neutral_mouth": true,
+          "no_new_exterior_overlap": true,
+          "no_new_dry_lid_penetration": true,
+          "no_reversed_or_collapsed_triangles": true,
+          "no_new_sharp_turn_in_local_neighborhood": true,
+          "temple_projection_and_packed_brow_preserved": true,
+          "native_sculpt_produced_offsets": true
+        },
+        "aperture": {
+          "L": {
+            "width_mm": 25.74016898870468,
+            "height_mm": 9.59103093519209,
+            "inner_world_mm": [
+              19.061119079589844,
+              -45.50361633300781,
+              1654.1480712890625
+            ],
+            "outer_world_mm": [
+              44.80128860473633,
+              -44.99039077758789,
+              1655.735595703125
+            ],
+            "tilt_degrees": 3.529214026447454
+          },
+          "R": {
+            "width_mm": 25.739852339029312,
+            "height_mm": 9.590820050138893,
+            "inner_world_mm": [
+              -19.061283111572266,
+              -45.50973892211914,
+              1654.1514892578125
+            ],
+            "outer_world_mm": [
+              -44.8011360168457,
+              -44.99022674560547,
+              1655.7327880859375
+            ],
+            "tilt_degrees": 3.515510976579933
+          }
+        },
+        "oral_aperture": {
+          "front": {
+            "gap_samples": 176,
+            "area_mm2": 0.88,
+            "sample_signature": "63684239a3cab819c50c088a52d68776fe2d6d86336453c0bb5c4140102d02af"
+          },
+          "right": {
+            "gap_samples": 177,
+            "area_mm2": 0.885,
+            "sample_signature": "2df0906d40e9e1a21935982d034b597fa9a7bc5c76b7d05c0cf1d137a9e316d8"
+          },
+          "left": {
+            "gap_samples": 174,
+            "area_mm2": 0.87,
+            "sample_signature": "080d9c4bf58064184bebe4fe57fe8ebd74cf4f13ddb4cddd40ddbacb16a1e6c2"
+          }
+        },
+        "globe_visibility": {
+          "L/front": {
+            "visible_samples": 1521,
+            "components": [
+              1521
+            ]
+          },
+          "L/quarter": {
+            "visible_samples": 1132,
+            "components": [
+              1132
+            ]
+          },
+          "L/other_quarter": {
+            "visible_samples": 563,
+            "components": [
+              563
+            ]
+          },
+          "R/front": {
+            "visible_samples": 1520,
+            "components": [
+              1520
+            ]
+          },
+          "R/quarter": {
+            "visible_samples": 545,
+            "components": [
+              545
+            ]
+          },
+          "R/other_quarter": {
+            "visible_samples": 1132,
+            "components": [
+              1132
+            ]
+          }
+        },
+        "skin_crossings": [],
+        "component_crossings": {},
+        "new_dry_penetrations": {
+          "L": [],
+          "R": []
+        },
+        "triangle_integrity": {
+          "sample_count": 0,
+          "minimum_area_ratio": 1.0,
+          "collapsed": [],
+          "reversed": []
+        },
+        "offsets_world_um": {},
+        "native_diagnostics": {},
+        "new_sharp_turns": [],
+        "crease_hinge_turns_degrees": {
+          "outer_lower_left": {
+            "source_degrees": 38.3813942672404,
+            "trial_degrees": 38.3813942672404,
+            "edge": [
+              9530,
+              10226
+            ],
+            "native_region_count": 14
+          },
+          "outer_upper_right": {
+            "source_degrees": 34.15960311483675,
+            "trial_degrees": 34.15960311483675,
+            "edge": [
+              8734,
+              8763
+            ],
+            "native_region_count": 20
+          },
+          "nasal_right": {
+            "source_degrees": 41.59777474362901,
+            "trial_degrees": 41.59777474362901,
+            "edge": [
+              8828,
+              8881
+            ],
+            "native_region_count": 14
+          }
+        },
+        "renders": [
+          {
+            "view": "face_front",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/source_clay_face_front.png",
+            "bytes": 227368,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "da1f46817333b9adb145f6da2e768e46ad341c068cbc56e9b28cf3d53fa06bfb"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/source_clay_face_three_quarter.png",
+            "bytes": 230615,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "dc677d75d9c1e6f23f35c13a2336f875adc58f98e90aba6d167f7e5d9d329e78"
+          },
+          {
+            "view": "face_side",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/source_clay_face_side.png",
+            "bytes": 232305,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "3abe5e36464b6cfb6c6ba7bb6efe21ec19b0f43e3b955a06f725e1f96d909d2b"
+          },
+          {
+            "view": "face_front",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/source_lookdev_face_front.png",
+            "bytes": 247335,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "316457335e02c5c334b4edba5454450c947417cbf0200908e62db2ff07dc3a5a"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/source_lookdev_face_three_quarter.png",
+            "bytes": 251718,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "59ac2b58ce8b36553ea8c7615060f7b3d89d08bac1db9c3a214f0b36cbdd0117"
+          },
+          {
+            "view": "face_side",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/source_lookdev_face_side.png",
+            "bytes": 249969,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "72162682def248791e0ad8a3398db7ca77eef89d3f5719e35ee19e60d57a2b72"
+          },
+          {
+            "view": "eyes_three_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/source_detail_eyes_three_quarter.png",
+            "bytes": 391630,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "b35f523d968afe85bc5202a0d5598891fe1705c7f66de38d6dea9d53898c6f5b"
+          },
+          {
+            "view": "eyes_far_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/source_detail_eyes_far_quarter.png",
+            "bytes": 385225,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "2b50b42f11218ceb4bbf3267eae3e3d9533f9f3682ead81adb4252b4d8af9290"
+          },
+          {
+            "view": "orbital_profile",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/source_detail_orbital_profile.png",
+            "bytes": 350965,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "355a215e8c3961be38959385befb18058498d4999c136ef7b4c3c2d794dcfb1b"
+          }
+        ]
+      },
+      {
+        "label": "moderate",
+        "strength": 0.7,
+        "technical_pass": true,
+        "checks": {
+          "wet_aperture_and_globes_preserved": true,
+          "no_new_detached_or_obscured_globe": true,
+          "preserved_neutral_mouth": true,
+          "no_new_exterior_overlap": true,
+          "no_new_dry_lid_penetration": true,
+          "no_reversed_or_collapsed_triangles": true,
+          "no_new_sharp_turn_in_local_neighborhood": true,
+          "temple_projection_and_packed_brow_preserved": true,
+          "native_sculpt_produced_offsets": true
+        },
+        "aperture": {
+          "L": {
+            "width_mm": 25.74016898870468,
+            "height_mm": 9.59103093519209,
+            "inner_world_mm": [
+              19.061119079589844,
+              -45.50361633300781,
+              1654.1480712890625
+            ],
+            "outer_world_mm": [
+              44.80128860473633,
+              -44.99039077758789,
+              1655.735595703125
+            ],
+            "tilt_degrees": 3.529214026447454
+          },
+          "R": {
+            "width_mm": 25.739852339029312,
+            "height_mm": 9.590820050138893,
+            "inner_world_mm": [
+              -19.061283111572266,
+              -45.50973892211914,
+              1654.1514892578125
+            ],
+            "outer_world_mm": [
+              -44.8011360168457,
+              -44.99022674560547,
+              1655.7327880859375
+            ],
+            "tilt_degrees": 3.515510976579933
+          }
+        },
+        "oral_aperture": {
+          "front": {
+            "gap_samples": 176,
+            "area_mm2": 0.88,
+            "sample_signature": "63684239a3cab819c50c088a52d68776fe2d6d86336453c0bb5c4140102d02af"
+          },
+          "right": {
+            "gap_samples": 177,
+            "area_mm2": 0.885,
+            "sample_signature": "2df0906d40e9e1a21935982d034b597fa9a7bc5c76b7d05c0cf1d137a9e316d8"
+          },
+          "left": {
+            "gap_samples": 174,
+            "area_mm2": 0.87,
+            "sample_signature": "080d9c4bf58064184bebe4fe57fe8ebd74cf4f13ddb4cddd40ddbacb16a1e6c2"
+          }
+        },
+        "globe_visibility": {
+          "L/front": {
+            "visible_samples": 1521,
+            "components": [
+              1521
+            ]
+          },
+          "L/quarter": {
+            "visible_samples": 1132,
+            "components": [
+              1132
+            ]
+          },
+          "L/other_quarter": {
+            "visible_samples": 563,
+            "components": [
+              563
+            ]
+          },
+          "R/front": {
+            "visible_samples": 1520,
+            "components": [
+              1520
+            ]
+          },
+          "R/quarter": {
+            "visible_samples": 545,
+            "components": [
+              545
+            ]
+          },
+          "R/other_quarter": {
+            "visible_samples": 1132,
+            "components": [
+              1132
+            ]
+          }
+        },
+        "skin_crossings": [],
+        "component_crossings": {},
+        "new_dry_penetrations": {
+          "L": [],
+          "R": []
+        },
+        "triangle_integrity": {
+          "sample_count": 72,
+          "minimum_area_ratio": 0.7186266049743577,
+          "collapsed": [],
+          "reversed": []
+        },
+        "offsets_world_um": {
+          "9530": [
+            -16,
+            34,
+            1
+          ],
+          "9601": [
+            12,
+            -25,
+            -1
+          ],
+          "10226": [
+            -6,
+            12,
+            0
+          ],
+          "10227": [
+            -2,
+            3,
+            0
+          ],
+          "11030": [
+            1,
+            -3,
+            0
+          ],
+          "11043": [
+            2,
+            -4,
+            0
+          ],
+          "11056": [
+            -3,
+            7,
+            0
+          ],
+          "8734": [
+            13,
+            12,
+            6
+          ],
+          "8763": [
+            73,
+            69,
+            32
+          ],
+          "8764": [
+            -5,
+            -4,
+            -2
+          ],
+          "12005": [
+            3,
+            3,
+            1
+          ],
+          "8828": [
+            52,
+            26,
+            -40
+          ],
+          "8881": [
+            -83,
+            -42,
+            64
+          ],
+          "11524": [
+            13,
+            6,
+            -10
+          ],
+          "11537": [
+            18,
+            9,
+            -14
+          ],
+          "11550": [
+            8,
+            4,
+            -6
+          ],
+          "11563": [
+            -27,
+            -14,
+            21
+          ],
+          "11576": [
+            -19,
+            -10,
+            15
+          ]
+        },
+        "native_diagnostics": {
+          "outer_lower_left": {
+            "reference_turn_deg": 38.4,
+            "edge": [
+              9530,
+              10226
+            ],
+            "faces": [
+              5116,
+              10447
+            ],
+            "target_met": false,
+            "before_deg": 38.38139556770343,
+            "after_deg": 34.282219872207314,
+            "reduction_fraction": 0.10680111118589497,
+            "incident_triangles": [
+              [
+                10226,
+                9601,
+                9530
+              ],
+              [
+                10226,
+                9530,
+                11043
+              ]
+            ],
+            "moved_vertices": [
+              9530,
+              9601,
+              10226,
+              10227,
+              11030,
+              11043,
+              11056,
+              11069
+            ],
+            "max_motion_mm": 0.03767443642349629,
+            "status": "partial_improvement",
+            "min_area_ratio": 0.9680353564212761,
+            "min_signed_area_ratio": 0.9662840008820148,
+            "max_neighbor_increase_deg": 4.998092742164834,
+            "max_neighbor_before_deg": 152.76389088792948,
+            "max_neighbor_after_deg": 155.4398316082024
+          },
+          "outer_upper_right": {
+            "reference_turn_deg": 34.2,
+            "edge": [
+              8734,
+              8763
+            ],
+            "faces": [
+              5786,
+              11404
+            ],
+            "target_met": false,
+            "before_deg": 34.15959158495886,
+            "after_deg": 24.911612868534895,
+            "reduction_fraction": 0.27072860907669727,
+            "incident_triangles": [
+              [
+                8764,
+                8763,
+                8734
+              ],
+              [
+                8734,
+                8763,
+                12005
+              ]
+            ],
+            "moved_vertices": [
+              8734,
+              8763,
+              8764,
+              12005
+            ],
+            "max_motion_mm": 0.10528043380434819,
+            "status": "partial_improvement",
+            "min_area_ratio": 0.7200064408345607,
+            "min_signed_area_ratio": 0.7199841749083741,
+            "max_neighbor_increase_deg": 2.862202259641024,
+            "max_neighbor_before_deg": 97.58713838391678,
+            "max_neighbor_after_deg": 92.77874535765153
+          },
+          "nasal_right": {
+            "reference_turn_deg": 41.6,
+            "edge": [
+              8828,
+              8881
+            ],
+            "faces": [
+              5772,
+              11352
+            ],
+            "target_met": false,
+            "before_deg": 41.597781453729304,
+            "after_deg": 36.4312638558543,
+            "reduction_fraction": 0.12420175829862234,
+            "incident_triangles": [
+              [
+                8828,
+                8719,
+                8881
+              ],
+              [
+                8828,
+                8881,
+                11550
+              ]
+            ],
+            "moved_vertices": [
+              8828,
+              8881,
+              11524,
+              11537,
+              11550,
+              11563,
+              11576
+            ],
+            "max_motion_mm": 0.1130146582750265,
+            "status": "partial_improvement",
+            "min_area_ratio": 0.8919667518094091,
+            "min_signed_area_ratio": 0.8882506066271704,
+            "max_neighbor_increase_deg": 4.99424312819726,
+            "max_neighbor_before_deg": 133.80136286716404,
+            "max_neighbor_after_deg": 134.21952766144676
+          }
+        },
+        "new_sharp_turns": [],
+        "crease_hinge_turns_degrees": {
+          "outer_lower_left": {
+            "source_degrees": 38.3813942672404,
+            "trial_degrees": 34.22817138391451,
+            "edge": [
+              9530,
+              10226
+            ],
+            "native_region_count": 14
+          },
+          "outer_upper_right": {
+            "source_degrees": 34.15960311483675,
+            "trial_degrees": 24.858090993667886,
+            "edge": [
+              8734,
+              8763
+            ],
+            "native_region_count": 20
+          },
+          "nasal_right": {
+            "source_degrees": 41.59777474362901,
+            "trial_degrees": 36.42285459821217,
+            "edge": [
+              8828,
+              8881
+            ],
+            "native_region_count": 14
+          }
+        },
+        "renders": [
+          {
+            "view": "face_front",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/moderate_clay_face_front.png",
+            "bytes": 227362,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "822e67b2ea66458c028598a9d0e698f9bd2c70f975f2159eef5d859ac98ec029"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/moderate_clay_face_three_quarter.png",
+            "bytes": 230772,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "3efe208a2eedb98e5086d29fb5d10673482b554c29e0fa4f73adccab8de72fb4"
+          },
+          {
+            "view": "face_side",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/moderate_clay_face_side.png",
+            "bytes": 232351,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "ea5180e816f85f3ee62c1266969cce2f3857217414a14cb80e721ebbd49ce27a"
+          },
+          {
+            "view": "face_front",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/moderate_lookdev_face_front.png",
+            "bytes": 247240,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "0409181c3b5a9a8b89eec9f8918d7b93f43177dbd4c37ed74d2fd4aa72fb9fd5"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/moderate_lookdev_face_three_quarter.png",
+            "bytes": 251814,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "7bd39b0e624b21627030f272fcf9daa1bdc7b9bcd398f86279a74a421cc037b4"
+          },
+          {
+            "view": "face_side",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/moderate_lookdev_face_side.png",
+            "bytes": 250078,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "051974b2da3fcc73c1501e3278a49f25b9124bb49ed5b4bed9059dc1b526bc6c"
+          },
+          {
+            "view": "eyes_three_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/moderate_detail_eyes_three_quarter.png",
+            "bytes": 391686,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "77b4934319f7eafb292000bb0748be38fdf68bce8e310fd685ac1a1ba77ea315"
+          },
+          {
+            "view": "eyes_far_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/moderate_detail_eyes_far_quarter.png",
+            "bytes": 385447,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "d5188dc497f1bd61f875a5e8d3455f8594290fb2d3a78b7ad5b64fd29e42a348"
+          },
+          {
+            "view": "orbital_profile",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/moderate_detail_orbital_profile.png",
+            "bytes": 350819,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "e6eb70b5c12c6890de6f1b9b5eb6198777a5e999f51c3c5843a7b4f44767de4b"
+          }
+        ]
+      },
+      {
+        "label": "full",
+        "strength": 1.0,
+        "technical_pass": true,
+        "checks": {
+          "wet_aperture_and_globes_preserved": true,
+          "no_new_detached_or_obscured_globe": true,
+          "preserved_neutral_mouth": true,
+          "no_new_exterior_overlap": true,
+          "no_new_dry_lid_penetration": true,
+          "no_reversed_or_collapsed_triangles": true,
+          "no_new_sharp_turn_in_local_neighborhood": true,
+          "temple_projection_and_packed_brow_preserved": true,
+          "native_sculpt_produced_offsets": true
+        },
+        "aperture": {
+          "L": {
+            "width_mm": 25.74016898870468,
+            "height_mm": 9.59103093519209,
+            "inner_world_mm": [
+              19.061119079589844,
+              -45.50361633300781,
+              1654.1480712890625
+            ],
+            "outer_world_mm": [
+              44.80128860473633,
+              -44.99039077758789,
+              1655.735595703125
+            ],
+            "tilt_degrees": 3.529214026447454
+          },
+          "R": {
+            "width_mm": 25.739852339029312,
+            "height_mm": 9.590820050138893,
+            "inner_world_mm": [
+              -19.061283111572266,
+              -45.50973892211914,
+              1654.1514892578125
+            ],
+            "outer_world_mm": [
+              -44.8011360168457,
+              -44.99022674560547,
+              1655.7327880859375
+            ],
+            "tilt_degrees": 3.515510976579933
+          }
+        },
+        "oral_aperture": {
+          "front": {
+            "gap_samples": 176,
+            "area_mm2": 0.88,
+            "sample_signature": "63684239a3cab819c50c088a52d68776fe2d6d86336453c0bb5c4140102d02af"
+          },
+          "right": {
+            "gap_samples": 177,
+            "area_mm2": 0.885,
+            "sample_signature": "2df0906d40e9e1a21935982d034b597fa9a7bc5c76b7d05c0cf1d137a9e316d8"
+          },
+          "left": {
+            "gap_samples": 174,
+            "area_mm2": 0.87,
+            "sample_signature": "080d9c4bf58064184bebe4fe57fe8ebd74cf4f13ddb4cddd40ddbacb16a1e6c2"
+          }
+        },
+        "globe_visibility": {
+          "L/front": {
+            "visible_samples": 1521,
+            "components": [
+              1521
+            ]
+          },
+          "L/quarter": {
+            "visible_samples": 1132,
+            "components": [
+              1132
+            ]
+          },
+          "L/other_quarter": {
+            "visible_samples": 563,
+            "components": [
+              563
+            ]
+          },
+          "R/front": {
+            "visible_samples": 1520,
+            "components": [
+              1520
+            ]
+          },
+          "R/quarter": {
+            "visible_samples": 545,
+            "components": [
+              545
+            ]
+          },
+          "R/other_quarter": {
+            "visible_samples": 1132,
+            "components": [
+              1132
+            ]
+          }
+        },
+        "skin_crossings": [],
+        "component_crossings": {},
+        "new_dry_penetrations": {
+          "L": [],
+          "R": []
+        },
+        "triangle_integrity": {
+          "sample_count": 76,
+          "minimum_area_ratio": 0.7201500355251936,
+          "collapsed": [],
+          "reversed": []
+        },
+        "offsets_world_um": {
+          "9530": [
+            -17,
+            35,
+            1
+          ],
+          "9601": [
+            19,
+            -40,
+            -1
+          ],
+          "10226": [
+            -3,
+            7,
+            0
+          ],
+          "10227": [
+            -1,
+            2,
+            0
+          ],
+          "11030": [
+            2,
+            -5,
+            0
+          ],
+          "11043": [
+            1,
+            -2,
+            0
+          ],
+          "11056": [
+            -6,
+            13,
+            0
+          ],
+          "8734": [
+            10,
+            10,
+            5
+          ],
+          "8763": [
+            75,
+            71,
+            33
+          ],
+          "8764": [
+            -4,
+            -4,
+            -2
+          ],
+          "11992": [
+            -1,
+            -1,
+            -1
+          ],
+          "12005": [
+            6,
+            6,
+            3
+          ],
+          "12018": [
+            2,
+            1,
+            1
+          ],
+          "8828": [
+            35,
+            18,
+            -27
+          ],
+          "8881": [
+            -76,
+            -38,
+            59
+          ],
+          "11524": [
+            9,
+            5,
+            -7
+          ],
+          "11537": [
+            13,
+            7,
+            -10
+          ],
+          "11550": [
+            8,
+            4,
+            -6
+          ],
+          "11563": [
+            -21,
+            -11,
+            16
+          ],
+          "11576": [
+            -14,
+            -7,
+            11
+          ]
+        },
+        "native_diagnostics": {
+          "outer_lower_left": {
+            "reference_turn_deg": 38.4,
+            "edge": [
+              9530,
+              10226
+            ],
+            "faces": [
+              5116,
+              10447
+            ],
+            "target_met": false,
+            "before_deg": 38.38139556770343,
+            "after_deg": 34.23424703246167,
+            "reduction_fraction": 0.10805100945134571,
+            "incident_triangles": [
+              [
+                10226,
+                9601,
+                9530
+              ],
+              [
+                10226,
+                9530,
+                11043
+              ]
+            ],
+            "moved_vertices": [
+              9530,
+              9601,
+              10226,
+              10227,
+              11030,
+              11043,
+              11056,
+              11069
+            ],
+            "max_motion_mm": 0.04447464651174589,
+            "status": "partial_improvement",
+            "min_area_ratio": 0.96630963493619,
+            "min_signed_area_ratio": 0.9643576691227146,
+            "max_neighbor_increase_deg": 4.996075089008252,
+            "max_neighbor_before_deg": 152.76389088792948,
+            "max_neighbor_after_deg": 155.38650624189054
+          },
+          "outer_upper_right": {
+            "reference_turn_deg": 34.2,
+            "edge": [
+              8734,
+              8763
+            ],
+            "faces": [
+              5786,
+              11404
+            ],
+            "target_met": false,
+            "before_deg": 34.15959158495886,
+            "after_deg": 24.878682744051645,
+            "reduction_fraction": 0.2716926172206867,
+            "incident_triangles": [
+              [
+                8764,
+                8763,
+                8734
+              ],
+              [
+                8734,
+                8763,
+                12005
+              ]
+            ],
+            "moved_vertices": [
+              8734,
+              8763,
+              8764,
+              11979,
+              11992,
+              12005,
+              12018,
+              12031
+            ],
+            "max_motion_mm": 0.10821028784964666,
+            "status": "partial_improvement",
+            "min_area_ratio": 0.7200042130633811,
+            "min_signed_area_ratio": 0.7199819392347383,
+            "max_neighbor_increase_deg": 2.633737748580955,
+            "max_neighbor_before_deg": 97.58713838391678,
+            "max_neighbor_after_deg": 92.51682746998624
+          },
+          "nasal_right": {
+            "reference_turn_deg": 41.6,
+            "edge": [
+              8828,
+              8881
+            ],
+            "faces": [
+              5772,
+              11352
+            ],
+            "target_met": false,
+            "before_deg": 41.597781453729304,
+            "after_deg": 36.74634770597578,
+            "reduction_fraction": 0.11662722333281028,
+            "incident_triangles": [
+              [
+                8828,
+                8719,
+                8881
+              ],
+              [
+                8828,
+                8881,
+                11550
+              ]
+            ],
+            "moved_vertices": [
+              8828,
+              8881,
+              11524,
+              11537,
+              11550,
+              11563,
+              11576
+            ],
+            "max_motion_mm": 0.10345600639388858,
+            "status": "partial_improvement",
+            "min_area_ratio": 0.900018118635328,
+            "min_signed_area_ratio": 0.8968832711511976,
+            "max_neighbor_increase_deg": 4.990420311183373,
+            "max_neighbor_before_deg": 133.80136286716404,
+            "max_neighbor_after_deg": 134.51100878070633
+          }
+        },
+        "new_sharp_turns": [],
+        "crease_hinge_turns_degrees": {
+          "outer_lower_left": {
+            "source_degrees": 38.3813942672404,
+            "trial_degrees": 34.23542162971847,
+            "edge": [
+              9530,
+              10226
+            ],
+            "native_region_count": 14
+          },
+          "outer_upper_right": {
+            "source_degrees": 34.15960311483675,
+            "trial_degrees": 24.882119599167993,
+            "edge": [
+              8734,
+              8763
+            ],
+            "native_region_count": 20
+          },
+          "nasal_right": {
+            "source_degrees": 41.59777474362901,
+            "trial_degrees": 36.752534169070344,
+            "edge": [
+              8828,
+              8881
+            ],
+            "native_region_count": 14
+          }
+        },
+        "renders": [
+          {
+            "view": "face_front",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/full_clay_face_front.png",
+            "bytes": 227275,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "4d4c240663f412154997c2ad92f9bcb12983eb8ea3b8df35661597d08e55b900"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/full_clay_face_three_quarter.png",
+            "bytes": 230562,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "221131f31f3d1c5b94a39ce459b76c46239e398c99f0d97e02a4a7567de0cd8e"
+          },
+          {
+            "view": "face_side",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/full_clay_face_side.png",
+            "bytes": 232402,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "3c89fdccf5b6218ed9137719c496338d9cec8f6d25ba3319224dca7b9e64d304"
+          },
+          {
+            "view": "face_front",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/full_lookdev_face_front.png",
+            "bytes": 247210,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "2005827f2acdbd2d3c16026807b569dfa096b91ade7cfb8c637c85dd915ae295"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/full_lookdev_face_three_quarter.png",
+            "bytes": 251795,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "4f52fc01aded50f052ccc480edb93c2ad2b825287aadaa414cff8d2b24fc1e5a"
+          },
+          {
+            "view": "face_side",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/full_lookdev_face_side.png",
+            "bytes": 249924,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "24fb249190359f886c2c3c0d352b5203d29a559b3e06da201b94989c5097ef46"
+          },
+          {
+            "view": "eyes_three_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/full_detail_eyes_three_quarter.png",
+            "bytes": 391613,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "a5b03843e2927af9abacbd7a1ad541e3832b59f09441ff813f66130b425fed37"
+          },
+          {
+            "view": "eyes_far_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/full_detail_eyes_far_quarter.png",
+            "bytes": 385443,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "3789706e7bd9286f4960b3b68f8a3efaa15c02fa2203a9920f54b1cf48237431"
+          },
+          {
+            "view": "orbital_profile",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-surface-fairing-renders/full_detail_orbital_profile.png",
+            "bytes": 350880,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "1ff34e1efb41aa870966541b9d96a68f82df5ed87c14e60e68f4e9dabfcbb305"
+          }
+        ]
+      }
+    ],
+    "visible_vertices": 48,
+    "scar_support_vertices": [
+      8716,
+      8813
+    ],
+    "locked_vertices": 1538,
+    "candidate_snapshot": null,
+    "scalp_combination": {},
+    "muzzle_scope": {
+      "outer_lower_left": 14,
+      "outer_upper_right": 20,
+      "nasal_right": 14
+    },
+    "far_eye_projected_area_evaluated_visually": false
+  },
+  "saved_foundation": null,
+  "previous_reseat_review_sha256": null,
+  "previous_muzzle_review_sha256": null,
+  "cheek_review_sha256": null,
+  "previous_donor_validation_sha256": null,
+  "frame_recovery_validation_sha256": null,
+  "cheek_witness_validation_sha256": null,
+  "contact_witness_validation_sha256": null,
+  "taper_witness_validation_sha256": null,
+  "reblock_witness_validation_sha256": null,
+  "initial_reblock_author_session": null,
+  "balance_fairing_witness_sha256": null,
+  "resumed_reblock_measurements_sha256": null,
+  "previous_visibility_validation_sha256": null
+}

@@ -21,6 +21,18 @@ region_views = {
         'source_image': 'native-contacting-lids-renders/source_detail_eyes_three_quarter.png',
     },
 }
+if reblock_marks:
+    near_camera = {'target': [0., -.054, 1.655], 'offset': [.145, -.265, .012], 'lens': 78.}
+    far_camera = {'target': [0., -.053, 1.655], 'offset': [-.178, -.231, .008], 'lens': 78.}
+    region_views = {
+        name: {'view': camera, 'dimensions': (672, 624), 'pixel_rect': box,
+               'source_image': f'native-canthal-overlap-renders/source_detail_{view}.png'}
+        for name, camera, box, view in (
+            ('outer_lower_left', near_camera, (527, 378, 564, 403), 'eyes_three_quarter'),
+            ('outer_upper_right', far_camera, (41, 270, 88, 299), 'eyes_far_quarter'),
+            ('nasal_right', far_camera, (300, 352, 374, 382), 'eyes_far_quarter'),
+        )
+    }
 objects = {head.name: head}
 objects.update({m.name: m for m in scene.objects if m.type == 'MESH'
                 and m.name.startswith(('SM_Brow_', 'SM_Hair_', 'SM_Ear_', 'SM_Eye_Seated_'))})

@@ -25,10 +25,11 @@ frame_lower = sys.argv[1:] == ['--orbital-frame-lower']
 reblock_lower = sys.argv[1:] == ['--reblock-lower']
 reblock_orbits = sys.argv[1:] == ['--reblock-orbits']
 reblock_optics = sys.argv[1:] == ['--reblock-eye-profile']
-reblock_source = reblock_lower or reblock_orbits or reblock_optics
+reblock_marks = sys.argv[1:] == ['--reblock-surface-marks']
+reblock_source = reblock_lower or reblock_orbits or reblock_optics or reblock_marks
 lower_orbit = sys.argv[1:] == ['--lower-orbit'] or frame_lower or reblock_lower
 eye_profile = sys.argv[1:] == ['--eye-profile'] or reblock_optics
-surface_marks = sys.argv[1:] == ['--surface-marks']
+surface_marks = sys.argv[1:] == ['--surface-marks'] or reblock_marks
 temple_pigment = sys.argv[1:] == ['--temple-pigment']
 refined = sys.argv[1:] == ['--refined'] or nape or canthus or lower_orbit or eye_profile or surface_marks or temple_pigment or reblock_source
 assert not sys.argv[1:] or refined
@@ -45,7 +46,8 @@ if refined:
     if reblock_source:
         gate = json.loads((directory / 'formal-facial-reblock-review/face-gate-report.json').read_text())
         assert gate['candidate_sha256'] == source_sha
-    report_name = ('c140-facial-reblock-eye-profile.json' if reblock_optics else
+    report_name = ('c140-facial-reblock-surface-marks.json' if reblock_marks else
+                   'c140-facial-reblock-eye-profile.json' if reblock_optics else
                    'c140-facial-reblock-lower-sections.json' if reblock_lower else
                    'c140-facial-reblock-orbital-sections.json' if reblock_orbits else
                    'c140-orbital-frame-lower-sections.json' if frame_lower else
@@ -91,6 +93,7 @@ try:
     capture_mesh = next(ast.get_source_segment(shared, n) for n in ast.parse(shared).body
                         if isinstance(n, ast.FunctionDef) and n.name == 'measure_mesh')
     prefix = executor._scene_expr() + f'rails={rows!r}\nreport_path={str(output_file)!r}\n'
+    prefix += f'reblock_marks={reblock_marks!r}\n'
     if nape or canthus or lower_orbit or eye_profile or surface_marks or temple_pigment:
         expected = current['saved_foundation']['reopened_geometry']
         prefix += f'expected={expected!r}\n'
@@ -124,7 +127,7 @@ try:
     elif eye_profile:
         assert summary['shape_keys'] == expected_keys and min(summary['exposed'].values()) > 150
     elif surface_marks:
-        assert summary['shape_keys'] == expected_keys and summary['camera_regions'] == 2
+        assert summary['shape_keys'] == expected_keys and summary['camera_regions'] == (3 if reblock_marks else 2)
     elif temple_pigment:
         assert summary['shape_keys'] == expected_keys and summary['pixel_probes'] == len(keys)
     else:
