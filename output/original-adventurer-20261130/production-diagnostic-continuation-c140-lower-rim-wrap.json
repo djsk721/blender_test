@@ -1,0 +1,274 @@
+{
+  "status": "FACE_GATE_PENDING",
+  "working_editable_checkpoint": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_lid_relief.blend",
+    "sha256": "7f890459a7b7567fcd33f8abf64f63d26849266cea581cc7da28ce0dba8ea0a3"
+  },
+  "working_checkpoint_reopen_proof": {
+    "file": "diagnostics/c134-face-rebuild/saved-c140-lid-relief-validation.json",
+    "sha256": "7f648caab71527ed05cabbd030a4d9d1ba5f448f609ffb5e5a794c9963f826b0"
+  },
+  "existing_formal_gate": {
+    "file": "diagnostics/c134-face-rebuild/formal-lid-relief-review/face-gate-report.json",
+    "sha256": "d34c234ee07fe1697fcf32310f2b7046704e1da0fbc6376478e28247da4b176d"
+  },
+  "formal_gate_scores": [
+    67.0,
+    69.0,
+    68.0
+  ],
+  "rim_atlas": {
+    "file": "diagnostics/c134-face-rebuild/c140-lid-relief-rim-visibility-atlas.json",
+    "sha256": "959ac75c4a4d220ba38497c935ec2c0fa6f6bfdd1204a300eedb82c3192b3a5d"
+  },
+  "rim_summary": {
+    "file": "diagnostics/c134-face-rebuild/c140-lid-relief-rim-visibility-summary.json",
+    "sha256": "d2296450e56069e99cacd2fdd2c19cff82f37fbeb78f6f61311ff4fd16d2db52"
+  },
+  "author_receipts": [
+    {
+      "file": "diagnostics/c134-face-rebuild/native-c140-lower-rim-wrap-response.json",
+      "sha256": "87ca5385d0a4531972f49c60d53ec0352c429912dcbc89459dbe2df95d06a1f2"
+    },
+    {
+      "file": "diagnostics/c134-face-rebuild/native-c140-lower-rim-wrap-faired-response.json",
+      "sha256": "0995158f703e48f22603037a3beb7a09a6aaf873e0d38dc1492034c57b2eb28c"
+    }
+  ],
+  "blender_passes": [
+    {
+      "file": "diagnostics/c134-face-rebuild/native-c140-lower-rim-wrap-validation.json",
+      "sha256": "f874f044db7faf5200ac80b068fb407756ff22dccbb44759032a502a4603004d"
+    },
+    {
+      "file": "diagnostics/c134-face-rebuild/native-c140-lower-rim-wrap-balanced-validation.json",
+      "sha256": "6c5e013e31eb4202e5cc91d76232419601584ecafde53c2f1481f34774e391fa"
+    },
+    {
+      "file": "diagnostics/c134-face-rebuild/native-c140-lower-rim-wrap-faired-validation.json",
+      "sha256": "64cffb6372f4bf6bfe680c034d5ce19dce58f3037e25b8d761bdc486fa6a6ab1"
+    }
+  ],
+  "verified_trial_renders": 96,
+  "variations": {
+    "native-c140-lower-rim-wrap-validation": {
+      "source": {
+        "technical_pass": true,
+        "minimum_triangle_normal_dot": null,
+        "near_three_quarter_lower_lid_samples": {
+          "L": 134,
+          "R": 129
+        },
+        "profile_lower_lid_samples": {
+          "L": 0,
+          "R": 0
+        },
+        "profile_iris_samples": {
+          "L/side": 493,
+          "R/side": 488
+        }
+      },
+      "release": {
+        "technical_pass": true,
+        "minimum_triangle_normal_dot": 0.5904933214187622,
+        "near_three_quarter_lower_lid_samples": {
+          "L": 134,
+          "R": 129
+        },
+        "profile_lower_lid_samples": {
+          "L": 0,
+          "R": 0
+        },
+        "profile_iris_samples": {
+          "L/side": 493,
+          "R/side": 488
+        }
+      },
+      "wrap": {
+        "technical_pass": false,
+        "minimum_triangle_normal_dot": 0.2846384644508362,
+        "near_three_quarter_lower_lid_samples": {
+          "L": 176,
+          "R": 176
+        },
+        "profile_lower_lid_samples": {
+          "L": 0,
+          "R": 0
+        },
+        "profile_iris_samples": {
+          "L/side": 503,
+          "R/side": 498
+        }
+      }
+    },
+    "native-c140-lower-rim-wrap-balanced-validation": {
+      "source": {
+        "technical_pass": true,
+        "minimum_triangle_normal_dot": null,
+        "near_three_quarter_lower_lid_samples": {
+          "L": 134,
+          "R": 129
+        },
+        "profile_lower_lid_samples": {
+          "L": 0,
+          "R": 0
+        },
+        "profile_iris_samples": {
+          "L/side": 493,
+          "R/side": 488
+        }
+      },
+      "wrap_62": {
+        "technical_pass": true,
+        "minimum_triangle_normal_dot": 0.6566419750452042,
+        "near_three_quarter_lower_lid_samples": {
+          "L": 176,
+          "R": 176
+        },
+        "profile_lower_lid_samples": {
+          "L": 0,
+          "R": 0
+        },
+        "profile_iris_samples": {
+          "L/side": 499,
+          "R/side": 494
+        }
+      },
+      "wrap_74": {
+        "technical_pass": true,
+        "minimum_triangle_normal_dot": 0.5306848734617233,
+        "near_three_quarter_lower_lid_samples": {
+          "L": 176,
+          "R": 176
+        },
+        "profile_lower_lid_samples": {
+          "L": 0,
+          "R": 0
+        },
+        "profile_iris_samples": {
+          "L/side": 501,
+          "R/side": 496
+        }
+      },
+      "wrap_84": {
+        "technical_pass": false,
+        "minimum_triangle_normal_dot": 0.42943523824214935,
+        "near_three_quarter_lower_lid_samples": {
+          "L": 176,
+          "R": 176
+        },
+        "profile_lower_lid_samples": {
+          "L": 0,
+          "R": 0
+        },
+        "profile_iris_samples": {
+          "L/side": 501,
+          "R/side": 496
+        }
+      },
+      "wrap": {
+        "technical_pass": false,
+        "minimum_triangle_normal_dot": 0.2846384644508362,
+        "near_three_quarter_lower_lid_samples": {
+          "L": 176,
+          "R": 176
+        },
+        "profile_lower_lid_samples": {
+          "L": 0,
+          "R": 0
+        },
+        "profile_iris_samples": {
+          "L/side": 503,
+          "R/side": 498
+        }
+      }
+    },
+    "native-c140-lower-rim-wrap-faired-validation": {
+      "source": {
+        "technical_pass": true,
+        "minimum_triangle_normal_dot": null,
+        "near_three_quarter_lower_lid_samples": {
+          "L": 134,
+          "R": 129
+        },
+        "profile_lower_lid_samples": {
+          "L": 0,
+          "R": 0
+        },
+        "profile_iris_samples": {
+          "L/side": 493,
+          "R/side": 488
+        }
+      },
+      "fair": {
+        "technical_pass": true,
+        "minimum_triangle_normal_dot": 0.9269016273319721,
+        "near_three_quarter_lower_lid_samples": {
+          "L": 176,
+          "R": 176
+        },
+        "profile_lower_lid_samples": {
+          "L": 0,
+          "R": 0
+        },
+        "profile_iris_samples": {
+          "L/side": 502,
+          "R/side": 496
+        }
+      },
+      "supported": {
+        "technical_pass": true,
+        "minimum_triangle_normal_dot": 0.8542439229786396,
+        "near_three_quarter_lower_lid_samples": {
+          "L": 176,
+          "R": 176
+        },
+        "profile_lower_lid_samples": {
+          "L": 0,
+          "R": 0
+        },
+        "profile_iris_samples": {
+          "L/side": 501,
+          "R/side": 496
+        }
+      }
+    }
+  },
+  "independent_choices": [
+    {
+      "report": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-lower-rim-wrap-balanced-blind-review/independent-review.json",
+        "sha256": "42e2ed3b3ab64ef11b4f7d6976d3301e22d14ad79763a7b559ba919d61ca71cd"
+      },
+      "preferred_variant": "source",
+      "visual_tie": false,
+      "portrait_scale_improvement": false,
+      "visible_regressions_by_variant": {
+        "wrap_74": [
+          "A faint secondary ridge or groove below the lower lid is visible in clay close-ups, clearest in profile."
+        ],
+        "source": [],
+        "wrap_62": [
+          "A faint doubled lower-lid contour remains visible in clay profile, making the margin look slightly stepped."
+        ]
+      }
+    },
+    {
+      "report": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-lower-rim-wrap-faired-blind-review/independent-review.json",
+        "sha256": "e17bbd053b554a85950b6ab1d268fdbf98b20942ee0719133398477ee09ffb3e"
+      },
+      "preferred_variant": null,
+      "visual_tie": true,
+      "portrait_scale_improvement": false,
+      "visible_regressions_by_variant": {
+        "supported": [],
+        "source": [],
+        "fair": []
+      }
+    }
+  ],
+  "focused_unit_tests_passed": 44,
+  "decision": "Preserve the previous checkpoint. The revised transitions returned the additional three-quarter exposure without the stronger trial\u2019s doubled line, and the fresh comparison rated them tied with the source at portrait scale.",
+  "approved_glb": null
+}
