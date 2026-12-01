@@ -30,12 +30,14 @@ primary_planes = sys.argv[1:] == ['--primary-planes']
 dorsal_lower_planes = sys.argv[1:] == ['--dorsal-lower-planes']
 jaw_fold = sys.argv[1:] == ['--jaw-fold']
 iris_edge = sys.argv[1:] == ['--iris-edge']
+lid_relief = sys.argv[1:] == ['--lid-relief']
 refined = (
     sys.argv[1:] == ['--refined'] or lower_orbit or orbital_frame or skin_sheen or facial_reblock
-    or support_ring or primary_planes or dorsal_lower_planes or jaw_fold or iris_edge
+    or support_ring or primary_planes or dorsal_lower_planes or jaw_fold or iris_edge or lid_relief
 )
 assert not sys.argv[1:] or midface or refined
-out = directory / ('formal-iris-edge-review' if iris_edge else
+out = directory / ('formal-lid-relief-review' if lid_relief else
+                   'formal-iris-edge-review' if iris_edge else
                    'formal-jaw-fold-review' if jaw_fold else
                    'formal-dorsal-lower-planes-review' if dorsal_lower_planes else
                    'formal-primary-planes-review' if primary_planes else
@@ -47,7 +49,8 @@ out = directory / ('formal-iris-edge-review' if iris_edge else
                    'formal-midface-review' if midface else 'formal-face-review')
 saved_name = ('facial-reblock' if facial_reblock else 'orbital-frame' if orbital_frame else 'lower-orbit' if lower_orbit else
               'refined-face' if refined else 'midface' if midface else 'lid')
-saved_file = (directory / 'saved-c140-iris-edge-validation.json' if iris_edge
+saved_file = (directory / 'saved-c140-lid-relief-validation.json' if lid_relief
+              else directory / 'saved-c140-iris-edge-validation.json' if iris_edge
               else directory / 'saved-c140-jaw-fold-validation.json' if jaw_fold
               else directory / 'saved-c140-dorsal-lower-planes-validation.json' if dorsal_lower_planes
               else directory / 'saved-c140-malar-nasal-muzzle-validation.json' if primary_planes
@@ -75,8 +78,9 @@ if skin_sheen:
     assert all(source['reopened']['material'][name] == value for name, value in before['reopened'].items())
     assert len(source['reopened']['material']['body_shape_keys']) == 44
     assert save['study']['variants'][0]['technical_pass']
-elif primary_planes or dorsal_lower_planes or jaw_fold or iris_edge:
-    previous_file = directory / ('saved-c140-jaw-fold-validation.json' if iris_edge
+elif primary_planes or dorsal_lower_planes or jaw_fold or iris_edge or lid_relief:
+    previous_file = directory / ('saved-c140-iris-edge-validation.json' if lid_relief
+                                 else 'saved-c140-jaw-fold-validation.json' if iris_edge
                                  else 'saved-c140-dorsal-lower-planes-validation.json' if jaw_fold
                                  else 'saved-c140-malar-nasal-muzzle-validation.json' if dorsal_lower_planes
                                  else 'saved-c140-support-ring-validation.json')
@@ -91,7 +95,13 @@ elif primary_planes or dorsal_lower_planes or jaw_fold or iris_edge:
     assert all(proof['temple_uv'][name] == before['temple_uv'][name]
                for name in ('uv_layer_sha256', 'packed_image_sha256'))
     assert save['study']['variants'][0]['technical_pass']
-    if iris_edge:
+    if lid_relief:
+        retained_lids, = save['study']['variants']
+        assert all(retained_lids['checks'].values())
+        assert proof['mouth_aperture'] == before['mouth_aperture']
+        assert source['orbital_rows_after_patch'] == origin['orbital_rows_after_patch']
+        assert source['optics'] == origin['optics']
+    elif iris_edge:
         retained_fit, = save['study']['variants']
         assert proof['mouth_aperture'] == before['mouth_aperture']
         assert retained_fit['checks']['recovered_iris_coverage_at_three_times_profile_ray_density']
@@ -155,8 +165,9 @@ if support_ring:
     assert prior_face['candidate_sha256'] == origin['sha256']
     producer_sessions.update(prior_face['producer_sessions'])
     assert None not in producer_sessions
-if primary_planes or dorsal_lower_planes or jaw_fold or iris_edge:
-    prior_directory = ('formal-jaw-fold-review' if iris_edge else
+if primary_planes or dorsal_lower_planes or jaw_fold or iris_edge or lid_relief:
+    prior_directory = ('formal-iris-edge-review' if lid_relief else
+                       'formal-jaw-fold-review' if iris_edge else
                        'formal-dorsal-lower-planes-review' if jaw_fold else
                        'formal-primary-planes-review' if dorsal_lower_planes else 'formal-support-ring-review')
     prior_face = json.loads((directory / prior_directory / 'face-gate-report.json').read_text())
