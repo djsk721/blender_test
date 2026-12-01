@@ -23,6 +23,7 @@ settings = {
     'brow_malar': ('c173-brow-malar', 'native-author-response.json', 'plan_brow_malar_form'),
     'brow_malar_refined': ('c173-brow-malar-refined', 'native-author-response.json', 'plan_brow_malar_form'),
     'brow_malar_contact': ('c173-brow-malar-contact', 'native-author-response.json', 'plan_brow_malar_form'),
+    'lid_loft': ('c174-face-structure-audit', 'native-section-author-response.json', 'plan_lofted_lid'),
 }
 assert kind in settings and len(sys.argv) <= 2
 directory_name, receipt_name, entry_point = settings[kind]
@@ -33,14 +34,25 @@ receipt_path = author_directory / receipt_name
 directory.mkdir(exist_ok=True)
 receipt = json.loads(receipt_path.read_text())
 sections_path = program_directory / 'reopened-orbital-sections.json'
-measurement_path = (directory.with_name('c173-orbital-contour') / 'reopened-head-structure-measurements.json'
-                    if broad_structure else sections_path)
+if broad_structure:
+    measurement_path = directory.with_name('c173-orbital-contour') / 'reopened-head-structure-measurements.json'
+elif kind == 'lid_loft':
+    measurement_path = directory / 'measured-orbital-comparison.json'
+else:
+    measurement_path = sections_path
 measurements = json.loads(measurement_path.read_text())
-source = base / measurements['source']
+if kind == 'lid_loft':
+    source_path = receipt['source']
+    measured_source_sha256 = measurements['recorded_checkpoints']['ckpt_174']
+    reopened = json.loads((directory.with_name('c173-brow-malar-contact') / 'formal-reopen-validation.json').read_text())
+    assert reopened['release_face_geometry'] == 'PASS' and measured_source_sha256 == reopened['formal_sha256']
+else:
+    source_path = measurements['source']
+    measured_source_sha256 = measurements['source_sha256']
+source = base / source_path
 source_hash = sha256(source.read_bytes()).hexdigest()
-assert source_hash == receipt['source_sha256']
-assert source_hash == measurements['source_sha256']
-receipt_hash_key = 'measurements_sha256' if broad_structure else 'source_measurements_sha256'
+assert source_hash == receipt['source_sha256'] == measured_source_sha256
+receipt_hash_key = 'measurements_sha256' if broad_structure or kind == 'lid_loft' else 'source_measurements_sha256'
 assert sha256(measurement_path.read_bytes()).hexdigest() == receipt[receipt_hash_key]
 if broad_structure:
     reopened = json.loads((measurement_path.parent / 'reopened-validation.json').read_text())
@@ -125,7 +137,7 @@ try:
         'prior_path': str(base / 'face-native-c173-tangent-stitch-repair-study.json'),
         'report_path': str(local_report), 'render_directory': str(directory / 'renders'),
         'revision_kind': 'brow_malar' if broad_structure else kind,
-        'lock_stitch_neighborhood': kind in {'brow_malar_refined', 'brow_malar_contact'},
+        'lock_stitch_neighborhood': kind in {'brow_malar_refined', 'brow_malar_contact', 'lid_loft'},
         'scar_contact_faces': scar_triangles, 'sections_path': str(sections_path),
         'broad_structure_measurement_path': str(measurement_path) if broad_structure else '',
     }
@@ -137,7 +149,7 @@ try:
     assert summary['variants'] == len(info['variants'])
     with publication.open('x') as transfer:
         json.dump({
-            'revision_kind': kind, 'source': measurements['source'], 'source_sha256': source_hash,
+            'revision_kind': kind, 'source': source_path, 'source_sha256': source_hash,
             'model_author_session': producer['session_id'], 'model_id': producer['effective_model_id'],
             'author_response_sha256': sha256(receipt_path.read_bytes()).hexdigest(),
             'source_measurements_sha256': sha256(measurement_path.read_bytes()).hexdigest(),

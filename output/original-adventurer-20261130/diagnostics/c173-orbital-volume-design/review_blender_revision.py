@@ -15,7 +15,7 @@ kind = sys.argv[1] if len(sys.argv) == 2 else 'aperture'
 directories = {
     'aperture': 'c173-orbital-volume-design', 'contour': 'c173-orbital-contour', 'brow_malar': 'c173-brow-malar',
     'brow_malar_refined': 'c173-brow-malar-refined',
-    'brow_malar_contact': 'c173-brow-malar-contact',
+    'brow_malar_contact': 'c173-brow-malar-contact', 'lid_loft': 'c174-face-structure-audit',
 }
 directory = directory.with_name(directories[kind])
 study = json.loads((directory / 'blender-revision-validation.json').read_text())
@@ -62,6 +62,17 @@ if kind.startswith('brow_malar'):
         'identity change, loss of the scar, altered eyes, changes around mouth or broad nose, or exaggerated gauntness. '
         'Return only strict JSON with preferred_candidate, second_choice, improvement_at_full_head as a boolean, independent_evidence by view, '
         'regression_concerns, and remaining_face_gate_defects. Ties are allowed. Score no formal production gate and infer no mesh operation.'
+    )
+if kind == 'lid_loft':
+    prompt = (
+        'Independently compare these anonymized color and clay Blender portrait views of the same original fantasy warden. '
+        'Use the final image only as a benchmark for clear stylized eyelid anatomy. At normal portrait scale, judge whether the '
+        'upper lid reads as a continuous wrapped form around the fixed globe or as a shallow almond cutout. Judge if the lower rim '
+        'turns into the cheek without vanishing or forming a separate strip and if medial and lateral corners are smooth and seated. '
+        'Use the close-up views to check for grooves, hard folds, a makeup-like line, detached contact, gaze or identity changes, or any '
+        'new trapped sclera. Report if improvement is limited to one angle or close scale. Ties are allowed. '
+        'Return only JSON with preferred_candidate, second_choice, improvement_at_full_head as a boolean, independent_evidence by view, '
+        'regression_concerns, and remaining_face_gate_defects. Avoid inferring how the geometry was authored.'
     )
 model = 'openai/gpt-6.2-sol'
 reply = invoke_opencode_gpt(model, prompt, files=attachments, timeout_sec=300, title=f'Tarin Vey {kind.replace(chr(95), chr(32))} blind comparison')

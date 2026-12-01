@@ -9,8 +9,10 @@ from mathutils.bvhtree import BVHTree
 
 body = scene.objects['SM_BaseBody']
 assert 'Tarin orbital stitch fan repair' in body.data.shape_keys.key_blocks
-if revision_kind == 'brow_malar':
+if revision_kind in {'brow_malar', 'lid_loft'}:
     assert body.data.shape_keys.key_blocks['Tarin dry eyelid and cheek contour'].value == 1.
+if revision_kind == 'lid_loft':
+    assert body.data.shape_keys.key_blocks['Tarin connected brow and cheekbone'].value == 1.
 
 def measure_mesh(obj):
     evaluated = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
@@ -53,6 +55,7 @@ if lock_stitch_neighborhood:
 pinned_rails = {
     'aperture': (0, 12),
     'contour': (0, 7, 8, 9, 10, 11, 12),
+    'lid_loft': (0, 7, 8, 9, 10, 11, 12),
     'brow_malar': (4, 5, 6, 7, 8, 9, 10, 11, 12),
 }[revision_kind]
 locked.update(row[rail] for rows in orbits.values() for row in rows for rail in pinned_rails)
@@ -100,7 +103,7 @@ def measured_portrait_planes(tree):
     }
 
 nearby_component_samples = {}
-if revision_kind == 'brow_malar':
+if revision_kind in {'brow_malar', 'lid_loft'}:
     for obj in scene.objects:
         if obj.type == 'MESH' and obj.name.startswith(('SM_Brow_', 'SM_Hair_', 'SM_Ear_')):
             nearby_component_samples[obj.name] = measure_mesh(obj)
@@ -113,7 +116,7 @@ def component_contacts(body_sample):
     }
 
 base_contacts = component_contacts(original)
-if revision_kind == 'brow_malar':
+if revision_kind in {'brow_malar', 'lid_loft'}:
     # Keep the body triangles that physically seat the existing small scar.
     for name, pairs in base_contacts.items():
         if name.startswith('SM_Brow_'):
@@ -224,13 +227,15 @@ def measure_variant(label, strength):
         authored, diagnostics = plan_compound_orbit(dict(enumerate(p)), orbits, locked, project_contact, strength)
     elif revision_kind == 'contour':
         authored, diagnostics = plan_redistributed_orbit(dict(enumerate(p)), orbits, locked, strength)
+    elif revision_kind == 'lid_loft':
+        authored, diagnostics = plan_lofted_lid(dict(enumerate(p)), orbits, locked, strength)
     else:
         authored, diagnostics = plan_brow_malar_form(dict(enumerate(p)), adjacency, visible, orbit_index, locked, strength)
     assert isinstance(authored, dict) and isinstance(diagnostics, dict)
     assert set(authored) <= visible and not set(authored) & locked
     moves = {i: Vector(round(v * 1e6) * 1e-6 for v in delta)
              for i, delta in authored.items() if Vector(delta).length > 5e-7}
-    maximum_offset = {'aperture': .003102, 'contour': .002502, 'brow_malar': .004502}[revision_kind]
+    maximum_offset = {'aperture': .003102, 'contour': .002502, 'brow_malar': .004502, 'lid_loft': .003502}[revision_kind]
     assert all(v.length <= maximum_offset and all(isfinite(value) for value in v) for v in moves.values())
     evaluated = apply_field(moves)
     moved, _, _, topology, tree = evaluated

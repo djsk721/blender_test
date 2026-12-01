@@ -1,0 +1,150 @@
+{
+  "source_sha256": "9b85b946dffa68d647dc3c9004e9f38b97c22ad795c1eb5b210c5601ebc25e47",
+  "choices": {
+    "A": "full",
+    "B": "source",
+    "C": "moderate"
+  },
+  "evidence": {
+    "face_front_lookdev": [
+      {
+        "panel": "A",
+        "path": "diagnostics/c174-face-structure-audit/renders/full_lookdev_face_front.png",
+        "sha256": "7d46bd3e0232b6ddbfb7ac344e79a520cdc4ff3d80bb837be2dbc8f941a0899a"
+      },
+      {
+        "panel": "B",
+        "path": "diagnostics/c174-face-structure-audit/renders/source_lookdev_face_front.png",
+        "sha256": "b7fabcfe27896a7e09fff71fb0cfc5e208128d7568851df37aa9b7c0e74bc47b"
+      },
+      {
+        "panel": "C",
+        "path": "diagnostics/c174-face-structure-audit/renders/moderate_lookdev_face_front.png",
+        "sha256": "936327c1a3ee1de5be7b4510e8291d5a5ea93313399bf36848f6b8b105351977"
+      }
+    ],
+    "face_three_quarter_lookdev": [
+      {
+        "panel": "A",
+        "path": "diagnostics/c174-face-structure-audit/renders/full_lookdev_face_three_quarter.png",
+        "sha256": "9c8a014cfbe6fc81b28d756a6e0bd82740f9ca4c57817897374151dbece6231b"
+      },
+      {
+        "panel": "B",
+        "path": "diagnostics/c174-face-structure-audit/renders/source_lookdev_face_three_quarter.png",
+        "sha256": "4d6db81b2bac9cb66aacdaae6d61959be1e1810a63400a02325b3de44dd8e4f0"
+      },
+      {
+        "panel": "C",
+        "path": "diagnostics/c174-face-structure-audit/renders/moderate_lookdev_face_three_quarter.png",
+        "sha256": "4c4fe60763d0a1afd887323253669522a08d3fbb7d3264911325d999f012e265"
+      }
+    ],
+    "face_side_clay": [
+      {
+        "panel": "A",
+        "path": "diagnostics/c174-face-structure-audit/renders/full_clay_face_side.png",
+        "sha256": "5ca20944f61c647f70bfd62fe430917c058a6adcb209143b47060cbf1a99c7bc"
+      },
+      {
+        "panel": "B",
+        "path": "diagnostics/c174-face-structure-audit/renders/source_clay_face_side.png",
+        "sha256": "9c496e9e28e7528f6c90a5b4d7f6ed126e5fee99e00a339f1300d135bdce5eee"
+      },
+      {
+        "panel": "C",
+        "path": "diagnostics/c174-face-structure-audit/renders/moderate_clay_face_side.png",
+        "sha256": "54020ec3f14e7a15367e4b4e81e5da0d0507f0fe7ec7bdea4db0971e0c934d29"
+      }
+    ],
+    "face_three_quarter_clay": [
+      {
+        "panel": "A",
+        "path": "diagnostics/c174-face-structure-audit/renders/full_clay_face_three_quarter.png",
+        "sha256": "6da6e861e4aec1ce041cd3c53cdb602804f33b42a59b57ad8e6c990dfe21aecd"
+      },
+      {
+        "panel": "B",
+        "path": "diagnostics/c174-face-structure-audit/renders/source_clay_face_three_quarter.png",
+        "sha256": "b13480fce673b3cdcb63741fd385811feaa66944f6e736ff2087771a4c53805b"
+      },
+      {
+        "panel": "C",
+        "path": "diagnostics/c174-face-structure-audit/renders/moderate_clay_face_three_quarter.png",
+        "sha256": "dfd33ffa3ade4f1806d738f6f663efdad9ac697406193fda5b741b1373473566"
+      }
+    ],
+    "eyes_three_quarter_details": [
+      {
+        "panel": "A",
+        "path": "diagnostics/c174-face-structure-audit/renders/full_detail_eyes_three_quarter.png",
+        "sha256": "8f6fa5a1e593ee6263cc9f73319046017f81dcb9462ab0617011e1e961422b75"
+      },
+      {
+        "panel": "B",
+        "path": "diagnostics/c174-face-structure-audit/renders/source_detail_eyes_three_quarter.png",
+        "sha256": "bea984aa59b126361c4d031f2cbdebca4b551305853c730dca89bb2d3024be0a"
+      },
+      {
+        "panel": "C",
+        "path": "diagnostics/c174-face-structure-audit/renders/moderate_detail_eyes_three_quarter.png",
+        "sha256": "b93974c7526cc3a65a7c00c6dbe716c9f55bc83afb8a348216db027bbc254849"
+      }
+    ],
+    "eyes_far_quarter_details": [
+      {
+        "panel": "A",
+        "path": "diagnostics/c174-face-structure-audit/renders/full_detail_eyes_far_quarter.png",
+        "sha256": "6431b31c4762472131511923a9beb6e3ecc9cbd0ad05cd3027c3828c76b7d144"
+      },
+      {
+        "panel": "B",
+        "path": "diagnostics/c174-face-structure-audit/renders/source_detail_eyes_far_quarter.png",
+        "sha256": "e88daaed7d6ba7c6331dcb31e12497c63ec4c51b5592c1848c530cafe5910307"
+      },
+      {
+        "panel": "C",
+        "path": "diagnostics/c174-face-structure-audit/renders/moderate_detail_eyes_far_quarter.png",
+        "sha256": "512981bcaf6c4612ce0d588e62856db5f8af37255520344900336c0d20ed5514"
+      }
+    ]
+  },
+  "prompt": "Independently compare these anonymized color and clay Blender portrait views of the same original fantasy warden. Use the final image only as a benchmark for clear stylized eyelid anatomy. At normal portrait scale, judge whether the upper lid reads as a continuous wrapped form around the fixed globe or as a shallow almond cutout. Judge if the lower rim turns into the cheek without vanishing or forming a separate strip and if medial and lateral corners are smooth and seated. Use the close-up views to check for grooves, hard folds, a makeup-like line, detached contact, gaze or identity changes, or any new trapped sclera. Report if improvement is limited to one angle or close scale. Ties are allowed. Return only JSON with preferred_candidate, second_choice, improvement_at_full_head as a boolean, independent_evidence by view, regression_concerns, and remaining_face_gate_defects. Avoid inferring how the geometry was authored.",
+  "reference_sha256": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be",
+  "failure": null,
+  "response": {
+    "session_id": "ses_dce474d53ffe0nO2BJCh3z4ZqK",
+    "text": "{\n  \"preferred_candidate\": \"B\",\n  \"second_choice\": \"C\",\n  \"improvement_at_full_head\": true,\n  \"independent_evidence\": {\n    \"face_front_lookdev.png\": \"B's upper lids read as continuous arcs over the globes at portrait scale. C is subtler but still closer to A's shallow almond cutout. B's lower rims are less distinct than its uppers, but they do not read as separate strips.\",\n    \"face_three_quarter_lookdev.png\": \"B's near upper lid has a clearer rounded turn around the globe and tapers into the outer corner. A and C flatten into the socket sooner. The improvement is visible at full-head scale but is subtler than in front view.\",\n    \"face_side_clay.png\": \"B shows a small upper-lid turn over the exposed globe where A and C read flatter. The visible opening is too narrow here to rank the lower rims or confirm both corner seats.\",\n    \"face_three_quarter_clay.png\": \"B retains the clearest upper-lid roll without color. The near lower rim is traceable into the cheek without a separate band, though it gets faint. C has a slightly clearer edge than A, but both read more like openings in the socket than wrapped lids.\",\n    \"eyes_three_quarter_details.png\": \"B has the strongest upper-lid volume and the clearest contact arc. Its inner corner looks seated, though tightly pinched, and the outer corner tapers without an obvious gap. C is intermediate; A loses more of the lid turn into the surrounding face.\",\n    \"eyes_far_quarter_details.png\": \"B's upper arc remains legible from the opposite oblique angle, including on the foreshortened eye. Both corners appear seated. The lower rim blends into the cheek without peeling away, but fades through part of the opening. C remains a subtler improvement over A.\",\n    \"zelda_face_hair.png\": \"Used only as a benchmark for a clear upper-lid arc, a subordinate but readable lower edge, and clean corner transitions. B comes closest on the upper-lid read.\"\n  },\n  \"regression_concerns\": [\n    \"B's narrow upper contact shadow can read as a groove in clay and as a faint makeup-like line in color, especially near the inner corner. It does not clearly resolve into a separate hard fold or detached rim.\",\n    \"No evident gaze or identity shift, detached contact, or new isolated pocket of sclera in the supplied views.\"\n  ],\n  \"remaining_face_gate_defects\": [\n    \"Even in B, the lower rim fades too much into the cheek to stay readable across the full opening at portrait scale.\",\n    \"B's inner corner still looks slightly pinched in close-up, and the outer taper loses definition at full-head scale.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 9989,
+      "output": 593,
+      "reasoning": 28,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 20.971,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c174-face-structure-audit/blind-comparison/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c174-face-structure-audit/blind-comparison/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c174-face-structure-audit/blind-comparison/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c174-face-structure-audit/blind-comparison/face_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c174-face-structure-audit/blind-comparison/eyes_three_quarter_details.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c174-face-structure-audit/blind-comparison/eyes_far_quarter_details.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "6e93e452f63536ded30155fa09bc06951cc78b11342498a65457e03b0bc9c595",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  }
+}
