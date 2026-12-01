@@ -26,6 +26,8 @@ settings = {
                            'Tarin connected brow and cheekbone'),
     'lid_loft': ('c174-face-structure-audit', 'Tarin_Vey_connected_eyelid_rebuild.blend',
                  'Tarin connected eyelid sections'),
+    'lower_face': ('c174-lower-face-structure', 'Tarin_Vey_muzzle_jaw_and_neck.blend',
+                   'Tarin muzzle and mandibular plane sculpt'),
 }
 assert kind in settings and len(sys.argv) <= 2
 diagnostic_directory, filename, key_name = settings[kind]

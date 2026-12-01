@@ -26,6 +26,7 @@ settings = {
     'lid_loft': ('c174-face-structure-audit', 'native-section-author-response.json', 'plan_lofted_lid'),
     'eye_proportion': ('c174-eye-proportion', 'native-eye-proportion-author-response.json', 'plan_proportion_skin'),
     'connected_rail': ('c174-connected-lid-rail', 'native-connected-rail-retry-response.json', 'plan_connected_rail'),
+    'lower_face': ('c174-lower-face-structure', 'native-lower-face-author-response.json', 'plan_lower_face_planes'),
 }
 assert kind in settings and len(sys.argv) <= 2
 directory_name, receipt_name, entry_point = settings[kind]
@@ -44,6 +45,8 @@ elif kind == 'eye_proportion':
     measurement_path = directory / 'projected-proportions-fit.json'
 elif kind == 'connected_rail':
     measurement_path = directory / 'connected-lid-rail-feasibility.json'
+elif kind == 'lower_face':
+    measurement_path = directory / 'lower-face-structure-measurements.json'
 else:
     measurement_path = sections_path
 measurements = json.loads(measurement_path.read_text())
@@ -63,14 +66,15 @@ if kind == 'connected_rail':
     assert preserved_data['connected_scene_sha256'] == topology_base['scene_sha256']
     source_path = str((directory / topology_base['scene']).relative_to(base))
     measured_source_sha256 = topology_base['scene_sha256']
-elif kind in {'lid_loft', 'eye_proportion'}:
+elif kind in {'lid_loft', 'eye_proportion', 'lower_face'}:
     source_path = receipt['source']
     if kind == 'lid_loft':
         measured_source_sha256 = measurements['recorded_checkpoints']['ckpt_174']
     else:
         measured_source_sha256 = measurements['checkpoints']['ckpt_174']['checkpoint_sha256']
-        last_review = directory.with_name('c174-face-structure-audit') / 'blind-comparison/independent-comparison.json'
-        assert sha256(last_review.read_bytes()).hexdigest() == receipt['previous_review_sha256']
+        if kind == 'eye_proportion':
+            last_review = directory.with_name('c174-face-structure-audit') / 'blind-comparison/independent-comparison.json'
+            assert sha256(last_review.read_bytes()).hexdigest() == receipt['previous_review_sha256']
     reopened = json.loads((directory.with_name('c173-brow-malar-contact') / 'formal-reopen-validation.json').read_text())
     assert reopened['release_face_geometry'] == 'PASS' and measured_source_sha256 == reopened['formal_sha256']
 else:
@@ -83,7 +87,7 @@ if topology_base is None:
     assert source_hash == receipt['source_sha256']
 if kind == 'connected_rail':
     receipt_hash_key = 'subdivision_study_sha256'
-elif broad_structure or kind in {'lid_loft', 'eye_proportion'}:
+elif broad_structure or kind in {'lid_loft', 'eye_proportion', 'lower_face'}:
     receipt_hash_key = 'measurements_sha256'
 else:
     receipt_hash_key = 'source_measurements_sha256'
@@ -171,7 +175,7 @@ try:
         'prior_path': str(base / 'face-native-c173-tangent-stitch-repair-study.json'),
         'report_path': str(local_report), 'render_directory': str(directory / 'renders'),
         'revision_kind': 'brow_malar' if broad_structure else kind,
-        'lock_stitch_neighborhood': kind in {'brow_malar_refined', 'brow_malar_contact', 'lid_loft', 'eye_proportion', 'connected_rail'},
+        'lock_stitch_neighborhood': kind in {'brow_malar_refined', 'brow_malar_contact', 'lid_loft', 'eye_proportion', 'connected_rail', 'lower_face'},
         'scar_contact_faces': scar_triangles, 'sections_path': str(sections_path),
         'connected_base': topology_base,
         'proportion_fit_path': str(measurement_path) if kind == 'eye_proportion' else '',

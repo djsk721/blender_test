@@ -17,6 +17,7 @@ directories = {
     'brow_malar_refined': 'c173-brow-malar-refined',
     'brow_malar_contact': 'c173-brow-malar-contact', 'lid_loft': 'c174-face-structure-audit', 'eye_proportion': 'c174-eye-proportion',
     'connected_rail': 'c174-connected-lid-rail',
+    'lower_face': 'c174-lower-face-structure',
 }
 directory = directory.with_name(directories[kind])
 study = json.loads((directory / 'blender-revision-validation.json').read_text())
@@ -28,8 +29,11 @@ output = directory / 'blind-comparison'
 output.mkdir(exist_ok=True)
 attachments = []
 evidence = {}
-for view, mode in [('face_front','lookdev'), ('face_three_quarter','lookdev'), ('face_side','clay'),
-                   ('face_three_quarter','clay'), ('eyes_three_quarter','details'), ('eyes_far_quarter','details')]:
+detail_views = ('lower_face_three_quarter', 'lower_face_other_quarter') if kind == 'lower_face' else (
+    'eyes_three_quarter', 'eyes_far_quarter',
+)
+views = [('face_front','lookdev'), ('face_three_quarter','lookdev'), ('face_side','clay'), ('face_three_quarter','clay')]
+for view, mode in views + [(view, 'details') for view in detail_views]:
     label = f'{view}_{mode}'
     panels = []
     for panel, option in choices.items():
@@ -96,6 +100,16 @@ if kind == 'connected_rail':
         'Assess effects in front, three-quarter and profile, in clay and in color. Ties are allowed. '
         'Return only JSON with preferred_candidate, second_choice, improvement_at_full_head as a boolean, independent_evidence by view, '
         'regression_concerns, and remaining_face_gate_defects. Compare the rendered evidence without inferring its construction.'
+    )
+if kind == 'lower_face':
+    prompt = (
+        'Independently compare these anonymized Blender portraits of the same original adult fantasy warden. The last image is '
+        'only a benchmark for deliberate sculpted facial planes. In front, profile and both three-quarter directions, determine '
+        'whether the forward muzzle, lateral cheek, chin, rear jaw turn and short neck read as coherent separate planes. '
+        'Assess normal full-head image scale. Check the close-ups for a hollow, isolated ridge, pinched collar, mouth or chin '
+        'drift, weaker taper, and asymmetry. Treat eye appearance, scar, expression and original identity as landmarks to '
+        'retain. Ties are allowed. Return only JSON with preferred_candidate, second_choice, improvement_at_full_head as a '
+        'boolean, independent_evidence by view, regression_concerns, and remaining_face_gate_defects.'
     )
 model = 'openai/gpt-6.2-sol'
 reply = invoke_opencode_gpt(model, prompt, files=attachments, timeout_sec=300, title=f'Tarin Vey {kind.replace(chr(95), chr(32))} blind comparison')

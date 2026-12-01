@@ -9,9 +9,9 @@ from mathutils.bvhtree import BVHTree
 
 body = scene.objects['SM_BaseBody']
 assert 'Tarin orbital stitch fan repair' in body.data.shape_keys.key_blocks
-if revision_kind in {'brow_malar', 'lid_loft', 'eye_proportion', 'connected_rail'}:
+if revision_kind in {'brow_malar', 'lid_loft', 'eye_proportion', 'connected_rail', 'lower_face'}:
     assert body.data.shape_keys.key_blocks['Tarin dry eyelid and cheek contour'].value == 1.
-if revision_kind in {'lid_loft', 'eye_proportion', 'connected_rail'}:
+if revision_kind in {'lid_loft', 'eye_proportion', 'connected_rail', 'lower_face'}:
     assert body.data.shape_keys.key_blocks['Tarin connected brow and cheekbone'].value == 1.
 
 def measure_mesh(obj):
@@ -75,6 +75,7 @@ pinned_rails = {
     'lid_loft': (0, 7, 8, 9, 10, 11, 12),
     'eye_proportion': (0, 12),
     'connected_rail': (0, 1, 2, 3, 4, 7, 8, 9, 10, 11, 12),
+    'lower_face': tuple(range(13)),
     'brow_malar': (4, 5, 6, 7, 8, 9, 10, 11, 12),
 }[revision_kind]
 locked.update(row[rail] for rows in orbits.values() for row in rows for rail in pinned_rails)
@@ -113,6 +114,47 @@ if revision_kind == 'brow_malar':
     measured_structure = json.loads(Path(broad_structure_measurement_path).read_text())
     assert len(measured_structure['measurements']['hemisphere_sections']) == 2
 
+if revision_kind == 'lower_face':
+    visible = set()
+    for i, q in enumerate(p):
+        x, y, z = q
+        if not (.007 <= abs(x) <= .071 and -.106 <= y <= -.012 and 1.508 <= z <= 1.617):
+            continue
+        sign = 1 if x > 0. else -1
+        front_hit = original_tree.ray_cast(Vector((x, -.25, z)), forward, .30)[0]
+        side_hit = original_tree.ray_cast(Vector((.18*sign, y, z)), Vector((-sign, 0., 0.)), .24)[0]
+        if ((front_hit is not None and abs(front_hit.y - y) < .0025)
+                or (side_hit is not None and abs(side_hit.x - x) < .0025)):
+            visible.add(i)
+        if abs(x) < .023 and y < -.060 and 1.574 <= z <= 1.590:
+            locked.add(i)
+        if abs(x) < .013 and y < -.055 and z < 1.572:
+            locked.add(i)
+    adjacency = {i: set() for i in range(len(p))}
+    for face in faces:
+        for a, b in zip(face, (*face[1:], face[0])):
+            adjacency[a].add(b)
+            adjacency[b].add(a)
+    assert len(visible - locked) > 100
+
+def lower_plane_stations(tree):
+    side_slices = (
+        ('mandibular_turn', -43., 1557.), ('under_jaw', -52., 1549.),
+        ('side_neck', -27., 1540.), ('masseter', -38., 1572.),
+    )
+    front_slices = (('muzzle_side', 27., 1589.), ('lateral_cheek', 38., 1603.))
+    readings = {}
+    for side, sign in (('L', 1), ('R', -1)):
+        rows = {}
+        for label, y, z in side_slices:
+            q, normal, _, _ = tree.ray_cast(Vector((sign*.18, y*.001, z*.001)), Vector((-sign, 0., 0.)), .24)
+            rows[label] = None if q is None else {'axis': 'x', 'position_mm': q.x * 1000., 'normal': list(normal)}
+        for label, x, z in front_slices:
+            q, normal, _, _ = tree.ray_cast(Vector((sign*x*.001, -.25, z*.001)), forward, .28)
+            rows[label] = None if q is None else {'axis': 'y', 'position_mm': q.y * 1000., 'normal': list(normal)}
+        readings[side] = rows
+    return readings
+
 def measured_portrait_planes(tree):
     return {
         side: {
@@ -124,7 +166,7 @@ def measured_portrait_planes(tree):
     }
 
 nearby_component_samples = {}
-if revision_kind in {'brow_malar', 'lid_loft', 'eye_proportion', 'connected_rail'}:
+if revision_kind in {'brow_malar', 'lid_loft', 'eye_proportion', 'connected_rail', 'lower_face'}:
     for obj in scene.objects:
         if obj.type == 'MESH' and obj.name.startswith(('SM_Brow_', 'SM_Hair_', 'SM_Ear_')):
             nearby_component_samples[obj.name] = measure_mesh(obj)
@@ -136,11 +178,22 @@ def component_contacts(body_sample):
         for name, details in nearby_component_samples.items()
     }
 
+if revision_kind == 'lower_face':
+    for obj in scene.objects:
+        if obj.type == 'MESH' and obj.name.startswith('SM_Collar_'):
+            nearby_component_samples[obj.name] = measure_mesh(obj)
+    collar_surfaces = [sample[-1] for name, sample in nearby_component_samples.items() if name.startswith('SM_Collar_')]
+    assert len(collar_surfaces) == 3
+    for i in visible:
+        if any((distance := tree.find_nearest(p[i], .005)[3]) is not None and distance < .005
+               for tree in collar_surfaces):
+            locked.add(i)
+
 base_contacts = component_contacts(original)
-if revision_kind in {'brow_malar', 'lid_loft', 'eye_proportion', 'connected_rail'}:
+if revision_kind in {'brow_malar', 'lid_loft', 'eye_proportion', 'connected_rail', 'lower_face'}:
     # Keep the body triangles that physically seat the existing small scar.
     for name, pairs in base_contacts.items():
-        if name.startswith('SM_Brow_'):
+        if name.startswith(('SM_Brow_', 'SM_Collar_')):
             locked.update(i for face, _ in pairs for i in faces[face])
 
 focus = bc.face_focus_boxes(scene)
@@ -150,6 +203,11 @@ detail_focus = {
     'eyes_three_quarter': {'target': [0., -.054, 1.655], 'offset': [.145, -.265, .012], 'lens': 78.},
     'eyes_far_quarter': {'target': [0., -.053, 1.655], 'offset': [-.178, -.231, .008], 'lens': 78.},
 }
+if revision_kind == 'lower_face':
+    detail_focus = {
+        'lower_face_three_quarter': {'target': [0., -.058, 1.576], 'offset': [.169, -.259, .013], 'lens': 77.},
+        'lower_face_other_quarter': {'target': [0., -.058, 1.576], 'offset': [-.186, -.245, .005], 'lens': 77.},
+    }
 prior_sight = orbital_sight(original_tree, globes)
 prior_overlaps = independent_overlaps(original)
 prior_mouth = oral_counts(original_tree)
@@ -222,6 +280,7 @@ def repaired_stitches(points):
 base_apertures = {side: aperture(p, side) for side in orbits}
 base_stitches = repaired_stitches(p)
 base_planes = measured_portrait_planes(original_tree) if revision_kind == 'brow_malar' else {}
+initial_lower = lower_plane_stations(original_tree) if revision_kind == 'lower_face' else {}
 base_signed = {i: signed_clearance(globes[side], p[i])[0] for i, (side, _, rail) in orbit_index.items() if 1 <= rail <= 10}
 key_name = 'Temporary compound orbital trial'
 basis = body.data.shape_keys.reference_key
@@ -293,6 +352,8 @@ def measure_variant(label, strength):
         authored, diagnostics = plan_lofted_lid(dict(enumerate(p)), orbits, locked, strength)
     elif revision_kind == 'connected_rail':
         authored, diagnostics = plan_connected_rail(dict(enumerate(p)), orbits, inserted, locked, strength)
+    elif revision_kind == 'lower_face':
+        authored, diagnostics = plan_lower_face_planes(dict(enumerate(p)), adjacency, visible, locked, strength)
     elif revision_kind == 'eye_proportion':
         authored, diagnostics = plan_proportion_skin(dict(enumerate(p)), orbits, locked, fitted, style)
         assert all(i in authored and (Vector(authored[i]) - delta).length < 1e-9 for i, delta in fitted.items())
@@ -302,7 +363,7 @@ def measure_variant(label, strength):
     assert set(authored) <= visible and not set(authored) & locked
     moves = {i: Vector(round(v * 1e6) * 1e-6 for v in delta)
              for i, delta in authored.items() if Vector(delta).length > 5e-7}
-    maximum_offset = {'aperture': .003102, 'contour': .002502, 'brow_malar': .004502, 'lid_loft': .003502, 'eye_proportion': .003002, 'connected_rail': .001202}[revision_kind]
+    maximum_offset = {'aperture': .003102, 'contour': .002502, 'brow_malar': .004502, 'lid_loft': .003502, 'eye_proportion': .003002, 'connected_rail': .001202, 'lower_face': .004202}[revision_kind]
     assert all(v.length <= maximum_offset and all(isfinite(value) for value in v) for v in moves.values())
     candidate_transforms = set_trial_globes(style) if proportion_fits else eye_transforms
     evaluated = apply_field(moves)
@@ -389,6 +450,11 @@ def measure_variant(label, strength):
         for side, sample in live_eyes.items()
     } if style is not None or inserted else {}
     planes = measured_portrait_planes(tree) if revision_kind == 'brow_malar' else {}
+    lower_planes = lower_plane_stations(tree) if revision_kind == 'lower_face' else {}
+    lower_deltas = {side: {
+        name: row['position_mm'] - initial_lower[side][name]['position_mm']
+        for name, row in values.items() if row is not None and initial_lower[side][name] is not None
+    } for side, values in lower_planes.items()}
     delta_planes = {
         side: {
             key: item['y_mm'] - base_planes[side][key]['y_mm']
@@ -417,6 +483,7 @@ def measure_variant(label, strength):
         'changed_vertices': len(moves), 'shaped_inserted_vertices': len(set(moves).intersection(inserted_indices)),
         'aperture': aperture_now, 'stitches': stitches, 'oral_aperture': mouth,
         'portrait_plane_samples': planes, 'portrait_plane_delta_y_mm': delta_planes,
+        'lower_face_planes': lower_planes, 'lower_face_plane_deltas_mm': lower_deltas,
         'max_outside_drift_m': max_unscoped, 'max_contact_drift_mm': contact,
         'new_dry_penetrations': new_dry_penetrations, 'new_nonadjacent_overlaps': overlaps,
         'nearby_component_contacts': component_contact_changes,
