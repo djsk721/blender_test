@@ -21,10 +21,11 @@ directory = Path(__file__).resolve().parent
 base = directory.parent.parent
 production = base / 'production-02'
 midface = sys.argv[1:] == ['--midface']
-assert not sys.argv[1:] or midface
-out = directory / ('formal-midface-review' if midface else 'formal-face-review')
-saved_file = directory / ('saved-c140-midface-foundation-validation.json' if midface
-                          else 'saved-c140-lid-foundation-validation.json')
+refined = sys.argv[1:] == ['--refined']
+assert not sys.argv[1:] or midface or refined
+out = directory / ('formal-refined-review' if refined else 'formal-midface-review' if midface else 'formal-face-review')
+saved_name = 'refined-face' if refined else 'midface' if midface else 'lid'
+saved_file = directory / f'saved-c140-{saved_name}-foundation-validation.json'
 save = json.loads(saved_file.read_text())
 source = save['saved_foundation']
 current = directory / source['file']
@@ -33,7 +34,7 @@ def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 assert digest(current) == source['sha256']
-assert len(source['reopened_geometry']['shape_keys']) == (42 if midface else 41)
+assert len(source['reopened_geometry']['shape_keys']) == (44 if refined else 42 if midface else 41)
 assert save['measurements']['variants'][0]['technical_pass']
 manager = CheckpointManager(production)
 assert manager.verify('ckpt_140').sha256 == save['source_sha256']
@@ -44,9 +45,12 @@ assert len(references) == 4 and all(digest(Path(ref['review_copy'])) == ref['cop
 producer_sessions = {save['model_author_session']}
 oral_source = json.loads((directory / 'saved-c140-oral-foundation-validation.json').read_text())
 producer_sessions.add(oral_source['model_author_session'])
-if midface:
+if midface or refined:
     orbital_source = json.loads((directory / 'saved-c140-lid-foundation-validation.json').read_text())
     producer_sessions.add(orbital_source['model_author_session'])
+if refined:
+    for name in ('saved-c140-midface-foundation-validation.json', 'saved-c140-ear-integration-validation.json'):
+        producer_sessions.add(json.loads((directory / name).read_text())['model_author_session'])
 out.mkdir(exist_ok=False)
 tmp = Path(tempfile.mkdtemp(prefix='tarin-c140-formal-face-gate-'))
 with socket.socket() as listener:
