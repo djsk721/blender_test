@@ -1,0 +1,141 @@
+{
+  "checkpoint": "ckpt_158",
+  "source_sha256": "9a57b24b271b772e551ec97ea9eceffcba87042b4fd140e51b981d19743c5612",
+  "variants": {
+    "A": "continuous_dorsum_and_filled_cheek_transition",
+    "B": "defined_nasal_contour_with_suborbital_support",
+    "C": "saved_checkpoint_158_face"
+  },
+  "comparison_images": {
+    "face_side_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c158-nasal-cheek-profile/continuous_dorsum_and_filled_cheek_transition_face_side.png",
+        "sha256": "7c13d525f7d5cba0e66a58bbd618bd2a05911c146c1bc4607f23ac74966de2c9"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c158-nasal-cheek-profile/defined_nasal_contour_with_suborbital_support_face_side.png",
+        "sha256": "f74816925bd4849e367efb6388f18bb0683ad43ae2a582eabd06c7b11e5157c0"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c158-nasal-cheek-profile/saved_checkpoint_158_face_face_side.png",
+        "sha256": "5ad10dc3fa368d548f6375a2c32cf10f7634b60dc96b6722e1617cd99557bfee"
+      }
+    ],
+    "nasal_profile_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c158-nasal-cheek-profile/continuous_dorsum_and_filled_cheek_transition_detail_clay_nasal_profile.png",
+        "sha256": "9e9b521789e5713d92effdbd3e5b9fba9527e278766b414fd7e3130f4b64b9c5"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c158-nasal-cheek-profile/defined_nasal_contour_with_suborbital_support_detail_clay_nasal_profile.png",
+        "sha256": "95c23bffbdc220e2f2223daa06baad988db7e0e21a0193ea6508c3f93e029656"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c158-nasal-cheek-profile/saved_checkpoint_158_face_detail_clay_nasal_profile.png",
+        "sha256": "9d8c48818ea32d135ca31b8fb9a9948fec77e65342fba2d955685746b76fa8ab"
+      }
+    ],
+    "face_front_lookdev": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c158-nasal-cheek-profile/continuous_dorsum_and_filled_cheek_transition_material_face_front.png",
+        "sha256": "7064aa6ab996f65e0550121b59b4076e2d10b107c8ba62effacdb43c562e8adc"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c158-nasal-cheek-profile/defined_nasal_contour_with_suborbital_support_material_face_front.png",
+        "sha256": "9c7c1d7c1dcedc6e82029413466d213eeaf3373f67bbeba8ec761a303900a5e8"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c158-nasal-cheek-profile/saved_checkpoint_158_face_material_face_front.png",
+        "sha256": "2b9c0f4eb18c4ac130e0e8498088c53a2420e8d9b9863c80462064b69f96c5df"
+      }
+    ],
+    "face_three_quarter_lookdev": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c158-nasal-cheek-profile/continuous_dorsum_and_filled_cheek_transition_material_face_three_quarter.png",
+        "sha256": "723e150047ab8fd3153f73167b5555c77bb8d4dc085b4d513fcde7a0c173da5c"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c158-nasal-cheek-profile/defined_nasal_contour_with_suborbital_support_material_face_three_quarter.png",
+        "sha256": "80ff45a8ce24a718d2ca2ddb10f0a4ac527a9fdf258b8b06fc193e7a70837a05"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c158-nasal-cheek-profile/saved_checkpoint_158_face_material_face_three_quarter.png",
+        "sha256": "953bd9cfe65973e0b4e5823ffd4b60926aea30c22cc1306702d1497d20600144"
+      }
+    ],
+    "muzzle_three_quarter_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c158-nasal-cheek-profile/continuous_dorsum_and_filled_cheek_transition_detail_clay_muzzle_three_quarter.png",
+        "sha256": "6f5d41d0a81a8fee99b0f08d1eee8d8902973cd6008720546f20793204452067"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c158-nasal-cheek-profile/defined_nasal_contour_with_suborbital_support_detail_clay_muzzle_three_quarter.png",
+        "sha256": "4d1e33deb52301245a547adfdfc698a3ceae6f22757fedbc0dd9782f1168b10b"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c158-nasal-cheek-profile/saved_checkpoint_158_face_detail_clay_muzzle_three_quarter.png",
+        "sha256": "5a7905815f7afa5d0bbdeea4d9770ff2bd86e1b53a709c826b0f602659fd0c8b"
+      }
+    ]
+  },
+  "prompt": "Compare the matched native Blender renders of a single original stylized adventurer. The identity of the source is withheld. Rank the variations on the broad, shallow-bumped nose with a smoother root-to-tip line, a human alar and columella outline, and the cheek-to-muzzle support. Use the front to check alar width and any new asymmetry, the large nasal profile to locate a root notch or a beak-like shape, and the complete side and oblique head to judge the young adult facial proportions and the eye integration across the comparison. In the clay oblique, verify a legible lip roll and its connection to the cheek. The supplied reference is a quality benchmark only. Choose which variation offers a meaningful improvement at full-head scale and warn about any overly flat or harsh transition near the nose, eye, or mouth. Diagnostic only. Return JSON with preferred_candidate, second_choice, visibly_meaningful_difference, evidence_by_view, and remaining_defect.",
+  "diagnostic_only": true,
+  "failure": null,
+  "results": {
+    "session_id": "ses_dcf9dac8bffeomL6vJn2z1SGal",
+    "text": "{\n  \"preferred_candidate\": \"B\",\n  \"second_choice\": \"A\",\n  \"visibly_meaningful_difference\": \"Yes, but mainly in silhouette. B's smoother bridge-to-tip line is visible at full-head side scale, especially against C. B only narrowly beats A; the front and three-quarter views show little change to the face as a whole.\",\n  \"evidence_by_view\": {\n    \"face_front_lookdev.png\": \"B keeps the broad alar span and shows no obvious new left-right asymmetry. The nostril wings and central columella still read as separate forms rather than a single flattened base.\",\n    \"nasal_profile_clay.png\": \"B gives the smoothest descent from the root into the shallow bump and rounded tip. A has a slightly more abrupt turn into the tip but a softer underside. C has the deepest root notch just below the brow and the sharpest forward break, which makes the tip look beak-like.\",\n    \"face_side_clay.png\": \"B's less abrupt nasal silhouette holds up at full-head scale without disturbing the nose, lips, and chin balance. All three retain the same stylized young-adult proportions and firm jaw.\",\n    \"face_three_quarter_lookdev.png\": \"B retains cheek volume beside the nose and upper mouth. The eyes sit similarly in all three versions; B does not materially improve the abrupt lower-lid-to-cheek transition.\",\n    \"muzzle_three_quarter_clay.png\": \"B's lip roll is legible, particularly along the lower lip. The mouth corner blends into the cheek without a hard seam, though the upper roll fades into a relatively flat patch beside it.\",\n    \"zelda_face_hair.png\": \"Used only as a benchmark for clear eyelid and facial-plane transitions, not as a target for likeness or proportions.\"\n  },\n  \"remaining_defect\": \"B still has a small angular step where the alar base and columella meet the philtrum. The lower-eyelid transition is comparatively harsh, and the upper-lip roll loses definition as it approaches the cheek.\"\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 8620,
+      "output": 439,
+      "reasoning": 136,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 19.735,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c158-nasal-cheek-profile-comparison/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c158-nasal-cheek-profile-comparison/nasal_profile_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c158-nasal-cheek-profile-comparison/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c158-nasal-cheek-profile-comparison/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c158-nasal-cheek-profile-comparison/muzzle_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "c9d9a51256483b971d5930d5c8dcdb980f29d04a35ab7d5aeeab1650c6b68897",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "submitted_images": {
+    "face_side_clay.png": "2b90575b19ee595b08bc12c5c5c901b0cbc684aeca5bf7ca33aa45662c766334",
+    "nasal_profile_clay.png": "1587bcc03987afd4e9016bd48ee27e5efa2b765d1caea0e9fecd427ef06fbe08",
+    "face_front_lookdev.png": "f123ee953c420cd83a8b22ce4b3edf980274cecb281f8e8ecb661f633fdf4c32",
+    "face_three_quarter_lookdev.png": "9e1aeab5bc65b2a2b09f31b7327a05d973a4714ba472c2498af22a05849f3f41",
+    "muzzle_three_quarter_clay.png": "a16135b9336526cb0ea8ad3434b4af230bea605113fb8e584cf1c12dd747e56a",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}
