@@ -1,0 +1,617 @@
+{
+  "source_checkpoint": "ckpt_140",
+  "source_sha256": "15707ed743e455e6380f4d2c14909953ba29c4514298d78ba87f5441a848137f",
+  "editable_neutral_foundation_sha256": "f6107a9f256ee2982b61c1f0f949782de37ebd0bdc0b6ec4dff50555f125fd30",
+  "author_receipt_sha256": "2631d38cd75f4f7da9b357b0dcf1216f4b51d7e2246723e4a6cb0db87f51127f",
+  "operation_sha256": "bbd0806f0090b18c499d13705439d8252bcfa95b0b7a3165852c7792b077780c",
+  "model_author_session": "ses_dcd126f38ffeBflJRtuNWp4jWB",
+  "measurements": {
+    "source_restored": true,
+    "variants": [
+      {
+        "label": "source",
+        "strength": 0.0,
+        "technical_pass": true,
+        "checks": {
+          "wet_aperture_and_globes_preserved": true,
+          "no_new_detached_or_obscured_globe": true,
+          "preserved_neutral_mouth": true,
+          "no_new_exterior_overlap": true,
+          "no_new_dry_lid_penetration": true,
+          "no_reversed_or_collapsed_triangles": true,
+          "temple_projection_and_packed_brow_preserved": true,
+          "native_sculpt_produced_offsets": true
+        },
+        "aperture": {
+          "L": {
+            "width_mm": 25.74016898870468,
+            "height_mm": 9.59103093519209,
+            "inner_world_mm": [
+              19.061119079589844,
+              -45.50361633300781,
+              1654.1480712890625
+            ],
+            "outer_world_mm": [
+              44.80128860473633,
+              -44.99039077758789,
+              1655.735595703125
+            ],
+            "tilt_degrees": 3.529214026447454
+          },
+          "R": {
+            "width_mm": 25.739852339029312,
+            "height_mm": 9.590820050138893,
+            "inner_world_mm": [
+              -19.061283111572266,
+              -45.50973892211914,
+              1654.1514892578125
+            ],
+            "outer_world_mm": [
+              -44.8011360168457,
+              -44.99022674560547,
+              1655.7327880859375
+            ],
+            "tilt_degrees": 3.515510976579933
+          }
+        },
+        "oral_aperture": {
+          "front": {
+            "gap_samples": 176,
+            "area_mm2": 0.88,
+            "sample_signature": "63684239a3cab819c50c088a52d68776fe2d6d86336453c0bb5c4140102d02af"
+          },
+          "right": {
+            "gap_samples": 177,
+            "area_mm2": 0.885,
+            "sample_signature": "2df0906d40e9e1a21935982d034b597fa9a7bc5c76b7d05c0cf1d137a9e316d8"
+          },
+          "left": {
+            "gap_samples": 174,
+            "area_mm2": 0.87,
+            "sample_signature": "080d9c4bf58064184bebe4fe57fe8ebd74cf4f13ddb4cddd40ddbacb16a1e6c2"
+          }
+        },
+        "globe_visibility": {
+          "L/front": {
+            "visible_samples": 1521,
+            "components": [
+              1521
+            ]
+          },
+          "L/quarter": {
+            "visible_samples": 1132,
+            "components": [
+              1132
+            ]
+          },
+          "L/other_quarter": {
+            "visible_samples": 563,
+            "components": [
+              563
+            ]
+          },
+          "R/front": {
+            "visible_samples": 1520,
+            "components": [
+              1520
+            ]
+          },
+          "R/quarter": {
+            "visible_samples": 545,
+            "components": [
+              545
+            ]
+          },
+          "R/other_quarter": {
+            "visible_samples": 1132,
+            "components": [
+              1132
+            ]
+          }
+        },
+        "skin_crossings": [],
+        "component_crossings": {},
+        "new_dry_penetrations": {
+          "L": [],
+          "R": []
+        },
+        "triangle_integrity": {
+          "sample_count": 0,
+          "minimum_area_ratio": 1.0,
+          "collapsed": [],
+          "reversed": []
+        },
+        "offsets_world_um": {},
+        "native_diagnostics": {},
+        "wet_max_contact_drift_mm": 0.0,
+        "front_profile_and_fixed_iris_projection": {
+          "L": {
+            "iris_rect_mm": [
+              24.607200175523758,
+              39.56618532538414,
+              1648.5729217529297,
+              1663.309097290039
+            ],
+            "protected_vertex_count": 261,
+            "packed_texture_sha256": "85997f6364a655a2210f61a880b9e2079c1e76b5408dde8d21c6e3d18ec1d3a7",
+            "uv_sha256": "4ce17d85104231bc8eb45a00609ee78d5b6bc868247606e387e32003086bb434",
+            "maximum_iris_vertex_drift_mm": 0.0,
+            "iris_drift_axes": "XZ projection",
+            "maximum_posterior_delta_mm": 0.0,
+            "front_pole_y_delta_mm": 0.0,
+            "maximum_pair_mapping_error_mm": 0.0,
+            "maximum_xz_change_mm": [
+              0.0,
+              0.0
+            ]
+          },
+          "R": {
+            "iris_rect_mm": [
+              -39.56301882863045,
+              -24.602916091680527,
+              1648.576259613037,
+              1663.3071899414062
+            ],
+            "protected_vertex_count": 261,
+            "packed_texture_sha256": "85997f6364a655a2210f61a880b9e2079c1e76b5408dde8d21c6e3d18ec1d3a7",
+            "uv_sha256": "3128058a188c64f19aff759a949503ff621e04dc0c72a7276df090b5bc94a727",
+            "maximum_iris_vertex_drift_mm": 0.0,
+            "iris_drift_axes": "XZ projection",
+            "maximum_posterior_delta_mm": 0.0,
+            "front_pole_y_delta_mm": 0.0,
+            "maximum_pair_mapping_error_mm": 0.0,
+            "maximum_xz_change_mm": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "renders": [
+          {
+            "view": "face_front",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-optic-profile-renders/source_clay_face_front.png",
+            "bytes": 227368,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "62c9e00f64932e8a8e82dd840ee045d5514302bafefee1dea7bff6bc9dfafe05"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-optic-profile-renders/source_clay_face_three_quarter.png",
+            "bytes": 230615,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "4e9ee14216a54b0204c9bf673ebf0ee1b8a295290c3d5a5e2868c962dd2b159c"
+          },
+          {
+            "view": "face_side",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-optic-profile-renders/source_clay_face_side.png",
+            "bytes": 232305,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "f8a434ca6d1a034c630c5bb0bb8b4640461094d918b48a329268ae089880b616"
+          },
+          {
+            "view": "face_front",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-optic-profile-renders/source_lookdev_face_front.png",
+            "bytes": 247335,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "97abbe80c2eb5c3033481f8c493463b8b897f8cd7168140ee689efcdc65c14f2"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-optic-profile-renders/source_lookdev_face_three_quarter.png",
+            "bytes": 251718,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "55e0381c026d02dc574b2588a72fc691feeb2c269dea028b935e5251675fc40e"
+          },
+          {
+            "view": "face_side",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-optic-profile-renders/source_lookdev_face_side.png",
+            "bytes": 249969,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "7b95dd618965a60aa9000d237ef9be4358a3aa459cc9bbc00d84bf156a17efde"
+          },
+          {
+            "view": "eyes_three_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-optic-profile-renders/source_detail_eyes_three_quarter.png",
+            "bytes": 391630,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "0795a16350aa08783dc19b64471118f317dbdcc10eb8182820183cbf1afd6503"
+          },
+          {
+            "view": "eyes_far_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-optic-profile-renders/source_detail_eyes_far_quarter.png",
+            "bytes": 385225,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "e819954d0edae695d873fad2f72229f62f94d85968acf9a5dc10f4668a030b50"
+          },
+          {
+            "view": "orbital_profile",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-optic-profile-renders/source_detail_orbital_profile.png",
+            "bytes": 350965,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "95104304b167989aec5a3af287cf1b6b397ab357748652891256c92254adb545"
+          }
+        ]
+      },
+      {
+        "label": "moderate",
+        "strength": 0.7,
+        "technical_pass": false,
+        "checks": {
+          "wet_aperture_and_globes_preserved": false,
+          "no_new_detached_or_obscured_globe": true,
+          "preserved_neutral_mouth": true,
+          "no_new_exterior_overlap": true,
+          "no_new_dry_lid_penetration": true,
+          "no_reversed_or_collapsed_triangles": true,
+          "temple_projection_and_packed_brow_preserved": true,
+          "native_sculpt_produced_offsets": true
+        },
+        "aperture": {
+          "L": {
+            "width_mm": 25.74016898870468,
+            "height_mm": 9.59103093519209,
+            "inner_world_mm": [
+              19.061119079589844,
+              -45.50361633300781,
+              1654.1480712890625
+            ],
+            "outer_world_mm": [
+              44.80128860473633,
+              -44.99039077758789,
+              1655.735595703125
+            ],
+            "tilt_degrees": 3.529214026447454
+          },
+          "R": {
+            "width_mm": 25.739852339029312,
+            "height_mm": 9.590820050138893,
+            "inner_world_mm": [
+              -19.061283111572266,
+              -45.50973892211914,
+              1654.1514892578125
+            ],
+            "outer_world_mm": [
+              -44.8011360168457,
+              -44.99022674560547,
+              1655.7327880859375
+            ],
+            "tilt_degrees": 3.515510976579933
+          }
+        },
+        "oral_aperture": {
+          "front": {
+            "gap_samples": 176,
+            "area_mm2": 0.88,
+            "sample_signature": "63684239a3cab819c50c088a52d68776fe2d6d86336453c0bb5c4140102d02af"
+          },
+          "right": {
+            "gap_samples": 177,
+            "area_mm2": 0.885,
+            "sample_signature": "2df0906d40e9e1a21935982d034b597fa9a7bc5c76b7d05c0cf1d137a9e316d8"
+          },
+          "left": {
+            "gap_samples": 174,
+            "area_mm2": 0.87,
+            "sample_signature": "080d9c4bf58064184bebe4fe57fe8ebd74cf4f13ddb4cddd40ddbacb16a1e6c2"
+          }
+        },
+        "globe_visibility": {
+          "L/front": {
+            "visible_samples": 1521,
+            "components": [
+              1521
+            ]
+          },
+          "L/quarter": {
+            "visible_samples": 1132,
+            "components": [
+              1132
+            ]
+          },
+          "L/other_quarter": {
+            "visible_samples": 563,
+            "components": [
+              563
+            ]
+          },
+          "R/front": {
+            "visible_samples": 1520,
+            "components": [
+              1520
+            ]
+          },
+          "R/quarter": {
+            "visible_samples": 545,
+            "components": [
+              545
+            ]
+          },
+          "R/other_quarter": {
+            "visible_samples": 1132,
+            "components": [
+              1132
+            ]
+          }
+        },
+        "skin_crossings": [],
+        "component_crossings": {},
+        "new_dry_penetrations": {
+          "L": [],
+          "R": []
+        },
+        "triangle_integrity": {
+          "sample_count": 0,
+          "minimum_area_ratio": 1.0,
+          "collapsed": [],
+          "reversed": []
+        },
+        "offsets_world_um": {},
+        "native_diagnostics": {},
+        "wet_max_contact_drift_mm": 0.0,
+        "front_profile_and_fixed_iris_projection": {
+          "L": {
+            "iris_rect_mm": [
+              24.607200175523758,
+              39.56618532538414,
+              1648.5729217529297,
+              1663.309097290039
+            ],
+            "protected_vertex_count": 261,
+            "packed_texture_sha256": "85997f6364a655a2210f61a880b9e2079c1e76b5408dde8d21c6e3d18ec1d3a7",
+            "uv_sha256": "4ce17d85104231bc8eb45a00609ee78d5b6bc868247606e387e32003086bb434",
+            "maximum_iris_vertex_drift_mm": 0.0,
+            "iris_drift_axes": "XZ projection",
+            "maximum_posterior_delta_mm": 0.0,
+            "front_pole_y_delta_mm": 0.0,
+            "maximum_pair_mapping_error_mm": 0.0,
+            "maximum_xz_change_mm": [
+              0.0,
+              0.0
+            ]
+          },
+          "R": {
+            "iris_rect_mm": [
+              -39.56301882863045,
+              -24.602916091680527,
+              1648.576259613037,
+              1663.3071899414062
+            ],
+            "protected_vertex_count": 261,
+            "packed_texture_sha256": "85997f6364a655a2210f61a880b9e2079c1e76b5408dde8d21c6e3d18ec1d3a7",
+            "uv_sha256": "3128058a188c64f19aff759a949503ff621e04dc0c72a7276df090b5bc94a727",
+            "maximum_iris_vertex_drift_mm": 0.0,
+            "iris_drift_axes": "XZ projection",
+            "maximum_posterior_delta_mm": 0.0,
+            "front_pole_y_delta_mm": 0.0,
+            "maximum_pair_mapping_error_mm": 0.0,
+            "maximum_xz_change_mm": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      {
+        "label": "full",
+        "strength": 1.0,
+        "technical_pass": false,
+        "checks": {
+          "wet_aperture_and_globes_preserved": false,
+          "no_new_detached_or_obscured_globe": true,
+          "preserved_neutral_mouth": true,
+          "no_new_exterior_overlap": true,
+          "no_new_dry_lid_penetration": true,
+          "no_reversed_or_collapsed_triangles": true,
+          "temple_projection_and_packed_brow_preserved": true,
+          "native_sculpt_produced_offsets": true
+        },
+        "aperture": {
+          "L": {
+            "width_mm": 25.74016898870468,
+            "height_mm": 9.59103093519209,
+            "inner_world_mm": [
+              19.061119079589844,
+              -45.50361633300781,
+              1654.1480712890625
+            ],
+            "outer_world_mm": [
+              44.80128860473633,
+              -44.99039077758789,
+              1655.735595703125
+            ],
+            "tilt_degrees": 3.529214026447454
+          },
+          "R": {
+            "width_mm": 25.739852339029312,
+            "height_mm": 9.590820050138893,
+            "inner_world_mm": [
+              -19.061283111572266,
+              -45.50973892211914,
+              1654.1514892578125
+            ],
+            "outer_world_mm": [
+              -44.8011360168457,
+              -44.99022674560547,
+              1655.7327880859375
+            ],
+            "tilt_degrees": 3.515510976579933
+          }
+        },
+        "oral_aperture": {
+          "front": {
+            "gap_samples": 176,
+            "area_mm2": 0.88,
+            "sample_signature": "63684239a3cab819c50c088a52d68776fe2d6d86336453c0bb5c4140102d02af"
+          },
+          "right": {
+            "gap_samples": 177,
+            "area_mm2": 0.885,
+            "sample_signature": "2df0906d40e9e1a21935982d034b597fa9a7bc5c76b7d05c0cf1d137a9e316d8"
+          },
+          "left": {
+            "gap_samples": 174,
+            "area_mm2": 0.87,
+            "sample_signature": "080d9c4bf58064184bebe4fe57fe8ebd74cf4f13ddb4cddd40ddbacb16a1e6c2"
+          }
+        },
+        "globe_visibility": {
+          "L/front": {
+            "visible_samples": 1521,
+            "components": [
+              1521
+            ]
+          },
+          "L/quarter": {
+            "visible_samples": 1132,
+            "components": [
+              1132
+            ]
+          },
+          "L/other_quarter": {
+            "visible_samples": 563,
+            "components": [
+              563
+            ]
+          },
+          "R/front": {
+            "visible_samples": 1520,
+            "components": [
+              1520
+            ]
+          },
+          "R/quarter": {
+            "visible_samples": 545,
+            "components": [
+              545
+            ]
+          },
+          "R/other_quarter": {
+            "visible_samples": 1132,
+            "components": [
+              1132
+            ]
+          }
+        },
+        "skin_crossings": [],
+        "component_crossings": {},
+        "new_dry_penetrations": {
+          "L": [],
+          "R": []
+        },
+        "triangle_integrity": {
+          "sample_count": 0,
+          "minimum_area_ratio": 1.0,
+          "collapsed": [],
+          "reversed": []
+        },
+        "offsets_world_um": {},
+        "native_diagnostics": {},
+        "wet_max_contact_drift_mm": 0.0,
+        "front_profile_and_fixed_iris_projection": {
+          "L": {
+            "iris_rect_mm": [
+              24.607200175523758,
+              39.56618532538414,
+              1648.5729217529297,
+              1663.309097290039
+            ],
+            "protected_vertex_count": 261,
+            "packed_texture_sha256": "85997f6364a655a2210f61a880b9e2079c1e76b5408dde8d21c6e3d18ec1d3a7",
+            "uv_sha256": "4ce17d85104231bc8eb45a00609ee78d5b6bc868247606e387e32003086bb434",
+            "maximum_iris_vertex_drift_mm": 0.0,
+            "iris_drift_axes": "XZ projection",
+            "maximum_posterior_delta_mm": 0.0,
+            "front_pole_y_delta_mm": 0.0,
+            "maximum_pair_mapping_error_mm": 0.0,
+            "maximum_xz_change_mm": [
+              0.0,
+              0.0
+            ]
+          },
+          "R": {
+            "iris_rect_mm": [
+              -39.56301882863045,
+              -24.602916091680527,
+              1648.576259613037,
+              1663.3071899414062
+            ],
+            "protected_vertex_count": 261,
+            "packed_texture_sha256": "85997f6364a655a2210f61a880b9e2079c1e76b5408dde8d21c6e3d18ec1d3a7",
+            "uv_sha256": "3128058a188c64f19aff759a949503ff621e04dc0c72a7276df090b5bc94a727",
+            "maximum_iris_vertex_drift_mm": 0.0,
+            "iris_drift_axes": "XZ projection",
+            "maximum_posterior_delta_mm": 0.0,
+            "front_pole_y_delta_mm": 0.0,
+            "maximum_pair_mapping_error_mm": 0.0,
+            "maximum_xz_change_mm": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    ],
+    "visible_vertices": 0,
+    "scar_support_vertices": [
+      8716,
+      8813
+    ],
+    "locked_vertices": 770,
+    "candidate_snapshot": null,
+    "scalp_combination": {},
+    "muzzle_scope": {
+      "fixed_wet_vertices": 768
+    },
+    "far_eye_projected_area_evaluated_visually": false
+  },
+  "saved_foundation": null,
+  "previous_reseat_review_sha256": null,
+  "previous_muzzle_review_sha256": null,
+  "cheek_review_sha256": null,
+  "previous_donor_validation_sha256": null,
+  "frame_recovery_validation_sha256": null,
+  "cheek_witness_validation_sha256": null,
+  "contact_witness_validation_sha256": null,
+  "taper_witness_validation_sha256": null,
+  "reblock_witness_validation_sha256": null,
+  "initial_reblock_author_session": null,
+  "balance_fairing_witness_sha256": null,
+  "resumed_reblock_measurements_sha256": null,
+  "previous_visibility_validation_sha256": null
+}
