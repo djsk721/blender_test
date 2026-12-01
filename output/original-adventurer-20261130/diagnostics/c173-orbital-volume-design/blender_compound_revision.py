@@ -9,9 +9,9 @@ from mathutils.bvhtree import BVHTree
 
 body = scene.objects['SM_BaseBody']
 assert 'Tarin orbital stitch fan repair' in body.data.shape_keys.key_blocks
-if revision_kind in {'brow_malar', 'lid_loft', 'eye_proportion'}:
+if revision_kind in {'brow_malar', 'lid_loft', 'eye_proportion', 'connected_rail'}:
     assert body.data.shape_keys.key_blocks['Tarin dry eyelid and cheek contour'].value == 1.
-if revision_kind in {'lid_loft', 'eye_proportion'}:
+if revision_kind in {'lid_loft', 'eye_proportion', 'connected_rail'}:
     assert body.data.shape_keys.key_blocks['Tarin connected brow and cheekbone'].value == 1.
 
 def measure_mesh(obj):
@@ -30,7 +30,12 @@ def measure_mesh(obj):
 
 original = measure_mesh(body)
 p, tri, _, faces, original_tree = original
-assert len(p) == 13102 and len(faces) == 14398
+if connected_base:
+    restored_vertices, restored_faces = connected_base['build']['original_counts']
+    net_added = connected_base['reopened_verification']['inserted_vertices']
+    assert net_added == 128 and len(p) == restored_vertices + net_added and len(faces) == restored_faces + net_added
+else:
+    assert len(p) == 13102 and len(faces) == 14398
 face_sets = [set(f) for f in faces]
 eyes = {side: scene.objects['SM_Eye_Seated_' + side] for side in ('L', 'R')}
 globe_samples = {side: measure_mesh(eye) for side, eye in eyes.items()}
@@ -40,10 +45,22 @@ eye_materials = {side: [slot.material for slot in eye.material_slots] for side, 
 old = json.loads(Path(prior_path).read_text())['ckpt_173']['form']['variants']
 stitch_repair = next(v for v in old if v['label'] == 'unfold_stitch_fans_with_brow')
 stitch_fans = json.loads(Path(stitch_path).read_text())['ckpt_173']['form']['stitch_fans']
+if connected_base:
+    # The two added strips may renumber faces. Use the preserved original point IDs.
+    face_by_vertices = {frozenset(ids): index for index, ids in enumerate(faces)}
+    for fan in stitch_fans.values():
+        fan['central_face'] = face_by_vertices[frozenset(fan['central_vertices'])]
+        for edge in fan['shared_edges']:
+            old_face = fan['local_faces'][str(edge['neighbor'])]
+            edge['neighbor'] = face_by_vertices[frozenset(old_face)]
 registered = json.loads(Path(atlas_path).read_text())['ckpt_170']['form']['orbital_ring_rows']
 orbits = {side: [data[str(c)]['ids'] for c in range(64)] for side, data in registered.items()}
 orbit_index = {i: (side, col, rail) for side, rows in orbits.items()
                for col, ids in enumerate(rows) for rail, i in enumerate(ids)}
+inserted = connected_base['build']['inserted_ids'] if connected_base else {}
+inserted_indices = {i: (side, col, 6.5) for side, rows in inserted.items() for col, i in enumerate(rows)}
+assert not set(inserted_indices).intersection(orbit_index)
+orbit_index.update(inserted_indices)
 stitch_core = {int(i) for i in stitch_repair['offsets_world_um']}
 stitch_core.update(i for fan in stitch_fans.values() for i in fan['central_vertices'])
 locked = stitch_core | set(stitch_repair['original_scar_support_ids'])
@@ -57,6 +74,7 @@ pinned_rails = {
     'contour': (0, 7, 8, 9, 10, 11, 12),
     'lid_loft': (0, 7, 8, 9, 10, 11, 12),
     'eye_proportion': (0, 12),
+    'connected_rail': (0, 1, 2, 3, 4, 7, 8, 9, 10, 11, 12),
     'brow_malar': (4, 5, 6, 7, 8, 9, 10, 11, 12),
 }[revision_kind]
 locked.update(row[rail] for rows in orbits.values() for row in rows for rail in pinned_rails)
@@ -69,6 +87,8 @@ section_columns = {
 }
 forward = Vector((0., 1., 0.))
 visible = set(orbit_index)
+if inserted:
+    visible = set(inserted_indices) | {row[r] for cols in orbits.values() for row in cols for r in (5, 6)}
 adjacency = {}
 broad_stations = (
     ('high_malar', 44., 1642.), ('malar_outer', 50., 1643.), ('malar_apex', 48., 1646.),
@@ -104,7 +124,7 @@ def measured_portrait_planes(tree):
     }
 
 nearby_component_samples = {}
-if revision_kind in {'brow_malar', 'lid_loft', 'eye_proportion'}:
+if revision_kind in {'brow_malar', 'lid_loft', 'eye_proportion', 'connected_rail'}:
     for obj in scene.objects:
         if obj.type == 'MESH' and obj.name.startswith(('SM_Brow_', 'SM_Hair_', 'SM_Ear_')):
             nearby_component_samples[obj.name] = measure_mesh(obj)
@@ -117,7 +137,7 @@ def component_contacts(body_sample):
     }
 
 base_contacts = component_contacts(original)
-if revision_kind in {'brow_malar', 'lid_loft', 'eye_proportion'}:
+if revision_kind in {'brow_malar', 'lid_loft', 'eye_proportion', 'connected_rail'}:
     # Keep the body triangles that physically seat the existing small scar.
     for name, pairs in base_contacts.items():
         if name.startswith('SM_Brow_'):
@@ -227,16 +247,14 @@ if revision_kind == 'eye_proportion':
     data = json.loads(Path(proportion_fit_path).read_text())['checkpoints']['ckpt_174']['measurements']['eyes']
     proportion_fits = {side: {r['name']: r for r in eye['results']} for side, eye in data.items()}
     eye_centers = {side: Vector(eye['reproportion_center_mm']) * .001 for side, eye in data.items()}
-    dry_flags = {
-        i for i, (side, col, rail) in orbit_index.items() if 7 <= rail <= 12
-    }
+wet_return_ids = {i for i, (side, col, rail) in orbit_index.items() if 7 <= rail <= 12}
 
 def dry_globe_contact(body_sample, eye_sample):
     _, _, owners, _, tree = body_sample
     return {(owners[i], eye_sample[2][j]) for i, j in tree.overlap(eye_sample[-1])
-            if face_sets[owners[i]].isdisjoint(dry_flags)}
+            if face_sets[owners[i]].isdisjoint(wet_return_ids)}
 
-if proportion_fits:
+if proportion_fits or inserted:
     baseline_dry_contacts = {side: dry_globe_contact(original, sample) for side, sample in globe_samples.items()}
 
 def set_trial_globes(style):
@@ -273,6 +291,8 @@ def measure_variant(label, strength):
         authored, diagnostics = plan_redistributed_orbit(dict(enumerate(p)), orbits, locked, strength)
     elif revision_kind == 'lid_loft':
         authored, diagnostics = plan_lofted_lid(dict(enumerate(p)), orbits, locked, strength)
+    elif revision_kind == 'connected_rail':
+        authored, diagnostics = plan_connected_rail(dict(enumerate(p)), orbits, inserted, locked, strength)
     elif revision_kind == 'eye_proportion':
         authored, diagnostics = plan_proportion_skin(dict(enumerate(p)), orbits, locked, fitted, style)
         assert all(i in authored and (Vector(authored[i]) - delta).length < 1e-9 for i, delta in fitted.items())
@@ -282,7 +302,7 @@ def measure_variant(label, strength):
     assert set(authored) <= visible and not set(authored) & locked
     moves = {i: Vector(round(v * 1e6) * 1e-6 for v in delta)
              for i, delta in authored.items() if Vector(delta).length > 5e-7}
-    maximum_offset = {'aperture': .003102, 'contour': .002502, 'brow_malar': .004502, 'lid_loft': .003502, 'eye_proportion': .003002}[revision_kind]
+    maximum_offset = {'aperture': .003102, 'contour': .002502, 'brow_malar': .004502, 'lid_loft': .003502, 'eye_proportion': .003002, 'connected_rail': .001202}[revision_kind]
     assert all(v.length <= maximum_offset and all(isfinite(value) for value in v) for v in moves.values())
     candidate_transforms = set_trial_globes(style) if proportion_fits else eye_transforms
     evaluated = apply_field(moves)
@@ -317,7 +337,7 @@ def measure_variant(label, strength):
         actual = signed_clearance(live_globe_bvhs[side], moved[i])[0]
         if rail in (7, 8):
             clearance_drift[i] = (actual - baseline) * 1000.
-        if rail <= 6 and actual < min(-.00004, baseline - .000075):
+        if rail < 7 and actual < min(-.00004, baseline - .000075):
             new_dry_penetrations.append([side, column, rail, baseline * 1000., actual * 1000.])
     contact = max(map(abs, clearance_drift.values()), default=0.)
     visual_rays = orbital_sight(tree, live_globe_bvhs)
@@ -347,6 +367,13 @@ def measure_variant(label, strength):
                 'delta_world_mm': list((moved[rail[i]] - p[rail[i]]) * 1000.)}
             for i in range(8)
         }
+        if inserted:
+            vertex = inserted[side][col]
+            profile['inserted'] = {
+                'source_relative_mm': list((p[vertex] - p[rail[7]]) * 1000.),
+                'trial_relative_mm': list((moved[vertex] - moved[rail[7]]) * 1000.),
+                'delta_world_mm': list((moved[vertex] - p[vertex]) * 1000.),
+            }
         sampled_contours[f'{side}/{section}/{margin}'] = profile
     if revision_kind not in {'aperture', 'eye_proportion'}:
         target_ok = aperture_now == base_apertures
@@ -360,7 +387,7 @@ def measure_variant(label, strength):
     extra_globe_contacts = {
         side: sorted(dry_globe_contact(evaluated, sample) - baseline_dry_contacts[side])
         for side, sample in live_eyes.items()
-    } if style is not None else {}
+    } if style is not None or inserted else {}
     planes = measured_portrait_planes(tree) if revision_kind == 'brow_malar' else {}
     delta_planes = {
         side: {
@@ -387,7 +414,8 @@ def measure_variant(label, strength):
     }
     result = {
         'label': label, 'technical_pass': all(gates.values()), 'gates': gates, 'native_diagnostics': diagnostics,
-        'changed_vertices': len(moves), 'aperture': aperture_now, 'stitches': stitches, 'oral_aperture': mouth,
+        'changed_vertices': len(moves), 'shaped_inserted_vertices': len(set(moves).intersection(inserted_indices)),
+        'aperture': aperture_now, 'stitches': stitches, 'oral_aperture': mouth,
         'portrait_plane_samples': planes, 'portrait_plane_delta_y_mm': delta_planes,
         'max_outside_drift_m': max_unscoped, 'max_contact_drift_mm': contact,
         'new_dry_penetrations': new_dry_penetrations, 'new_nonadjacent_overlaps': overlaps,
@@ -429,5 +457,6 @@ assert measure_mesh(body)[0] == p
 assert all(eye.matrix_world == eye_transforms[side] for side, eye in eyes.items())
 with Path(report_path).open('x') as output:
     json.dump({'source_restored': True, 'source_apertures': base_apertures, 'source_repaired_stitches': base_stitches,
-               'locked_vertices': sorted(locked), 'approved_scope_vertices': len(visible), 'variants': results}, output, separators=(',', ':'))
+               'locked_vertices': sorted(locked), 'approved_scope_vertices': len(visible),
+               'connected_rail_vertices': inserted, 'variants': results}, output, separators=(',', ':'))
 print('__ORCH_JSON__:' + json.dumps({'variants': len(results), 'passes': [r['label'] for r in results if r['technical_pass']]}))

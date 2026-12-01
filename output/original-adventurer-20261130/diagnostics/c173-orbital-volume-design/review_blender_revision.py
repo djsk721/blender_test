@@ -16,6 +16,7 @@ directories = {
     'aperture': 'c173-orbital-volume-design', 'contour': 'c173-orbital-contour', 'brow_malar': 'c173-brow-malar',
     'brow_malar_refined': 'c173-brow-malar-refined',
     'brow_malar_contact': 'c173-brow-malar-contact', 'lid_loft': 'c174-face-structure-audit', 'eye_proportion': 'c174-eye-proportion',
+    'connected_rail': 'c174-connected-lid-rail',
 }
 directory = directory.with_name(directories[kind])
 study = json.loads((directory / 'blender-revision-validation.json').read_text())
@@ -84,6 +85,17 @@ if kind == 'eye_proportion':
         'or a new surprised expression. Assess whether differences are visible at full-head scale. Ties are allowed. '
         'Return only JSON with preferred_candidate, second_choice, improvement_at_full_head as a boolean, independent_evidence by view, '
         'regression_concerns, and remaining_face_gate_defects. Compare what is visible and avoid inferring the construction method.'
+    )
+if kind == 'connected_rail':
+    prompt = (
+        'Independently compare these anonymized Blender render series of the same original adult fantasy warden. Use the last '
+        'image only as a quality benchmark for clear stylized facial anatomy. At normal portrait scale, assess the lower eyelid '
+        'turn and anatomical junction at the inner corner. The upper lid should still wrap the globe naturally. Check whether the '
+        'lower lid reads as a soft subordinate volume that continues into the cheek. Look for a thin isolated rim, a hard canthal '
+        'step, gaze changes, pinching, or the appearance of floating eyes. Use both close quarters to locate details precisely. '
+        'Assess effects in front, three-quarter and profile, in clay and in color. Ties are allowed. '
+        'Return only JSON with preferred_candidate, second_choice, improvement_at_full_head as a boolean, independent_evidence by view, '
+        'regression_concerns, and remaining_face_gate_defects. Compare the rendered evidence without inferring its construction.'
     )
 model = 'openai/gpt-6.2-sol'
 reply = invoke_opencode_gpt(model, prompt, files=attachments, timeout_sec=300, title=f'Tarin Vey {kind.replace(chr(95), chr(32))} blind comparison')
