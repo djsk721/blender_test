@@ -1,0 +1,122 @@
+{
+  "checkpoint": "ckpt_153",
+  "source_sha256": "1e64bf4dde73a36dfb2710f4276e8f57e48096ce6c208a3faf62547614b879b1",
+  "variants": {
+    "A": "defined_lip_bow_and_continuous_chin_transition",
+    "B": "original_muzzle_baseline",
+    "C": "modeled_lip_peaks_and_cheek_turn"
+  },
+  "comparison_images": {
+    "muzzle_front_lookdev": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c153-closed-lip-cheek-planes/defined_lip_bow_and_continuous_chin_transition_detail_lookdev_muzzle_front.png",
+        "sha256": "11c20d86ddcae17fc3ac77cd4131137e3154679e552bc8753134807665b5af59"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c153-closed-lip-cheek-planes/original_muzzle_baseline_detail_lookdev_muzzle_front.png",
+        "sha256": "774770168da37c3a17b08fe05d0bd59c9f2bd3f0286678859c8092acc0c2d557"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c153-closed-lip-cheek-planes/modeled_lip_peaks_and_cheek_turn_detail_lookdev_muzzle_front.png",
+        "sha256": "835e02301f86da4ba75877fb9cbb9db14868a01555fbf81bdfd5dd5738919f5a"
+      }
+    ],
+    "muzzle_three_quarter_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c153-closed-lip-cheek-planes/defined_lip_bow_and_continuous_chin_transition_detail_clay_muzzle_three_quarter.png",
+        "sha256": "029b27c1f76573cf7447ef2c0392d92b366d4c9c2a4de10cbd90596f3defea52"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c153-closed-lip-cheek-planes/original_muzzle_baseline_detail_clay_muzzle_three_quarter.png",
+        "sha256": "05d7f3a827c420aefd764665e7939b39cdb08a6abeb2b8b39dbc9d9f145d5ca2"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c153-closed-lip-cheek-planes/modeled_lip_peaks_and_cheek_turn_detail_clay_muzzle_three_quarter.png",
+        "sha256": "d95d22f5e5521c63f6f4a532995598fc64c29c1849c3258d3537a6c53efc4801"
+      }
+    ],
+    "muzzle_three_quarter_lookdev": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c153-closed-lip-cheek-planes/defined_lip_bow_and_continuous_chin_transition_detail_lookdev_muzzle_three_quarter.png",
+        "sha256": "f4c3a20c6a68f6ebeec69a39b5379af13a2ab8f4060deab3ce1c414f23b5c90a"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c153-closed-lip-cheek-planes/original_muzzle_baseline_detail_lookdev_muzzle_three_quarter.png",
+        "sha256": "ab525e82164a11c23356d2bfaf118dddc85d6699793634ce76bcd41855dcd6e0"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c153-closed-lip-cheek-planes/modeled_lip_peaks_and_cheek_turn_detail_lookdev_muzzle_three_quarter.png",
+        "sha256": "1b57ce9fcf32dd44a9fa6d4e8515c9f44977fab0abe4a0f6842d8b3cb7f636bc"
+      }
+    ],
+    "muzzle_profile_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c153-closed-lip-cheek-planes/defined_lip_bow_and_continuous_chin_transition_detail_clay_muzzle_profile.png",
+        "sha256": "153979b3ae8a65a8669cb7125fb3d7b416451cbd8be7ecda22d9eb2385ecac33"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c153-closed-lip-cheek-planes/original_muzzle_baseline_detail_clay_muzzle_profile.png",
+        "sha256": "8e00571a0eaab3ea1514adfb4d8a71dd2ca011e3afc26e16a75ea27401e333cc"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c153-closed-lip-cheek-planes/modeled_lip_peaks_and_cheek_turn_detail_clay_muzzle_profile.png",
+        "sha256": "be2c3abbf784979cf7e49ea4da6d9a417844cf32a7013d50334f15bb95c66e06"
+      }
+    ]
+  },
+  "prompt": "Compare the matched actual Blender renders of original young adult male adventurer Tarin Vey. Determine which shows believable, readable upper-lip peaks and a lower-lip roll without adding a projecting ledge, a clean turn into both mouth corners, and a distinct cheek-to-muzzle plane. Compare the side for chin projection and neutral mouth closure. Look for a clear readable difference and say if the preferred option meaningfully improves the rest. Use Zelda only to calibrate the execution quality of stylized face geometry. Cite the labeled images. Diagnostic only. Return JSON with preferred_candidate, second_choice, meaningfully_improved, evidence and remaining_defect.",
+  "diagnostic_only": true,
+  "failure": null,
+  "results": {
+    "session_id": "ses_dcfca344effeABkbbGtOYJ86uU",
+    "text": "{\n  \"preferred_candidate\": \"B\",\n  \"second_choice\": \"C\",\n  \"meaningfully_improved\": true,\n  \"evidence\": [\n    \"muzzle_front_lookdev.png \u2014 B: The paired upper-lip peaks remain readable without looking pinched, and the lower lip reads as a rounded roll rather than a straight band. C is close from the front.\",\n    \"muzzle_three_quarter_clay.png and muzzle_three_quarter_lookdev.png \u2014 B: The lip volume tapers into both corners, and the cheek-to-muzzle turn reads as a separate plane in both materials, though the transition is still soft.\",\n    \"muzzle_profile_clay.png \u2014 A/B/C: This is the decisive view. B pulls back the wedge-like upper-lip ledge visible in A and, to a slightly lesser extent, C. The lower-lip roll still reads, the lips meet in a neutral seam, and chin projection is essentially unchanged. The improvement is meaningful around the mouth, not across the whole lower face.\",\n    \"zelda_face_hair.png \u2014 Used only to calibrate clarity of stylized plane changes and mouth-corner transitions, not Tarin's proportions or expression.\"\n  ],\n  \"remaining_defect\": \"B still has a small dark pinch at the viewer-left mouth corner in three-quarter view, so the two corner turns are not equally clean.\"\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 5603,
+      "output": 292,
+      "reasoning": 62,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 12.338,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c153-closed-lip-cheek-planes-comparison/muzzle_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c153-closed-lip-cheek-planes-comparison/muzzle_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c153-closed-lip-cheek-planes-comparison/muzzle_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c153-closed-lip-cheek-planes-comparison/muzzle_profile_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "998d33c3813ed85c5dd2bf7a52c0bdc169cfaf012b0119bce3ba08b1789fff68",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "submitted_images": {
+    "muzzle_front_lookdev.png": "e8389129193f6846c09e9b30b7de518058d9e36791238f8181456c18821bb0ad",
+    "muzzle_three_quarter_clay.png": "054bc26849e6d23e77c1f891e4d9eaafc2f81af468d66dbf559157b77f123c7e",
+    "muzzle_three_quarter_lookdev.png": "ac5460a556f2d770d6a3d259844e3a43b4bdbae0fb133f5c8df4520e530d3bb0",
+    "muzzle_profile_clay.png": "f2236846ce5885f055c2223f8f86cde7f070df43060ab01a7cccc48d76c4902e",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}

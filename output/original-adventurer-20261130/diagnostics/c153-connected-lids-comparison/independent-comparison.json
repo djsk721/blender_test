@@ -1,0 +1,143 @@
+{
+  "checkpoint": "ckpt_153",
+  "source_sha256": "1e64bf4dde73a36dfb2710f4276e8f57e48096ce6c208a3faf62547614b879b1",
+  "variants": {
+    "A": "wrapped_lower_lid_and_tapered_corners",
+    "B": "original",
+    "C": "subtle_lid_to_cheek_continuity",
+    "D": "higher_lower_lid_with_shallow_return"
+  },
+  "comparison_images": {
+    "eyes_front_detail_lookdev": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c153-connected-lids/wrapped_lower_lid_and_tapered_corners_orbital_lookdev_eyes_front_detail.png",
+        "sha256": "804ab399bfd2d9f6cbe789f5af5904718ecd1c820e371ba204d2a1f4eb52db34"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c153-orbital-closeup/ckpt_153/orbital_material_eyes_front_detail.png",
+        "sha256": "b8d4037d144de82ddfba6ae4823f3f8a36dea5d8e11b8cbe520addd85fa5691d"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c153-connected-lids/subtle_lid_to_cheek_continuity_orbital_lookdev_eyes_front_detail.png",
+        "sha256": "492145bc19b5cfd347a306f97b616aaf3936aef59560158904cfe9c37826f820"
+      },
+      {
+        "panel": "D",
+        "source": "diagnostics/c153-connected-lids/higher_lower_lid_with_shallow_return_orbital_lookdev_eyes_front_detail.png",
+        "sha256": "fe860eb13ecc73bc748e4f9b36ff1f95c80462a04c68d435e3a5e1e3bd9781a5"
+      }
+    ],
+    "eyes_left_front_detail_lookdev": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c153-connected-lids/wrapped_lower_lid_and_tapered_corners_orbital_lookdev_eyes_left_front_detail.png",
+        "sha256": "ce99f7b1dd904f38e84371c30e1cbf374e4b46977453e8038f87329fadce603e"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c153-orbital-closeup/ckpt_153/orbital_material_eyes_left_front_detail.png",
+        "sha256": "933c558632cfd7da5eea58fde0fe45db075c4b68dfe0fe890cea50042bd22af3"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c153-connected-lids/subtle_lid_to_cheek_continuity_orbital_lookdev_eyes_left_front_detail.png",
+        "sha256": "357b5755d01c2949262ca8959502db1adbee57ca4f4e424b6792b4fdd15e6e1f"
+      },
+      {
+        "panel": "D",
+        "source": "diagnostics/c153-connected-lids/higher_lower_lid_with_shallow_return_orbital_lookdev_eyes_left_front_detail.png",
+        "sha256": "5b95f1e0a406a30abb78e067055a6b70cd8a1837a10bb53cfcc2a5c997867f24"
+      }
+    ],
+    "eyes_left_front_detail_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c153-connected-lids/wrapped_lower_lid_and_tapered_corners_orbital_clay_eyes_left_front_detail.png",
+        "sha256": "d97a8b22b555a50b403243a6f7357529418f42aa445e69d265580b9b2738baa6"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c153-orbital-closeup/ckpt_153/orbital_clay_eyes_left_front_detail.png",
+        "sha256": "23c5e840702146ef32513c09287525a4d355ac084eac14bdd59a92785dfd4e77"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c153-connected-lids/subtle_lid_to_cheek_continuity_orbital_clay_eyes_left_front_detail.png",
+        "sha256": "1fbfdc9b01793d4a433462045f1966f1ac6e351b72b453aed153c6981c9f5070"
+      },
+      {
+        "panel": "D",
+        "source": "diagnostics/c153-connected-lids/higher_lower_lid_with_shallow_return_orbital_clay_eyes_left_front_detail.png",
+        "sha256": "69d49fae583ca80af2aaaa41bbd10520101766e5442920912cee572d550d03c6"
+      }
+    ],
+    "eyes_profile_detail_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c153-connected-lids/wrapped_lower_lid_and_tapered_corners_orbital_clay_eyes_profile_detail.png",
+        "sha256": "40d45cde9b19507c832541ff6548e2dcf1ca6028b927629825c4520ce5ad46e8"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c153-orbital-closeup/ckpt_153/orbital_clay_eyes_profile_detail.png",
+        "sha256": "56dc545da24c159f74cc65a7ba9037c9461200c143ea1c55d70df704a9691579"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c153-connected-lids/subtle_lid_to_cheek_continuity_orbital_clay_eyes_profile_detail.png",
+        "sha256": "f98d0a7e972eee7ec16e30df161718e1c5a692082db260ba7e7715a3bc06698d"
+      },
+      {
+        "panel": "D",
+        "source": "diagnostics/c153-connected-lids/higher_lower_lid_with_shallow_return_orbital_clay_eyes_profile_detail.png",
+        "sha256": "dfbcfec9518006a4a1cf39686dfd3b83c9a50b915d6c94d2c329a2f4d53d1d0f"
+      }
+    ]
+  },
+  "prompt": "Compare these matched real Blender close-ups of Tarin Vey, the same original young adult fantasy adventurer in all panels. Judge whether the lower lid wraps the globe and follows a coherent contour into both corner junctions and the cheek. Check the side view for a shelf or protruding bead, the near and far iris visibility and the neutral-alert expression. Rank all visible variants, and say if the best is a meaningful improvement over the others. A shadow is not proof of a physical gap. The reference is only a quality benchmark for stylized eyelid anatomy. Cite views and panel letters. Diagnostic only. Return JSON with preferred_candidate, second_choice, meaningfully_improved, evidence and remaining_defect.",
+  "diagnostic_only": true,
+  "failure": null,
+  "results": {
+    "session_id": "ses_dcfcb1f74ffe8XJ6r3iM4Li5EE",
+    "text": "{\n  \"preferred_candidate\": \"C\",\n  \"second_choice\": \"A\",\n  \"meaningfully_improved\": false,\n  \"evidence\": {\n    \"ranking\": [\"C\", \"A\", \"D\", \"B\"],\n    \"C\": \"In three-quarter clay, the lower lid reads as a continuous arc wrapping the globe, tapering into the inner and outer corners and blending into the cheek. Profile clay shows a shallow roll rather than a distinct shelf or bead. In front and three-quarter lookdev, both irises remain clearly readable, including the more foreshortened far iris, and the expression stays neutral-alert.\",\n    \"A\": \"Close to C in profile clay and equally neutral-alert in lookdev. The lower rim reads a little flatter in front and three-quarter views, so the wrap into the corners is less clearly defined.\",\n    \"D\": \"The raised lower rim reads as a fuller bulge in profile clay. In front and three-quarter lookdev it crops the irises a little more, especially the far iris, giving the expression a slightly narrowed look.\",\n    \"B\": \"The rounded lower band stands apart from the cheek in three-quarter clay and projects most clearly as a shelf in profile clay. Both irises are easy to see in lookdev, but the rounder opening looks more wide-eyed than neutral-alert.\",\n    \"comparison\": \"C is visibly cleaner than B and better balanced than D, but its advantage over A is subtle. The reference is a benchmark for clean stylized lid contours, not a target for eye shape.\"\n  },\n  \"remaining_defect\": \"C still shows a slight lower-lid roll in profile clay, and the near eye's inner junction reads a little abrupt in three-quarter clay. The dark contact line there does not establish a physical gap.\"\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 5611,
+      "output": 376,
+      "reasoning": 136,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 20.564,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c153-connected-lids-comparison/eyes_front_detail_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c153-connected-lids-comparison/eyes_left_front_detail_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c153-connected-lids-comparison/eyes_left_front_detail_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c153-connected-lids-comparison/eyes_profile_detail_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "74b2244b77621ea9acbe2f8500a6f06bbf5329a93309487d4a0c6f8a5b934e55",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "submitted_images": {
+    "eyes_front_detail_lookdev.png": "d84a6c052bd15185074876d31e8ffea9e98dd7c054dad484c96ad5d06491d9e6",
+    "eyes_left_front_detail_lookdev.png": "e2bfd89ea5df9e4bd25300ac28f7708c5d3a44e04454bd1a5715b7445d7b1a9a",
+    "eyes_left_front_detail_clay.png": "44d1a9fec6664f2e2f01ba3e4f7d9fb69e13edee858817a163a538b8dd50ea24",
+    "eyes_profile_detail_clay.png": "1805aac6473e5538e58a979ef74e8a4bc6495d9afa593bd367d771cdb51019aa",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}
