@@ -19,7 +19,8 @@ base = folder.parent.parent
 arguments = sys.argv[1:]
 lid_relief = arguments in (['--lid-relief'], ['--save-lid-relief'])
 balanced_wrap = arguments in (['--lower-rim-wrap-balanced'], ['--save-lower-rim-wrap-balanced'])
-lower_wrap = arguments in (['--lower-rim-wrap'], ['--save-lower-rim-wrap']) or balanced_wrap
+faired_wrap = arguments in (['--lower-rim-wrap-faired'], ['--save-lower-rim-wrap-faired'])
+lower_wrap = arguments in (['--lower-rim-wrap'], ['--save-lower-rim-wrap']) or balanced_wrap or faired_wrap
 ocular_trial = lid_relief or lower_wrap
 feature = 'lower-rim-wrap' if lower_wrap else 'lid-relief' if lid_relief else 'nasal-planes'
 proof = folder / ('saved-c140-lid-relief-validation.json' if lower_wrap else 'saved-c140-iris-edge-validation.json')
@@ -30,10 +31,12 @@ rim_summary = folder / 'c140-lid-relief-rim-visibility-summary.json'
 verify_gaze = arguments in (['--verify-gaze'], ['--save-verified-gaze'])
 retain_gaze = arguments in (['--retain-gaze'], ['--save-retain-gaze']) or verify_gaze
 save = arguments in (['--save-selected'], ['--save-retain-gaze'], ['--save-verified-gaze'],
-                     ['--save-lid-relief'], ['--save-lower-rim-wrap'], ['--save-lower-rim-wrap-balanced'])
+                     ['--save-lid-relief'], ['--save-lower-rim-wrap'], ['--save-lower-rim-wrap-balanced'],
+                     ['--save-lower-rim-wrap-faired'])
 trace_gaze = arguments == ['--trace-gaze']
 assert not arguments or save or trace_gaze or retain_gaze or ocular_trial
-author_name = 'native-c140-nasal-planes-retain-gaze' if retain_gaze else f'native-c140-{feature}'
+author_name = ('native-c140-nasal-planes-retain-gaze' if retain_gaze else
+               'native-c140-lower-rim-wrap-faired' if faired_wrap else f'native-c140-{feature}')
 trial_name = ('native-c140-lower-rim-wrap-balanced' if balanced_wrap else
               'native-c140-nasal-planes-verified-gaze' if verify_gaze else author_name)
 author_path = folder / f'{author_name}-response.json'
@@ -102,6 +105,13 @@ if lid_relief:
     inputs.append(gate.parent / 'renders/evidence.json')
 if lower_wrap:
     inputs.extend((rim_summary, folder / 'native-c140-lid-relief-validation.json'))
+if faired_wrap:
+    earlier = folder / 'native-c140-lower-rim-wrap-balanced-validation.json'
+    earlier_review = folder / 'native-c140-lower-rim-wrap-balanced-blind-review/independent-review.json'
+    inputs.extend((earlier, earlier_review))
+    earlier_trials = read(earlier)
+    reference, = (v for v in earlier_trials['study']['variants'] if v['label'] == 'wrap_74')
+    assert earlier_trials['source_sha256'] == source_hash and reference['technical_pass']
 if retain_gaze:
     inputs.extend(folder / p for p in ('native-c140-nasal-planes-validation.json',
                                        'c140-nasal-far-gaze-ray-attribution.json',
@@ -122,11 +132,14 @@ operation = _extract_json(response['text'])['operation_code']
 tree = ast.parse(operation)
 planner = f'plan_tarin_{feature.replace("-", "_")}'
 assert any(isinstance(n, ast.FunctionDef) and n.name == planner for n in tree.body)
+planner_modules = {'math', 'mathutils'}
+if faired_wrap:
+    planner_modules.add('mathutils.bvhtree')
 for node in ast.walk(tree):
     if isinstance(node, ast.Import):
-        assert all(k.name in ('math', 'mathutils') for k in node.names)
+        assert all(k.name in planner_modules for k in node.names)
     if isinstance(node, ast.ImportFrom):
-        assert node.level == 0 and node.module in ('math', 'mathutils')
+        assert node.level == 0 and node.module in planner_modules
     if isinstance(node, ast.Name):
         assert not node.id.startswith('__') and node.id not in {
             'bpy', 'open', 'eval', 'exec', 'getattr', 'setattr', 'globals', 'locals',
@@ -179,7 +192,7 @@ try:
         'orbits': before['orbital_rows_after_patch'], 'report_path': str(raw),
         'render_dir': str(folder / f'{trial_name}-renders'), 'selection': selection,
         'save_path': str(saved_path) if save else '', 'trace_gaze': trace_gaze, 'verify_gaze': verify_gaze,
-        'lower_wrap': lower_wrap, 'balanced_wrap': balanced_wrap,
+        'lower_wrap': lower_wrap, 'balanced_wrap': balanced_wrap, 'faired_wrap': faired_wrap,
     }
     if lid_relief:
         config['profiles'] = {
@@ -189,6 +202,8 @@ try:
     if lower_wrap:
         config['blocked'] = rim_blockers(measurements['measurements']['eyelid_strip'])
         config['expected_rim_baseline'] = read(rim_summary)['arcs']
+    if faired_wrap:
+        config['prior_offsets'] = {int(i): tuple(q*.001 for q in v) for i,v in reference['offsets_mm'].items()}
     prefix = executor._scene_expr() + '\n'.join(f'{k}={v!r}' for k,v in config.items())
     snapshots = (folder / 'blender_verify_oral_foundation.py').read_text()
     shared = [

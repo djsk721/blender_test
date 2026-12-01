@@ -2,6 +2,7 @@ from collections import Counter
 from hashlib import sha256
 import json
 from pathlib import Path
+import sys
 
 from blender_orchestration.v3.agents import response_failure
 from blender_orchestration.v3.opencode_gpt import invoke_opencode_gpt
@@ -16,7 +17,10 @@ atlas = folder / 'c140-lid-relief-rim-visibility-atlas.json'
 summary = folder / 'c140-lid-relief-rim-visibility-summary.json'
 gate = folder / 'formal-lid-relief-review/face-gate-report.json'
 validation = folder / 'native-c140-lid-relief-validation.json'
-inputs = (proof, atlas, summary, gate, validation, base / 'design-spec.md')
+inputs = [proof, atlas, summary, gate, validation, base / 'design-spec.md']
+fairing = sys.argv[1:] == ['--fairing']
+assert not sys.argv[1:] or fairing
+suffix = '-faired' if fairing else ''
 
 
 def digest(path):
@@ -86,15 +90,69 @@ prompt = (
     'iris visibility in the actual cameras, no new overlap or intersection. '
     + json.dumps({'rail_xyz_mm': coordinates, 'frequent_blockers': blockers}, separators=(',', ':'))
 )
+if fairing:
+    balanced = folder / 'native-c140-lower-rim-wrap-balanced-validation.json'
+    blind = folder / 'native-c140-lower-rim-wrap-balanced-blind-review/independent-review.json'
+    inputs += [balanced, blind]
+    trial = read(balanced)
+    review = read(blind)
+    result = _extract_json(review['response']['text'])
+    assert trial['source_sha256'] == review['source_sha256'] == saved['sha256']
+    assert review['validation_sha256'] == digest(balanced)
+    assert review['panels'][result['preferred_candidate']] == 'source'
+    witness = next(v for v in trial['study']['variants'] if v['label'] == 'wrap_74')
+    assert witness['technical_pass']
+    for name in ('orbital_profile_clay.png', 'eyes_three_quarter_clay.png'):
+        sheet = blind.parent / name
+        assert digest(sheet) == review['submitted_images'][name]
+        images.insert(-1, sheet)
+    radial = {}
+    for c in (40, 44, 48, 50, 52, 54, 56, 58, 60, 62, 0, 2):
+        row = arcs['L'][str(c)]['native_vertices']
+        rim_y = row['7']['world_mm'][1]
+        radial[c] = [
+            [round(rim_y - row[str(r)]['world_mm'][1], 3),
+             round(witness['offsets_mm'].get(str(row[str(r)]['id']), (0.,0.,0.))[1], 3)]
+            for r in (3,4,5,6)
+        ]
+    prompt = (
+        'Load the assigned native Blender skills. Continue the original adult Tarin Vey face. The first five '
+        'images show the existing source, then two blind comparison sheets and the final quality benchmark. '
+        'In the sheets B is the source, A is the strongest technically safe previous draft, and C is the weaker '
+        'draft. A increased near three-quarter visible lower eyelid samples from L134/R129 to 176 on both eyes '
+        'and preserved iris coverage. In close clay the reviewer rejected A and C because a narrow doubled line '
+        'appeared below the lower lid; the portraits were tied. The strongest triangle bends are between '
+        'R5 and R6 at C52–55. Release of blocking skin without turning R6 showed no visibility gain. On the actual '
+        'source retain most of A’s successful existing outward R6 XZ turn, and preserve R7 and beyond exactly. '
+        'Reduce the abrupt R6-to-R5 depth change that A created and harmonize R4–R3 with this continuity. At C54 '
+        'A made R6 about 1.90 mm anterior, R5 0.77, R4 0.84, R3 0.70, a rapid reverse slope. At C56, R6 1.40, '
+        'R5 0.40, R4 0.06, R3 -0.10. Do not try more generic setback. Target +0.25–0.48 mm posterior local R5 '
+        'instead of +0.8–0.95 mm, avoid R4 sag, and permit a slight R4 lift up to .25 mm if indexed shape supports '
+        'a ladder of slopes without a trough. Gradually seat the temporal corner as part of the eyelid. '
+        'Retain physical definition of a lower rim and a joined cheek without a second contour. '
+        'Author two named distinct trials fair and supported. Use the supplied prior physical displacements as '
+        'a measured starting point, keep most of its R6 lateral arc and test two amounts of R5/R4 blending and '
+        'R6 anterior cap. Return JSON with rationale and operation_code defining plan_tarin_lower_rim_wrap('
+        'points, orbits, blocked, allowed, variant, prior_offsets). EXACT runtime representation: orbits[side] '
+        'is RAIL-MAJOR, e.g. orbits["L"][6][54] is the native vertex ID for R6/C54, and each rail has 64 columns. '
+        'C0 temporal, C16 up, C32 nasal, C48 lower. points maps native vertex ID to world Vector in metres. '
+        'prior_offsets maps native vertex ID to actual A world DISPLACEMENTS in metres, tuple of three floats; '
+        'do not treat as coordinates. allowed set of dry R3–R6. variant is fair or supported. Return sparse '
+        'displacements and diagnostics. Maximum 2.2mm total and .95mm XZ. Negative Y anterior. Preserve dry and '
+        'wet eye contact and avoid collisions. Use math/mathutils only. Actual sample for L across the lower arc '
+        'is c to [source lead mm, A dy mm] for rails R3,R4,R5,R6: '
+        + json.dumps(radial, separators=(',', ':'))
+    )
 model = 'openai/gpt-6.2-sol'
 response = invoke_opencode_gpt(
     model, prompt, files=images, skill_root=root / '.opencode/skills',
     skill_ids=('character-artist', 'stylized-style', 'sculpting', 'retopology'),
-    producer_variant='medium', timeout_sec=320, title='Tarin Vey uncover the lower lid and outer canthus',
+    producer_variant='medium', timeout_sec=320, title='Tarin Vey fair the lower lid into the cheek' if fairing
+    else 'Tarin Vey uncover the lower lid and outer canthus',
 )
 failure = response_failure(response, model)
 recipe = _extract_json(response['text'])
-with (folder / 'native-c140-lower-rim-wrap-response.json').open('x') as stream:
+with (folder / f'native-c140-lower-rim-wrap{suffix}-response.json').open('x') as stream:
     json.dump({
         'source_file': source.name, 'source_sha256': saved['sha256'],
         'inputs': {str(p.relative_to(base)): digest(p) for p in inputs},

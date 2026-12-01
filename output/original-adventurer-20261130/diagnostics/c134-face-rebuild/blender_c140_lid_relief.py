@@ -79,6 +79,11 @@ def sharp_triangles(original, measured, triangles, moved_ids):
     return sorted(findings, key=lambda row: row['normal_dot'])[:12]
 
 
+def rails_by_number(columns):
+    complete = [row if row[0] is not None else [row[1], *row[1:]] for row in columns]
+    return [list(rail) for rail in zip(*complete, strict=True)]
+
+
 body = scene.objects['SM_BaseBody']
 eyes = {side: scene.objects['SM_Eye_Seated_' + side] for side in orbits}
 assert candidate_receipt() == {'geometry': expected_geometry, 'optics': expected_optics}
@@ -115,7 +120,7 @@ source_dense = sight(source_tree, source_eyes, profile_scale=3, profile_only=Tru
 globe_trees = {side: sample[-1] for side, sample in source_eyes.items()}
 shape_keys = len(body.data.shape_keys.key_blocks)
 if lower_wrap:
-    planner_rails = {side: list(map(list, zip(*rows, strict=True))) for side, rows in registered_rows.items()}
+    planner_rails = {side: rails_by_number(rows) for side, rows in registered_rows.items()}
     source_witnesses = measured_rim(source, globe_trees, shape_keys)
     for side, arcs in source_witnesses.items():
         for arc, views in arcs.items():
@@ -140,11 +145,16 @@ candidate_snapshot = None
 trials = [('release', None), ('wrap', None)] if lower_wrap else [('moderate', .72), ('full', 1.)]
 if balanced_wrap:
     trials = [('wrap_62', .62), ('wrap_74', .74), ('wrap_84', .84), ('wrap', 1.)]
+if faired_wrap:
+    trials = [('fair', None), ('supported', None)]
 if selection:
     trials = [(selection['label'], selection['strength'])]
 try:
     for label, strength in trials:
-        if lower_wrap:
+        if faired_wrap:
+            offsets, diagnostics = plan_tarin_lower_rim_wrap(dict(enumerate(points)), planner_rails,
+                                                            blocked, set(dry), label, prior_offsets)
+        elif lower_wrap:
             variant = 'release' if label == 'release' else 'wrap'
             offsets, diagnostics = plan_tarin_lower_rim_wrap(dict(enumerate(points)), planner_rails,
                                                             blocked, set(dry), variant)
@@ -214,7 +224,7 @@ try:
             'penetration_mm': penetrations, 'witnesses': witnesses, 'visibility': visibility, 'dense_profile': dense,
             'native_diagnostics': diagnostics,
         }
-        if balanced_wrap:
+        if balanced_wrap or faired_wrap:
             result['largest_triangle_turns'] = sharp_triangles(points, measured, triangles, moves.keys())
         if selection:
             assert result['technical_pass']
