@@ -1,0 +1,539 @@
+{
+  "status": "FACE_GATE_FAIL",
+  "recorded_utc": "2026-12-01T05:39:11.772660+00:00",
+  "recovered_preflight": "PASS",
+  "production_workflow": "Native OpenCode GPT-6.2 Sol and Blender MCP",
+  "stages": {
+    "plan": "PASS",
+    "silhouette": "PASS",
+    "face": "FAIL",
+    "hair": "NOT_STARTED",
+    "costume": "NOT_STARTED",
+    "modeling_gate": "NOT_STARTED",
+    "materials": "NOT_STARTED",
+    "rigging": "NOT_STARTED",
+    "animation": "NOT_STARTED",
+    "final": "NOT_STARTED"
+  },
+  "latest_reviewed_face": {
+    "checkpoint_id": "ckpt_151",
+    "file": "production-02/checkpoints/151_face_candidate_139.blend",
+    "sha256": "6d86132caeb7fd46166dd7ac7a58db65f548dba31d49f1118f866dc794231caa",
+    "candidate": 139,
+    "scores": [
+      66.0,
+      69.0,
+      66.0
+    ],
+    "score": 66.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "independent_reopened_geometry_gate": "PASS",
+    "aggregate": "production-02/candidates/face/139/review.json",
+    "review_reports": [
+      "production-02/candidates/face/139/blind_review_01/review.json",
+      "production-02/candidates/face/139/blind_review_02/review.json",
+      "production-02/candidates/face/139/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/139/renders/evidence.json"
+  },
+  "retained_reviewed_face": {
+    "checkpoint_id": "ckpt_134",
+    "file": "production-02/checkpoints/134_face_candidate_122.blend",
+    "sha256": "c2f1642176f7ba22bce5083ee6e56348b8a5f30d9ab2ccf9d18da1ed97779398",
+    "candidate": 122,
+    "scores": [
+      71.0,
+      70.0,
+      72.0
+    ],
+    "score": 71.0,
+    "verdict": "FAIL",
+    "critical_defects": 0,
+    "technical_passed": true,
+    "independent_reopened_geometry_gate": "PASS",
+    "aggregate": "production-02/candidates/face/122/review.json",
+    "review_reports": [
+      "production-02/candidates/face/122/blind_review_01/review.json",
+      "production-02/candidates/face/122/blind_review_02/review.json",
+      "production-02/candidates/face/122/blind_review_03/review.json"
+    ],
+    "render_evidence": "production-02/candidates/face/122/renders/evidence.json"
+  },
+  "repair": {
+    "active_stage": {
+      "name": "face",
+      "status": "FAIL"
+    },
+    "candidate": 139,
+    "checkpoint_id": "ckpt_151",
+    "working_checkpoint": "ckpt_150",
+    "retained_checkpoint": "ckpt_134",
+    "status": "FAIL",
+    "exit_code": 1,
+    "work_order": "face-native-seat-the-lower-lid-and-clarify-facial-planes.md",
+    "log": "production-02-resume-148.log",
+    "resume_archive": "production-02/resume_history/144/stage_extension.json",
+    "verified_protected_mesh_count": 42,
+    "scoped_meshes_changed": [
+      "SM_BaseBody"
+    ],
+    "producer_attempts": 1,
+    "rendered_views_with_pixel_differences": [
+      "face_front.png",
+      "face_three_quarter.png",
+      "face_side.png",
+      "face_rear.png",
+      "face_face_front.png",
+      "face_face_three_quarter.png",
+      "face_face_side.png",
+      "face_material_face_front.png",
+      "face_material_face_three_quarter.png"
+    ],
+    "retained_checkpoint_native_baseline": "face-native-c150-selected-face-planes-selection.json",
+    "saved_native_validation": "face-native-c151-actual-selected-face-planes-validation.json",
+    "preceding_verified_mouth_production_audit": "production-review-continuation-53.json",
+    "native_opencode_producer": {
+      "session_id": "ses_dcfe6922fffeHuo49c5owpDk9g",
+      "model_id": "openai/gpt-6.2-sol#high",
+      "verified_loaded_skills": [
+        "character-artist",
+        "retopology",
+        "sculpting"
+      ],
+      "supporting_skill_documents_read": [
+        "character-artist/references/body-proportions.md",
+        "character-artist/references/facial-topology.md",
+        "references/asset-pipeline.md",
+        "retopology/references/facial-retopo.md",
+        "sculpting/references/brush-guide.md"
+      ],
+      "asset_sha256": "0d43a979491352a4f897d9ff6ec857ba2fa76c011f56ff83e688dd83380469f4",
+      "mcp_evidence": "production-02/candidates/face/139/producer_1/mcp.json"
+    }
+  },
+  "surface_validation": {
+    "independent_reopened_geometry_gate": "PASS",
+    "verified_all_other_meshes_unchanged": [
+      "SM_Acc_RearSatchel",
+      "SM_Acc_SatchelFlap",
+      "SM_Acc_SatchelKeeper_-131",
+      "SM_Acc_SatchelKeeper_-73",
+      "SM_Acc_SatchelRivet",
+      "SM_Belt_CrossbodyHarness",
+      "SM_Belt_WaistAnchor",
+      "SM_Boot_Climbing_L",
+      "SM_Boot_Climbing_R",
+      "SM_Boot_HeelCounter_L",
+      "SM_Boot_HeelCounter_R",
+      "SM_Boot_LayeredSole_L",
+      "SM_Boot_LayeredSole_R",
+      "SM_Bottom_ClimbingTrousers",
+      "SM_Brow_HealedCut_R",
+      "SM_Collar_Lapel_L",
+      "SM_Collar_Lapel_R",
+      "SM_Collar_Stand",
+      "SM_Ear_ConchaHelix_L",
+      "SM_Ear_ConchaHelix_R",
+      "SM_Eye_Seated_L",
+      "SM_Eye_Seated_R",
+      "SM_Glove_ArticulatedLeather",
+      "SM_Glove_Cuff_L",
+      "SM_Glove_Cuff_R",
+      "SM_Hair_BrowRoll",
+      "SM_Hair_CroppedScalp",
+      "SM_Hair_CrownRoll",
+      "SM_Hair_NapeRoll",
+      "SM_Sleeve_IronLame1",
+      "SM_Sleeve_IronLame2",
+      "SM_Sleeve_IronLame3",
+      "SM_Sleeve_WrapForearm",
+      "SM_Sleeve_WrapUpper",
+      "SM_Top_ClosureHigh",
+      "SM_Top_ClosureLow",
+      "SM_Top_ClosureStudHigh0",
+      "SM_Top_ClosureStudHigh1",
+      "SM_Top_ClosureStudLow0",
+      "SM_Top_ClosureStudLow1",
+      "SM_Top_SplitWeatherCoat",
+      "SM_Top_WoolShirt"
+    ],
+    "technical_oral_clearance_verified": true,
+    "actual_saved_closed_mouth_lattice": 108468,
+    "matched_diagnostic_modeling_views": {
+      "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_face_front.png": "672cc8ef106e70047477b289b1c9d22f36b076ce9fadf80ab04d843116317d4f",
+      "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_face_side.png": "d09e4b2f60b3f129e9590a4ae488c0a4198f09bb2cdb018153e7acaad0d42680",
+      "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_face_three_quarter.png": "5915d12d5d5071fcb01aa6653edb16db56902b9a4149ce3347adbc332c02af3b",
+      "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_material_face_front.png": "0959642d4b4c60f0f2961df1f504f2d213c2e78c4bbb428389492931e32a43e5",
+      "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_material_face_side.png": "874a45a1339fe90f9acde4774ec1caba9fb9b632925460aeb20ba6e2b9c22cfb",
+      "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_material_face_three_quarter.png": "440bafe321418d893fc2d65f2ef6b6bf906e28d4f6e5f3aa4404fb53392d1f7f",
+      "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_orbital_clay_eyes_front_detail.png": "2f7c20e984ef19330c668ec4f6f604292acd5a28e9305516eaf33df7e2974b19",
+      "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_orbital_clay_eyes_left_front_detail.png": "1281dec8a2178d22f2ef8ee1a1df239ec0e40dfc0038e2599b6a54c6ef7cbe78",
+      "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_orbital_clay_eyes_right_front_detail.png": "1008a3f08c4ef85649f7f9dc604bf08b9bbdadbe88c1e1fef59b2773dd6b8033",
+      "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_orbital_clay_eyes_profile_detail.png": "baaefb8c9a7abdc17d27cbd85212d7fa5e46ac6b2ae0010a128cc0c4c58a36df",
+      "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_orbital_lookdev_eyes_front_detail.png": "64a110aa9180b09ba1bea3c6d56c69e6acc18134986ce423205ac4362d192794",
+      "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_orbital_lookdev_eyes_left_front_detail.png": "7d26845ca489272f5833e8ca34ae89fddcc42827e9aae020b25642c3452959d0",
+      "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_orbital_lookdev_eyes_right_front_detail.png": "fc201ef3c5054290835acc41ce9a1217dc9fca664fc1e0f7b5be28ec10d44f73",
+      "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_orbital_lookdev_eyes_profile_detail.png": "a74183556532f416d72ef28cbe9ae1851a739ca5acd541e0b9c649d06a3fc304"
+    },
+    "independent_visual_status": "FAIL",
+    "original_design_target_mm": {
+      "inner_canthal_gap": 31,
+      "opening_width": 33
+    },
+    "native_reopened_lower_lid_and_facial_planes_with_oral_closure": {
+      "exact_editable_controls": 807,
+      "max_native_world_transfer_error_m": 5.282345227897167e-09,
+      "maximum_outside_change_m": 0.0,
+      "all_outer_meshes_unchanged": {
+        "SM_Top_WoolShirt": "cd4f2afab423d36a60b79089ca99d482a389053fc02aef41b72476c7e11e00d3",
+        "SM_Bottom_ClimbingTrousers": "39a5bf9813f2d719576c99ee9ab8382f66ca202881e789682b9395549b1b8055",
+        "SM_Glove_ArticulatedLeather": "b6152a687f454f9b00bea22d04d3705862f4f9fa61c2e6cb5d5627730ba828dd",
+        "SM_Collar_Lapel_L": "20edd6ee1c897da2d7e566aeea7547f2844f556119f07447334be3f98dddd49f",
+        "SM_Collar_Lapel_R": "a0cdfae09c97868243f018eebbb84f90517a008c23e15864a69234004d439df8",
+        "SM_Glove_Cuff_L": "d77ff9e7826a2524045307fb330d034f9d54c8cf040482d086f3d24589d7067c",
+        "SM_Glove_Cuff_R": "ff4eabb162b40b1550b36da0dcd73ff6831edb3e146a1e63a788cf8093a5cb1d",
+        "SM_Sleeve_WrapUpper": "2a4bcc7c5cd3554aec2a6de41e18db0abff92ab064a092f8f33b917f1357e59e",
+        "SM_Sleeve_WrapForearm": "968d7940bda7defab4a39d5e1b709847c9ef1ff87acaf52786414ee15cd8527e",
+        "SM_Sleeve_IronLame1": "2b183db01ff6345a5d64e797a2e8cb90066ad9a9289449818ee0fe6e106588a3",
+        "SM_Sleeve_IronLame2": "a36463934eb6e3a9860295da8f113b65491ecb7e0d6cdd47dd5831311a9e6f2a",
+        "SM_Sleeve_IronLame3": "cb9907d24b784e5a6e438195d4742034ae5ae3e2bce1ba21b4f67745eb11a74a",
+        "SM_Belt_WaistAnchor": "7bcf8c5d206327d0152a8927e2ba2bb41a2c28bd50d5fd78c515a04d60ed530a",
+        "SM_Belt_CrossbodyHarness": "73cd48394e76632c447ae4dee0fd527c214bcb9c98955253b23fefd0f63c8c4c",
+        "SM_Top_ClosureHigh": "f646d6bf2590d34810f5e30aa9e57126b1f5002efae3fecba1b91b47e5379bf8",
+        "SM_Top_ClosureStudHigh0": "0b61ddcba4ab2df7a094fef32d2feeb6475c5247598cd90a152f05c4ed8e8f69",
+        "SM_Top_ClosureStudHigh1": "f79476834cd35e9b84e78a17cbf4fd8499884894d82cf5699a6bb42fc426ca40",
+        "SM_Top_ClosureLow": "e4501b8f1af57fbfb11b8b2798134142ffe31cb000febfe92e20c2193c5ff6ef",
+        "SM_Top_ClosureStudLow0": "375ff6afce412f394c41fbdaaeec20fee550642c9c51d0713bd7b00f5e218787",
+        "SM_Top_ClosureStudLow1": "94444906b750b2339ece908965e340f170ee5f636d318459ad7ac5b931c2e45b",
+        "SM_Collar_Stand": "22d4a63fef04697cfd1633a626f38f1254e129b4bdf65397d98ef77b33b9e91b",
+        "SM_Top_SplitWeatherCoat": "46d283631d80c6b863a2276474cfc18736b80ed7dedc89a797e2ece40293413c",
+        "SM_Acc_RearSatchel": "23655df189584f9d67bdee9adda5fa8e875b72f51ec613dfa15b17c6ab90435a",
+        "SM_Acc_SatchelFlap": "3fda729bfad0696e8aa4aa54423f095ab3df120bb359bfc643195b92940b5338",
+        "SM_Acc_SatchelKeeper_-131": "a7a6f97a3997859b733037f9fb355c897e1f5c41ae468e51cb1d1eb0e402385c",
+        "SM_Acc_SatchelKeeper_-73": "69668bd01c50fc47d0fed237b7b2bfc86f5c04387ab9b8b8db63958b165ce12f",
+        "SM_Acc_SatchelRivet": "3602bd5b27370570df85317edcde284917c6be86af594ee4100858af7c803d30",
+        "SM_Hair_CroppedScalp": "4f3606a54901fdef93eeed23a10b52921153b0e7f978c0301b6596f0d2dcdf76",
+        "SM_Boot_Climbing_L": "16faf126029c32ce55c72f8c022447d9b0f25121f06641e973019e06fa6b0b97",
+        "SM_Boot_LayeredSole_L": "55994811bb99a1d3f1baa4da35832f3df2ff17d5734c26216075e77a14f508ea",
+        "SM_Boot_HeelCounter_L": "9e28d990af36898a84f5bec3c689a6a542ec38aad471cd1546acd68aa20b48f2",
+        "SM_Boot_Climbing_R": "2ba529a9ad1c0036c044fe993fa05adefea29e57b094f06843d8e2feec33c569",
+        "SM_Boot_LayeredSole_R": "63765d1905a111edbbb6be84fa3d86133c07bdf6da44d50ffe00b6a76922db2c",
+        "SM_Boot_HeelCounter_R": "6f642f7e0c594d4c78c02652345dcb5b6a61f1b990a3abd69ed1b7eda5b342a8",
+        "SM_Hair_CrownRoll": "d747df88176e34262b130cc9d8814a7b8608cfdf743c7d4b7c84ee2a361a0c59",
+        "SM_Hair_BrowRoll": "d61d744b1cf036510e0a1c3779171f364b7fab38d878e41c103930c65870d0c9",
+        "SM_Hair_NapeRoll": "433a6a2a1d4056c5c5c944a38a2926e47778d020f166cdc07909db4d6c87c4bc",
+        "SM_Brow_HealedCut_R": "419a019f07a9512fba4a7f96eb6e6904b0b1eab358b530f765710cb7560e8115",
+        "SM_Eye_Seated_R": "e75913ea129b4cbf669d7e884fc5208634776f81b074fb79b5fa3d177ef74d16",
+        "SM_Ear_ConchaHelix_R": "fde0ca7faf19072218346efa6e264d5339df9c02666bce964f95fd4bd5eb4dd7",
+        "SM_Eye_Seated_L": "604f467e6a8a2c9afbab9eef197a6481465dff2470bde3f82d142ab1ae5265ae",
+        "SM_Ear_ConchaHelix_L": "0193877b08d4368c1c44207e1f67941b568924fed831a2057de28a30977c54eb"
+      },
+      "mouth_validation": {
+        "0": {
+          "reference_surface_hits": 21102,
+          "new_deep_openings": 0,
+          "largest_depth_displacement_mm": 0.6780177354812622
+        },
+        "1": {
+          "reference_surface_hits": 21084,
+          "new_deep_openings": 0,
+          "largest_depth_displacement_mm": 0.9242147207260132
+        },
+        "2": {
+          "reference_surface_hits": 17215,
+          "new_deep_openings": 0,
+          "largest_depth_displacement_mm": 4.58332896232605
+        },
+        "3": {
+          "reference_surface_hits": 17152,
+          "new_deep_openings": 0,
+          "largest_depth_displacement_mm": 3.6234408617019653
+        },
+        "4": {
+          "reference_surface_hits": 16042,
+          "new_deep_openings": 0,
+          "largest_depth_displacement_mm": 2.982035279273987
+        },
+        "5": {
+          "reference_surface_hits": 15873,
+          "new_deep_openings": 0,
+          "largest_depth_displacement_mm": 6.974354386329651
+        }
+      },
+      "preserved_optics": {
+        "SM_Eye_Seated_L": {
+          "same_eye_mesh_transform_uv_and_material": true
+        },
+        "SM_Eye_Seated_R": {
+          "same_eye_mesh_transform_uv_and_material": true
+        }
+      },
+      "added_body_triangle_overlaps": [],
+      "source_topology_unchanged_uv_layers_and_groups_preserved": true,
+      "applied_brow_uv_layer": "AnteriorBrowProjection",
+      "verified_brow_loop_indices": 6638,
+      "max_brow_uv_transfer_error": 0.0,
+      "retained_original_shape_keys": 47,
+      "edited_triangle_quality": {
+        "comparable_triangles": 1742,
+        "min_area_ratio": 0.8458353026109047,
+        "min_normal_dot": 0.7469398658722639,
+        "new_degenerate_triangles": 0,
+        "newly_inverted_triangles": 0
+      },
+      "gate": "PASS"
+    },
+    "unchanged_optic_meshes_and_transforms": {
+      "SM_Eye_Seated_L": {
+        "same_eye_mesh_transform_uv_and_material": true
+      },
+      "SM_Eye_Seated_R": {
+        "same_eye_mesh_transform_uv_and_material": true
+      }
+    },
+    "saved_render_seam_validation_file": "face-native-c151-orbital-seam-camera-evidence.json"
+  },
+  "fixed_renders": [
+    {
+      "name": "front",
+      "file": "production-02/candidates/face/139/renders/face_front.png",
+      "sha256": "3b323613bcfd08083f27a6881b1cd3d0b921756f6e8cf0417a0fedd360d13f5e",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        113,
+        50,
+        376,
+        541
+      ]
+    },
+    {
+      "name": "three_quarter",
+      "file": "production-02/candidates/face/139/renders/face_three_quarter.png",
+      "sha256": "876590cea02e6cd86e813c9710d28addb0a66c619d5ab31de75c6bbc8dc9743d",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        108,
+        50,
+        365,
+        500
+      ]
+    },
+    {
+      "name": "side",
+      "file": "production-02/candidates/face/139/renders/face_side.png",
+      "sha256": "42df36eba77f507de6991623c55379c33d0312e788f0492e537a025f388fff33",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        205,
+        49,
+        285,
+        505
+      ]
+    },
+    {
+      "name": "rear",
+      "file": "production-02/candidates/face/139/renders/face_rear.png",
+      "sha256": "fda981d1d53af61c6bc775883317cc8b3bfd067270768e1c548448ac5cde9f79",
+      "camera_metadata_matches_source": true,
+      "pixel_difference_bbox": [
+        196,
+        157,
+        242,
+        302
+      ]
+    },
+    {
+      "name": "face_front",
+      "file": "production-02/candidates/face/139/renders/face_face_front.png",
+      "sha256": "6c1620c674c3766328275202a30f89b31f845ea0c61eb6320124a40258480450",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        0,
+        71,
+        480,
+        600
+      ]
+    },
+    {
+      "name": "face_three_quarter",
+      "file": "production-02/candidates/face/139/renders/face_face_three_quarter.png",
+      "sha256": "a2f862bd4afea9660db8be03f04ea58a22b14cce796d7d98171ae8e8827e7f9e",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        0,
+        73,
+        480,
+        600
+      ]
+    },
+    {
+      "name": "face_side",
+      "file": "production-02/candidates/face/139/renders/face_face_side.png",
+      "sha256": "a3ff02a2ae3cbcff3f6466a73ef6e839116adf12bb4d980e4b889e607865bc1d",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        85,
+        73,
+        468,
+        600
+      ]
+    },
+    {
+      "name": "face_front_material",
+      "file": "production-02/candidates/face/139/renders/face_material_face_front.png",
+      "sha256": "4ef532f4193f6224579634a016a9a63a82dbbcbd1a82b51a2b5400180c75dd51",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        0,
+        0,
+        480,
+        600
+      ]
+    },
+    {
+      "name": "face_three_quarter_material",
+      "file": "production-02/candidates/face/139/renders/face_material_face_three_quarter.png",
+      "sha256": "1d529820151853215c9135dfd873e41d19fbdc2052e9e37dfa7a4fa3abe1f793",
+      "camera_metadata_matches_source": null,
+      "pixel_difference_bbox": [
+        0,
+        0,
+        480,
+        600
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "session_id": "ses_dcfe4113bffecjfj09B8T2FgiZ",
+      "score": 66.0,
+      "verdict": "FAIL",
+      "major_defects": [
+        {
+          "defect_id": "D1",
+          "region": "eyes",
+          "observed": "The globes appear set into shallow slots; upper and lower rims do not maintain a continuous wrap into the canthi, especially around the near eye in three-quarter.",
+          "expected_correction": "Rebuild the local orbital openings around the existing gaze: set the exposed globe surface roughly 0.002\u20130.004 m deeper relative to the brow and orbital rim, then fit continuous upper and lower lid margins to the globe and join them at defined canthi.",
+          "severity": "MAJOR",
+          "verification_criterion": "Front, three-quarter, and profile clay renders show both margins curving around the globes with clean corner closure and no gaps or intersections; the material views retain aligned amber irises.",
+          "category": "orbital-lid-fit",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": true
+        },
+        {
+          "defect_id": "D2",
+          "region": "face",
+          "observed": "The nose is broad from the front, but the profile steps from a deep root into a rounded tip without a readable shallow bridge bump.",
+          "expected_correction": "Bring the middle dorsum forward toward \u2212Y by roughly 0.001\u20130.003 m and blend it into the root and tip, preserving the alar width and nostril spacing.",
+          "severity": "MAJOR",
+          "verification_criterion": "Profile clay shows a shallow dorsal convexity distinct from the tip, while the front clay retains the broad nose.",
+          "category": "nasal-profile",
+          "object": null,
+          "reference_image": "zelda_front_side_back.png.jpg",
+          "reference_viewpoint": "side",
+          "structural": false
+        },
+        {
+          "defect_id": "D3",
+          "region": "face",
+          "observed": "The outer cheek rolls softly into the jaw in three-quarter, while the mouth reads as a shallow seam from the front and two protruding rolls in profile.",
+          "expected_correction": "Define the cheek-to-side-plane transition with a local adjustment of about 0.002\u20130.003 m. Bring the most protruding lip volumes back about 0.001\u20130.002 m and ease the break below the lower lip without flattening the chin or narrowing the square jaw.",
+          "severity": "MAJOR",
+          "verification_criterion": "Three-quarter clay shows distinct cheek and jaw planes; front and profile show separately shaped lips, a controlled lower-lip break, and a distinct chin without changing the jaw silhouette.",
+          "category": "cheek-and-mouth-planes",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": false
+        }
+      ]
+    },
+    {
+      "session_id": "ses_dcfe411f4ffefRmqUqBwTy7qc6",
+      "score": 69.0,
+      "verdict": "FAIL",
+      "major_defects": [
+        {
+          "defect_id": "D1",
+          "region": "eyes",
+          "observed": "The eyeballs read as separate domes behind thin oval openings. The lower rims fade into the cheek, and the inner and outer corners do not clearly join the upper and lower lids.",
+          "expected_correction": "Rebuild the lid rims and corner transitions around the existing globe centers. Bring the inner rim surfaces into continuous contact with the globes over a local adjustment of roughly 0.001\u20130.003 m, and carry the lower rims into both canthi without enlarging the eye openings.",
+          "severity": "MAJOR",
+          "verification_criterion": "Front, three-quarter, and profile clay renders show a continuous upper and lower lid wrap with joined corners and no floating ledge or globe-to-lid gap; the amber irises remain readable in material views.",
+          "category": "lid_wrap",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": true
+        },
+        {
+          "defect_id": "D2",
+          "region": "face",
+          "observed": "The bridge drops abruptly into a rounded nose tip, the lip-to-chin contour is stepped, and the cheek plane fades into a broad, soft lower face.",
+          "expected_correction": "Add about 0.001\u20130.002 m of forward relief along the mid-bridge to establish a shallow bump while retaining the broad nose base. Soften the deepest lip-to-chin transition by about 0.001\u20130.002 m and define the cheek-to-jaw turn without narrowing the square chin.",
+          "severity": "MAJOR",
+          "verification_criterion": "The clay profile shows a shallow bridge break and distinct but connected lip and chin contours. The three-quarter view shows a readable cheek-to-jaw turn, and the front retains the broad nose and tapered square jaw.",
+          "category": "profile_planes",
+          "object": null,
+          "reference_image": "zelda_front_side_back.png.jpg",
+          "reference_viewpoint": "side",
+          "structural": false
+        }
+      ]
+    },
+    {
+      "session_id": "ses_dcfe41196ffef9mqpIftk9xp93",
+      "score": 66.0,
+      "verdict": "FAIL",
+      "major_defects": [
+        {
+          "defect_id": "D1",
+          "region": "eyes",
+          "observed": "Both eyes look inserted into shallow openings. The lower rims fade into the cheeks, the canthi are indistinct, and a small eye-area ledge is visible in profile.",
+          "expected_correction": "Rebuild the local lid and canthus contours around the globes. Trial a globe recess of approximately 0.002\u20130.003 m toward +Y, then fit continuous upper and lower lid rims to each globe while preserving iris alignment and the neutral gaze.",
+          "severity": "MAJOR",
+          "verification_criterion": "Front and three-quarter clay views show continuous lid rims meeting at both corners without gaps or an insert-like outline; the side clay view shows no isolated globe ledge, and both amber irises remain readable in material.",
+          "category": "orbital-lid-wrap",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": true
+        },
+        {
+          "defect_id": "D2",
+          "region": "face",
+          "observed": "The broad nose reads from the front, but the bridge bump is indistinct in profile. The upper-mouth volume, cheek, and chin transitions are too soft to separate cleanly in clay.",
+          "expected_correction": "Keep the nasal wing width and jaw outline. Define a shallow dorsal crest with roughly 0.001\u20130.002 m of forward projection toward -Y, and reduce the continuous upper-mouth pad by roughly 0.002\u20130.003 m toward +Y where needed. Clarify the lip roll and lower-lip-to-chin break without deepening the mouth seam into a trench.",
+          "severity": "MAJOR",
+          "verification_criterion": "Side clay shows a subtle bridge bump, distinct upper and lower lip contours, and a separate chin plane. Three-quarter clay shows a cheek-to-mouth plane change without narrowing the nose or losing the tapered square jaw.",
+          "category": "profile-planes",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "side",
+          "structural": false
+        }
+      ]
+    }
+  ],
+  "review_evidence_recheck": {
+    "new_distinct_sessions": 3,
+    "new_production_views": 9,
+    "render_attachment_hashes_verified": true,
+    "total_sessions_since_ckpt_060": 276,
+    "total_views_since_ckpt_060": 828
+  },
+  "comparison": {
+    "sculpt_source_score": 70.0,
+    "trial_median_score": 66.0,
+    "changed_visual_iteration": true,
+    "remaining_major_regions": [
+      "eyes",
+      "face"
+    ]
+  },
+  "approved_release": null
+}

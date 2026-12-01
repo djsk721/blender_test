@@ -1,0 +1,114 @@
+{
+  "source_checkpoint": "ckpt_150",
+  "source_sha256": "06820b14996b5bd8c5051d7c6dc2a46904572927b6fc6f99ffc1f24ae1a080e2",
+  "body_controls": 807,
+  "selected_variants": {
+    "lower-face-planes": "clear_lip_planes_and_muzzle_transition"
+  },
+  "diagnostic_decisions": {
+    "lower-canthus": {
+      "best_variant": "baseline",
+      "review_meaningfully_improved": false,
+      "session_id": "ses_dcfee0996ffeXgXqvyaqFGtPJ8"
+    },
+    "lower-face-planes": {
+      "best_variant": "clear_lip_planes_and_muzzle_transition",
+      "review_meaningfully_improved": {
+        "verdict": "Modest improvement over A and B, mostly in the lower face. C and D are effectively tied at this render scale; C is a working pick, not a clear winner.",
+        "ranking": "C \u2248 D > A \u2248 B",
+        "tradeoff": "C and D give the lower lip and chin a clearer break while keeping the neutral, alert expression. That break also makes the chin more prominent; pushing it further would risk making the chin look detached from the muzzle. No candidate shows a decisive nose improvement."
+      },
+      "session_id": "ses_dcfee06a0ffeclD3VQWov00VWV"
+    },
+    "medial-taper": {
+      "best_variant": "baseline",
+      "review_meaningfully_improved": false,
+      "session_id": "ses_dcfea54d0ffeWHBEW6ZqBI50jN"
+    }
+  },
+  "brow_uv_layer": "AnteriorBrowProjection",
+  "brow_loop_control_count": 6638,
+  "brow_reviewer_session_id": "ses_dcfe93753ffe5ISN7z4oomZGWI",
+  "artifact_sha256": {
+    "face-native-c150-merged-face-controls-preview.json": "3d088456c92d27e0bfa30c3eff711129ab186c0bf97585fc000f9096cb6f40d9",
+    "face-native-c150-merged-brow-face-study.json": "c00b21b481149f4ed11ccca4ed133349d980fc259f9744c86ba83bfc0f2d9b51",
+    "face-native-c150-selected-face-planes-controls.json": "e7d0fe8684fc1f77b2b35b15f678c5c81be1a04c6757d681b9f905eb66fac2ad",
+    "face-native-c150-reproject-brows-study.json": "aff7f07ae065e7c3fba4894be537fb5786aa5bb76ae802b8ce2ba2af8cd933b0",
+    "diagnostics/c150-reproject-brows/comparison/independent-brow-comparison.json": "1ea4a28709c09e96152d14ac16ca6514b536fc88ada6f959d445e3a652ed8987",
+    "face-native-c150-orbital-section-census.json": "c47f3709605fb1e14604d1ab03e9f3e2c19c73fe4844e9791b88da84ee79a5c2",
+    "face-native-c150-orbital-closeup-study.json": "d04efccd428757dc9e38bd91e4c651585d87318476ada1365a31044a8b71e0bf",
+    "face-native-c150-neutral-face-baseline-study.json": "6be8f9beaafcb3bd659f7d3f0ae02fcb8c6e9d8194bf18f5082b61297d046047",
+    "face-native-c150-lower-canthus-study.json": "1c83d1b79625859e2d8006742987fb36d8741cb38f9ed48ca84401c15279ba02",
+    "diagnostics/c150-lower-canthus-comparison/independent-comparison.json": "1afc905456fa75cd81da570eee6177f7d52a3b3ecf329fdef0d0cc764b6f161e",
+    "face-native-c150-lower-face-planes-study.json": "c1e8ecf145ec30e6f858762f766b7ae82d83f259a0fbe667475822f4a524ea6b",
+    "diagnostics/c150-lower-face-planes-comparison/independent-comparison.json": "0dd2e2638d34fda586d70a9ce46fc247eb63440354d16d1ac2b0c146197a8f6b",
+    "face-native-c150-medial-taper-study.json": "41888f26c53181f081ca8e3ac1cecb8c6993ae45178ebf464195e779f315afa9",
+    "diagnostics/c150-medial-taper-comparison/independent-comparison.json": "57b4fa2177eebb61bd6cfb717b4e93f02cdf467bad5eef4e712e701bb1b95208"
+  },
+  "matched_diagnostic_images": {
+    "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_face_front.png": "672cc8ef106e70047477b289b1c9d22f36b076ce9fadf80ab04d843116317d4f",
+    "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_face_side.png": "d09e4b2f60b3f129e9590a4ae488c0a4198f09bb2cdb018153e7acaad0d42680",
+    "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_face_three_quarter.png": "5915d12d5d5071fcb01aa6653edb16db56902b9a4149ce3347adbc332c02af3b",
+    "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_material_face_front.png": "0959642d4b4c60f0f2961df1f504f2d213c2e78c4bbb428389492931e32a43e5",
+    "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_material_face_side.png": "874a45a1339fe90f9acde4774ec1caba9fb9b632925460aeb20ba6e2b9c22cfb",
+    "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_material_face_three_quarter.png": "440bafe321418d893fc2d65f2ef6b6bf906e28d4f6e5f3aa4404fb53392d1f7f",
+    "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_orbital_clay_eyes_front_detail.png": "2f7c20e984ef19330c668ec4f6f604292acd5a28e9305516eaf33df7e2974b19",
+    "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_orbital_clay_eyes_left_front_detail.png": "1281dec8a2178d22f2ef8ee1a1df239ec0e40dfc0038e2599b6a54c6ef7cbe78",
+    "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_orbital_clay_eyes_right_front_detail.png": "1008a3f08c4ef85649f7f9dc604bf08b9bbdadbe88c1e1fef59b2773dd6b8033",
+    "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_orbital_clay_eyes_profile_detail.png": "baaefb8c9a7abdc17d27cbd85212d7fa5e46ac6b2ae0010a128cc0c4c58a36df",
+    "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_orbital_lookdev_eyes_front_detail.png": "64a110aa9180b09ba1bea3c6d56c69e6acc18134986ce423205ac4362d192794",
+    "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_orbital_lookdev_eyes_left_front_detail.png": "7d26845ca489272f5833e8ca34ae89fddcc42827e9aae020b25642c3452959d0",
+    "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_orbital_lookdev_eyes_right_front_detail.png": "fc201ef3c5054290835acc41ce9a1217dc9fca664fc1e0f7b5be28ec10d44f73",
+    "diagnostics/c150-merged-brow-face/selected_lip_plane_and_clean_brow_arcs_orbital_lookdev_eyes_profile_detail.png": "a74183556532f416d72ef28cbe9ae1851a739ca5acd541e0b9c649d06a3fc304"
+  },
+  "measured_eye_visibility_ratios": {
+    "L/face_front": 1.0,
+    "L/face_three_quarter": 1.0,
+    "L/face_side": 1.0,
+    "L/face_far_three_quarter": 0.9980657640232108,
+    "R/face_front": 1.0,
+    "R/face_three_quarter": 1.0,
+    "R/face_side": 1.0,
+    "R/face_far_three_quarter": 1.0
+  },
+  "mouth_validation": {
+    "0": {
+      "rays": 21102,
+      "new_deep_mouth_openings": 0,
+      "maximum_depth_change_mm": 0.6780177354812622
+    },
+    "1": {
+      "rays": 21084,
+      "new_deep_mouth_openings": 0,
+      "maximum_depth_change_mm": 0.9242147207260132
+    },
+    "2": {
+      "rays": 17215,
+      "new_deep_mouth_openings": 0,
+      "maximum_depth_change_mm": 4.58332896232605
+    },
+    "3": {
+      "rays": 17152,
+      "new_deep_mouth_openings": 0,
+      "maximum_depth_change_mm": 3.6234408617019653
+    },
+    "4": {
+      "rays": 16042,
+      "new_deep_mouth_openings": 0,
+      "maximum_depth_change_mm": 2.982035279273987
+    },
+    "5": {
+      "rays": 15873,
+      "new_deep_mouth_openings": 0,
+      "maximum_depth_change_mm": 6.974354386329651
+    }
+  },
+  "native_body_triangle_quality": {
+    "minimum_area_ratio": 0.8458353026109047,
+    "minimum_normal_dot": 0.7469398658722639,
+    "new_collapsed": 0,
+    "new_inverted": 0,
+    "sample_count": 1742
+  },
+  "max_combined_native_transfer_error_m": 5.282345227897167e-09
+}
