@@ -12,35 +12,52 @@ from blender_orchestration.v3.reviewer import _extract_json, compose_sheet
 root = Path.cwd()
 directory = Path(__file__).resolve().parent
 base = directory.parent.parent
-kind = 'orbital' if sys.argv[1:] == ['--orbital'] else 'oral'
-assert not sys.argv[1:] or kind == 'orbital'
-validation_file = directory / f'native-c140-{kind}-rebuild-validation.json'
+arguments = sys.argv[1:]
+assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'])
+kind = arguments[0][2:] if arguments else 'oral'
+header = 'reconstruction' if kind == 'midface' else 'rebuild'
+validation_file = directory / f'native-c140-{kind}-{header}-validation.json'
+if kind == 'scalp':
+    validation_file = directory / 'scalp-contact-validation.json'
 validation = json.loads(validation_file.read_text())
-assert CheckpointManager(base / 'production-02').verify('ckpt_140').sha256 == validation['source_sha256']
-proof = validation['measurements']
-if kind == 'orbital':
-    assert proof['source_restored']
-    approved = {row['label']: row['renders'] for row in proof['variants'] if row['technical_pass']}
+if kind == 'scalp':
+    retained = json.loads((directory / 'saved-c140-lid-foundation-validation.json').read_text())['saved_foundation']
+    assert retained['sha256'] == validation['source_sha256']
+    proof = validation['study']
+    assert proof['source_restored'] and all(row['replays_previous_geometry'] for row in proof['hair_validation'].values())
+    approved = proof['variants']
+    names = ('source', 'seated')
 else:
-    assert proof['restored'] and proof['cage_matches_registered_topology']
-    approved = {
-        'moderate' if row['strength'] < 1. else 'full': row['renders']
-        for row in proof['variants'] if row['technical_pass']
-    }
-    approved['source'] = proof['source_renders']
+    assert CheckpointManager(base / 'production-02').verify('ckpt_140').sha256 == validation['source_sha256']
+    proof = validation['measurements']
+    if kind in ('orbital', 'midface'):
+        assert proof['source_restored']
+        approved = {row['label']: row['renders'] for row in proof['variants'] if row['technical_pass']}
+    else:
+        assert proof['restored'] and proof['cage_matches_registered_topology']
+        approved = {
+            'moderate' if row['strength'] < 1. else 'full': row['renders']
+            for row in proof['variants'] if row['technical_pass']
+        }
+        approved['source'] = proof['source_renders']
+    names = ('source', 'full', 'moderate')
 assert 'source' in approved and len(approved) > 1
 mapping = {
-    panel: label for panel, label in zip('ABC', (label for label in ('source', 'full', 'moderate') if label in approved))
+    panel: label for panel, label in zip('ABC', (label for label in names if label in approved))
 }
 output = directory / f'native-c140-{kind}-blind-review'
 output.mkdir(exist_ok=True)
 submissions = {}
 inputs = []
 views = [('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'clay')]
-if kind == 'orbital':
+if kind in ('orbital', 'midface'):
     views += [('face_three_quarter', 'clay'), ('eyes_three_quarter', 'clay'), ('eyes_far_quarter', 'clay')]
 else:
     views += [('mouth_oblique', 'clay'), ('mouth_profile', 'clay')]
+if kind == 'midface':
+    views += [('nose_profile', 'clay'), ('muzzle_three_quarter', 'clay')]
+if kind == 'scalp':
+    views = [(view, 'lookdev') for view in ('face_front', 'face_side', 'face_rear', 'face_three_quarter')]
 for view, mode in views:
     selection = []
     for panel, label in mapping.items():
@@ -79,12 +96,34 @@ if kind == 'orbital':
         'Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, '
         'visible_regressions_by_candidate, and unresolved_face_defects. Do not guess how the geometry was authored.'
     )
+if kind == 'midface':
+    prompt = (
+        'Independently compare the anonymized, identical-camera Blender images of the same original fantasy adventurer. '
+        'The final image is a quality benchmark for facial plane clarity. Inspect the whole portrait in front, side and '
+        'three-quarter. Choose which eye openings look physically seated inside the head and whether the lower lid has a '
+        'distinct supported roll tapering through both corners into the cheek. Check full portrait scale independently of '
+        'the clay closeups. In profile look for a shallow convex bridge above the clearly separate broad tip and an '
+        'attached nose wing. Judge whether any change improves mouth-to-cheek transition, lip definition, and near cheek '
+        'without a deep crease, warped lips, altered gaze, lost scar, or lower rim that looks like a separate ring. Ties '
+        'are allowed. Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, '
+        'evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects. Base judgments on what is visible.'
+    )
+if kind == 'scalp':
+    prompt = (
+        'Independently compare these matched Blender head renders of an original fantasy warden. The final image is only '
+        'a quality benchmark for readable directional hair and clean scalp coverage. Evaluate small visible spikes and stepped joins '
+        'near the temple, attachment of each broad curl at the underlayer, side continuity, and the oval shape at the nape. '
+        'Specify which differences are clearly visible at portrait scale and which head/hair boundary defects remain in the preferred '
+        'panel. Look for a silhouette or brow scar change. The final hairstyle is still provisional. Ties are allowed. '
+        'Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, '
+        'visible_regressions_by_candidate, and unresolved_face_defects.'
+    )
 model = 'openai/gpt-6.2-sol'
 response = invoke_opencode_gpt(
     model, prompt, files=inputs, timeout_sec=300, title=f'Tarin Vey independent C140 {kind} comparison',
 )
 failure = response_failure(response, model)
-assert response['session_id'] != validation['model_author_session']
+assert response['session_id'] and response['session_id'] != validation.get('model_author_session')
 with (output / 'independent-review.json').open('x') as dest:
     json.dump({'source_sha256': validation['source_sha256'], 'validation_sha256': sha256(validation_file.read_bytes()).hexdigest(),
                'panels': mapping, 'views': submissions, 'model': model, 'response': response,
