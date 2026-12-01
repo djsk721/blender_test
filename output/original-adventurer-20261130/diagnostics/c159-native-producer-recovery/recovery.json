@@ -1,0 +1,29 @@
+{
+  "status": "RESTORED_LAST_REVIEWED_STAGE_STATE",
+  "reviewed_source_checkpoint": "ckpt_158",
+  "reviewed_source_sha256": "9a57b24b271b772e551ec97ea9eceffcba87042b4fd140e51b981d19743c5612",
+  "last_native_attempt": "production-02-resume-156",
+  "failed_attempt_reason": [
+    "First response failed the exact code contract before Blender MCP execution.",
+    "Second response matched the operation but skipped all three required native OpenCode skills. Blender MCP did not execute the script."
+  ],
+  "no_blend_or_render_written_by_failed_attempt": true,
+  "preserved_unrendered_attempt": "diagnostics/c159-native-producer-recovery/unrendered-face-attempt-147",
+  "failed_assigned_producer_sessions_kept_in_history": [
+    "ses_dcf982c29ffericcszKwdcARcu",
+    "ses_dcf9be07effeFL9nEBn7Mi2i7x"
+  ],
+  "pre_attempt_snapshot": "production-02/resume_history/152",
+  "pre_attempt_file_hashes": {
+    "production_state.json": "509bc8b3867f78154dc186b1aae1922c3eca3d1c9db75a96c596d97c966ccca4",
+    "iteration_report.json": "890044d13bf1af5026a77665fafd703c901bfd073dccf5ae6d8008067d504b42",
+    "mcp_calls.json": "3fff14c4d50be315b8b166d4ad457a5b0acc4cbafa98230af6d6429bfd3c5fc3"
+  },
+  "failed_state_hashes": {
+    "production_state.json": "5dbbd63a006535e8a51c2ffb3c7c56525e0e677d1868db2eedef6043ede8be90",
+    "iteration_report.json": "eff5497eab056f36547a3583a0de0b322421718e0f27af6297df254a8a85521b",
+    "mcp_calls.json": "31ad4bc986f4a3bd502776e92565f4ee4065e9b21230dc4ffa9aa55587b57f7d"
+  },
+  "checkpoint_registry_preserved_sha256": "776d43d0be48f5845d3703fb304ca8c4a1a0f42199996699c1d734ed0ce1b2a1",
+  "provenance_journal_preserved_sha256": "c1eff611be91c4742bca3452c18b788789c656361ee3410b3eb2239e31c9392b"
+}

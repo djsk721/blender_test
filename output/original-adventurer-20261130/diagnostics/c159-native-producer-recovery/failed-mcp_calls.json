@@ -1,0 +1,42 @@
+[
+  {
+    "stage": "inspect_approved_base_mesh",
+    "tool": "execute_blender_code",
+    "duration_sec": 32.3656,
+    "is_error": false,
+    "image_count": 0,
+    "text_preview": "Code executed successfully: __ORCH_JSON__:{\"name\": \"GEO-body_male_stylized\", \"type\": \"MESH\", \"vertices\": 12502, \"polygons\": 12500, \"materials\": [], \"parent\": null, \"armature\": null, \"modifiers\": [\"NODES\"]}\n"
+  },
+  {
+    "stage": "load_ckpt_014",
+    "tool": "execute_blender_code",
+    "duration_sec": 1.7507,
+    "is_error": false,
+    "image_count": 0,
+    "text_preview": "Code executed successfully: __ORCH_JSON__:{\"ok\": true, \"audit\": {\"scene_name\": \"SCENE_Tarin_Vey\", \"mesh_count\": 44, \"total_triangles\": 108644, \"total_polygons\": 54150, \"quad_ratio\": 0.994, \"material_count\": 18, \"materials\": [\"Tarin_Brow\", \"Tarin_BrowScar\", \"Tarin_BurnishedEdge\", \"Tarin_Charcoal\", \"T"
+  },
+  {
+    "stage": "face_before",
+    "tool": "get_scene_info",
+    "duration_sec": 0.7605,
+    "is_error": false,
+    "image_count": 0,
+    "text_preview": "Scene 'SCENE_Tarin_Vey' | 44 mesh | active SM_Glove_ArticulatedLeather | selected SM_Glove_ArticulatedLeather | mode OBJECT\n\nShowing 20 of 44 (name | type | location | size | hidden | children):\nSM_BaseBody | mesh | at (0.0, 0.0, 0.0) | size 1.02x0.3x1.75\nSM_Top_WoolShirt | mesh | at (0.0, 0.0, 0.0)"
+  },
+  {
+    "stage": "load_ckpt_158",
+    "tool": "execute_blender_code",
+    "duration_sec": 1.4656,
+    "is_error": false,
+    "image_count": 0,
+    "text_preview": "Code executed successfully: __ORCH_JSON__:{\"ok\": true, \"audit\": {\"scene_name\": \"SCENE_Tarin_Vey\", \"mesh_count\": 43, \"total_triangles\": 105004, \"total_polygons\": 54096, \"quad_ratio\": 0.93, \"material_count\": 14, \"materials\": [\"Tarin amber eye enamel\", \"Tarin_BurnishedEdge\", \"Tarin_Charcoal\", \"Tarin_Cl"
+  },
+  {
+    "stage": "measure",
+    "tool": "execute_blender_code",
+    "duration_sec": 1.4613,
+    "is_error": false,
+    "image_count": 0,
+    "text_preview": "Code executed successfully: __ORCH_JSON__:{\"audit\": {\"scene_name\": \"SCENE_Tarin_Vey\", \"mesh_count\": 43, \"total_triangles\": 105004, \"total_polygons\": 54096, \"quad_ratio\": 0.93, \"material_count\": 14, \"materials\": [\"Tarin amber eye enamel\", \"Tarin_BurnishedEdge\", \"Tarin_Charcoal\", \"Tarin_ClothBinding\","
+  }
+]

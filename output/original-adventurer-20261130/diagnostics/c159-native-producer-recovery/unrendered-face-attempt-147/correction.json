@@ -1,0 +1,273 @@
+{
+  "scope": "face",
+  "max_attempts": 147,
+  "attempts": 147,
+  "reviews": 1,
+  "best_score": 66.0,
+  "score_history": [
+    66.0
+  ],
+  "no_progress": 0,
+  "escalations": 0,
+  "technical_errors": [
+    {
+      "class": "BLENDER_RUNTIME_ERROR",
+      "message": "producer call failed: rc=0: ['Required native skill calls missing: character-artist, retopology, sculpting']"
+    }
+  ],
+  "defects": {
+    "eyes:lid-globe-integration": {
+      "key": "eyes:lid-globe-integration",
+      "region": "eyes",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [
+        147
+      ],
+      "strategies": [
+        "REMODEL"
+      ],
+      "last_severity": "MAJOR",
+      "unresolved": false
+    },
+    "face:nasal-profile": {
+      "key": "face:nasal-profile",
+      "region": "face",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [
+        147
+      ],
+      "strategies": [
+        "REMODEL"
+      ],
+      "last_severity": "MAJOR",
+      "unresolved": false
+    },
+    "face:cheek-mouth-planes": {
+      "key": "face:cheek-mouth-planes",
+      "region": "face",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MAJOR",
+      "unresolved": false
+    },
+    "ears:ear-rim-root": {
+      "key": "ears:ear-rim-root",
+      "region": "ears",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [
+        147
+      ],
+      "strategies": [
+        "REMODEL"
+      ],
+      "last_severity": "MINOR",
+      "unresolved": false
+    },
+    "eyes:lid-wrap": {
+      "key": "eyes:lid-wrap",
+      "region": "eyes",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MAJOR",
+      "unresolved": false
+    },
+    "face:nose-profile": {
+      "key": "face:nose-profile",
+      "region": "face",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MAJOR",
+      "unresolved": false
+    },
+    "face:midface-planes": {
+      "key": "face:midface-planes",
+      "region": "face",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MAJOR",
+      "unresolved": false
+    },
+    "ears:ear-root": {
+      "key": "ears:ear-root",
+      "region": "ears",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MINOR",
+      "unresolved": false
+    },
+    "head:collar-clearance": {
+      "key": "head:collar-clearance",
+      "region": "head",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MINOR",
+      "unresolved": false
+    },
+    "eyes:orbital_lid_integration": {
+      "key": "eyes:orbital_lid_integration",
+      "region": "eyes",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MAJOR",
+      "unresolved": false
+    },
+    "face:nose_profile": {
+      "key": "face:nose_profile",
+      "region": "face",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MAJOR",
+      "unresolved": false
+    },
+    "face:cheek_lip_planes": {
+      "key": "face:cheek_lip_planes",
+      "region": "face",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MAJOR",
+      "unresolved": false
+    },
+    "ears:ear_contour": {
+      "key": "ears:ear_contour",
+      "region": "ears",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MINOR",
+      "unresolved": false
+    },
+    "head:hair_lock_flow": {
+      "key": "head:hair_lock_flow",
+      "region": "head",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MINOR",
+      "unresolved": false
+    }
+  },
+  "events": [
+    {
+      "event": "review",
+      "n": 1,
+      "score": 66.0,
+      "passed": false,
+      "accepted": true,
+      "improved": true,
+      "no_progress": 0,
+      "defect_keys": [
+        "ears:ear-rim-root",
+        "ears:ear-root",
+        "ears:ear_contour",
+        "eyes:lid-globe-integration",
+        "eyes:lid-wrap",
+        "eyes:orbital_lid_integration",
+        "face:cheek-mouth-planes",
+        "face:cheek_lip_planes",
+        "face:midface-planes",
+        "face:nasal-profile",
+        "face:nose-profile",
+        "face:nose_profile",
+        "head:collar-clearance",
+        "head:hair_lock_flow"
+      ]
+    },
+    {
+      "event": "decision",
+      "action": "CORRECT",
+      "reason": "correct top 3 defects",
+      "defects": [
+        {
+          "defect_id": "R1-D1",
+          "region": "eyes",
+          "observed": "The sockets have some depth, but the upper lid reads as a brow overhang, the lower lid fades into the cheek, and the inner and outer corners pinch around the exposed globe.",
+          "expected_correction": "Rebuild the per-eye lid rims to follow the globe through the full opening. Give both rims a visible 0.001\u20130.003 m rolling edge, connect them at distinct inner and outer corners, and blend the lower rim into a recessed orbital plane while retaining the current eye spacing.",
+          "severity": "MAJOR",
+          "verification_criterion": "Front and three-quarter clay show continuous upper and lower wraps meeting cleanly at both corners; side clay shows the lid tracking the globe, and material views show no abrupt sclera-to-cheek boundary.",
+          "category": "lid-globe-integration",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": true,
+          "review_index": 1
+        },
+        {
+          "defect_id": "R1-D2",
+          "region": "face",
+          "observed": "The nasal base is broad from the front, but in profile a deep root notch leads into an abrupt tip and bulbous underside. The intended shallow bridge bump is not distinct.",
+          "expected_correction": "Bring the deepest part of the nasal root forward toward \u2212Y by roughly 0.003\u20130.005 m, then smooth the bridge into a shallow convexity before the tip. Preserve the front-facing alar width and make the tip-to-base transition less abrupt.",
+          "severity": "MAJOR",
+          "verification_criterion": "Side clay shows a smooth brow-to-root-to-bridge sequence with a small readable bump, while front clay retains the broad nose and distinct nostril wings.",
+          "category": "nasal-profile",
+          "object": null,
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": false,
+          "review_index": 1
+        },
+        {
+          "defect_id": "R1-D4",
+          "region": "ears",
+          "observed": "The visible ear has the intended rounded outline, but its inner form reads as a single shallow cup and the lower attachment ends in a sharp triangular pinch.",
+          "expected_correction": "Round the lower attachment into a small lobe and separate the outer rim from a simple inner ridge by roughly 0.002\u20130.003 m. Retain the current ear placement and clearance from the hair.",
+          "severity": "MINOR",
+          "verification_criterion": "Side and three-quarter clay show a rounded ear with distinct rim, bowl, and lobe, without a pointed lower root or hair overlap.",
+          "category": "ear-rim-root",
+          "object": null,
+          "reference_image": "face_face_side.png",
+          "reference_viewpoint": "side",
+          "structural": false,
+          "review_index": 1
+        }
+      ],
+      "strategy": "REMODEL",
+      "regions": [
+        "eyes",
+        "face",
+        "ears"
+      ],
+      "attempt": 147
+    },
+    {
+      "event": "technical_error",
+      "class": "BLENDER_RUNTIME_ERROR"
+    }
+  ]
+}
