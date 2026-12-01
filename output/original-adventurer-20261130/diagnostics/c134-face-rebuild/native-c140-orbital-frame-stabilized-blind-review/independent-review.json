@@ -1,0 +1,95 @@
+{
+  "source_sha256": "15707ed743e455e6380f4d2c14909953ba29c4514298d78ba87f5441a848137f",
+  "validation_sha256": "d87f8738498543d2458d984581536c7f5a7847416727a871e993a8a83e9e7e6b",
+  "panels": {
+    "A": "full",
+    "B": "source",
+    "C": "moderate"
+  },
+  "views": {
+    "face_front_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-orbital-frame-stabilized-renders/full_lookdev_face_front.png",
+      "B": "diagnostics/c134-face-rebuild/native-orbital-frame-stabilized-renders/source_lookdev_face_front.png",
+      "C": "diagnostics/c134-face-rebuild/native-orbital-frame-stabilized-renders/moderate_lookdev_face_front.png"
+    },
+    "face_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-orbital-frame-stabilized-renders/full_lookdev_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-orbital-frame-stabilized-renders/source_lookdev_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-orbital-frame-stabilized-renders/moderate_lookdev_face_three_quarter.png"
+    },
+    "face_side_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-orbital-frame-stabilized-renders/full_clay_face_side.png",
+      "B": "diagnostics/c134-face-rebuild/native-orbital-frame-stabilized-renders/source_clay_face_side.png",
+      "C": "diagnostics/c134-face-rebuild/native-orbital-frame-stabilized-renders/moderate_clay_face_side.png"
+    },
+    "face_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-orbital-frame-stabilized-renders/full_clay_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-orbital-frame-stabilized-renders/source_clay_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-orbital-frame-stabilized-renders/moderate_clay_face_three_quarter.png"
+    },
+    "eyes_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-orbital-frame-stabilized-renders/full_detail_eyes_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-orbital-frame-stabilized-renders/source_detail_eyes_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-orbital-frame-stabilized-renders/moderate_detail_eyes_three_quarter.png"
+    },
+    "eyes_far_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-orbital-frame-stabilized-renders/full_detail_eyes_far_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-orbital-frame-stabilized-renders/source_detail_eyes_far_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-orbital-frame-stabilized-renders/moderate_detail_eyes_far_quarter.png"
+    },
+    "orbital_profile_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-orbital-frame-stabilized-renders/full_detail_orbital_profile.png",
+      "B": "diagnostics/c134-face-rebuild/native-orbital-frame-stabilized-renders/source_detail_orbital_profile.png",
+      "C": "diagnostics/c134-face-rebuild/native-orbital-frame-stabilized-renders/moderate_detail_orbital_profile.png"
+    }
+  },
+  "model": "openai/gpt-6.2-sol",
+  "response": {
+    "session_id": "ses_dcd6edb39ffe9ZcqPOnlePOAl0",
+    "text": "{\n  \"preferred_candidate\": null,\n  \"visual_tie\": [\"A\", \"C\"],\n  \"improvement_at_portrait_scale\": \"No clear winner. A and C read nearly identically at portrait scale. B makes the lid rims easier to see, but they look more like separate raised bands than better-connected anatomy.\",\n  \"evidence_by_view\": {\n    \"face_front_lookdev.png\": \"A and C have the same guarded, slightly stern expression. B's heavier upper rims make the eyes look a little more tired. The pupils read as a coordinated gaze in all three.\",\n    \"face_three_quarter_lookdev.png\": \"A and C carry the outer eye into the temple and upper cheek with less interruption. B makes the lid edge more visible without easing the shaded drop from brow ridge into socket.\",\n    \"face_side_clay.png\": \"The brow projects ahead of the visible eye in all three. B adds a distinct upper-lid lip beneath the brow; A and C keep that step softer.\",\n    \"face_three_quarter_clay.png\": \"A and C blend the lower eye into the cheek more continuously, though their corner turns are soft. B defines the opening more sharply, but its lower rim reads as a separate roll rather than part of the cheek.\",\n    \"eyes_three_quarter_clay.png\": \"B sharpens both corner turns and makes the lower roll easy to trace, but the roll looks puffy and carries a separate shadow. A and C avoid that shelf; their inner turns and lower-lid support are less defined, leaving the globe looking somewhat bare.\",\n    \"eyes_far_quarter_clay.png\": \"The reverse angle confirms the tradeoff: B's lower roll remains a raised band around the nearer eye, while A and C blend into the cheek but lose definition at the lid-to-globe contact and corner turns.\",\n    \"orbital_profile_clay.png\": \"The globe stays behind the brow silhouette in all three. B's upper lid projects as a lip above the visible globe, with a second ledge below it. A and C avoid those ledges, but their smoother transitions leave the visible globe less clearly wrapped by the lids.\",\n    \"zelda_face_hair.png\": \"As a quality benchmark rather than a likeness target, the reference has clearer corner turns and a supported lower lid without a detached roll. None of the candidates achieves that balance.\"\n  },\n  \"visible_regressions_by_candidate\": {\n    \"A\": [],\n    \"B\": [\n      \"The upper-lid shelf projects more strongly in profile, and the raised lower roll gives the eye a puffier, slightly more tired read.\",\n      \"A small spot above the nearer brow is more conspicuous in the clay crop, but it is not clearly a new mark. The brow slash and short under-eye mark are shared.\"\n    ],\n    \"C\": []\n  },\n  \"unresolved_face_defects\": [\n    \"The heavy brow over a hollow-looking socket still gives the face a mildly stern cast.\",\n    \"A and C need clearer corner turns and firmer lower-lid contact with the globe without introducing B's puffy shelf.\",\n    \"The lower lid, upper cheek, and outer socket still do not read as one continuous form into the temple.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 11338,
+      "output": 678,
+      "reasoning": 89,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 23.072,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-orbital-frame-stabilized-blind-review/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-orbital-frame-stabilized-blind-review/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-orbital-frame-stabilized-blind-review/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-orbital-frame-stabilized-blind-review/face_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-orbital-frame-stabilized-blind-review/eyes_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-orbital-frame-stabilized-blind-review/eyes_far_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-orbital-frame-stabilized-blind-review/orbital_profile_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "f21844d19c897a08aacc6fd8035345d1fb72691acd8001a081fbc0a8fdead8b9",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "prompt": "Independently compare camera-matched Blender portraits of the same original young adult fantasy warden. The final image is a sculpt-quality benchmark. Judge at portrait scale whether the brow ridge, eyelid, corner turns, upper cheek and temple read as connected anatomical forms. Use the profile for the relative projection of the brow, lids, and eye, then use both eye crops to check corners and the lower roll. Call out a puffy shelf, hollow socket, exposed globe, loss of lower-lid support, uneven gaze, stern or tired expression, or a new mark. Prefer a candidate only for a visible gain. Ties are allowed. Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.",
+  "failure": null,
+  "submitted_images": {
+    "face_front_lookdev.png": "1ce22a4cce7de7eafcb93e258a55d754d78206c4e88089c65494ddb290fc9001",
+    "face_three_quarter_lookdev.png": "e2fca497f45b139078485a54ba2a47e06ba23a2077b4f6491118a18b33d60f87",
+    "face_side_clay.png": "ff0b858e8637a4985a2c1393057118b46f7edd3b3fce5702ac23878e78c5eb72",
+    "face_three_quarter_clay.png": "40953df8242c62260f480ff596eb195b617f1d69def3b427b960490ea2c55b41",
+    "eyes_three_quarter_clay.png": "afab77fd85e77356f4c19bf3a29f15e97cb5a31aea18c139c7ae784579626264",
+    "eyes_far_quarter_clay.png": "7b35cb812de6989e6693fa852119f44998939ca1f4c77671cc3d2a387f776b1f",
+    "orbital_profile_clay.png": "ee0aea4e705f5b4b6aea0433113bfd4376593a0fcf9888d2bc305474c3e6ab09",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}

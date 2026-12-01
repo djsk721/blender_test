@@ -12,6 +12,8 @@ original = measure_mesh(body)
 p, tri, owners, faces, original_tree = original
 assert len(p) == 13102 and len(faces) == 14398
 assert bc.evaluated_mesh_fingerprint(body) == expected_body
+if expected_temple_uv:
+    assert temple_uv_snapshot(scene) == expected_temple_uv
 face_sets = [set(face) for face in faces]
 adjacency = defaultdict(set)
 for face in faces:
@@ -43,11 +45,13 @@ for name, pairs in baseline_contacts.items():
 locked = wet | rim_support
 visible = set(dry)
 mobile_contact = {}
-if reseat:
+moving_optics = reseat or structural_orbital_frame
+if moving_optics:
     visible.update(wet)
     locked.difference_update(wet)
     locked.update(rim_support)
-    mobile_contact = {i: side for side, rows in orbits.items() for row in rows for i in row[7:9]}
+    contact_end = 13 if structural_orbital_frame else 9
+    mobile_contact = {i: side for side, rows in orbits.items() for row in rows for i in row[7:contact_end]}
 if midface:
     # Refit only at the inner and outer attachments of each lid.
     for side, rows in orbits.items():
@@ -63,7 +67,7 @@ if contacting_lids:
     mobile_contact = {i: side for side, rows in orbits.items() for row in rows for i in row[7:9]}
     locked.difference_update(mobile_contact.keys() - rim_support)
     visible.update(mobile_contact)
-if midface or reseat or muzzle or contacting_lids or bridge_flanks or lower_orbit_flow or upper_orbit_form or outer_orbit_fan:
+if midface or moving_optics or muzzle or contacting_lids or bridge_flanks or lower_orbit_flow or upper_orbit_form or outer_orbit_fan:
     for name, (_, _, _, _, tree) in secondary.items():
         if not name.startswith('SM_Brow_'):
             continue
@@ -78,6 +82,16 @@ if midface or reseat or muzzle or contacting_lids or bridge_flanks or lower_orbi
 view_directions = [Vector((dx, 1., 0.)).normalized() for dx in (0., -.40, .40)]
 oral = set()
 canthal_corners = {}
+if mandibular_turn:
+    visible.clear()
+    locked.update(dry)
+    for name, pairs in baseline_contacts.items():
+        if name.startswith('SM_Ear_'):
+            locked.update(i for f, _ in pairs for i in faces[f])
+    view_directions.extend((Vector((-1., 0., 0.)), Vector((1., 0., 0.))))
+if structural_orbital_frame:
+    visible.intersection_update(wet | {i for i in dry if
+        .015 < abs(p[i].x) < .066 and -.104 < p[i].y < -.022 and 1.613 < p[i].z < 1.698})
 if outer_orbit_fan:
     locked.update(i for rows in orbits.values() for row in rows for i in row[2:])
     if outer_mirror_guide:
@@ -99,7 +113,11 @@ if muzzle or bridge_flanks:
     visible.clear()
 for i, pos in enumerate(p):
     x, y, z = pos
-    if outer_orbit_fan:
+    if mandibular_turn:
+        in_scope = .026 < abs(x) < .073 and -.058 < y < .025 and 1.544 < z < 1.612
+    elif structural_orbital_frame:
+        in_scope = .015 < abs(x) < .066 and -.104 < y < -.022 and 1.613 < z < 1.698
+    elif outer_orbit_fan:
         center = Vector((.04566 if x > 0 else -.04566, -.05727, 1.64098))
         in_scope = (pos-center).length < .009
     elif lower_orbit_flow or upper_orbit_form:
@@ -124,7 +142,8 @@ for i, pos in enumerate(p):
         in_scope = .010 <= abs(x) <= .063 and -.109 < y < -.016 and 1.620 < z < 1.682
     if not in_scope:
         continue
-    if not (midface or muzzle or bridge_flanks or lower_orbit_flow or upper_orbit_form or outer_orbit_fan) and abs(x) < .016 and y < -.071:
+    if not (midface or muzzle or bridge_flanks or lower_orbit_flow or upper_orbit_form or outer_orbit_fan or
+            structural_orbital_frame) and abs(x) < .016 and y < -.071:
         locked.add(i)
         continue
     for ray in view_directions:
@@ -143,6 +162,9 @@ if muzzle:
     assert all(scope_measurements.values()), scope_measurements
 elif bridge_flanks:
     scope_measurements = {'bridge_flank_vertices': len(visible-locked)}
+    assert visible-locked
+elif mandibular_turn:
+    scope_measurements = {'mandibular_skin_vertices': len(visible-locked)}
     assert visible-locked
 elif lower_orbit_flow or upper_orbit_form:
     key_name = 'upper_orbit_vertices' if upper_orbit_form else 'lower_orbit_vertices'
@@ -165,6 +187,11 @@ if midface or muzzle:
     detail_focus['muzzle_three_quarter'] = {'target': [0., -.068, 1.596], 'offset': [.159, -.267, .012], 'lens': 77.}
 if bridge_flanks:
     detail_focus['nose_profile'] = {'target': [0., -.078, 1.637], 'offset': [.31, -.017, .01], 'lens': 83.}
+if structural_orbital_frame:
+    detail_focus['orbital_profile'] = {'target': [.033, -.055, 1.657], 'offset': [.32, -.028, .01], 'lens': 77.}
+if mandibular_turn:
+    detail_focus['mandible_three_quarter'] = {'target': [0., -.036, 1.574], 'offset': [.226, -.215, .013], 'lens': 77.}
+    detail_focus['mandible_profile'] = {'target': [0., -.032, 1.574], 'offset': [.33, -.018, .006], 'lens': 77.}
 if muzzle:
     detail_focus['muzzle_profile'] = {'target': [0., -.068, 1.603], 'offset': [.327, -.025, .012], 'lens': 75.}
 frame = {'min': [-.537, -.2685, 0.], 'max': [.537, .2685, 1.79],
@@ -185,7 +212,7 @@ baseline_wet = {i: signed_clearance(eye_trees[side], p[i])[0] for i, side in mob
 old_key_names = tuple(body.data.shape_keys.key_blocks.keys())
 expected_key = ('Tarin Vey shaped midface and seated canthi' if reseat or muzzle else
                 'Tarin Vey rounded eyelid wrap' if midface else 'Tarin Vey neutral lip contact')
-if contacting_lids or bridge_flanks or lower_orbit_flow or upper_orbit_form or outer_orbit_fan:
+if contacting_lids or bridge_flanks or lower_orbit_flow or upper_orbit_form or outer_orbit_fan or expected_temple_uv:
     assert old_key_names[-1] == 'Tarin Vey cheek and muzzle planes' and len(old_key_names) == 44
     base_snapshot = ear_foundation_snapshot(scene) if save_path else None
 elif muzzle and save_path:
@@ -325,6 +352,52 @@ def shared_triangle_turn(sample, edge):
     return {'facets': [face for face, _ in normals],
             'angle_degrees': degrees(normals[0][1].angle(normals[1][1]))}
 
+def lateral_jaw_widths(tree):
+    samples = {}
+    for side, sign in (('L', 1.), ('R', -1.)):
+        bank = {}
+        for y in (-48, -32, -16, -8, 0, 8, 16):
+            for z in (1550, 1554, 1558, 1562, 1570, 1578, 1586, 1594, 1602):
+                start = Vector((sign*.15, y*.001, z*.001))
+                hit, _, _, _ = tree.ray_cast(start, Vector((-sign, 0., 0.)), .3)
+                if hit is not None:
+                    bank[f'{y},{z}'] = 1000.*abs(hit.x)
+        samples[side] = bank
+    return samples
+
+def stabilize_frame_offsets(moves):
+    # The broad form remains active outside the skin vertices next to
+    # measured intersections and triangles that turned past their source orientation.
+    history = []
+    scar_names = [name for name in secondary if name.startswith('SM_Brow_')]
+    for _ in range(10):
+        sample = evaluate(moves)
+        reversed_faces = triangle_integrity(sample[0], set(moves))['reversed']
+        contacts = {f for name in scar_names
+                    for f, _ in component_pairs(sample, secondary[name])-baseline_contacts[name]}
+        history.append({'reversed_triangles': len(reversed_faces), 'new_scar_contact_faces': len(contacts)})
+        if not reversed_faces and not contacts:
+            break
+        correction = {}
+        groups = (({i for t in reversed_faces for i in t}, .005, .50),
+                  ({i for f in contacts for i in faces[f]}, .008, .68))
+        for core, radius, reduction in groups:
+            seeds = [p[i] for i in core if i in moves and i not in wet]
+            if not seeds:
+                continue
+            for i in moves.keys()-wet:
+                d = min((p[i]-seed).length for seed in seeds)
+                if d < radius:
+                    t = 1.-d/radius
+                    damping = 1.-reduction*t*t*(3.-2.*t)
+                    correction[i] = min(damping, correction.get(i, 1.))
+        if not correction:
+            break
+        quantized = {i: Vector(round(value*correction.get(i, 1.)*1e6)*1e-6 for value in delta)
+                     for i, delta in moves.items()}
+        moves = {i: delta for i, delta in quantized.items() if delta.length >= 1e-6}
+    return moves, history
+
 if outer_orbit_fan:
     seam_edges = {'L': {10226, 9530}}
     seam_edges['R'] = {min(visible, key=lambda j: (p[j]-Vector((-p[i].x, p[i].y, p[i].z))).length_squared)
@@ -343,12 +416,24 @@ if outer_orbit_fan:
         assert source_turns['R']['angle_degrees'] < 7.
 
 def trial(label, amount):
+    setback = amount if reseat else 0.
     if save_path:
         moves = {int(i): Vector(delta)*1e-6 for i, delta in selected['offsets_world_um'].items()}
         assert set(moves) <= visible-locked
         diagnostics = selected['native_diagnostics']
+        if structural_orbital_frame:
+            setback = selected['setback_mm']*.001
     elif amount:
-        if outer_orbit_fan:
+        if mandibular_turn:
+            authored, diagnostics = plan_c140_mandibular_turn(dict(enumerate(p)), adjacency, visible-locked, locked, amount)
+        elif structural_orbital_frame:
+            authored, setback, diagnostics = plan_c140_orbital_frame(
+                dict(enumerate(p)), orbits, adjacency, visible-locked, locked, globe_signed, amount,
+            )
+            assert isfinite(setback) and 0. <= setback <= .001600001
+            expected_delta = Vector((0., setback, 0.))
+            assert all((Vector(authored.get(i, Vector()))-expected_delta).length < 7e-9 for i in wet)
+        elif outer_orbit_fan:
             authored, diagnostics = plan_c140_outer_orbit(
                 dict(enumerate(p)), dict(enumerate(faces)), adjacency, visible, locked, amount,
             )
@@ -384,9 +469,10 @@ def trial(label, amount):
         else:
             authored, diagnostics = plan_c140_lid_form(dict(enumerate(p)), orbits, visible, locked, adjacency, amount)
         assert isinstance(authored, dict) and isinstance(diagnostics, dict)
-        assert authored or outer_orbit_fan, diagnostics
+        assert authored or outer_orbit_fan or structural_orbital_frame or mandibular_turn, diagnostics
         assert set(authored) <= visible-locked
-        bound = (.002101 if outer_orbit_fan else .002801 if bridge_flanks else
+        bound = (.004201 if mandibular_turn else .007001 if structural_orbital_frame else
+                 .002101 if outer_orbit_fan else .002801 if bridge_flanks else
                  .004801 if contacting_lids or lower_orbit_flow or upper_orbit_form else
                  .005501 if reseat else .005001 if midface or muzzle else .004201)
         assert all(Vector(v).length <= bound and all(map(isfinite, v)) for v in authored.values())
@@ -396,6 +482,10 @@ def trial(label, amount):
             assert all(hypot(v[0], v[2]) <= .001201 for v in authored.values())
         if upper_orbit_form:
             assert all(hypot(v[0], v[2]) <= .001801 for v in authored.values())
+        if structural_orbital_frame:
+            assert all(hypot(v[0], v[2]) <= .002801 for v in authored.values())
+        if mandibular_turn:
+            assert all(abs(v[2]) <= 1e-8 for v in authored.values())
         if outer_orbit_fan:
             assert all(hypot(v[0], v[2]) <= .000801 for v in authored.values())
         if muzzle:
@@ -406,9 +496,12 @@ def trial(label, amount):
                  if Vector(offset).length >= 1e-6}
     else:
         moves, diagnostics = {}, {}
+    if stabilize_orbital_frame and amount and not save_path:
+        moves, recovery = stabilize_frame_offsets(moves)
+        diagnostics['stabilization_by_iteration'] = recovery
     optical = {}
-    if reseat:
-        delta = Vector((0., amount, 0.))
+    if moving_optics:
+        delta = Vector((0., setback, 0.))
         for side, obj in eyes.items():
             obj.matrix_world = Matrix.Translation(delta) @ eye_origins[side]
         bpy.context.view_layer.update()
@@ -427,12 +520,12 @@ def trial(label, amount):
     assert all((a-b).length < 7e-7 for i, (a,b) in enumerate(zip(moved,p)) if i not in moves)
     assert all((moved[i]-p[i]).length < 7e-7 for i in locked)
     assert all(bc.evaluated_mesh_fingerprint(scene.objects[name]) == value
-               for name, value in other_mesh_facts.items() if not (reseat and name.startswith('SM_Eye_Seated_')))
+               for name, value in other_mesh_facts.items() if not (moving_optics and name.startswith('SM_Eye_Seated_')))
     crossings = sorted(independent_overlaps(sample) - baseline_skin_crossings)
     triangles = triangle_integrity(moved, set(moves))
     component_crossings = {}
     for name, part in secondary.items():
-        if reseat and name.startswith('SM_Eye_Seated_'):
+        if moving_optics and name.startswith('SM_Eye_Seated_'):
             part = optical[name.rsplit('_', 1)[1]]['translated_mesh']
         added = component_pairs(sample, part) - baseline_contacts[name]
         if name.startswith('SM_Eye_Seated_'):
@@ -446,7 +539,7 @@ def trial(label, amount):
     sight_ok = all(data['visible_samples'] >= .85*baseline_sight[name]['visible_samples']
                    and (len(data['components']) <= len(baseline_sight[name]['components'])
                         or max(data['components'][1:], default=0) <= 3) for name, data in sight.items())
-    if reseat_visibility or contacting_lids:
+    if reseat_visibility or contacting_lids or structural_orbital_frame:
         # Far-eye visibility changes with orbit depth. Check for continuity in
         # every view and compare projected area in the front and near views.
         far_side = {'L/other_quarter', 'R/quarter'}
@@ -460,6 +553,7 @@ def trial(label, amount):
     aperture_ok = aperture_now == baseline_openings
     mouth_ok = lips == expected_mouth
     contact_errors = {}
+    rigid_contact = None
     if midface or contacting_lids:
         aperture_ok = all(
             abs(aperture_now[side][name]-baseline_openings[side][name]) <=
@@ -485,14 +579,26 @@ def trial(label, amount):
         mouth_ok = all(lips[angle]['area_mm2'] <= old['area_mm2'] + .050001 for angle, old in expected_mouth.items())
     if muzzle:
         mouth_ok = all(lips[angle]['area_mm2'] <= old['area_mm2'] + .050001 for angle, old in expected_mouth.items())
-    if reseat:
+    if moving_optics:
         aperture_ok = all(
             abs(aperture_now[side][name]-baseline_openings[side][name]) < .001
             for side in orbits for name in ('width_mm', 'height_mm', 'tilt_degrees')
         )
         contact_errors = {i: abs(signed_clearance(trial_eye_trees[side], moved[i])[0]-baseline_wet[i])*1000.
                           for i, side in mobile_contact.items()}
-        aperture_ok = aperture_ok and max(contact_errors.values()) < .001
+        if stabilize_orbital_frame:
+            # A tiny translation can change which triangle is returned from
+            # an equal-distance edge. Compare the relative position and nearest distance.
+            delta = Vector((0., setback, 0.))
+            rigid_contact = {
+                'max_coordinate_error_mm': 1000.*max((moved[i]-p[i]-delta).length for i in wet),
+                'max_nearest_surface_distance_error_mm': 1000.*max(
+                    abs(trial_eye_trees[side].find_nearest(moved[i])[3] - eye_trees[side].find_nearest(p[i])[3])
+                    for i, side in mobile_contact.items()),
+            }
+            aperture_ok = aperture_ok and max(rigid_contact.values()) < .001
+        else:
+            aperture_ok = aperture_ok and max(contact_errors.values()) < .001
     checks = {
         'contact_and_aperture_within_design' if contacting_lids else 'wet_aperture_and_globes_preserved': aperture_ok,
         'no_new_detached_or_obscured_globe': sight_ok,
@@ -503,6 +609,11 @@ def trial(label, amount):
     }
     if outer_orbit_fan:
         checks['native_fan_repair_produced_offsets'] = not amount or bool(moves)
+    if expected_temple_uv:
+        uv = temple_uv_snapshot(scene)
+        checks['temple_projection_and_packed_brow_preserved'] = all(
+            uv[name] == expected_temple_uv[name] for name in ('uv_layer_sha256', 'packed_image_sha256'))
+        checks['native_sculpt_produced_offsets'] = not amount or bool(set(moves)-wet)
     result = {'label': label, 'strength': amount, 'technical_pass': all(checks.values()),
               'checks': checks, 'aperture': aperture_now, 'oral_aperture': lips,
               'globe_visibility': sight, 'skin_crossings': crossings, 'component_crossings': component_crossings,
@@ -550,9 +661,24 @@ def trial(label, amount):
             assert result['outer_orbit_shared_face_turn_degrees']['R']['trial'] == source_turns['R']
         if outer_evaluated_donor:
             result['evaluated_quad_hinge_corners'] = evaluated_hinge_corners
-    if reseat:
-        result['setback_mm'] = amount*1000.
+    if structural_orbital_frame:
+        result['central_arc_deltas_mm'] = lid_profile_deltas(moved)
+        result['support_vertices_moved_at_least_one_mm'] = sum(
+            change.length >= .001 for i, change in moves.items() if i not in dry and i not in wet)
+        result['registered_dry_vertices_moved_at_least_two_mm'] = sum(
+            change.length >= .002 for i, change in moves.items() if i in dry)
+    if mandibular_turn:
+        base_widths = lateral_jaw_widths(original_tree)
+        widths = lateral_jaw_widths(sample[-1])
+        result['lateral_jaw_x_delta_mm'] = {
+            side: {key: value-base_widths[side][key] for key, value in samples.items() if key in base_widths[side]}
+            for side, samples in widths.items()
+        }
+    if moving_optics:
+        result['setback_mm'] = setback*1000.
         result['wet_signed_clearance_delta_mm'] = contact_errors
+        if rigid_contact is not None:
+            result['wet_rigid_contact_mm'] = rigid_contact
         result['optical_transform_proof'] = {side: {name: value for name, value in data.items()
                                                      if name != 'translated_mesh'}
                                              for side, data in optical.items()}
@@ -569,10 +695,14 @@ try:
         replay_fields = ['checks', 'oral_aperture', 'aperture', 'globe_visibility', 'offsets_world_um']
         if lower_orbit_flow:
             replay_fields.append('peak_lower_lid_normal_turn_delta_degrees')
+        if structural_orbital_frame:
+            replay_fields.extend(('central_arc_deltas_mm', 'wet_rigid_contact_mm', 'optical_transform_proof'))
         for name in replay_fields:
             assert json.loads(json.dumps(verified[name])) == selected[name], name
         assert verified['technical_pass']
-        if lower_orbit_flow:
+        if structural_orbital_frame:
+            key.name = 'Tarin Vey continuous orbital frame'
+        elif lower_orbit_flow:
             key.name = 'Tarin Vey lower lid to cheek transition'
         elif contacting_lids:
             key.name = 'Tarin Vey continuous contacting lids'
@@ -611,14 +741,20 @@ try:
                 scalp_combination[name] = {'scalp_fingerprint': fingerprint, 'new_combination_contact_pairs': additional}
                 assert not additional, (name, additional)
             assert measure_mesh(body)[0] == head_with_midface[0]
-        candidate_snapshot = (ear_foundation_snapshot(scene) if muzzle or contacting_lids or lower_orbit_flow
+        candidate_snapshot = (ear_foundation_snapshot(scene)
+                              if muzzle or contacting_lids or lower_orbit_flow or structural_orbital_frame
                               else oral_foundation_snapshot(scene))
         assert candidate_snapshot['shape_keys'][:-1] == base_snapshot['shape_keys']
         expected_other_meshes = base_snapshot['other_meshes'] | expected_scalp
+        if structural_orbital_frame:
+            expected_other_meshes.update({name: facts for name, facts in candidate_snapshot['other_meshes'].items()
+                                         if name.startswith('SM_Eye_Seated_')})
         assert candidate_snapshot['other_meshes'] == expected_other_meshes
         assert candidate_snapshot['mouth_aperture'] == (selected['oral_aperture'] if muzzle else expected_mouth)
-        if muzzle or contacting_lids or lower_orbit_flow:
+        if muzzle or contacting_lids or lower_orbit_flow or structural_orbital_frame:
             assert candidate_snapshot['ear_shape_keys'] == base_snapshot['ear_shape_keys']
+        if structural_orbital_frame:
+            candidate_snapshot['temple_uv'] = temple_uv_snapshot(scene)
         assert not Path(save_path).exists()
         bpy.ops.wm.save_as_mainfile(filepath=save_path, check_existing=False, copy=True)
         variants = [verified]
@@ -632,7 +768,7 @@ finally:
         if added_basis is not None:
             obj.shape_key_remove(added_basis)
     body.shape_key_remove(key)
-    if reseat:
+    if moving_optics:
         for side, obj in eyes.items():
             obj.matrix_world = eye_origins[side]
     bpy.context.view_layer.update()
@@ -644,7 +780,7 @@ with open(report_path, 'x') as output:
                'scar_support_vertices': sorted(rim_support), 'locked_vertices': len(locked),
                'candidate_snapshot': candidate_snapshot, 'scalp_combination': scalp_combination,
                'muzzle_scope': scope_measurements,
-               'far_eye_projected_area_evaluated_visually': reseat_visibility or contacting_lids}, output)
+               'far_eye_projected_area_evaluated_visually': reseat_visibility or contacting_lids or structural_orbital_frame}, output)
 print('__ORCH_JSON__:' + json.dumps({
     'source_restored': True,
     'passes': [row['label'] for row in variants if row['technical_pass']],
