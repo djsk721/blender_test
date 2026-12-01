@@ -20,7 +20,7 @@ assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-se
                      ['--outer-orbit-evaluated-donor'], ['--lash-detail'], ['--temple-uv'], ['--orbital-frame'],
                      ['--orbital-frame-stabilized'], ['--mandibular-turn'], ['--lid-junction'], ['--lid-junction-cheek'],
                      ['--tapered-aperture'], ['--tapered-aperture-contact-refit'], ['--tapered-aperture-limited-contact'],
-                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'], ['--facial-reblock'], ['--facial-reblock-faired'], ['--facial-reblock-balanced'], ['--facial-reblock-balanced-faired'], ['--lamella'], ['--eye-shape-warp'], ['--scleral-gradient'], ['--brow-transition'], ['--optic-profile'], ['--canthal-overlap'], ['--surface-fairing'], ['--surface-fairing-expanded'], ['--support-ring'], ['--lower-lid-loft'], ['--malar-nasal-muzzle-refit'], ['--joined-lid-fit-profile'], ['--joined-lid-retune'], ['--orbital-transition'], ['--dorsal-lower-planes'], ['--lid-shell'], ['--lid-shell-profile-fit'], ['--lid-finish'], ['--medial-canthus'], ['--medial-rounding'], ['--socket-cheek'], ['--socket-cheek-side-exposure'], ['--lid-flow-anatomical'], ['--lip-structure-contact-corrected'], ['--malar-jaw'], ['--jaw-fold'], ['--lid-turn-profile'], ['--lid-turn-retain-rim'])
+                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'], ['--facial-reblock'], ['--facial-reblock-faired'], ['--facial-reblock-balanced'], ['--facial-reblock-balanced-faired'], ['--lamella'], ['--eye-shape-warp'], ['--scleral-gradient'], ['--brow-transition'], ['--optic-profile'], ['--canthal-overlap'], ['--surface-fairing'], ['--surface-fairing-expanded'], ['--support-ring'], ['--lower-lid-loft'], ['--malar-nasal-muzzle-refit'], ['--joined-lid-fit-profile'], ['--joined-lid-retune'], ['--orbital-transition'], ['--dorsal-lower-planes'], ['--lid-shell'], ['--lid-shell-profile-fit'], ['--lid-finish'], ['--medial-canthus'], ['--medial-rounding'], ['--socket-cheek'], ['--socket-cheek-side-exposure'], ['--lid-flow-anatomical'], ['--lip-structure-contact-corrected'], ['--malar-jaw'], ['--jaw-fold'], ['--lid-turn-profile'], ['--lid-turn-retain-rim'], ['--palpebral-diagnostic'])
 kind = arguments[0][2:] if arguments else 'oral'
 ear_review = kind.startswith('ear-')
 aperture_review = kind.startswith('tapered-aperture')
@@ -39,7 +39,8 @@ jaw_fold_review = kind == 'jaw-fold'
 malar_jaw_review = kind == 'malar-jaw' or jaw_fold_review
 planes_review = kind == 'malar-nasal-muzzle-refit' or dorsal_review or lip_structure_review or malar_jaw_review
 orbital_transition_review = kind == 'orbital-transition'
-lid_turn_review = kind in ('lid-turn-profile', 'lid-turn-retain-rim')
+palpebral_contour_review = kind == 'palpebral-diagnostic'
+lid_turn_review = kind in ('lid-turn-profile', 'lid-turn-retain-rim') or palpebral_contour_review
 lid_flow_review = kind == 'lid-flow-anatomical'
 socket_cheek_review = kind in ('socket-cheek','socket-cheek-side-exposure')
 orbital_cheek_views = lid_flow_review or socket_cheek_review
@@ -88,6 +89,13 @@ elif material_review or support_ring_review or loft_review or planes_review or j
     proof = validation['study']
     assert proof['source_restored']
     approved = {row['label']: row['renders'] for row in proof['variants'] if row['technical_pass']}
+    if palpebral_contour_review:
+        for row in proof['variants']:
+            if row.get('diagnostic_only'):
+                assert not row['technical_pass']
+                assert [name for name, state in row['checks'].items() if not state] == ['same_orbital_readability']
+                assert all(state for name, state in row['visibility_checks'].items() if not name.endswith('/side'))
+                approved[row['label']] = row['renders']
     names = {
         'nape-taper': ('full', 'source', 'moderate'),
         'lash-detail': ('moderate', 'source', 'full'),
@@ -107,6 +115,7 @@ elif material_review or support_ring_review or loft_review or planes_review or j
         'jaw-fold': ('moderate', 'source', 'full'),
         'lid-turn-profile': ('full', 'source', 'moderate'),
         'lid-turn-retain-rim': ('moderate', 'full', 'source'),
+        'palpebral-diagnostic': ('moderate', 'source', 'full'),
         'lid-shell': ('full', 'source', 'moderate'),
         'lid-shell-profile-fit': ('moderate', 'full', 'source'),
         'lid-finish': ('full', 'source', 'moderate'),
@@ -472,6 +481,20 @@ if lid_turn_review:
         '(boolean), improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate (per-candidate arrays '
         'of specific new defects, [] if none), and unresolved_face_defects.'
     )
+if palpebral_contour_review:
+    prompt = (
+        'Independently compare anonymous camera-matched Blender portraits of original adult Tarin Vey. The last '
+        'image is a modeling quality benchmark. Compare the shape of the visible openings, upper and lower '
+        'contours, gaze and overall expression in the full portraits before using the close-ups. Which candidate '
+        'looks like deliberately formed eyelids around a seated globe, with natural eye corner convergence, '
+        'rather than an inset oval? Check for closing the near or far eye too much, wide-eyed surprise, a raised '
+        'or drooping corner, reduced visible iris, unequal expression, a separate bead in profile, or new '
+        'pinched crease. Evaluate the fit of each lower eyelid into the cheek and whether the upper shelf remains '
+        'overly blunt or evenly thick. Check the scar and overall identity. State the difference between portrait- '
+        'and crop-scale findings. Ties are allowed. Return strict JSON containing preferred_candidate (letter or '
+        'null), visual_tie (boolean), improvement_at_portrait_scale, evidence_by_view keyed by submitted image '
+        'file, visible_regressions_by_candidate (per-candidate arrays, [] if none), and unresolved_face_defects.'
+    )
 if dorsal_review:
     prompt = (
         'Blindly compare matched Blender portraits of original adult Tarin Vey. The last image is a form '
@@ -770,6 +793,7 @@ with (output / 'independent-review.json').open('x') as dest:
     json.dump({'source_sha256': validation['source_sha256'], 'validation_sha256': sha256(validation_file.read_bytes()).hexdigest(),
                'panels': mapping, 'views': submissions, 'model': model, 'response': response,
                'prompt': prompt, 'failure': failure,
+               **({'diagnostic_only': True} if palpebral_contour_review else {}),
                'submitted_images': {p.name: sha256(p.read_bytes()).hexdigest() for p in inputs}}, dest, indent=2)
     dest.write('\n')
 if failure or not _extract_json(response['text']):

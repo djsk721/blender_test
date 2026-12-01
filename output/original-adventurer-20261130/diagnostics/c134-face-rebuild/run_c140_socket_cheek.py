@@ -18,18 +18,27 @@ folder = Path(__file__).resolve().parent
 base = folder.parent.parent
 arguments = sys.argv[1:]
 assert arguments in ([], ['--side-exposure'], ['--lid-flow-anatomical'], ['--lid-turn'],
-                     ['--lid-turn-profile'], ['--lid-turn-retain-rim'])
+                     ['--lid-turn-profile'], ['--lid-turn-retain-rim'], ['--palpebral-contour'],
+                     ['--palpebral-iris-fit'], ['--palpebral-profile-clearance'], ['--palpebral-diagnostic'])
+palpebral_diagnostic = arguments == ['--palpebral-diagnostic']
+profile_clearance = arguments == ['--palpebral-profile-clearance']
+iris_fit = arguments == ['--palpebral-iris-fit'] or profile_clearance
+palpebral_contour = arguments == ['--palpebral-contour'] or iris_fit or palpebral_diagnostic
 retain_rim = arguments == ['--lid-turn-retain-rim']
 profile_turn = arguments == ['--lid-turn-profile']
-lid_turn = arguments == ['--lid-turn'] or profile_turn or retain_rim
+lid_turn = arguments == ['--lid-turn'] or profile_turn or retain_rim or palpebral_contour
 proof_path = folder / ('saved-c140-jaw-fold-validation.json' if lid_turn
                        else 'saved-c140-dorsal-lower-planes-validation.json')
 lid_flow = arguments == ['--lid-flow-anatomical']
 side_exposure = arguments == ['--side-exposure'] or lid_flow
-name = ('lid-turn-retain-rim' if retain_rim else 'lid-turn-profile' if profile_turn
+name = ('palpebral-diagnostic' if palpebral_diagnostic else
+        'palpebral-profile-clearance' if profile_clearance else 'palpebral-iris-fit' if iris_fit
+        else 'palpebral-contour' if palpebral_contour
+        else 'lid-turn-retain-rim' if retain_rim else 'lid-turn-profile' if profile_turn
         else 'lid-turn' if lid_turn else 'lid-flow-anatomical' if lid_flow
         else 'socket-cheek-side-exposure' if side_exposure else 'socket-cheek')
-author_path = folder / ('native-c140-lid-turn-retain-rim-response.json' if retain_rim else
+author_path = folder / ('native-c140-palpebral-contour-response.json' if palpebral_contour else
+                        'native-c140-lid-turn-retain-rim-response.json' if retain_rim else
                         'native-c140-lid-turn-response.json' if lid_turn else
                         'native-c140-lid-flow-response.json' if lid_flow else 'native-c140-socket-cheek-response.json')
 initial_path = folder / 'native-c140-socket-cheek-validation.json'
@@ -52,7 +61,15 @@ inputs = (
     folder / 'native-c140-medial-rounding-blind-review/independent-review.json',
     folder / 'native-c140-orbital-transition-blind-review/independent-review.json', base / 'design-spec.md',
 )
-if lid_turn:
+if palpebral_contour:
+    inputs = (
+        proof_path, atlas_path, folder / 'formal-jaw-fold-review/face-gate-report.json',
+        folder / 'formal-jaw-fold-review/renders/evidence.json',
+        folder / 'native-c140-lid-turn-retain-rim-blind-review/independent-review.json',
+        folder / 'native-c140-eye-shape-warp-blind-review/independent-review.json',
+        folder / 'native-c140-tapered-aperture-assess-taper-blind-review/independent-review.json', base / 'design-spec.md',
+    )
+elif lid_turn:
     inputs = (
         proof_path, atlas_path, folder / 'formal-jaw-fold-review/face-gate-report.json',
         folder / 'formal-jaw-fold-review/renders/evidence.json',
@@ -83,12 +100,18 @@ assert response['effective_model_id'] == model + '#medium'
 assert set(response['native_skills_loaded']) == {'character-artist', 'stylized-style', 'sculpting', 'retopology'}
 operation = _extract_json(response['text'])['operation_code']
 native_operation_sha256 = sha256(operation.encode()).hexdigest()
-if lid_turn and not retain_rim:
+if lid_turn and not (retain_rim or palpebral_contour):
     # The native code indexes the dry-rail arrays by R0 through R6.
     assert operation.count('[(0.0, 0.0)]*6') == 3
     operation = operation.replace('[(0.0, 0.0)]*6', '[(0.0, 0.0)]*7')
+if palpebral_contour:
+    # The runner supplies dictionaries and lists, so lookup needs no attribute fallback.
+    fallback = 'lookup(container, key, getattr(container, key, default))'
+    assert operation.count(fallback) == 1
+    operation = operation.replace(fallback, 'lookup(container, key, default)')
 tree = ast.parse(operation)
-function_name = 'plan_tarin_lid_turn' if lid_turn else 'plan_tarin_lid_flow' if lid_flow else 'plan_tarin_socket_cheek'
+function_name = ('plan_tarin_palpebral_contour' if palpebral_contour else 'plan_tarin_lid_turn' if lid_turn
+                 else 'plan_tarin_lid_flow' if lid_flow else 'plan_tarin_socket_cheek')
 assert any(isinstance(node, ast.FunctionDef) and node.name == function_name for node in tree.body)
 profiles = {}
 if lid_turn:
@@ -125,13 +148,19 @@ for node in ast.walk(tree):
         assert not node.attr.startswith('__')
 
 initial_turn = {}
-if profile_turn:
-    initial_turn_path = folder / 'native-c140-lid-turn-validation.json'
+if profile_turn or iris_fit or palpebral_diagnostic:
+    initial_turn_path = folder / ('native-c140-palpebral-contour-validation.json' if palpebral_contour
+                                  else 'native-c140-lid-turn-validation.json')
     prior_turn = json.loads(initial_turn_path.read_text())
     assert prior_turn['source_sha256'] == proof['sha256'] and prior_turn['author_receipt_sha256'] == digest(author_path)
     initial_turn = {
         row['label']: row['offsets_mm'] for row in prior_turn['study']['variants'] if row['label'] != 'source'
     }
+if profile_clearance:
+    previous_fit_path = folder / 'native-c140-palpebral-iris-fit-validation.json'
+    previous_fit = json.loads(previous_fit_path.read_text())
+    assert previous_fit['original_palpebral_validation_sha256'] == digest(initial_turn_path)
+    assert previous_fit['source_sha256'] == proof['sha256']
 tmp = Path(tempfile.mkdtemp(prefix=f'tarin-c140-{name}-'))
 with socket.socket() as listener:
     listener.bind(('127.0.0.1', 0))
@@ -162,8 +191,9 @@ try:
         'report_path': str(raw), 'render_dir': str(folder / f'native-c140-{name}-renders'),
         'atlas_exterior': exterior, 'side_exposure': side_exposure,
         'lid_flow': lid_flow, 'profiles': profiles,
-        'profile_turn': profile_turn or retain_rim, 'initial_turn': initial_turn,
-        'retain_rim': retain_rim,
+        'profile_turn': profile_turn or retain_rim or palpebral_contour, 'initial_turn': initial_turn,
+        'retain_rim': retain_rim, 'palpebral_contour': palpebral_contour, 'iris_fit': iris_fit,
+        'profile_clearance': profile_clearance, 'palpebral_diagnostic': palpebral_diagnostic,
     }.items()) + '\n'
 
     functions = []
@@ -198,7 +228,7 @@ try:
         measures = (folder / 'blender_measure_c140_lid_turn.py').read_text()
         functions.append(ast.get_source_segment(measures, next(node for node in ast.parse(measures).body
                                                               if isinstance(node, ast.Assign))))
-    if profile_turn or retain_rim:
+    if profile_turn or retain_rim or palpebral_contour:
         shell = (folder / 'blender_c140_lid_shell.py').read_text()
         functions.append(ast.get_source_segment(shell, next(node for node in ast.parse(shell).body
                             if isinstance(node, ast.FunctionDef) and node.name == 'restored_profile_vertices')))
@@ -219,10 +249,21 @@ try:
             'Initialize the three unused missing R0 slots with the adjacent R1 ID for planner input only.',
             'Retain an individual wet vertex when the existing contact projector has no valid result.',
         ]
-        if not retain_rim:
+        if not (retain_rim or palpebral_contour):
             record['adapter_repairs'].insert(1, 'Allocate seven entries for each of the three rail-indexed arrays that use index 6.')
+        if palpebral_contour:
+            record['adapter_repairs'] = ['Use the provided dict/list lookup directly and omit its unused attribute fallback.']
     if profile_turn:
         record['initial_lid_turn_validation_sha256'] = digest(initial_turn_path)
+    if iris_fit or palpebral_diagnostic:
+        record['original_palpebral_validation_sha256'] = digest(initial_turn_path)
+    if palpebral_diagnostic:
+        for expected_variant, variant in zip(prior_turn['study']['variants'], study['variants'], strict=True):
+            for field in ('visibility', 'aperture_sections'):
+                assert expected_variant[field] == variant[field]
+            assert expected_variant.get('checks') == variant.get('checks')
+    if profile_clearance:
+        record['prior_iris_fit_validation_sha256'] = digest(previous_fit_path)
     if side_exposure and not lid_flow:
         original = json.loads(initial_path.read_text())
         assert original['source_sha256']==proof['sha256'] and original['author_receipt_sha256']==digest(author_path)
