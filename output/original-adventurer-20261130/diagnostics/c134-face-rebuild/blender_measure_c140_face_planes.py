@@ -26,9 +26,11 @@ for z in (1549,1554,1559,1564,1569,1574,1578,1581,1584,1587,1590,1593,1597,1602,
             front[z][x] = q
 for side, sign in (('L', 1.),('R', -1.)):
     lateral[side] = {}
-    for z in (1549,1560,1571,1582,1593,1604,1615,1626,1637,1648):
+    heights = tuple(range(1538, 1651, 4)) if temple_source else (1549,1560,1571,1582,1593,1604,1615,1626,1637,1648)
+    depths = tuple(range(-72, 29, 4)) if temple_source else (-68,-60,-52,-44,-36,-28,-20,-12)
+    for z in heights:
         lateral[side][z] = {}
-        for y in (-68,-60,-52,-44,-36,-28,-20,-12):
+        for y in depths:
             q = reading(Vector((sign*.15, y*.001, z*.001)), Vector((-sign, 0., 0.)), 0)
             if q:
                 lateral[side][z][y] = q

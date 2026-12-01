@@ -3,6 +3,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import socket
+import sys
 import tempfile
 
 from blender_orchestration.sequential_benchmark import BlenderSessionResetter
@@ -13,11 +14,16 @@ from blender_orchestration.v3.provenance import GPT_FIRST_PROFILE, ProvenanceLed
 root = Path.cwd()
 folder = Path(__file__).resolve().parent
 base = folder.parent.parent
-measured = folder / 'saved-c140-midface-foundation-validation.json'
-gate = folder / 'formal-midface-review/face-gate-report.json'
-proof = json.loads(measured.read_text())['saved_foundation']
+temple_source = sys.argv[1:] == ['--temple-source']
+assert not sys.argv[1:] or temple_source
+measured = folder / ('saved-c140-temple-uv-validation.json' if temple_source else 'saved-c140-midface-foundation-validation.json')
+gate = folder / ('formal-refined-review' if temple_source else 'formal-midface-review') / 'face-gate-report.json'
+record = json.loads(measured.read_text())
+proof = record['saved_foundation']
 current = folder / proof['file']
-assert proof['sha256'] == sha256(current.read_bytes()).hexdigest() == json.loads(gate.read_text())['candidate_sha256']
+assert proof['sha256'] == sha256(current.read_bytes()).hexdigest()
+assert (record['source_sha256'] if temple_source else proof['sha256']) == json.loads(gate.read_text())['candidate_sha256']
+reopened = proof['reopened'] if temple_source else proof['reopened_geometry']
 tmp = Path(tempfile.mkdtemp(prefix='tarin-c140-face-plane-probe-'))
 with socket.socket() as listener:
     listener.bind(('127.0.0.1', 0))
@@ -44,15 +50,17 @@ try:
     capture = next(ast.get_source_segment(contents, n) for n in ast.parse(contents).body
                    if isinstance(n, ast.FunctionDef) and n.name == 'measure_mesh')
     prefix = executor._scene_expr() + f'report_path={str(tmp_output)!r}\n'
-    prefix += f'expected_head={proof["reopened_geometry"]["body_evaluated_geometry"]!r}\n'
-    prefix += f'output_renders={str(folder / "muzzle-plane-renders")!r}\n'
+    prefix += f'expected_head={reopened["body_evaluated_geometry"]!r}\n'
+    render_dir = folder / ('temple-source-muzzle-plane-renders' if temple_source else 'muzzle-plane-renders')
+    prefix += f'output_renders={str(render_dir)!r}\ntemple_source={temple_source!r}\n'
     result = executor.util(
         '\n\n'.join((prefix, capture, (folder / 'blender_measure_c140_face_planes.py').read_text())),
         label='measure_the_current_nasal_lip_and_jaw_planes',
     )
     assert result['recovered_face_rays'] >= 300 and result['details'] == 3
     payload = json.loads(tmp_output.read_text())
-    with (folder / 'c140-current-face-planes.json').open('x') as output:
+    file_name = 'c140-temple-source-face-planes.json' if temple_source else 'c140-current-face-planes.json'
+    with (folder / file_name).open('x') as output:
         json.dump({'candidate_sha256': proof['sha256'], 'review_sha256': sha256(gate.read_bytes()).hexdigest(),
                    'source_reopen_sha256': sha256(measured.read_bytes()).hexdigest(), 'measurements': payload},
                   output, indent=2)
