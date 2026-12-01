@@ -1,0 +1,105 @@
+{
+  "status": "FACE_GATE_PENDING",
+  "working_editable_candidate": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_dorsal_lower_planes.blend",
+    "sha256": "5fd9e76af501331721f41ed445f67085549a908b70fc24635ac69447f217a3a1"
+  },
+  "saved_candidate_validation": {
+    "file": "diagnostics/c134-face-rebuild/saved-c140-dorsal-lower-planes-validation.json",
+    "sha256": "9c68a0a84d256e41e62c23510dc23415a16372bb870c42b5ba2a8d8062f8bc3b"
+  },
+  "formal_face_gate": {
+    "file": "diagnostics/c134-face-rebuild/formal-dorsal-lower-planes-review/face-gate-report.json",
+    "sha256": "de3bff2ca68e3c24a6a5d1910a098acff19f944b12fda50efd8c45f3141e71bc"
+  },
+  "blender_mcp_measured_surface": {
+    "file": "diagnostics/c134-face-rebuild/c140-dorsal-socket-cheek-atlas.json",
+    "sha256": "e9e5166adcacac9e1f3131cc467dea0903163913e382610457bdccb8a60af669"
+  },
+  "native_author": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-socket-cheek-response.json",
+    "sha256": "7639570deee784330e232848a49e8496fccb4c9b3bb5266f51a1650a571341d8",
+    "session": "ses_dcc9e3a87ffeQ3cGk6Y7IC3KZ6"
+  },
+  "blender_mcp_validation": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-socket-cheek-validation.json",
+    "sha256": "497d070f406f41f12ff9442672b221e9b6c32e96c2c2e47a393256b4cea2611a"
+  },
+  "blender_mcp_profile_exposure_replay": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-socket-cheek-side-exposure-validation.json",
+    "sha256": "6b1394c6a6bf7fd966f0de266f77bd2b306e43131043a3e874eb0d5e15953e8a"
+  },
+  "independent_comparisons": {
+    "moderate_vs_source": {
+      "evidence": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-socket-cheek-blind-review/independent-review.json",
+        "sha256": "8d3a851a446cd62d55fd2515d3fd4d3f206ec45d13d16daf660c9da067d28a3a"
+      },
+      "session": "ses_dcc997b48ffeSaB8lCHfL75OTg",
+      "preference": "source",
+      "portrait_assessment": "Small improvement for B in three-quarter views; effective tie head-on."
+    },
+    "both_fits_vs_source": {
+      "evidence": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-socket-cheek-side-exposure-blind-review/independent-review.json",
+        "sha256": "a1e7723998dd3844ef0dc2420b02c0261ca835e7727004b7ce5ba426acbc960e"
+      },
+      "session": "ses_dcc96962cffeMYvttdxwCtbuIW",
+      "preference": "source",
+      "portrait_assessment": "B's near cheek reads as a broader, more continuous plane in the three-quarter portraits. The frontal and side portraits are effectively ties. The close-ups make B's advantage clearer."
+    }
+  },
+  "matched_renders": {
+    "inherited_profile_check": 22,
+    "profile_exposure_replay": 33
+  },
+  "fixed_wet_margin_vertices": 768,
+  "shape_witnesses": {
+    "moderate": {
+      "max_displacement_mm": 3.941265426480985,
+      "max_transverse_displacement_mm": 1.7778510329664414,
+      "malar_vertices_moved_over_one_mm": {
+        "L": 51,
+        "R": 53
+      },
+      "side_globe_samples": {
+        "L/side": 244,
+        "R/side": 244
+      },
+      "side_iris_samples": {
+        "L/side": 41,
+        "R/side": 41
+      }
+    },
+    "full": {
+      "max_displacement_mm": 5.473985915282134,
+      "max_transverse_displacement_mm": 2.469220785482126,
+      "malar_vertices_moved_over_one_mm": {
+        "L": 65,
+        "R": 66
+      },
+      "side_globe_samples": {
+        "L/side": 229,
+        "R/side": 229
+      },
+      "side_iris_samples": {
+        "L/side": 41,
+        "R/side": 41
+      }
+    }
+  },
+  "source_side_globe_samples": {
+    "L/side": 259,
+    "R/side": 259
+  },
+  "execution_notes": [
+    "The host converted the native author’s absolute world positions to the expected offsets before Blender applied the sculpt.",
+    "The initial minimum globe-visibility rule also counted a reduction in visible white at the side of the eye as a loss. The replay required preservation of profile iris count and a connected visible globe region while allowing reduced profile white exposure. Front and three-quarter checks were identical, and measured vertex offsets and ray counts matched the first execution exactly."
+  ],
+  "decision": "Keep the editable dorsal lower planes checkpoint. Both fits passed the revised geometric checks, and both independent OpenCode visual sessions preferred the source. It showed a broader connected cheekbone and a softer transition below the lower lid in the three-quarter views.",
+  "remaining_visual_defects": [
+    "Even in B, a shallow step remains between the lower lid and the broad cheekbone. A and C read more like a slight under-eye roll, but none shows a convincing separate cheek bulb or pronounced eye bag.",
+    "The upper lid still reads somewhat thick and rounded where it enters the brow shadow, especially in profile. None of the three materially improves that transition."
+  ],
+  "focused_unit_tests_passed": 44
+}

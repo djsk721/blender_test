@@ -26,7 +26,8 @@ reblock_lower = sys.argv[1:] == ['--reblock-lower']
 reblock_orbits = sys.argv[1:] == ['--reblock-orbits']
 reblock_optics = sys.argv[1:] == ['--reblock-eye-profile']
 reblock_marks = sys.argv[1:] == ['--reblock-surface-marks']
-transitions = sys.argv[1:] == ['--transitions']
+broad_cheek = sys.argv[1:] == ['--broad-cheek']
+transitions = sys.argv[1:] == ['--transitions'] or broad_cheek
 reblock_source = reblock_lower or reblock_orbits or reblock_optics or reblock_marks
 lower_orbit = sys.argv[1:] == ['--lower-orbit'] or frame_lower or reblock_lower
 eye_profile = sys.argv[1:] == ['--eye-profile'] or reblock_optics
@@ -34,7 +35,8 @@ surface_marks = sys.argv[1:] == ['--surface-marks'] or reblock_marks
 temple_pigment = sys.argv[1:] == ['--temple-pigment']
 refined = sys.argv[1:] == ['--refined'] or nape or canthus or lower_orbit or eye_profile or surface_marks or temple_pigment or reblock_source or transitions
 assert not sys.argv[1:] or refined
-latest_proof = directory / ('saved-c140-malar-nasal-muzzle-validation.json' if transitions else
+latest_proof = directory / ('saved-c140-dorsal-lower-planes-validation.json' if broad_cheek else
+                            'saved-c140-malar-nasal-muzzle-validation.json' if transitions else
                             'saved-c140-facial-reblock-foundation-validation.json' if reblock_source else
                             'saved-c140-orbital-frame-foundation-validation.json' if frame_lower else
                             'saved-c140-refined-face-foundation-validation.json')
@@ -44,14 +46,16 @@ if refined:
     source_sha = current['saved_foundation']['sha256']
     assert source_sha == sha256(source_scene.read_bytes()).hexdigest()
     expected_keys = len(current['saved_foundation']['reopened_geometry']['shape_keys'])
-    assert expected_keys == (46 if transitions else 45 if frame_lower or reblock_source else 44)
+    assert expected_keys == (47 if broad_cheek else 46 if transitions else 45 if frame_lower or reblock_source else 44)
     if reblock_source:
         gate = json.loads((directory / 'formal-facial-reblock-review/face-gate-report.json').read_text())
         assert gate['candidate_sha256'] == source_sha
     if transitions:
-        gate = json.loads((directory / 'formal-primary-planes-review/face-gate-report.json').read_text())
+        gate_folder = 'formal-dorsal-lower-planes-review' if broad_cheek else 'formal-primary-planes-review'
+        gate = json.loads((directory / gate_folder / 'face-gate-report.json').read_text())
         assert gate['candidate_sha256'] == source_sha and not gate['face_gate_passed']
-    report_name = ('c140-primary-planes-orbital-transitions.json' if transitions else
+    report_name = ('c140-dorsal-socket-cheek-atlas.json' if broad_cheek else
+                   'c140-primary-planes-orbital-transitions.json' if transitions else
                    'c140-facial-reblock-surface-marks.json' if reblock_marks else
                    'c140-facial-reblock-eye-profile.json' if reblock_optics else
                    'c140-facial-reblock-lower-sections.json' if reblock_lower else
@@ -100,7 +104,7 @@ try:
     capture_mesh = next(ast.get_source_segment(shared, n) for n in ast.parse(shared).body
                         if isinstance(n, ast.FunctionDef) and n.name == 'measure_mesh')
     prefix = executor._scene_expr() + f'rails={rows!r}\nreport_path={str(output_file)!r}\n'
-    prefix += f'reblock_marks={reblock_marks!r}\n'
+    prefix += f'reblock_marks={reblock_marks!r}\nbroad_cheek={broad_cheek!r}\n'
     if nape or canthus or lower_orbit or eye_profile or surface_marks or temple_pigment or transitions:
         expected = current['saved_foundation']['reopened_geometry']
         prefix += f'expected={expected!r}\n'
@@ -130,6 +134,8 @@ try:
     if transitions:
         assert summary['shape_keys'] == expected_keys and summary['sections'] == 32
         assert summary['signed_surface_samples'] >= 1200 and summary['outside_boundary_samples'] > 400
+        if broad_cheek:
+            assert summary['malar_surface_samples'] >= 400
     elif nape:
         assert summary['shape_keys'] == expected_keys and summary['profile_columns'] > 15
     elif canthus:

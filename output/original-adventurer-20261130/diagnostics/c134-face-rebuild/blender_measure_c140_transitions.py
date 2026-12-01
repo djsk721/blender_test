@@ -52,8 +52,29 @@ for side, rows in rails.items():
 count = sum(len(col['profile']) for cols in sections.values() for col in cols)
 outside = sum(row['distance_mm'] > col['outer_boundary_projected_mm']
               for cols in sections.values() for col in cols for row in col['profile'])
+malar = {}
+if broad_cheek:
+    ray = Vector((0.,1.,0.))
+    for side,sign in (('L',1),('R',-1)):
+        stations = []
+        for z in range(1576,1665,4):
+            for x in range(12,65,4):
+                origin = Vector((sign*x*.001,-.24,z*.001))
+                point,normal,index,_ = surface.ray_cast(origin,ray,.29)
+                if point is None or point.y >= -.021:
+                    continue
+                face = owners[index]
+                stations.append({'world_mm':[round(v*1000.,5) for v in point],
+                                 'normal':list(normal),'face':face,'vertex_ids':list(faces[face])})
+        malar[side] = stations
 with open(report_path,'x') as stream:
-    json.dump({'sections':sections,'sample_step_mm':.5},stream)
-print('__ORCH_JSON__:'+json.dumps({'shape_keys':len(head.data.shape_keys.key_blocks),
-          'sections':sum(len(cols) for cols in sections.values()),
-          'signed_surface_samples':count,'outside_boundary_samples':outside}))
+    data = {'sections':sections,'sample_step_mm':.5}
+    if broad_cheek:
+        data['malar_grid'] = malar
+    json.dump(data,stream)
+summary = {'shape_keys':len(head.data.shape_keys.key_blocks),
+           'sections':sum(len(cols) for cols in sections.values()),
+           'signed_surface_samples':count,'outside_boundary_samples':outside}
+if broad_cheek:
+    summary['malar_surface_samples'] = sum(len(stations) for stations in malar.values())
+print('__ORCH_JSON__:'+json.dumps(summary))
