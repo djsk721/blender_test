@@ -31,7 +31,11 @@ orbital_frame = sys.argv[1:] == ['--orbital-frame'] or stabilize_frame
 mandibular_turn = sys.argv[1:] == ['--mandibular-turn']
 reprofile_frame_cheek = sys.argv[1:] == ['--lid-junction-cheek']
 lid_junction = sys.argv[1:] == ['--lid-junction'] or reprofile_frame_cheek
-temple_source_trial = orbital_frame or mandibular_turn
+assess_taper = sys.argv[1:] == ['--tapered-aperture-assess-taper']
+limited_contact = sys.argv[1:] == ['--tapered-aperture-limited-contact'] or assess_taper
+seated_contact_refit = sys.argv[1:] == ['--tapered-aperture-contact-refit'] or limited_contact
+tapered_aperture = sys.argv[1:] == ['--tapered-aperture'] or seated_contact_refit
+temple_source_trial = orbital_frame or mandibular_turn or tapered_aperture
 outer_evaluated_donor = sys.argv[1:] == ['--outer-orbit-evaluated-donor']
 outer_mirror = sys.argv[1:] == ['--outer-orbit-mirror-guide'] or outer_evaluated_donor
 outer_orbit = sys.argv[1:] == ['--outer-orbit'] or outer_mirror
@@ -46,6 +50,10 @@ refined_source = contacting_lids or bridge or lower_orbit or upper_orbit or oute
 assert not sys.argv[1:] or save_trial or midface or reseat or muzzle or refined_source
 region = ('lid-junction-cheek' if reprofile_frame_cheek else 'lid-junction' if lid_junction else
           'mandibular-turn' if mandibular_turn else
+          'tapered-aperture-assess-taper' if assess_taper else
+          'tapered-aperture-limited-contact' if limited_contact else
+          'tapered-aperture-contact-refit' if seated_contact_refit else
+          'tapered-aperture' if tapered_aperture else
           'orbital-frame-stabilized' if stabilize_frame else
           'orbital-frame' if orbital_frame else
           'outer-orbit-evaluated-donor' if outer_evaluated_donor else
@@ -58,6 +66,7 @@ stem = f'native-c140-{region}'
 if not (reseat or muzzle or refined_source):
     stem += '-reconstruction' if midface else '-rebuild'
 author_file = directory / ('native-c140-lid-junction-response.json' if reprofile_frame_cheek else
+                           'native-c140-tapered-aperture-response.json' if seated_contact_refit else
                            'native-c140-orbital-frame-response.json' if stabilize_frame else
                            'native-c140-outer-orbit-mirror-guide-response.json' if outer_evaluated_donor else
                            f'{stem}-response.json')
@@ -102,6 +111,8 @@ previous_donor = None
 temple_uv = {}
 frame_recovery_sha256 = None
 cheek_witness_sha256 = None
+contact_witness_sha256 = None
+taper_witness_sha256 = None
 if lid_junction:
     saved_path = directory / 'saved-c140-orbital-frame-foundation-validation.json'
     current = json.loads(saved_path.read_text())['saved_foundation']
@@ -135,7 +146,12 @@ elif temple_source_trial:
     temple_uv = current['reopened']
     assert temple_uv['body_evaluated_geometry'] == reopened['reopened_geometry']['body_evaluated_geometry']
     assert temple_uv['body_shape_keys'] == reopened['reopened_geometry']['shape_keys']
-    if mandibular_turn:
+    if tapered_aperture:
+        paths = (uv_path, proof_file, measurement_file, directory / 'c140-refined-eye-profile.json',
+                 directory / 'formal-refined-review/face-gate-report.json',
+                 base / 'diagnostics/c174-eye-proportion/blind-comparison/independent-comparison.json',
+                 directory / 'native-c140-temple-uv-validation.json')
+    elif mandibular_turn:
         paths = (uv_path, directory / 'c140-temple-source-face-planes.json',
                  directory / 'formal-lower-orbit-review/face-gate-report.json')
     else:
@@ -144,6 +160,27 @@ elif temple_source_trial:
                  directory / 'native-c140-upper-orbit-blind-review/independent-review.json',
                  directory / 'native-c140-temple-uv-validation.json')
     assert {path.name: sha256(path.read_bytes()).hexdigest() for path in paths} == receipts
+    if seated_contact_refit:
+        previous = directory / ('native-c140-tapered-aperture-contact-refit-validation.json' if limited_contact
+                                else 'native-c140-tapered-aperture-validation.json')
+        tried = json.loads(previous.read_text())
+        assert tried['editable_neutral_foundation_sha256'] == current['sha256']
+        assert tried['author_receipt_sha256'] == sha256(author_file.read_bytes()).hexdigest()
+        unsuccessful = [row for row in tried['measurements']['variants'] if row['strength']]
+        assert len(unsuccessful) == 2 and all(
+            not row['technical_pass'] and row['native_diagnostics']['rejected_trials'].get('contact_projection')
+            for row in unsuccessful
+        )
+        contact_witness_sha256 = sha256(previous.read_bytes()).hexdigest()
+    if assess_taper:
+        previous = directory / 'native-c140-tapered-aperture-limited-contact-validation.json'
+        tried = json.loads(previous.read_text())
+        assert tried['editable_neutral_foundation_sha256'] == current['sha256']
+        assert tried['author_receipt_sha256'] == sha256(author_file.read_bytes()).hexdigest()
+        for row in tried['measurements']['variants'][1:]:
+            assert [name for name, passed in row['checks'].items() if not passed] == ['contact_and_aperture_within_design']
+            assert max(row['wet_contact_depth_delta_mm'].values()) < .005
+        taper_witness_sha256 = sha256(previous.read_bytes()).hexdigest()
     if stabilize_frame:
         previous = directory / 'native-c140-orbital-frame-validation.json'
         tried = json.loads(previous.read_text())
@@ -341,9 +378,31 @@ if save_trial:
         saved_inputs['scalp_review_sha256'] = sha256(scalp_review.read_bytes()).hexdigest()
         saved_inputs['scalp_validation_sha256'] = sha256(scalp_proof.read_bytes()).hexdigest()
 reply = author['response']
-assert reply['effective_model_id'] == 'openai/gpt-6.2-sol#high'
+if tapered_aperture and author.get('previous_timeout_sha256'):
+    prior = directory / 'native-c140-tapered-aperture-high-timeout.json'
+    assert sha256(prior.read_bytes()).hexdigest() == author['previous_timeout_sha256']
+    assert json.loads(prior.read_text())['response']['timed_out']
+    assert reply['effective_model_id'] == 'openai/gpt-6.2-sol#medium'
+else:
+    assert reply['effective_model_id'] == 'openai/gpt-6.2-sol#high'
 assert set(reply['native_skills_loaded']) == {'character-artist', 'retopology', 'sculpting', 'stylized-style'}
 operation = _extract_json(reply['text'])['operation_code']
+if tapered_aperture:
+    # Use an indexed callback so the operation respects the attribute guard.
+    operation = operation.replace('key=xx.__getitem__', 'key=lambda index: xx[index]')
+if limited_contact:
+    rejected_projection = "                    if q is None:\n                        return None,'contact_projection'"
+    assert operation.count(rejected_projection) == 1
+    operation = operation.replace(rejected_projection, '''                    if q is None:
+                        failures['locally_reduced_contact_on_rail_' + str(j)] += 1
+                        for fraction in (0.75, 0.5, 0.25, 0.125):
+                            q = project_contact(s, p.copy(), x*fraction, z*fraction)
+                            if q is not None:
+                                x, z = x*fraction, z*fraction
+                                break
+                        if q is None:
+                            failures['locally_pinned_contact_on_rail_' + str(j)] += 1
+                            continue''')
 if reprofile_frame_cheek:
     marker = '        # A Y-only field leaves frontal projection unchanged.'
     measured_cheek = (
@@ -427,6 +486,8 @@ if profile_support:
 parsed = ast.parse(operation)
 if lid_junction:
     entry_point = 'plan_c140_lid_junction'
+elif tapered_aperture:
+    entry_point = 'plan_c140_tapered_aperture'
 elif mandibular_turn:
     entry_point = 'plan_c140_mandibular_turn'
 elif orbital_frame:
@@ -502,6 +563,9 @@ try:
             'selected': selected,
             'midface': midface,
             'contacting_lids': contacting_lids,
+            'tapered_aperture': tapered_aperture,
+            'seated_contact_refit': seated_contact_refit,
+            'assess_taper': assess_taper,
             'bridge_flanks': bridge,
             'expected_occlusion': bridge_trace,
             'lower_orbit_flow': lower_orbit,
@@ -550,6 +614,10 @@ try:
     )
     measurements = json.loads(report.read_text())
     assert summary['source_restored'] and measurements['source_restored']
+    if assess_taper:
+        for actual, recorded in zip(measurements['variants'], tried['measurements']['variants'], strict=True):
+            for field in ('offsets_world_um', 'aperture', 'inner_to_outer_arc_heights_mm', 'wet_contact_depth_delta_mm'):
+                assert actual[field] == recorded[field], (actual['label'], field)
     if save_trial:
         executor.util(
             f'bpy.ops.wm.open_mainfile(filepath={str(trial_scene)!r}, use_scripts=False, load_ui=False)\n'
@@ -582,6 +650,8 @@ try:
                    'previous_donor_validation_sha256': previous_donor,
                    'frame_recovery_validation_sha256': frame_recovery_sha256,
                    'cheek_witness_validation_sha256': cheek_witness_sha256,
+                   'contact_witness_validation_sha256': contact_witness_sha256,
+                   'taper_witness_validation_sha256': taper_witness_sha256,
                    'previous_visibility_validation_sha256': previous_visibility}, stream, indent=2)
         stream.write('\n')
     print(summary)

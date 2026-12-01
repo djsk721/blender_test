@@ -63,12 +63,13 @@ if midface:
     keys = body.data.shape_keys.key_blocks
     lip_contact = keys['Tarin Vey neutral lip contact']
     locked.update(i for i, v in enumerate(lip_contact.data) if (v.co-lip_contact.relative_key.data[i].co).length > 3e-7)
-if contacting_lids:
-    mobile_contact = {i: side for side, rows in orbits.items() for row in rows for i in row[7:9]}
+if contacting_lids or tapered_aperture:
+    last_mobile_rail = 11 if tapered_aperture else 9
+    mobile_contact = {i: side for side, rows in orbits.items() for row in rows for i in row[7:last_mobile_rail]}
     locked.difference_update(mobile_contact.keys() - rim_support)
     visible.update(mobile_contact)
 if (midface or moving_optics or muzzle or contacting_lids or bridge_flanks or lower_orbit_flow or
-        upper_orbit_form or outer_orbit_fan or lid_junction_form):
+        upper_orbit_form or outer_orbit_fan or lid_junction_form or tapered_aperture):
     for name, (_, _, _, _, tree) in secondary.items():
         if not name.startswith('SM_Brow_'):
             continue
@@ -141,7 +142,7 @@ for i, pos in enumerate(p):
         in_scope = abs(x) <= .063 and -.109 < y < -.016 and 1.572 < z < 1.682
     else:
         in_scope = .010 <= abs(x) <= .063 and -.109 < y < -.016 and 1.620 < z < 1.682
-    if not in_scope:
+    if tapered_aperture or not in_scope:
         continue
     if not (midface or muzzle or bridge_flanks or lower_orbit_flow or upper_orbit_form or outer_orbit_fan or
             structural_orbital_frame or lid_junction_form) and abs(x) < .016 and y < -.071:
@@ -331,8 +332,48 @@ def lid_profile_deltas(moved):
         stats[side] = side_stats
     return stats
 
+def canthal_opening_profiles(points):
+    result = {}
+    for side, rows in orbits.items():
+        sign = 1. if side == 'L' else -1.
+        loop = [(sign * points[row[7]].x, points[row[7]].z) for row in rows]
+        edges = list(zip(loop, loop[1:] + loop[:1]))
+        inward = min(x for x, _ in loop)
+        outward = max(x for x, _ in loop)
+        heights = {}
+        for fraction in (.10, .20, .50, .80, .90):
+            station = inward + fraction * (outward - inward)
+            crossings = [z + (other_z-z) * (station-x) / (other_x-x)
+                         for (x, z), (other_x, other_z) in edges
+                         if min(x, other_x) <= station < max(x, other_x)]
+            assert len(crossings) >= 2, (side, fraction)
+            heights[fraction] = 1000. * (max(crossings)-min(crossings))
+        result[side] = heights
+    return result
+
+
 def globe_signed(side, point):
     return signed_clearance(eye_trees[side], point)[0]
+
+def refit_seated_contact(side, point, dx, dz):
+    tree = eye_trees[side]
+    target, _ = signed_clearance(tree, point)
+    guess = point + Vector((dx, 0., dz))
+    # Track the nearby shell sheet, including the posterior part of the lid fold.
+    # A pure anterior ray may instead select the opposite sheet of the globe.
+    for _ in range(12):
+        clearance, normal = signed_clearance(tree, guess)
+        error = target - clearance
+        if abs(error) < 1.5e-6:
+            return guess
+        if abs(normal.y) < .055:
+            break
+        update = max(-.00038, min(.00038, error/normal.y))
+        guess.y += update
+        if (guess-point).length > .001801:
+            break
+    return project_contact(side, point, dx, dz)
+
 
 def orbital_corners_profile(section):
     return {
@@ -455,6 +496,11 @@ def trial(label, amount):
             )
         elif bridge_flanks:
             authored, diagnostics = plan_c140_bridge_flanks(dict(enumerate(p)), adjacency, visible, locked, amount)
+        elif tapered_aperture:
+            authored, diagnostics = plan_c140_tapered_aperture(
+                dict(enumerate(p)), orbits, adjacency, visible-locked, locked,
+                refit_seated_contact if seated_contact_refit else project_contact, globe_signed, amount,
+            )
         elif contacting_lids:
             authored, diagnostics = plan_refined_contacting_lids(
                 dict(enumerate(p)), orbits, adjacency, visible, locked, project_contact, amount,
@@ -477,7 +523,7 @@ def trial(label, amount):
         else:
             authored, diagnostics = plan_c140_lid_form(dict(enumerate(p)), orbits, visible, locked, adjacency, amount)
         assert isinstance(authored, dict) and isinstance(diagnostics, dict)
-        assert authored or outer_orbit_fan or structural_orbital_frame or mandibular_turn or lid_junction_form, diagnostics
+        assert authored or outer_orbit_fan or structural_orbital_frame or mandibular_turn or lid_junction_form or tapered_aperture, diagnostics
         assert set(authored) <= visible-locked
         bound = (.003601 if lid_junction_form else .004201 if mandibular_turn else .007001 if structural_orbital_frame else
                  .002101 if outer_orbit_fan else .002801 if bridge_flanks else
@@ -494,6 +540,10 @@ def trial(label, amount):
             assert all(hypot(v[0], v[2]) <= .002801 for v in authored.values())
         if mandibular_turn:
             assert all(abs(v[2]) <= 1e-8 for v in authored.values())
+        if tapered_aperture:
+            assert all(Vector(v).length <= .003801 for v in authored.values())
+            assert all(Vector(v).length <= .001801 and hypot(v[0], v[2]) <= .001651
+                       for i, v in authored.items() if i in mobile_contact)
         if lid_junction_form:
             assert all(hypot(v[0], v[2]) <= .001001 for v in authored.values())
         if outer_orbit_fan:
@@ -589,6 +639,30 @@ def trial(label, amount):
         mouth_ok = all(lips[angle]['area_mm2'] <= old['area_mm2'] + .050001 for angle, old in expected_mouth.items())
     if muzzle:
         mouth_ok = all(lips[angle]['area_mm2'] <= old['area_mm2'] + .050001 for angle, old in expected_mouth.items())
+    if tapered_aperture:
+        corner_height = canthal_opening_profiles(moved)
+        aperture_changes = {
+            side: {name: aperture_now[side][name]-baseline_openings[side][name]
+                   for name in ('width_mm', 'height_mm', 'tilt_degrees')}
+            for side in orbits
+        }
+        contact_errors = {
+            i: 1000.*abs(signed_clearance(eye_trees[side], moved[i])[0]-baseline_wet[i])
+            for i, side in mobile_contact.items() if i in moves
+        }
+        aperture_ok = all(error <= .03 for error in contact_errors.values())
+        if amount:
+            aperture_ok = aperture_ok and bool(contact_errors) and all(
+                (.3 if assess_taper else .45) <= changes['width_mm'] <= 2.15
+                and abs(changes['height_mm']) <= .65
+                for changes in aperture_changes.values()
+            )
+        if assess_taper and amount:
+            original_corners = canthal_opening_profiles(p)
+            aperture_ok = aperture_ok and all(
+                original_corners[side][station] - corner_height[side][station] >= .35
+                for side in orbits for station in (.1, .9)
+            )
     if moving_optics:
         aperture_ok = all(
             abs(aperture_now[side][name]-baseline_openings[side][name]) < .001
@@ -610,7 +684,7 @@ def trial(label, amount):
         else:
             aperture_ok = aperture_ok and max(contact_errors.values()) < .001
     checks = {
-        'contact_and_aperture_within_design' if contacting_lids else 'wet_aperture_and_globes_preserved': aperture_ok,
+        'contact_and_aperture_within_design' if contacting_lids or tapered_aperture else 'wet_aperture_and_globes_preserved': aperture_ok,
         'no_new_detached_or_obscured_globe': sight_ok,
         'preserved_neutral_mouth': mouth_ok,
         'no_new_exterior_overlap': not crossings and not component_crossings,
@@ -643,6 +717,11 @@ def trial(label, amount):
                    for name in ('width_mm', 'height_mm')}
             for side in orbits
         }
+    if tapered_aperture:
+        result['wet_contact_depth_delta_mm'] = contact_errors
+        result['aperture_deltas_mm'] = aperture_changes
+        result['inner_to_outer_arc_heights_mm'] = corner_height
+        result['central_arc_deltas_mm'] = lid_profile_deltas(moved)
     if bridge_flanks:
         occlusion, _ = trace_canthus_occlusion(scene, sample, orbits, fixed_globe_samples)
         result['medial_globe_visibility_delta_samples'] = {
