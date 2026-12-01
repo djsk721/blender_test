@@ -1,0 +1,396 @@
+{
+  "verdict": "FAIL",
+  "passed": false,
+  "score": 65.0,
+  "holistic_score": 63.0,
+  "category_scores": {
+    "facial_likeness": 16.0,
+    "silhouette_anatomy": 16.0,
+    "hair": 8.0,
+    "costume": 9.0,
+    "hands_boots_accessories": 6.0,
+    "geometry_quality": 8.0
+  },
+  "gate_basis": "Median score, at least two passing judgments, and no reported critical or major defect",
+  "critical_defects": 0,
+  "improved_over_prior": null,
+  "observations_by_view": {
+    "front": [
+      "The planted A-pose, athletic torso taper, open waist gaps and high sweep toward character right read clearly. The apparent standing proportion is about seven heads; absolute height and landmark coordinates cannot be measured from this image.",
+      "The face is unobstructed. For costume production, the three left shoulder lames and right sleeve wraps read at scale, but the diagonal harness crowds the lower coat closure and the split hems need a clearer turned edge."
+    ],
+    "three_quarter": [
+      "The cheek, chin and neck remain readable at body scale, with no hair or clothing over the eyes, nose or mouth.",
+      "The lead curl reads as a separate blunt lobe over a broad sweep. The coat panels separate clearly, but the strap end projects from the waist without a readable keeper, and the lapel and closure attachment points are indistinct."
+    ],
+    "side": [
+      "The brow, nose, mouth and chin are readable in silhouette, though the collar nearly meets the underside of the jaw in projection. No collar overlap obscures the mouth.",
+      "The crown breaks into three rounded peaks rather than a continuous directional sweep. The shoulder lames step down over the sleeve, the satchel stays close to the hip, and the boot sole layers read better than the heel cap. This pose does not establish elbow or hip clearance in motion."
+    ],
+    "rear": [
+      "The head stays centered over the strong neck, but a rounded boundary at the back of the head reads like a separate patch rather than a continuous taper into the nape; scalp coverage is not clearly demonstrated.",
+      "The harness crosses cleanly toward the low satchel and the coat vent is readable. The satchel flap is visible, but the strap attachment, fasteners and vent hem construction are not resolved."
+    ],
+    "face_front": [
+      "The broad nasal base and tapered-square jaw support the design. The orbital hollows are present, but the upper lids are thin arcs and the lower rims and corners fade into the cheek, leaving the globes looking inserted.",
+      "The closed mouth reads mainly as a slit with a shallow lower-lip shelf. The lead forelock stops above the brow and does not obscure it."
+    ],
+    "face_three_quarter": [
+      "The near globe reads as a rounded insert beneath the brow; the lower lid has little visible wrap and the outer corner dissolves into the cheek. The cheek and jaw read as one broad smooth surface rather than distinct planes.",
+      "The near ear is exposed but has a simple bowl and a pointed lower attachment. The projecting lead lock, tall crown lock and broad side sweep read as separate masses, but the scalloped temple edge makes the side sweep look like a cap."
+    ],
+    "face_side": [
+      "The brow overhang and orbital recess show in silhouette, but the lid-to-globe transition collapses to a small wedge. The broad nose projects clearly; the shallow bridge bump is not distinct from the rounded contour.",
+      "The lips project slightly, but the lower lip, chin break and jaw-to-neck transition are weakly separated. The near ear clears the hair; the far ear is not independently distinguishable in this projection, so its clearance cannot be verified.",
+      "The front hook, crown peak and rear peak read as isolated lobes, with small dark breaks along the temple and rear edge. The collar is tangent to the underside of the jaw in projection, but visible skin is not clearly clipped."
+    ],
+    "face_front_material": [
+      "Warm umber skin and amber irises are legible, with dark pupils and catchlights. A small pale diagonal scar crosses the character's right brow on viewer left and reads as a secondary detail.",
+      "Color improves eye readability but does not restore the missing lower-lid wrap. The glossy hair reads nearly black rather than clearly aubergine; the charcoal collar and terracotta coat remain distinct."
+    ],
+    "face_three_quarter_material": [
+      "The near amber iris remains legible, but the bright sclera reaches a poorly defined outer corner and emphasizes the globe-to-lid mismatch. The skin color is consistent; the lip boundary remains soft.",
+      "Specular highlights emphasize the broad cap-like side mass and blunt lead-lock tip. The visible ear remains clear of the temple edge, and the collar and harness separate in value without covering the face."
+    ]
+  },
+  "reference_comparison": [
+    {
+      "reference": "zelda_front_side_back.png.jpg",
+      "viewpoint": "side",
+      "notes": "Execution benchmark for landmarks and silhouette that stay readable across turns. Tarin's body pose and coat split hold across views, but the profile eye, lip-to-chin break and nape boundary are less resolved."
+    },
+    {
+      "reference": "zelda_face_hair.png",
+      "viewpoint": "face",
+      "notes": "Execution benchmark for continuous eye contours and directional hair masses. Tarin needs clearer lid wrap and connected curl flow, not larger eyes, pointed ears or the benchmark hairstyle."
+    },
+    {
+      "reference": "zelda_fieldwork_costume.jpg",
+      "viewpoint": "3/4",
+      "notes": "Execution benchmark for readable layer thickness and attachment. Tarin's shoulder lames and coat panels read as distinct parts, but the harness keeper, closures and hem construction are not comparably clear."
+    },
+    {
+      "reference": "zelda_official_art.png",
+      "viewpoint": "3/4",
+      "notes": "Execution benchmark for value grouping and material separation. Tarin's skin, collar and coat separate clearly, while the strong hair highlights make the dark aubergine hard to read."
+    }
+  ],
+  "defects": [
+    {
+      "defect_id": "R1-D1",
+      "region": "eyes",
+      "observed": "Both orbits have some recess, but the exposed globes read as inserts. The lid margins do not hold a continuous contour around the spheres, particularly at the lower rims and outer corners.",
+      "expected_correction": "Rebuild the upper and lower lid rims to follow each globe and meet at defined inner and outer corners. Add about 0.001\u20130.002 m of readable rim thickness and carry the lower lid into an under-eye plane before it blends into the cheek. Preserve the brow spacing, iris scale and neutral gaze.",
+      "severity": "MAJOR",
+      "verification_criterion": "Front, three-quarter and side clay close-ups show upper and lower lids meeting the globes continuously without gaps, cut-through or a floating edge; the amber irises remain readable in material views.",
+      "category": "orbital_lid_integration",
+      "object": null,
+      "reference_image": "zelda_face_hair.png",
+      "reference_viewpoint": "face",
+      "structural": true,
+      "review_index": 1
+    },
+    {
+      "defect_id": "R1-D2",
+      "region": "face",
+      "observed": "The broad nose and tapered-square jaw are present, but the bridge bump is indistinct, the mouth reads as a slit, and the cheek, jaw and chin lose separation in three-quarter and profile.",
+      "expected_correction": "Keep the nasal width and overall jaw silhouette. Refine a shallow dorsal rise of about 0.001\u20130.002 m forward, shape separate upper and lower lip rolls around the existing mouth line, and deepen the lip-to-chin break by about 0.002 m. Clarify the cheek-to-jaw turn without hollowing the cheek or narrowing the jaw.",
+      "severity": "MAJOR",
+      "verification_criterion": "Profile clay shows a shallow bridge bump and separate lip and chin contours; three-quarter clay shows the cheek turning into the jaw without losing the broad nose or square taper.",
+      "category": "facial_planes_profile",
+      "object": null,
+      "reference_image": "zelda_front_side_back.png.jpg",
+      "reference_viewpoint": "side",
+      "structural": false,
+      "review_index": 1
+    },
+    {
+      "defect_id": "R1-D3",
+      "region": "ears",
+      "observed": "The visible ear has a rounded upper rim, but its bowl is largely undivided and the lower front attachment pinches into a triangular point.",
+      "expected_correction": "Blend the pointed lower root inward toward the side of the head by roughly 0.002 m, round the lobe, and add a restrained inner ridge. Keep the outer rim clear of the temple hair.",
+      "severity": "MINOR",
+      "verification_criterion": "Side and three-quarter clay show a rounded human ear with a continuous root and readable inner ridge; an opposite-side or slightly offset profile confirms that hair does not mask the far-side rim.",
+      "category": "ear_attachment",
+      "object": null,
+      "reference_image": "zelda_face_hair.png",
+      "reference_viewpoint": "face",
+      "structural": false,
+      "review_index": 1
+    },
+    {
+      "defect_id": "R2-D1",
+      "region": "eyes",
+      "observed": "The clay globes read as oval inserts. Upper lid edges are thin, lower rims fade into the cheek, and the inner and outer corners do not visibly wrap the globe. Material contrast makes the exposed sclera wedges more obvious.",
+      "expected_correction": "Rebuild both lid margins around the existing globe curvature with roughly 0.001\u20130.002 m of visible rim depth. Turn the ends back into distinct inner and outer corners and recess the adjacent orbital transition roughly 0.002\u20130.003 m without enlarging the eye openings.",
+      "severity": "MAJOR",
+      "verification_criterion": "Front and three-quarter clay views show continuous upper and lower rims contacting both globes and meeting at clear corners. The side close-up shows the lid turning around the globe without a floating edge or exposed seam.",
+      "category": "orbital-lid-integration",
+      "object": null,
+      "reference_image": "zelda_face_hair.png",
+      "reference_viewpoint": "face",
+      "structural": true,
+      "review_index": 2
+    },
+    {
+      "defect_id": "R2-D2",
+      "region": "face",
+      "observed": "The mouth reads primarily as a straight slit, while the cheek, muzzle, and jaw side blend into a broad soft surface in three-quarter view.",
+      "expected_correction": "Bring the central upper and lower lip surfaces forward toward -Y by roughly 0.001\u20130.002 m, shape a shallow upper-lip bow, and tuck the corners back into the muzzle. Clarify the cheek-to-muzzle and cheek-to-jaw transitions with 0.002\u20130.003 m plane adjustments while preserving the jaw width and chin position.",
+      "severity": "MAJOR",
+      "verification_criterion": "Neutral clay distinguishes the two lips, mouth corners, cheek plane, and chin in front and three-quarter views without changing the tapered square outline.",
+      "category": "lip-and-cheek-planes",
+      "object": null,
+      "reference_image": "zelda_official_art.png",
+      "reference_viewpoint": "3/4",
+      "structural": false,
+      "review_index": 2
+    },
+    {
+      "defect_id": "R2-D3",
+      "region": "face",
+      "observed": "The nose is broad as specified, but the side outline reads as one rounded bridge-to-tip swell rather than a shallow bridge bump above a separate tip.",
+      "expected_correction": "Define a localized dorsal rise about 0.001\u20130.002 m forward toward -Y and soften the transition immediately below it, preserving the broad alar footprint and tip projection.",
+      "severity": "MINOR",
+      "verification_criterion": "The side close-up distinguishes the shallow bridge bump from the tip, while the front close-up preserves the broad nose.",
+      "category": "nasal-profile",
+      "object": null,
+      "reference_image": "zelda_front_side_back.png.jpg",
+      "reference_viewpoint": "side",
+      "structural": false,
+      "review_index": 2
+    },
+    {
+      "defect_id": "R2-D4",
+      "region": "ears",
+      "observed": "The visible ear clears the hair and has a rounded human outline, but the rim encloses a mostly undifferentiated bowl and pinches abruptly into the lower root.",
+      "expected_correction": "Give the outer rim a continuous roll of roughly 0.001\u20130.002 m, add a shallow inner fold, and blend the lower attachment into the cheek-side plane without moving the ear or sharpening its tip.",
+      "severity": "MINOR",
+      "verification_criterion": "Side and three-quarter clay views distinguish the rounded rim, inner fold, and lower attachment. An opposite-side profile confirms that the other ear also clears the hair.",
+      "category": "ear-rim-and-root",
+      "object": null,
+      "reference_image": "zelda_face_hair.png",
+      "reference_viewpoint": "face",
+      "structural": false,
+      "review_index": 2
+    },
+    {
+      "defect_id": "R3-D1",
+      "region": "eyes",
+      "observed": "The eyes sit in recesses, but the thin upper rim, nearly absent lower rim, and weak canthi make the globes look set into cutouts rather than enclosed by lids.",
+      "expected_correction": "Rebuild the local lid surfaces around the existing globe centers. Give each rim roughly 0.001\u20130.002 m of visible turn, join upper and lower rims at both canthi, and blend the lower lid into the cheek without filling the socket recess.",
+      "severity": "MAJOR",
+      "verification_criterion": "In front, three-quarter, and side clay, the visible lid rims follow the globe curvature and meet cleanly at the corners without gaps, pinching, or bulging; the amber irises remain readable in material.",
+      "category": "lid-wrap",
+      "object": null,
+      "reference_image": "zelda_face_hair.png",
+      "reference_viewpoint": "face",
+      "structural": true,
+      "review_index": 3
+    },
+    {
+      "defect_id": "R3-D2",
+      "region": "face",
+      "observed": "The nasal base has the intended breadth from the front, but the bridge reads as one broad convex slope in profile rather than a bridge with a shallow bump.",
+      "expected_correction": "Shape a localized mid-bridge rise of about 0.001\u20130.002 m forward along \u2212Y and blend it into the root and tip without narrowing the alae.",
+      "severity": "MINOR",
+      "verification_criterion": "The side clay view shows a subtle bridge break distinct from the tip, while the front retains the broad base.",
+      "category": "nose-profile",
+      "object": null,
+      "reference_image": "zelda_front_side_back.png.jpg",
+      "reference_viewpoint": "side",
+      "structural": false,
+      "review_index": 3
+    },
+    {
+      "defect_id": "R3-D3",
+      "region": "face",
+      "observed": "The mouth reads as a slit, the cheek rolls into the muzzle, and the lower lip and chin pad are weakly separated in profile.",
+      "expected_correction": "Refine the cheek-to-muzzle transition with local depth changes of roughly 0.001\u20130.003 m. Bring the lip bodies slightly forward along \u2212Y, turn the mouth corners into the cheeks, and recess the labiomental fold about 0.001\u20130.002 m along +Y while preserving the tapered square jaw outline.",
+      "severity": "MAJOR",
+      "verification_criterion": "Three-quarter clay separates cheek from muzzle, and side clay shows distinct upper lip, lower lip, fold, and chin without deepening the mouth seam into a gash.",
+      "category": "lower-face-planes",
+      "object": null,
+      "reference_image": "zelda_face_hair.png",
+      "reference_viewpoint": "face",
+      "structural": false,
+      "review_index": 3
+    },
+    {
+      "defect_id": "R3-D4",
+      "region": "ears",
+      "observed": "The visible ear has a rounded outer edge but a shallow, largely undifferentiated bowl and a pinched lower attachment.",
+      "expected_correction": "Round the lobule and carry its lower root about 0.001\u20130.002 m inward into the head. Separate the helix from the bowl with a shallow inner fold while retaining the rounded human silhouette.",
+      "severity": "MINOR",
+      "verification_criterion": "Side and three-quarter clay show a rounded rim, a readable bowl, and a soft lower attachment clear of the hairline.",
+      "category": "ear-root",
+      "object": null,
+      "reference_image": "zelda_front_side_back.png.jpg",
+      "reference_viewpoint": "side",
+      "structural": false,
+      "review_index": 3
+    },
+    {
+      "defect_id": "R3-D5",
+      "region": "head",
+      "observed": "The front collar edge meets the under-chin contour in projection and weakens the short neck and jaw separation. The stills do not establish whether the meshes intersect.",
+      "expected_correction": "Relieve the center-front collar edge by approximately 0.002\u20130.004 m downward along \u2212Z as needed to reveal the under-chin return, keeping the sides high and the neck stout.",
+      "severity": "MINOR",
+      "verification_criterion": "Front and side close-ups show a distinct under-chin return and collar edge without apparent clipping or an oversized neck gap.",
+      "category": "jaw-collar-fit",
+      "object": null,
+      "reference_image": "zelda_fieldwork_costume.jpg",
+      "reference_viewpoint": "side",
+      "structural": false,
+      "review_index": 3
+    }
+  ],
+  "summary": "Review 1: Candidate 01f73827e62c retains Tarin\u2019s broad nose, tapered-square jaw, amber eyes and right-brow scar, but the lid-to-globe integration and weak profile planes hold the face phase from production. No overlap obscures a key facial landmark in the supplied views, and no prior approved render is available to establish silhouette regression.\nReview 2: Candidate 01f73827e62c does not pass the face phase: the warm umber skin, amber eyes, broad nose, tapered square jaw, and right-brow scar establish Tarin's design, but the lids do not convincingly wrap the globes and the lip, cheek, and nasal planes need refinement. No hair or clothing obscures the primary facial landmarks, but silhouette regression cannot be determined without the approved prior renders.\nReview 3: Candidate 01f73827e62c retains Tarin's broad nose, tapered square jaw, amber eyes, and subtle right-brow scar, with no overlap hiding the eyes, nose, or mouth; regression against the approved silhouette cannot be determined without a prior render. Hold the face phase for lid integration and clearer cheek, lip, and chin planes before advancing to hair and costume refinement.",
+  "notes": [],
+  "render_views": [
+    "front",
+    "three_quarter",
+    "side",
+    "rear",
+    "face_front",
+    "face_three_quarter",
+    "face_side",
+    "face_front_material",
+    "face_three_quarter_material"
+  ],
+  "phase": "face",
+  "reviewer_model_id": "openai/gpt-6.2-sol",
+  "reviewer_session_id": "ses_dcef15892ffeg0Opt9M6IAbiVc",
+  "duration_sec": 72.407,
+  "tokens": {
+    "input": 14240,
+    "output": 2054,
+    "reasoning": 147,
+    "cache": {
+      "read": 0,
+      "write": 0
+    }
+  },
+  "sheet": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/158/blind_review_01/face_body_sheet.png",
+  "renders": [
+    {
+      "view": "front",
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/158/renders/face_front.png",
+      "sha256": "c047e2e75ebdac4ab06865b311387c1126d076305a5c2506e24c42fad4a4e8c9"
+    },
+    {
+      "view": "three_quarter",
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/158/renders/face_three_quarter.png",
+      "sha256": "60bba3c3ef09dd488a2d459d20db60a6ab4c1f512651de4e4151918fc8cf4a23"
+    },
+    {
+      "view": "side",
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/158/renders/face_side.png",
+      "sha256": "9fe92bee487c41a2ada367326e0b0d2f1e2a328f731249c1b106edadde504d20"
+    },
+    {
+      "view": "rear",
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/158/renders/face_rear.png",
+      "sha256": "85c6f299f3065be7d5406a13ec5164f94de4614f0f0598c833b1f9a14f4c1295"
+    },
+    {
+      "view": "face_front",
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/158/renders/face_face_front.png",
+      "sha256": "b450e5527a88601ffa22674d3ec3dac4f8f2c372bb0ae04889d769b676e76e59"
+    },
+    {
+      "view": "face_three_quarter",
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/158/renders/face_face_three_quarter.png",
+      "sha256": "bb6801e542f83a36ef8a8683e9c908e79a915f35aa6332aaaa694993f7c3127f"
+    },
+    {
+      "view": "face_side",
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/158/renders/face_face_side.png",
+      "sha256": "b11f16fdb16a17f2be64ae6c594d84b6f3d36955134c229aa75ae6dd0a6e6e59"
+    },
+    {
+      "view": "face_front_material",
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/158/renders/face_material_face_front.png",
+      "sha256": "45b56876618868ba51b4bf071fbec3cb966468b5ab9ea7e3c0414bf2770dec99"
+    },
+    {
+      "view": "face_three_quarter_material",
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/158/renders/face_material_face_three_quarter.png",
+      "sha256": "5579715d1732191d76658daf8151e7e9403b0aacab7fd6176f477ac1339a87bc"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/158/renders/face_front.png",
+      "sha256": "c047e2e75ebdac4ab06865b311387c1126d076305a5c2506e24c42fad4a4e8c9"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/158/renders/face_three_quarter.png",
+      "sha256": "60bba3c3ef09dd488a2d459d20db60a6ab4c1f512651de4e4151918fc8cf4a23"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/158/renders/face_side.png",
+      "sha256": "9fe92bee487c41a2ada367326e0b0d2f1e2a328f731249c1b106edadde504d20"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/158/renders/face_rear.png",
+      "sha256": "85c6f299f3065be7d5406a13ec5164f94de4614f0f0598c833b1f9a14f4c1295"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/158/renders/face_face_front.png",
+      "sha256": "b450e5527a88601ffa22674d3ec3dac4f8f2c372bb0ae04889d769b676e76e59"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/158/renders/face_face_three_quarter.png",
+      "sha256": "bb6801e542f83a36ef8a8683e9c908e79a915f35aa6332aaaa694993f7c3127f"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/158/renders/face_face_side.png",
+      "sha256": "b11f16fdb16a17f2be64ae6c594d84b6f3d36955134c229aa75ae6dd0a6e6e59"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/158/renders/face_material_face_front.png",
+      "sha256": "45b56876618868ba51b4bf071fbec3cb966468b5ab9ea7e3c0414bf2770dec99"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/candidates/face/158/renders/face_material_face_three_quarter.png",
+      "sha256": "5579715d1732191d76658daf8151e7e9403b0aacab7fd6176f477ac1339a87bc"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/references/zelda_front_side_back.png.jpg",
+      "sha256": "5ff804834e75772a3656157afe4136bf10329427104dc1119f3150c1fe12efe1"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/references/zelda_face_hair.png",
+      "sha256": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/references/zelda_fieldwork_costume.jpg",
+      "sha256": "e901a64630e277686c343cd0f5443bbcf7f1fa4c345aa1a5ce094245062fb37b"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/production-02/references/zelda_official_art.png",
+      "sha256": "4c6a672377b4c6aa22b1278e4361325517e59e7b706ed614e013c5b2ff2c7a09"
+    }
+  ],
+  "candidate_id": "01f73827e62c",
+  "reviewer_session_ids": [
+    "ses_dcef15892ffeg0Opt9M6IAbiVc",
+    "ses_dcef15875ffeeirIXYnXa6Ixm5",
+    "ses_dcef158b9ffePenSdaufoJu1vA"
+  ],
+  "scores": [
+    63.0,
+    67.0,
+    65.0
+  ],
+  "verdicts": [
+    "FAIL",
+    "FAIL",
+    "FAIL"
+  ],
+  "score_spread": 4.0,
+  "verdict_disagreement": false,
+  "visual_verdict": "FAIL",
+  "technical_passed": true
+}
