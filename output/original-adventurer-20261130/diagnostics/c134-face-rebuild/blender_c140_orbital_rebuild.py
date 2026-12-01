@@ -68,6 +68,7 @@ signed = {side: {i: signed_clearance(eye_trees[side], p[i])[0] for ring in rows 
           for side, rows in orbits.items()}
 old_key_names = tuple(body.data.shape_keys.key_blocks.keys())
 assert len(old_key_names) == 40 and old_key_names[-1] == 'Tarin Vey neutral lip contact'
+base_snapshot = oral_foundation_snapshot(scene) if save_path else None
 basis = body.data.shape_keys.reference_key
 key = body.shape_key_add(name='Temporary Tarin lid recovery test', from_mix=False)
 key.relative_key = basis
@@ -99,7 +100,11 @@ def render_views(label):
     return renders
 
 def trial(label, amount):
-    if amount:
+    if save_path:
+        moves = {int(i): Vector(delta)*1e-6 for i, delta in selected['offsets_world_um'].items()}
+        assert set(moves) <= visible-locked
+        diagnostics = selected['native_diagnostics']
+    elif amount:
         authored, diagnostics = plan_c140_lid_form(dict(enumerate(p)), orbits, visible, locked, adjacency, amount)
         assert isinstance(authored, dict) and isinstance(diagnostics, dict) and authored
         assert set(authored) <= visible-locked
@@ -146,12 +151,27 @@ def trial(label, amount):
               'new_dry_penetrations': new_penetration, 'triangle_integrity': triangles,
               'offsets_world_um': {i: [round(v*1e6) for v in delta] for i, delta in moves.items()},
               'native_diagnostics': diagnostics}
-    if result['technical_pass']:
+    if result['technical_pass'] and not save_path:
         result['renders'] = render_views(label)
     return result
 
+candidate_snapshot = None
 try:
-    variants = [trial(label, amount) for label, amount in (('source', 0.), ('moderate', .7), ('full', 1.))]
+    if save_path:
+        verified = trial(selected['label'], selected['strength'])
+        for name in ('checks', 'oral_aperture', 'aperture', 'globe_visibility', 'offsets_world_um'):
+            assert json.loads(json.dumps(verified[name])) == selected[name], name
+        assert verified['technical_pass']
+        key.name = 'Tarin Vey rounded eyelid wrap'
+        candidate_snapshot = oral_foundation_snapshot(scene)
+        assert candidate_snapshot['shape_keys'][:-1] == base_snapshot['shape_keys']
+        assert candidate_snapshot['other_meshes'] == base_snapshot['other_meshes']
+        assert candidate_snapshot['mouth_aperture'] == expected_mouth
+        assert not Path(save_path).exists()
+        bpy.ops.wm.save_as_mainfile(filepath=save_path, check_existing=False, copy=True)
+        variants = [verified]
+    else:
+        variants = [trial(label, amount) for label, amount in (('source', 0.), ('moderate', .7), ('full', 1.))]
 finally:
     body.shape_key_remove(key)
     bpy.context.view_layer.update()
@@ -159,7 +179,8 @@ assert tuple(body.data.shape_keys.key_blocks.keys()) == old_key_names
 assert measure_mesh(body)[0] == p
 with open(report_path, 'x') as output:
     json.dump({'source_restored': True, 'variants': variants, 'visible_vertices': len(visible),
-               'scar_support_vertices': sorted(rim_support), 'locked_vertices': len(locked)}, output)
+               'scar_support_vertices': sorted(rim_support), 'locked_vertices': len(locked),
+               'candidate_snapshot': candidate_snapshot}, output)
 print('__ORCH_JSON__:' + json.dumps({
     'source_restored': True,
     'passes': [row['label'] for row in variants if row['technical_pass']],
