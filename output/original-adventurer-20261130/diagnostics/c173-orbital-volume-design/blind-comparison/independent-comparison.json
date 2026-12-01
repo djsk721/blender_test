@@ -1,0 +1,150 @@
+{
+  "source_sha256": "bb33b907eb172622ecf91c997f8b4ba08c14121e7f22aefef42d54b04340d636",
+  "choices": {
+    "A": "full",
+    "B": "source",
+    "C": "moderate"
+  },
+  "evidence": {
+    "face_front_lookdev": [
+      {
+        "panel": "A",
+        "path": "diagnostics/c173-orbital-volume-design/renders/full_lookdev_face_front.png",
+        "sha256": "85deed1dbc0946c1cfce9e9e4ffc573fa5be6257f517d4d1e418748685fc6332"
+      },
+      {
+        "panel": "B",
+        "path": "diagnostics/c173-orbital-volume-design/renders/source_lookdev_face_front.png",
+        "sha256": "220a681ffcf90695622005c972541616ad2345b9f85acc6b9a47c5ffb181d1bd"
+      },
+      {
+        "panel": "C",
+        "path": "diagnostics/c173-orbital-volume-design/renders/moderate_lookdev_face_front.png",
+        "sha256": "7e326cd858d37e3401920640288f8bfc92fd98f115721c962c72c7040a8459e6"
+      }
+    ],
+    "face_three_quarter_lookdev": [
+      {
+        "panel": "A",
+        "path": "diagnostics/c173-orbital-volume-design/renders/full_lookdev_face_three_quarter.png",
+        "sha256": "fb0f4b2377297ff4fba810e6f5b12625b63205456a3ad882d5376a8f42706566"
+      },
+      {
+        "panel": "B",
+        "path": "diagnostics/c173-orbital-volume-design/renders/source_lookdev_face_three_quarter.png",
+        "sha256": "4d20db1a0bb7b517cb10aa65dd2bc6b52f67e86a3cf8b83b11fec5fa88657e76"
+      },
+      {
+        "panel": "C",
+        "path": "diagnostics/c173-orbital-volume-design/renders/moderate_lookdev_face_three_quarter.png",
+        "sha256": "d1ee9c6e4d388ffbb23b224cda1029bd5c1e0cd5f5134458bb27af5fa0260478"
+      }
+    ],
+    "face_side_clay": [
+      {
+        "panel": "A",
+        "path": "diagnostics/c173-orbital-volume-design/renders/full_clay_face_side.png",
+        "sha256": "209605db8777842976c013ece82b215495a1bb3761a9d6a78cc36092b5f2a260"
+      },
+      {
+        "panel": "B",
+        "path": "diagnostics/c173-orbital-volume-design/renders/source_clay_face_side.png",
+        "sha256": "f387dbbe357eb072ca512372a58082e410dfcf9df4036f0b0433ea44321306bf"
+      },
+      {
+        "panel": "C",
+        "path": "diagnostics/c173-orbital-volume-design/renders/moderate_clay_face_side.png",
+        "sha256": "019250cadfc33fd0955bfeddcea6a2b3d652c451e1b80e52403a0be5512ed6df"
+      }
+    ],
+    "face_three_quarter_clay": [
+      {
+        "panel": "A",
+        "path": "diagnostics/c173-orbital-volume-design/renders/full_clay_face_three_quarter.png",
+        "sha256": "666ffbb70f9be9f266c4292df8cf2ba34e6e15776819c3220bc615f6a55fd8f5"
+      },
+      {
+        "panel": "B",
+        "path": "diagnostics/c173-orbital-volume-design/renders/source_clay_face_three_quarter.png",
+        "sha256": "8319939ca554961700f2b004f4b75213da3aa29f7e05ecd82a18b3c8d3ecabe2"
+      },
+      {
+        "panel": "C",
+        "path": "diagnostics/c173-orbital-volume-design/renders/moderate_clay_face_three_quarter.png",
+        "sha256": "3dab9c564b60040015cfa78bf0f4bb9b1a8fb31e23e6cb24cad5b1249efae913"
+      }
+    ],
+    "eyes_three_quarter_details": [
+      {
+        "panel": "A",
+        "path": "diagnostics/c173-orbital-volume-design/renders/full_detail_eyes_three_quarter.png",
+        "sha256": "eac94653c069923c31de5b65e086483d13e73caa5898fff0b09fce0560c3f406"
+      },
+      {
+        "panel": "B",
+        "path": "diagnostics/c173-orbital-volume-design/renders/source_detail_eyes_three_quarter.png",
+        "sha256": "322c57112a724a6a8d88c303c45b2424f3062e0d695251d974cf4aff3fc80dd3"
+      },
+      {
+        "panel": "C",
+        "path": "diagnostics/c173-orbital-volume-design/renders/moderate_detail_eyes_three_quarter.png",
+        "sha256": "0af42e84f279ee597aa365efdc3f70ed74e87fbefa3e01469764e59d6c4547af"
+      }
+    ],
+    "eyes_far_quarter_details": [
+      {
+        "panel": "A",
+        "path": "diagnostics/c173-orbital-volume-design/renders/full_detail_eyes_far_quarter.png",
+        "sha256": "b5b1c20c1df1e2375317fa4b95771cd5974400604ff28f68bbfbc5f94a396c16"
+      },
+      {
+        "panel": "B",
+        "path": "diagnostics/c173-orbital-volume-design/renders/source_detail_eyes_far_quarter.png",
+        "sha256": "34f3bf0438cc848874d578cb869767ef7bd6dc2caa8b7db8d7be45c61b8a8d43"
+      },
+      {
+        "panel": "C",
+        "path": "diagnostics/c173-orbital-volume-design/renders/moderate_detail_eyes_far_quarter.png",
+        "sha256": "cc3aa57bc944f8238b79fbfe0e9ecb9c654ff78a4136b276c2e584ed07f42d9a"
+      }
+    ]
+  },
+  "prompt": "Independently review these anonymized, camera-matched Blender render series of the same original stylized fantasy adventurer. Use the last image only as a benchmark for anatomy and clarity. Judge the eyelid margins, rounded canthi, continuity of the outer upper lid, and the lower lid-to-cheek plane. Evaluate whether either face reads with materially better eye structure at full portrait scale. Verify continuity across front, side and both oblique views. Note signs of a startled or sleepy expression, unwanted sclera, new creases, breaks, bumps, or shifts in gaze, and whether the existing small brow scar and facial identity remain. Return strict JSON with preferred_candidate, second_choice, improvement_at_full_head as a boolean, independent_evidence by view, regression_concerns, and remaining_face_gate_defects. Keep close-up observations distinct from full-head improvements. Ties are allowed. Compare what the images show without guessing their construction.",
+  "reference_sha256": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be",
+  "failure": null,
+  "response": {
+    "session_id": "ses_dce6e3abcffeNGbZ6geFhY7eqp",
+    "text": "{\n  \"preferred_candidate\": \"B\",\n  \"second_choice\": \"C\",\n  \"improvement_at_full_head\": false,\n  \"independent_evidence\": {\n    \"front_lookdev\": {\n      \"scale\": \"full head\",\n      \"observation\": \"B reads fractionally less round and wide-eyed than A or C, but the difference is too small to change the portrait read. The irises appear aligned the same way, the sclera pattern is comparable, and the small brow scar remains visible.\"\n    },\n    \"three_quarter_lookdev\": {\n      \"scale\": \"full head\",\n      \"observation\": \"The near eye retains a visible outer wedge of sclera in all three panels. B looks slightly less open, but the gaze and alert-neutral expression read the same. Neither B nor C makes the lower lid-to-cheek transition materially clearer.\"\n    },\n    \"side_clay\": {\n      \"scale\": \"full head\",\n      \"observation\": \"The visible lid profile and its transition into the cheek are essentially unchanged. No new step or protruding bump is apparent. The angle foreshortens the opening too much to judge both canthi.\"\n    },\n    \"three_quarter_clay\": {\n      \"scale\": \"full head\",\n      \"observation\": \"The near upper lid reads as a continuous arc in all three panels. The lower margin remains visible as a small ridge above the cheek. B's slightly softer opening does not separate it at this scale.\"\n    },\n    \"three_quarter_details\": {\n      \"scale\": \"close-up\",\n      \"observation\": \"B has the clearest small advantage: the near outer canthus turns more softly into the lower margin, and the outer upper lid reads as one continuous curve. A and C taper a little more sharply. The lower rim still reads as a raised band before it blends into the cheek.\"\n    },\n    \"far_quarter_details\": {\n      \"scale\": \"close-up\",\n      \"observation\": \"The opposite oblique supports the same narrow preference: B's near outer corner is slightly blunter than A's or C's, without an obvious break in the upper rim. The far eye is too foreshortened to rank its corners confidently. The brow scar is still visible.\"\n    },\n    \"anatomy_and_clarity_benchmark\": {\n      \"observation\": \"The reference makes the upper lid easy to follow into the outer corner while keeping the lower lid subordinate to the cheek. None of the compared faces achieves that same separation of forms at portrait scale.\"\n    }\n  },\n  \"regression_concerns\": [\n    \"B's slightly narrower opening does not read as sleepy; A and C read a touch more alert, but neither looks clearly startled.\",\n    \"No convincing gaze shift, new band of exposed sclera, lid break, isolated bump, or new crease is visible. The faint line beneath the inner-eye area in the far-quarter crop is shared across panels.\",\n    \"The small brow scar and the adventurer's facial identity are preserved.\"\n  ],\n  \"remaining_face_gate_defects\": [\n    \"The outer upper lid looks continuous in the crops, but its turn into the canthus still lacks definition at full-head scale.\",\n    \"The lower lid still reads as a distinct raised rim in close-up, while the plane change into the cheek is too diffuse at portrait scale.\",\n    \"The outer sclera wedge remains conspicuous in the color three-quarter view; neither candidate materially changes that read.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 9992,
+      "output": 731,
+      "reasoning": 59,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 24.109,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c173-orbital-volume-design/blind-comparison/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c173-orbital-volume-design/blind-comparison/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c173-orbital-volume-design/blind-comparison/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c173-orbital-volume-design/blind-comparison/face_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c173-orbital-volume-design/blind-comparison/eyes_three_quarter_details.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c173-orbital-volume-design/blind-comparison/eyes_far_quarter_details.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "969993248f2e6f59e4403a1bc12832e09f7316e4b60c493a29cef1d294a064e7",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  }
+}

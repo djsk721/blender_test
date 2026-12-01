@@ -1,0 +1,58 @@
+from hashlib import sha256
+import json
+from pathlib import Path
+
+from blender_orchestration.v3.agents import response_failure
+from blender_orchestration.v3.opencode_gpt import invoke_opencode_gpt
+from blender_orchestration.v3.reviewer import compose_sheet
+
+
+root = Path.cwd()
+base = root / 'output/original-adventurer-20261130'
+directory = Path(__file__).resolve().parent
+study = json.loads((directory / 'blender-revision-validation.json').read_text())
+assert sha256((base / study['source']).read_bytes()).hexdigest() == study['source_sha256']
+options = {row['label']: row for row in study['form']['variants'] if row['technical_pass'] and row.get('renders')}
+choices = {panel: option for panel, option in [('A','full'), ('B','source'), ('C','moderate')] if option in options}
+assert 'B' in choices and len(choices) >= 2
+output = directory / 'blind-comparison'
+output.mkdir(exist_ok=True)
+attachments = []
+evidence = {}
+for view, mode in [('face_front','lookdev'), ('face_three_quarter','lookdev'), ('face_side','clay'),
+                   ('face_three_quarter','clay'), ('eyes_three_quarter','details'), ('eyes_far_quarter','details')]:
+    label = f'{view}_{mode}'
+    panels = []
+    for panel, option in choices.items():
+        record = next(r for r in options[option]['renders'][mode] if r['view'] == view)
+        image = Path(record['path']).resolve()
+        assert image.stat().st_size == record['bytes']
+        panels.append((panel, image))
+    sheet = compose_sheet(panels, output / (label + '.png'), tile=600, cols=len(choices))
+    assert sheet is not None
+    attachments.append(sheet)
+    evidence[label] = [{'panel': panel, 'path': str(image.relative_to(base)), 'sha256': sha256(image.read_bytes()).hexdigest()}
+                       for panel, image in panels]
+attachments.append(root / 'references/zelda/zelda_face_hair.png')
+prompt = (
+    'Independently review these anonymized, camera-matched Blender render series of the same original stylized fantasy adventurer. '
+    'Use the last image only as a benchmark for anatomy and clarity. Judge the eyelid margins, rounded canthi, continuity of the '
+    'outer upper lid, and the lower lid-to-cheek plane. Evaluate whether either face reads with materially better eye structure at full '
+    'portrait scale. Verify continuity across front, side and both oblique views. Note signs of a startled or sleepy expression, '
+    'unwanted sclera, new creases, breaks, bumps, or shifts in gaze, and whether the existing small brow scar and facial identity remain. '
+    'Return strict JSON with preferred_candidate, second_choice, improvement_at_full_head as a boolean, independent_evidence by '
+    'view, regression_concerns, and remaining_face_gate_defects. Keep close-up observations distinct from full-head improvements. '
+    'Ties are allowed. Compare what the images show without guessing their construction.'
+)
+model = 'openai/gpt-6.2-sol'
+reply = invoke_opencode_gpt(model, prompt, files=attachments, timeout_sec=300, title='Tarin Vey orbital form blind comparison')
+failure = response_failure(reply, model)
+assert reply['session_id'] != study['model_author_session']
+with (output / 'independent-comparison.json').open('x') as review:
+    json.dump({'source_sha256': study['source_sha256'], 'choices': choices, 'evidence': evidence, 'prompt': prompt,
+               'reference_sha256': sha256(attachments[-1].read_bytes()).hexdigest(), 'failure': failure, 'response': reply},
+              review, indent=2)
+    review.write('\n')
+if failure:
+    raise RuntimeError(failure)
+print(reply['session_id'])

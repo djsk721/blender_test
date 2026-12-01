@@ -1,0 +1,233 @@
+from collections import deque
+from hashlib import sha256
+from math import atan2, degrees, isfinite
+from pathlib import Path
+
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+
+
+body = scene.objects['SM_BaseBody']
+assert 'Tarin orbital stitch fan repair' in body.data.shape_keys.key_blocks
+
+def measure_mesh(obj):
+    evaluated = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    mesh = evaluated.to_mesh()
+    try:
+        points = [evaluated.matrix_world @ v.co for v in mesh.vertices]
+        mesh.calc_loop_triangles()
+        triangles = [tuple(t.vertices) for t in mesh.loop_triangles]
+        owners = [t.polygon_index for t in mesh.loop_triangles]
+        polygons = [tuple(f.vertices) for f in mesh.polygons]
+        return points, triangles, owners, polygons, BVHTree.FromPolygons(points, triangles, all_triangles=True)
+    finally:
+        evaluated.to_mesh_clear()
+
+
+original = measure_mesh(body)
+p, tri, _, faces, original_tree = original
+assert len(p) == 13102 and len(faces) == 14398
+face_sets = [set(f) for f in faces]
+eyes = {side: scene.objects['SM_Eye_Seated_' + side] for side in ('L', 'R')}
+globe_samples = {side: measure_mesh(eye) for side, eye in eyes.items()}
+globes = {side: samples[-1] for side, samples in globe_samples.items()}
+eye_transforms = {side: eye.matrix_world.copy() for side, eye in eyes.items()}
+eye_materials = {side: [slot.material for slot in eye.material_slots] for side, eye in eyes.items()}
+old = json.loads(Path(prior_path).read_text())['ckpt_173']['form']['variants']
+stitch_repair = next(v for v in old if v['label'] == 'unfold_stitch_fans_with_brow')
+stitch_fans = json.loads(Path(stitch_path).read_text())['ckpt_173']['form']['stitch_fans']
+registered = json.loads(Path(atlas_path).read_text())['ckpt_170']['form']['orbital_ring_rows']
+orbits = {side: [data[str(c)]['ids'] for c in range(64)] for side, data in registered.items()}
+orbit_index = {i: (side, col, rail) for side, rows in orbits.items()
+               for col, ids in enumerate(rows) for rail, i in enumerate(ids)}
+stitch_core = {int(i) for i in stitch_repair['offsets_world_um']}
+stitch_core.update(i for fan in stitch_fans.values() for i in fan['central_vertices'])
+locked = stitch_core | set(stitch_repair['original_scar_support_ids'])
+locked.update(i for _, rows in orbits.items() for row in rows for i in (row[0], row[12]))
+focus = bc.face_focus_boxes(scene)
+frame = {'min': [-.537, -.2685, 0.], 'max': [.537, .2685, 1.79],
+         'center': [0., 0., .895], 'size': [1.074, .537, 1.79]}
+detail_focus = {
+    'eyes_three_quarter': {'target': [0., -.054, 1.655], 'offset': [.145, -.265, .012], 'lens': 78.},
+    'eyes_far_quarter': {'target': [0., -.053, 1.655], 'offset': [-.178, -.231, .008], 'lens': 78.},
+}
+prior_sight = orbital_sight(original_tree, globes)
+prior_overlaps = independent_overlaps(original)
+prior_mouth = oral_counts(original_tree)
+assert prior_mouth == stitch_repair['absolute_oral_aperture']
+
+def signed_clearance(tree, point):
+    near, normal, _, _ = tree.find_nearest(point)
+    return (point - near).dot(normal), normal
+
+
+def project_contact(side, point, dx, dz):
+    # The anterior ray picks the same front surface before and after the move.
+    # Refinement along Y preserves the Blender BVH signed normal distance.
+    tree = globes[side]
+    forward = Vector((0., 1., 0.))
+    x, z = point.x + dx, point.z + dz
+    old_hit = tree.ray_cast(Vector((point.x, -.24, point.z)), forward, .25)[0]
+    new_hit = tree.ray_cast(Vector((x, -.24, z)), forward, .25)[0]
+    if old_hit is None or new_hit is None:
+        return None
+    target, _ = signed_clearance(tree, point)
+    guess = Vector((x, new_hit.y + point.y - old_hit.y, z))
+    for _ in range(8):
+        signed, normal = signed_clearance(tree, guess)
+        if abs(signed - target) < 1.5e-6:
+            return guess
+        if normal.y >= -.22:
+            return None
+        correction = max(-.001, min(.001, (target - signed) / normal.y))
+        guess.y += correction
+    return None
+
+
+def aperture(points, side):
+    sign = 1 if side == 'L' else -1
+    loop = [points[ids[7]] for ids in orbits[side]]
+    inner = min(loop, key=lambda q: sign * q.x)
+    outer = max(loop, key=lambda q: sign * q.x)
+    width = abs(outer.x - inner.x)
+    midpoint_x = (.5 * (outer.x + inner.x))
+    crossing_z = []
+    for a, b in zip(loop, loop[1:] + loop[:1]):
+        if a.x != b.x and min(a.x, b.x) <= midpoint_x <= max(a.x, b.x):
+            crossing_z.append(a.z + (b.z - a.z) * (midpoint_x - a.x) / (b.x - a.x))
+    assert len(crossing_z) >= 2
+    return {'width_mm': width * 1000., 'height_mm': (max(crossing_z) - min(crossing_z)) * 1000.,
+            'inner_world_mm': list(inner * 1000.), 'outer_world_mm': list(outer * 1000.),
+            'tilt_degrees': degrees(atan2(outer.z - inner.z, width))}
+
+
+def normal(points, ids):
+    first = points[ids[0]]
+    vectors = ((points[a] - first).cross(points[b] - first) for a, b in zip(ids[1:], ids[2:]))
+    return sum(vectors, Vector())
+
+
+def repaired_stitches(points):
+    findings = {}
+    for label, fan in stitch_fans.items():
+        if label == 'near_brow_step':
+            continue
+        main = normal(points, faces[fan['central_face']])
+        reference = Vector(fan['neighbor_area_weighted_normal']).normalized()
+        area = main.dot(reference) * .5e6
+        edge_angle = max(degrees(main.angle(normal(points, faces[edge['neighbor']]), 0.)) for edge in fan['shared_edges'])
+        findings[label] = {'signed_area_mm2': area, 'maximum_edge_angle_degrees': edge_angle}
+    return findings
+
+
+base_apertures = {side: aperture(p, side) for side in orbits}
+base_stitches = repaired_stitches(p)
+base_signed = {i: signed_clearance(globes[side], p[i])[0] for i, (side, _, rail) in orbit_index.items() if 1 <= rail <= 10}
+key_name = 'Temporary compound orbital trial'
+basis = body.data.shape_keys.reference_key
+assert key_name not in body.data.shape_keys.key_blocks
+inherited_keys = list(body.data.shape_keys.key_blocks.keys())
+key = body.shape_key_add(name=key_name, from_mix=False)
+key.relative_key = basis
+key.value = 1.
+inverse = body.matrix_world.to_3x3().inverted()
+
+def apply_field(moves):
+    zero = Vector()
+    for i, src in enumerate(basis.data):
+        key.data[i].co = src.co + inverse @ moves.get(i, zero)
+    body.update_tag(refresh={'DATA'})
+    bpy.context.view_layer.update()
+    return measure_mesh(body)
+
+
+def measure_variant(label, strength):
+    authored, diagnostics = (plan_compound_orbit(dict(enumerate(p)), orbits, locked, project_contact, strength)
+                             if strength else ({}, {}))
+    assert isinstance(authored, dict) and isinstance(diagnostics, dict)
+    assert set(authored) <= orbit_index.keys() and not set(authored) & locked
+    moves = {i: Vector(round(v * 1e6) * 1e-6 for v in delta)
+             for i, delta in authored.items() if Vector(delta).length > 5e-7}
+    assert all(v.length <= .003102 and all(isfinite(value) for value in v) for v in moves.values())
+    evaluated = apply_field(moves)
+    moved, _, _, topology, tree = evaluated
+    assert topology == faces
+    assert all(eye.matrix_world == eye_transforms[side] for side, eye in eyes.items())
+    assert all([slot.material for slot in eye.material_slots] == eye_materials[side] and
+               measure_mesh(eye)[0] == globe_samples[side][0] for side, eye in eyes.items())
+    max_unscoped = max((after - before).length for i, (after, before) in enumerate(zip(moved, p)) if i not in moves)
+    assert max_unscoped < 7e-7
+    aperture_now = {side: aperture(moved, side) for side in orbits}
+    stitches = repaired_stitches(moved)
+    healed = all(now['signed_area_mm2'] > .10 and abs(now['signed_area_mm2'] - base_stitches[name]['signed_area_mm2']) < .005
+                 and now['maximum_edge_angle_degrees'] <= base_stitches[name]['maximum_edge_angle_degrees'] + 1.0
+                 for name, now in stitches.items())
+    clearance_drift = {}
+    new_dry_penetrations = []
+    for i, baseline in base_signed.items():
+        side, column, rail = orbit_index[i]
+        actual = signed_clearance(globes[side], moved[i])[0]
+        if rail in (7, 8):
+            clearance_drift[i] = (actual - baseline) * 1000.
+        if rail <= 6 and actual < min(-.00004, baseline - .000075):
+            new_dry_penetrations.append([side, column, rail, baseline * 1000., actual * 1000.])
+    contact = max(map(abs, clearance_drift.values()), default=0.)
+    visual_rays = orbital_sight(tree, globes)
+    sight_ok = all(data['visible_samples'] >= .85 * prior_sight[name]['visible_samples']
+                   and (len(data['components']) <= len(prior_sight[name]['components'])
+                        or max(data['components'][1:], default=0) <= 3)
+                   for name, data in visual_rays.items())
+    overlaps = sorted(independent_overlaps(evaluated) - prior_overlaps)
+    quality = triangle_integrity(moved, moves.keys())
+    mouth = oral_counts(tree)
+    target_ok = all(.45 <= aperture_now[side]['width_mm'] - old['width_mm'] <= 2.0
+                    and .35 <= aperture_now[side]['height_mm'] - old['height_mm'] <= 1.5
+                    and abs(aperture_now[side]['tilt_degrees'] - old['tilt_degrees']) <= 1.0
+                    for side, old in base_apertures.items())
+    gates = {
+        'target_aperture': not strength or target_ok, 'fixed_eyes_and_other_vertices': True,
+        'mouth_aperture_preserved': prior_mouth == mouth,
+        'wet_and_posterior_signed_depth_within_0_15_mm': contact <= .15,
+        'no_new_dry_lid_penetrations': not new_dry_penetrations,
+        'no_new_nonadjacent_overlaps': not overlaps,
+        'no_new_reversed_or_collapsed_triangles': not quality['reversed'] and not quality['collapsed'],
+        'stitch_repairs_preserved': healed, 'no_new_detached_globe_visibility': sight_ok,
+    }
+    result = {
+        'label': label, 'technical_pass': all(gates.values()), 'gates': gates, 'native_diagnostics': diagnostics,
+        'changed_vertices': len(moves), 'aperture': aperture_now, 'stitches': stitches, 'oral_aperture': mouth,
+        'max_outside_drift_m': max_unscoped, 'max_contact_drift_mm': contact,
+        'new_dry_penetrations': new_dry_penetrations, 'new_nonadjacent_overlaps': overlaps,
+        'triangle_quality': quality, 'sight': visual_rays,
+        'offsets_world_um': {i: [round(x * 1e6) for x in delta] for i, delta in moves.items()},
+    }
+    if result['technical_pass']:
+        result['renders'] = {}
+        for mode in ('clay', 'lookdev'):
+            views = bt.render_standard_views(
+                scene, render_directory, label + '_' + mode, views=list(focus), res=(480, 600),
+                samples=8, focus_boxes=focus, use_gpu=True, mode=mode,
+                verify_framing=True, comparison_bounds=frame,
+            )
+            result['renders'][mode] = views['renders']
+        result['renders']['details'] = bt.render_standard_views(
+            scene, render_directory, label + '_detail', views=list(detail_focus), res=(672, 624),
+            samples=12, focus_boxes=detail_focus, use_gpu=True, mode='clay',
+            verify_framing=True, comparison_bounds=frame,
+        )['renders']
+    return result
+
+
+results = []
+try:
+    for label, strength in (('source', 0.), ('moderate', .70), ('full', 1.0)):
+        results.append(measure_variant(label, strength))
+finally:
+    body.shape_key_remove(key)
+    bpy.context.view_layer.update()
+assert list(body.data.shape_keys.key_blocks.keys()) == inherited_keys
+assert measure_mesh(body)[0] == p
+with Path(report_path).open('x') as output:
+    json.dump({'source_restored': True, 'source_apertures': base_apertures, 'source_repaired_stitches': base_stitches,
+               'locked_vertices': sorted(locked), 'variants': results}, output, separators=(',', ':'))
+print('__ORCH_JSON__:' + json.dumps({'variants': len(results), 'passes': [r['label'] for r in results if r['technical_pass']]}))
