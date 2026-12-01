@@ -3,15 +3,15 @@ from hashlib import sha256
 from math import atan2, degrees, isfinite
 from pathlib import Path
 
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 
 body = scene.objects['SM_BaseBody']
 assert 'Tarin orbital stitch fan repair' in body.data.shape_keys.key_blocks
-if revision_kind in {'brow_malar', 'lid_loft'}:
+if revision_kind in {'brow_malar', 'lid_loft', 'eye_proportion'}:
     assert body.data.shape_keys.key_blocks['Tarin dry eyelid and cheek contour'].value == 1.
-if revision_kind == 'lid_loft':
+if revision_kind in {'lid_loft', 'eye_proportion'}:
     assert body.data.shape_keys.key_blocks['Tarin connected brow and cheekbone'].value == 1.
 
 def measure_mesh(obj):
@@ -56,6 +56,7 @@ pinned_rails = {
     'aperture': (0, 12),
     'contour': (0, 7, 8, 9, 10, 11, 12),
     'lid_loft': (0, 7, 8, 9, 10, 11, 12),
+    'eye_proportion': (0, 12),
     'brow_malar': (4, 5, 6, 7, 8, 9, 10, 11, 12),
 }[revision_kind]
 locked.update(row[rail] for rows in orbits.values() for row in rows for rail in pinned_rails)
@@ -103,7 +104,7 @@ def measured_portrait_planes(tree):
     }
 
 nearby_component_samples = {}
-if revision_kind in {'brow_malar', 'lid_loft'}:
+if revision_kind in {'brow_malar', 'lid_loft', 'eye_proportion'}:
     for obj in scene.objects:
         if obj.type == 'MESH' and obj.name.startswith(('SM_Brow_', 'SM_Hair_', 'SM_Ear_')):
             nearby_component_samples[obj.name] = measure_mesh(obj)
@@ -116,7 +117,7 @@ def component_contacts(body_sample):
     }
 
 base_contacts = component_contacts(original)
-if revision_kind in {'brow_malar', 'lid_loft'}:
+if revision_kind in {'brow_malar', 'lid_loft', 'eye_proportion'}:
     # Keep the body triangles that physically seat the existing small scar.
     for name, pairs in base_contacts.items():
         if name.startswith('SM_Brow_'):
@@ -220,7 +221,50 @@ def apply_field(moves):
     return measure_mesh(body)
 
 
+proportion_fits = {}
+baseline_dry_contacts = {}
+if revision_kind == 'eye_proportion':
+    data = json.loads(Path(proportion_fit_path).read_text())['checkpoints']['ckpt_174']['measurements']['eyes']
+    proportion_fits = {side: {r['name']: r for r in eye['results']} for side, eye in data.items()}
+    eye_centers = {side: Vector(eye['reproportion_center_mm']) * .001 for side, eye in data.items()}
+    dry_flags = {
+        i for i, (side, col, rail) in orbit_index.items() if 7 <= rail <= 12
+    }
+
+def dry_globe_contact(body_sample, eye_sample):
+    _, _, owners, _, tree = body_sample
+    return {(owners[i], eye_sample[2][j]) for i, j in tree.overlap(eye_sample[-1])
+            if face_sets[owners[i]].isdisjoint(dry_flags)}
+
+if proportion_fits:
+    baseline_dry_contacts = {side: dry_globe_contact(original, sample) for side, sample in globe_samples.items()}
+
+def set_trial_globes(style):
+    target_matrices = {}
+    for side, eye in eyes.items():
+        native_matrix = eye_transforms[side]
+        if style is None:
+            target_matrices[side] = native_matrix
+        else:
+            fit = proportion_fits[side][style]
+            center = eye_centers[side]
+            scale = Matrix.Diagonal(Vector((*fit['globe_scale'], 1.)))
+            posterior = Vector((0., fit['posterior_m'], 0.))
+            target_matrices[side] = Matrix.Translation(center + posterior) @ scale @ Matrix.Translation(-center) @ native_matrix
+        eye.matrix_world = target_matrices[side]
+    bpy.context.view_layer.update()
+    return target_matrices
+
 def measure_variant(label, strength):
+    style = None
+    fitted = {}
+    if proportion_fits and strength:
+        style = 'taller_recessed' if label == 'moderate' else 'strong_taller_recessed'
+        for side, fits in proportion_fits.items():
+            item = fits[style]
+            assert not item['failed_column_and_rail'] and item['feasible_orbital_vertices'] == 128
+            fitted.update({int(i): Vector(v) * .001 for i, v in item['offset_from_source_mm_by_vertex'].items()})
+        assert set(fitted).isdisjoint(locked)
     if not strength:
         authored, diagnostics = {}, {}
     elif revision_kind == 'aperture':
@@ -229,20 +273,36 @@ def measure_variant(label, strength):
         authored, diagnostics = plan_redistributed_orbit(dict(enumerate(p)), orbits, locked, strength)
     elif revision_kind == 'lid_loft':
         authored, diagnostics = plan_lofted_lid(dict(enumerate(p)), orbits, locked, strength)
+    elif revision_kind == 'eye_proportion':
+        authored, diagnostics = plan_proportion_skin(dict(enumerate(p)), orbits, locked, fitted, style)
+        assert all(i in authored and (Vector(authored[i]) - delta).length < 1e-9 for i, delta in fitted.items())
     else:
         authored, diagnostics = plan_brow_malar_form(dict(enumerate(p)), adjacency, visible, orbit_index, locked, strength)
     assert isinstance(authored, dict) and isinstance(diagnostics, dict)
     assert set(authored) <= visible and not set(authored) & locked
     moves = {i: Vector(round(v * 1e6) * 1e-6 for v in delta)
              for i, delta in authored.items() if Vector(delta).length > 5e-7}
-    maximum_offset = {'aperture': .003102, 'contour': .002502, 'brow_malar': .004502, 'lid_loft': .003502}[revision_kind]
+    maximum_offset = {'aperture': .003102, 'contour': .002502, 'brow_malar': .004502, 'lid_loft': .003502, 'eye_proportion': .003002}[revision_kind]
     assert all(v.length <= maximum_offset and all(isfinite(value) for value in v) for v in moves.values())
+    candidate_transforms = set_trial_globes(style) if proportion_fits else eye_transforms
     evaluated = apply_field(moves)
     moved, _, _, topology, tree = evaluated
     assert topology == faces
-    assert all(eye.matrix_world == eye_transforms[side] for side, eye in eyes.items())
-    assert all([slot.material for slot in eye.material_slots] == eye_materials[side] and
-               measure_mesh(eye)[0] == globe_samples[side][0] for side, eye in eyes.items())
+    live_eyes = {side: measure_mesh(eye) for side, eye in eyes.items()}
+    assert all(eye.matrix_world == candidate_transforms[side] for side, eye in eyes.items())
+    assert all([slot.material for slot in eye.material_slots] == eye_materials[side] for side, eye in eyes.items())
+    max_globe_fit_error = 0.
+    for side, sample in live_eyes.items():
+        original_world = globe_samples[side][0]
+        if style is None:
+            assert sample[0] == original_world
+        else:
+            delta = candidate_transforms[side] @ eye_transforms[side].inverted()
+            max_globe_fit_error = max(max_globe_fit_error, max(
+                (delta @ old - new).length for old, new in zip(original_world, sample[0], strict=True)))
+            assert original_world != sample[0]
+    assert max_globe_fit_error < 7e-7
+    live_globe_bvhs = {side: sample[-1] for side, sample in live_eyes.items()}
     max_unscoped = max((after - before).length for i, (after, before) in enumerate(zip(moved, p)) if i not in moves)
     assert max_unscoped < 7e-7
     aperture_now = {side: aperture(moved, side) for side in orbits}
@@ -254,13 +314,13 @@ def measure_variant(label, strength):
     new_dry_penetrations = []
     for i, baseline in base_signed.items():
         side, column, rail = orbit_index[i]
-        actual = signed_clearance(globes[side], moved[i])[0]
+        actual = signed_clearance(live_globe_bvhs[side], moved[i])[0]
         if rail in (7, 8):
             clearance_drift[i] = (actual - baseline) * 1000.
         if rail <= 6 and actual < min(-.00004, baseline - .000075):
             new_dry_penetrations.append([side, column, rail, baseline * 1000., actual * 1000.])
     contact = max(map(abs, clearance_drift.values()), default=0.)
-    visual_rays = orbital_sight(tree, globes)
+    visual_rays = orbital_sight(tree, live_globe_bvhs)
     sight_ok = all(data['visible_samples'] >= .85 * prior_sight[name]['visible_samples']
                    and (len(data['components']) <= len(prior_sight[name]['components'])
                         or max(data['components'][1:], default=0) <= 3)
@@ -288,8 +348,19 @@ def measure_variant(label, strength):
             for i in range(8)
         }
         sampled_contours[f'{side}/{section}/{margin}'] = profile
-    if revision_kind != 'aperture':
+    if revision_kind not in {'aperture', 'eye_proportion'}:
         target_ok = aperture_now == base_apertures
+    if style is not None:
+        target_ok = all(
+            abs(aperture_now[side]['width_mm'] - fits[style]['projected_aperture_width_and_height_mm'][0]) < .005
+            and abs(aperture_now[side]['tilt_degrees'] - base_apertures[side]['tilt_degrees']) < .1
+            and aperture_now[side]['height_mm'] > base_apertures[side]['height_mm'] + 1.1
+            for side, fits in proportion_fits.items()
+        )
+    extra_globe_contacts = {
+        side: sorted(dry_globe_contact(evaluated, sample) - baseline_dry_contacts[side])
+        for side, sample in live_eyes.items()
+    } if style is not None else {}
     planes = measured_portrait_planes(tree) if revision_kind == 'brow_malar' else {}
     delta_planes = {
         side: {
@@ -303,7 +374,8 @@ def measure_variant(label, strength):
     gates = {
         'target_aperture': not strength or target_ok,
         'lower_ridge_projection_reduced': not strength or revision_kind != 'contour' or profile_ok,
-        'fixed_eyes_and_other_vertices': True,
+        ('eye_transforms_and_other_vertices_match_trial' if proportion_fits else 'fixed_eyes_and_other_vertices'): True,
+        'no_new_globe_overlap_outside_the_contact_and_return': not any(extra_globe_contacts.values()),
         'mouth_aperture_preserved': prior_mouth == mouth,
         'wet_and_posterior_signed_depth_within_0_15_mm': contact <= .15,
         'no_new_dry_lid_penetrations': not new_dry_penetrations,
@@ -320,6 +392,9 @@ def measure_variant(label, strength):
         'max_outside_drift_m': max_unscoped, 'max_contact_drift_mm': contact,
         'new_dry_penetrations': new_dry_penetrations, 'new_nonadjacent_overlaps': overlaps,
         'nearby_component_contacts': component_contact_changes,
+        'eye_proportion_style': style, 'added_dry_globe_polygon_pairs': extra_globe_contacts,
+        'eye_world_matrices': {side: [list(row) for row in matrix] for side, matrix in candidate_transforms.items()},
+        'max_globe_world_fit_error_m': max_globe_fit_error,
         'triangle_quality': quality, 'sight': visual_rays, 'sampled_contours': sampled_contours,
         'offsets_world_um': {i: [round(x * 1e6) for x in delta] for i, delta in moves.items()},
     }
@@ -346,9 +421,12 @@ try:
         results.append(measure_variant(label, strength))
 finally:
     body.shape_key_remove(key)
+    if proportion_fits:
+        set_trial_globes(None)
     bpy.context.view_layer.update()
 assert list(body.data.shape_keys.key_blocks.keys()) == inherited_keys
 assert measure_mesh(body)[0] == p
+assert all(eye.matrix_world == eye_transforms[side] for side, eye in eyes.items())
 with Path(report_path).open('x') as output:
     json.dump({'source_restored': True, 'source_apertures': base_apertures, 'source_repaired_stitches': base_stitches,
                'locked_vertices': sorted(locked), 'approved_scope_vertices': len(visible), 'variants': results}, output, separators=(',', ':'))
