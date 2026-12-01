@@ -3,6 +3,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import socket
+import sys
 import tempfile
 
 from blender_orchestration.sequential_benchmark import BlenderSessionResetter
@@ -18,6 +19,22 @@ checkpoint = manager.verify('ckpt_140')
 ear_proof = base / 'face-native-c140-actual-editable-ear-seat-and-lobes-validation.json'
 proof = json.loads(ear_proof.read_text())
 assert proof['candidate_sha256'] == checkpoint.sha256 and proof['verification']['gate'] == 'PASS'
+refined = sys.argv[1:] == ['--refined']
+assert not sys.argv[1:] or refined
+latest_proof = directory / 'saved-c140-refined-face-foundation-validation.json'
+if refined:
+    current = json.loads(latest_proof.read_text())
+    source_scene = directory / current['saved_foundation']['file']
+    source_sha = current['saved_foundation']['sha256']
+    assert source_sha == sha256(source_scene.read_bytes()).hexdigest()
+    expected_keys = len(current['saved_foundation']['reopened_geometry']['shape_keys'])
+    assert expected_keys == 44
+    report_name = 'c140-refined-orbital-sections.json'
+else:
+    source_scene = None
+    source_sha = checkpoint.sha256
+    expected_keys = 39
+    report_name = 'c140-orbital-sections.json'
 atlas = base / 'face-native-c134-c170-registered-surface-mapped-study.json'
 c140_layout = json.loads(atlas.read_text())['ckpt_170']['form']['orbital_ring_rows']
 rows = {side: [c140_layout[side][str(c)]['ids'] for c in range(64)] for side in ('L', 'R')}
@@ -35,7 +52,15 @@ executor = BlenderExecutor(
              'BLENDER_CPU_SOFTWARE_VIEWPORT': 'true'},
 )
 try:
-    executor.load_checkpoint('ckpt_140')
+    if refined:
+        opened = executor.util(
+            f'bpy.ops.wm.open_mainfile(filepath={str(source_scene)!r}, use_scripts=False, load_ui=False)\n'
+            "print('__ORCH_JSON__:' + json.dumps({'opened': bpy.data.filepath}))",
+            label='open_the_current_refined_face_for_true_lid_sections',
+        )
+        assert Path(opened['opened']) == source_scene
+    else:
+        executor.load_checkpoint('ckpt_140')
     output_file = temp / 'orbits.json'
     shared = (directory.with_name('c173-orbital-volume-design') / 'blender_compound_revision.py').read_text()
     capture_mesh = next(ast.get_source_segment(shared, n) for n in ast.parse(shared).body
@@ -43,10 +68,12 @@ try:
     prefix = executor._scene_expr() + f'rails={rows!r}\nreport_path={str(output_file)!r}\n'
     operation = '\n\n'.join((prefix, capture_mesh, (directory / 'blender_measure_c140_orbits.py').read_text()))
     summary = executor.util(operation, label='measure_real_C140_tarsal_and_canthal_sections')
-    assert summary == {'registered_orbital_vertices': 1664, 'sections': 96, 'shape_keys': 39}
-    with (directory / 'c140-orbital-sections.json').open('x') as output:
+    assert summary == {'registered_orbital_vertices': 1664, 'sections': 96, 'shape_keys': expected_keys}
+    with (directory / report_name).open('x') as output:
         json.dump({
-            'source_checkpoint': checkpoint.checkpoint_id, 'source_sha256': checkpoint.sha256,
+            'source_checkpoint': checkpoint.checkpoint_id, 'source_sha256': source_sha,
+            'source_scene': source_scene.name if refined else None,
+            'source_snapshot_sha256': sha256(latest_proof.read_bytes()).hexdigest() if refined else None,
             'orbit_mesh_registration_sha256': sha256(atlas.read_bytes()).hexdigest(),
             'post_ear_proof_sha256': sha256(ear_proof.read_bytes()).hexdigest(),
             'measurements': json.loads(output_file.read_text()),
