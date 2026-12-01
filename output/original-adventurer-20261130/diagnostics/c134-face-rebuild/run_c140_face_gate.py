@@ -1,0 +1,115 @@
+from concurrent.futures import ThreadPoolExecutor
+from hashlib import sha256
+import json
+from pathlib import Path
+import socket
+import tempfile
+from uuid import uuid4
+
+from blender_orchestration.sequential_benchmark import BlenderSessionResetter
+from blender_orchestration.v3.checkpoints import CheckpointManager, write_json_atomic
+from blender_orchestration.v3.executor import BlenderExecutor
+from blender_orchestration.v3.opencode_gpt import invoke_opencode_gpt
+from blender_orchestration.v3.pipeline import Production
+from blender_orchestration.v3.provenance import GPT_FIRST_PROFILE, ProvenanceLedger, validate_model_roles
+from blender_orchestration.v3.reviewer import IndependentReviewer, aggregate_blind_reviews, verify_render_evidence
+
+
+root = Path.cwd()
+directory = Path(__file__).resolve().parent
+base = directory.parent.parent
+production = base / 'production-02'
+out = directory / 'formal-face-review'
+saved_file = directory / 'saved-c140-lid-foundation-validation.json'
+save = json.loads(saved_file.read_text())
+source = save['saved_foundation']
+current = directory / source['file']
+
+def digest(path):
+    return sha256(path.read_bytes()).hexdigest()
+
+assert digest(current) == source['sha256']
+assert len(source['reopened_geometry']['shape_keys']) == 41
+assert save['measurements']['variants'][0]['technical_pass']
+manager = CheckpointManager(production)
+assert manager.verify('ckpt_140').sha256 == save['source_sha256']
+model = 'openai/gpt-6.2-sol'
+design_spec = base / 'design-spec.md'
+references = json.loads((production / 'references/delivery.json').read_text())
+assert len(references) == 4 and all(digest(Path(ref['review_copy'])) == ref['copy_sha256'] for ref in references)
+producer_sessions = {save['model_author_session']}
+oral_source = json.loads((directory / 'saved-c140-oral-foundation-validation.json').read_text())
+producer_sessions.add(oral_source['model_author_session'])
+out.mkdir(exist_ok=False)
+tmp = Path(tempfile.mkdtemp(prefix='tarin-c140-formal-face-gate-'))
+with socket.socket() as listener:
+    listener.bind(('127.0.0.1', 0))
+    port = listener.getsockname()[1]
+executor = BlenderExecutor(
+    project_root=root, scene_name='SCENE_Tarin_Vey', run_dir=tmp, checkpoints=manager, rpc_timeout_sec=240,
+    ledger=ProvenanceLedger(validate_model_roles(model, model, profile=GPT_FIRST_PROFILE)),
+    mcp_env={'BLENDER_HOST': '127.0.0.1', 'BLENDER_PORT': str(port),
+             'BLENDER_MCP_RUNTIME_DIR': str(tmp / 'runtime'), 'BLENDER_MCP_AUTO_RESTORE': 'false',
+             'BLENDER_MCP_MANAGE_EXTERNAL': 'false', 'BLENDER_RENDER_DEVICE': 'CPU',
+             'BLENDER_CPU_SOFTWARE_VIEWPORT': 'true'},
+)
+try:
+    result = executor.util(
+        f'bpy.ops.wm.open_mainfile(filepath={str(current)!r}, use_scripts=False, load_ui=False)\n'
+        "print('__ORCH_JSON__:' + json.dumps({'opened': bpy.data.filepath}))",
+        label='reopen_the_C140_candidate_for_nine_production_views',
+    )
+    assert Path(result['opened']) == current and digest(current) == source['sha256']
+    measurement = executor.measure()
+    write_json_atomic(out / 'measurement.json', measurement)
+    renders = executor.render(out / 'renders', 'face', mode='clay', res=(480, 600), samples=8,
+                              comparison_bounds=Production.body_review_frame(1.79),
+                              landmarks=measurement.get('anatomy'))['render']['renders']
+    material = executor.render(
+        out / 'renders', 'face_material', mode='lookdev', res=(480, 600), samples=8, face=False,
+        body_views=('face_front', 'face_three_quarter'),
+    )['render']['renders']
+    renders.extend(record | {'view': record['view'] + '_material'} for record in material)
+    assert len(renders) == 9
+    renders = [record | {'sha256': digest(Path(record['path']))} for record in renders]
+    verify_render_evidence(renders, full_body=True)
+    write_json_atomic(out / 'renders/evidence.json', renders)
+finally:
+    executor.close()
+    BlenderSessionResetter(project_root=root, runtime_dir=tmp / 'runtime', blender_port=port).reset_for_next_model(
+        start_fresh_blender=False,
+    )
+
+candidate_id = uuid4().hex[:12]
+benchmark = design_spec.read_text()
+
+def run_review(index):
+    session_dir = out / f'blind_review_{index:02d}'
+    def invoke(model_id, prompt, **options):
+        response = invoke_opencode_gpt(model_id, prompt, **options)
+        write_json_atomic(session_dir / 'native-review-receipt.json', {'prompt': prompt, 'response': response})
+        return response
+
+    reviewer = IndependentReviewer(model, invoke, timeout_sec=420, blind=True)
+    review = reviewer.review(
+        phase='face', renders=renders, reference_copies=references, goal_excerpt='', plan_excerpt='',
+        out_dir=session_dir, producer_session_ids=producer_sessions, benchmark_spec=benchmark, candidate_id=candidate_id,
+    )
+    write_json_atomic(session_dir / 'review.json', review)
+    return review
+
+with ThreadPoolExecutor(max_workers=3) as pool:
+    reports = list(pool.map(run_review, range(1, 4)))
+aggregate = aggregate_blind_reviews(reports, candidate_id)
+findings = [f for f in measurement.get('face', {}).get('findings', [])
+            if f['code'] in ('REVERSED_FACE', 'EMBEDDED_EYE')]
+summary = {
+    'candidate': current.name, 'candidate_sha256': source['sha256'], 'reopen_proof_sha256': digest(saved_file),
+    'design_spec_sha256': digest(design_spec), 'producer_sessions': sorted(producer_sessions),
+    'reviews': [str((out / f'blind_review_{i:02d}/review.json').relative_to(base)) for i in range(1, 4)],
+    'technical_passed': not findings, 'visual_verdict': aggregate['verdict'],
+    'face_gate_passed': not findings and aggregate['passed'],
+    'technical_findings': findings, 'aggregate': aggregate,
+}
+write_json_atomic(out / 'face-gate-report.json', summary)
+print({key: summary[key] for key in ('technical_passed', 'visual_verdict', 'face_gate_passed')}, aggregate.get('scores'))
