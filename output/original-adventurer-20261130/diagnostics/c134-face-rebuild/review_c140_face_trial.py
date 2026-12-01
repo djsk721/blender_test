@@ -15,14 +15,14 @@ base = directory.parent.parent
 arguments = sys.argv[1:]
 assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-seating'], ['--globe-supported'],
                      ['--ear-cartilage'], ['--ear-exterior'], ['--ear-integration'], ['--muzzle-planes'], ['--muzzle-cheek'],
-                     ['--muzzle-profile'])
+                     ['--muzzle-profile'], ['--contacting-lids'])
 kind = arguments[0][2:] if arguments else 'oral'
 ear_review = kind.startswith('ear-')
 header = 'reconstruction' if kind == 'midface' else 'rebuild'
 validation_file = directory / f'native-c140-{kind}-{header}-validation.json'
 if kind == 'scalp':
     validation_file = directory / 'scalp-contact-validation.json'
-elif ear_review or kind in ('globe-seating', 'muzzle-planes'):
+elif ear_review or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids'):
     validation_file = directory / f'native-c140-{kind}-validation.json'
 if kind == 'globe-seating':
     validation_file = directory / 'native-c140-globe-seating-visual-validation.json'
@@ -46,6 +46,9 @@ else:
         assert retained['sha256'] == validation['source_sha256']
     else:
         assert CheckpointManager(base / 'production-02').verify('ckpt_140').sha256 == validation['source_sha256']
+    if kind == 'contacting-lids':
+        retained = json.loads((directory / 'saved-c140-refined-face-foundation-validation.json').read_text())['saved_foundation']
+        assert retained['sha256'] == validation['editable_neutral_foundation_sha256']
     proof = validation['measurements']
     if kind != 'oral':
         assert proof['source_restored']
@@ -67,7 +70,7 @@ output.mkdir(exist_ok=True)
 submissions = {}
 inputs = []
 views = [('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'clay')]
-if kind in ('orbital', 'midface', 'globe-seating', 'globe-supported'):
+if kind in ('orbital', 'midface', 'globe-seating', 'globe-supported', 'contacting-lids'):
     views += [('face_three_quarter', 'clay'), ('eyes_three_quarter', 'clay'), ('eyes_far_quarter', 'clay')]
 else:
     views += [('mouth_oblique', 'clay'), ('mouth_profile', 'clay')]
@@ -151,6 +154,17 @@ if kind in ('globe-seating', 'globe-supported'):
         'lid or sudden pinch at either corner. Inspect both close-up angles and check that the brow scar and intended eyes remain. '
         'Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, '
         'visible_regressions_by_candidate, and unresolved_face_defects. Ties are allowed.'
+    )
+if kind == 'contacting-lids':
+    prompt = (
+        'Independently compare these anonymized camera-matched Blender images of Tarin Vey, an original fantasy warden. '
+        'The final image is a form-quality benchmark. Compare the eyes at portrait scale before examining the closeups. '
+        'Judge whether upper lids form a continuous curve out of the brow and over the eyes, whether the lower rolls hold '
+        'their volume, and whether the inner and outer corners join the face. Compare lid heaviness, iris readability, '
+        'apparent gaze and expression. Inspect the far eye for gaps, pinched corners, an abrupt cutoff or reduced legibility. '
+        'Compare which differences matter at portrait scale and whether the scar and surrounding facial planes hold. Ties '
+        'are allowed. Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, '
+        'visible_regressions_by_candidate, and unresolved_face_defects.'
     )
 if ear_review:
     prompt = (

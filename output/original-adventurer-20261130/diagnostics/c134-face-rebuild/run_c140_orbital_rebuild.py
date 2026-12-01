@@ -19,7 +19,8 @@ base = directory.parent.parent
 manager = CheckpointManager(base / 'production-02')
 checkpoint = manager.verify('ckpt_140')
 measurement_file = directory / 'c140-orbital-sections.json'
-save_trial = sys.argv[1:] in (['--save-preferred'], ['--save-midface'], ['--save-muzzle'])
+save_trial = sys.argv[1:] in (['--save-preferred'], ['--save-midface'], ['--save-muzzle'], ['--save-contacting-lids'])
+contacting_lids = sys.argv[1:] in (['--contacting-lids'], ['--save-contacting-lids'])
 midface = sys.argv[1:] in (['--midface'], ['--save-midface'])
 profile_support = sys.argv[1:] in (['--muzzle-profile'], ['--save-muzzle'])
 keep_nose = sys.argv[1:] == ['--muzzle-cheek'] or profile_support
@@ -27,13 +28,17 @@ muzzle = sys.argv[1:] == ['--muzzle'] or keep_nose
 retain_lower_lid = sys.argv[1:] == ['--reseat-supported']
 reseat_visibility = sys.argv[1:] == ['--reseat-visual'] or retain_lower_lid
 reseat = sys.argv[1:] == ['--reseat'] or reseat_visibility
-assert not sys.argv[1:] or save_trial or midface or reseat or muzzle
-region = 'muzzle-planes' if muzzle else 'globe-seating' if reseat else 'midface' if midface else 'orbital'
+assert not sys.argv[1:] or save_trial or midface or reseat or muzzle or contacting_lids
+region = ('contacting-lids' if contacting_lids else 'muzzle-planes' if muzzle else
+          'globe-seating' if reseat else 'midface' if midface else 'orbital')
 stem = f'native-c140-{region}'
-if not (reseat or muzzle):
+if not (reseat or muzzle or contacting_lids):
     stem += '-reconstruction' if midface else '-rebuild'
 author_file = directory / f'{stem}-response.json'
-if reseat or muzzle:
+if contacting_lids:
+    proof_file = directory / 'saved-c140-refined-face-foundation-validation.json'
+    measurement_file = directory / 'c140-refined-orbital-sections.json'
+elif reseat or muzzle:
     proof_file = directory / 'saved-c140-midface-foundation-validation.json'
 elif midface:
     proof_file = directory / 'saved-c140-lid-foundation-validation.json'
@@ -50,18 +55,24 @@ elif keep_nose:
     tested_file = directory / f'{stem}-cheek-validation.json'
 else:
     tested_file = initial_test
-saved_kind = 'refined-face' if muzzle else 'midface' if midface else 'lid'
+saved_kind = 'contacting-lids' if contacting_lids else 'refined-face' if muzzle else 'midface' if midface else 'lid'
 output = directory / f'saved-c140-{saved_kind}-foundation-validation.json' if save_trial else tested_file
 assert not output.exists()
 author = json.loads(author_file.read_text())
 proof = json.loads(proof_file.read_text())
 measurement = json.loads(measurement_file.read_text())
-assert not author['failure'] and proof['source_sha256'] == measurement['source_sha256'] == checkpoint.sha256
+assert not author['failure'] and proof['source_sha256'] == checkpoint.sha256
 reopened = proof['saved_foundation']
-receipts = author['measurements'] if reseat or muzzle else author['inputs']
+assert measurement['source_sha256'] == (reopened['sha256'] if contacting_lids else checkpoint.sha256)
+receipts = author['measurements'] if reseat or muzzle or contacting_lids else author['inputs']
 if not muzzle:
     assert sha256(measurement_file.read_bytes()).hexdigest() == receipts[measurement_file.name]
-if reseat or muzzle:
+if contacting_lids:
+    assert (reopened['file'], reopened['sha256']) == (author['source_file'], author['source_sha256'])
+    for path in (proof_file, directory / 'formal-refined-review/face-gate-report.json',
+                 directory / 'native-c140-globe-supported-blind-review/independent-review.json'):
+        assert sha256(path.read_bytes()).hexdigest() == receipts[path.name]
+elif reseat or muzzle:
     assert reopened['sha256'] == author['source_sha256'] and reopened['file'] == author['source_file']
     formal_path = directory / 'formal-midface-review/face-gate-report.json'
     assert sha256(proof_file.read_bytes()).hexdigest() == receipts[proof_file.name]
@@ -116,7 +127,9 @@ if profile_support:
     tied = _extract_json(cheek['response']['text'])['visual_tie']
     assert {cheek['panels'][label] for label in tied} == {'moderate', 'full'}
     cheek_review_sha256 = sha256(cheek_path.read_bytes()).hexdigest()
-if muzzle:
+if contacting_lids:
+    trial_scene = directory / 'Tarin_Vey_C140_contacting_lids.blend'
+elif muzzle:
     trial_scene = directory / 'Tarin_Vey_C140_refined_face.blend'
 elif midface:
     trial_scene = directory / 'Tarin_Vey_C140_midface_and_scalp.blend'
@@ -135,10 +148,14 @@ if save_trial:
     assert not reviewed['failure'] and reviewed['validation_sha256'] == expected
     decision = _extract_json(reviewed['response']['text'])
     preferred = 'moderate'
-    if muzzle:
+    if contacting_lids or muzzle:
         preferred = reviewed['panels'].get(decision['preferred_candidate'])
         assert preferred in ('moderate', 'full') and not decision['visual_tie']
-        selection_reason = 'The independent reviewer preferred the revised cheek and muzzle while the retained nose profile held.'
+        selection_reason = (
+            'The independent reviewer preferred the revised opening and continuous upper lid.'
+            if contacting_lids else
+            'The independent reviewer preferred the revised cheek and muzzle while the retained nose profile held.'
+        )
     elif midface:
         assert decision['improvement_at_portrait_scale']['visible']
         assert not decision['visual_tie'] and reviewed['panels'][decision['preferred_candidate']] == 'moderate'
@@ -223,7 +240,9 @@ if profile_support:
     assert operation.count(old_sample) == 1
     operation = operation.replace(old_sample, softened)
 parsed = ast.parse(operation)
-if muzzle:
+if contacting_lids:
+    entry_point = 'plan_refined_contacting_lids'
+elif muzzle:
     entry_point = 'plan_c140_muzzle_planes'
 elif reseat:
     entry_point = 'plan_c140_reseat'
@@ -283,6 +302,7 @@ try:
             'save_path': str(trial_scene) if save_trial else '',
             'selected': selected,
             'midface': midface,
+            'contacting_lids': contacting_lids,
             'muzzle': muzzle,
             'reseat': reseat,
             'reseat_visibility': reseat_visibility,
@@ -310,11 +330,11 @@ try:
             label='reopen_the_C140_lid_and_neutral_contact_scene',
         )
         check = '\n\n'.join((executor._scene_expr(), geometry, benchmarks, snapshot))
-        snapshot_name = 'ear_foundation_snapshot' if muzzle else 'oral_foundation_snapshot'
+        snapshot_name = 'ear_foundation_snapshot' if muzzle or contacting_lids else 'oral_foundation_snapshot'
         check += f'\nprint("__ORCH_JSON__:" + json.dumps({snapshot_name}(scene)))'
         details = executor.util(check, label='verify_the_saved_face_and_inherited_shape_keys')
         assert details == measurements['candidate_snapshot']
-        assert len(details['shape_keys']) == (44 if muzzle else 42 if midface else 41)
+        assert len(details['shape_keys']) == (45 if contacting_lids else 44 if muzzle else 42 if midface else 41)
         saved_inputs.update({'file': trial_scene.name, 'sha256': sha256(trial_scene.read_bytes()).hexdigest(),
                              'reopened_geometry': details})
     with output.open('x') as stream:

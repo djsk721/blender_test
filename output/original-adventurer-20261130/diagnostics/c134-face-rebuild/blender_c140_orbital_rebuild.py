@@ -59,7 +59,11 @@ if midface:
     keys = body.data.shape_keys.key_blocks
     lip_contact = keys['Tarin Vey neutral lip contact']
     locked.update(i for i, v in enumerate(lip_contact.data) if (v.co-lip_contact.relative_key.data[i].co).length > 3e-7)
-if midface or reseat or muzzle:
+if contacting_lids:
+    mobile_contact = {i: side for side, rows in orbits.items() for row in rows for i in row[7:9]}
+    locked.difference_update(mobile_contact.keys() - rim_support)
+    visible.update(mobile_contact)
+if midface or reseat or muzzle or contacting_lids:
     for name, (_, _, _, _, tree) in secondary.items():
         if not name.startswith('SM_Brow_'):
             continue
@@ -134,7 +138,10 @@ baseline_wet = {i: signed_clearance(eye_trees[side], p[i])[0] for i, side in mob
 old_key_names = tuple(body.data.shape_keys.key_blocks.keys())
 expected_key = ('Tarin Vey shaped midface and seated canthi' if reseat or muzzle else
                 'Tarin Vey rounded eyelid wrap' if midface else 'Tarin Vey neutral lip contact')
-if muzzle and save_path:
+if contacting_lids:
+    assert old_key_names[-1] == 'Tarin Vey cheek and muzzle planes' and len(old_key_names) == 44
+    base_snapshot = ear_foundation_snapshot(scene) if save_path else None
+elif muzzle and save_path:
     assert old_key_names[-2:] == (expected_key, 'Tarin Vey concha and ear attachment')
     assert len(old_key_names) == 43
     base_snapshot = ear_foundation_snapshot(scene)
@@ -221,13 +228,42 @@ def retain_lower_lid_projection(authored, setback):
                     reduced[index] = correction*1000.
     return revised, reduced
 
+def lid_profile_deltas(moved):
+    stats = {}
+    for side, rows in orbits.items():
+        low_x = min((p[row[7]] for row in rows), key=lambda pos: pos.x)
+        high_x = max((p[row[7]] for row in rows), key=lambda pos: pos.x)
+        arcs = {'upper': [], 'lower': []}
+        for row in rows:
+            point = p[row[7]]
+            fraction = (point.x-low_x.x)/(high_x.x-low_x.x)
+            if .25 <= fraction <= .75:
+                level = low_x.z + fraction*(high_x.z-low_x.z)
+                arcs['upper' if point.z > level else 'lower'].append(row)
+        side_stats = {}
+        for arc, sections in arcs.items():
+            assert sections
+            side_stats[arc] = {
+                'dry_depth_by_rail_mm': {
+                    rail: sum((moved[row[rail]].y-p[row[rail]].y)*1000. for row in sections)/len(sections)
+                    for rail in range(3, 7)
+                },
+                'wet_height_mm': sum((moved[row[7]].z-p[row[7]].z)*1000. for row in sections)/len(sections),
+            }
+        stats[side] = side_stats
+    return stats
+
 def trial(label, amount):
     if save_path:
         moves = {int(i): Vector(delta)*1e-6 for i, delta in selected['offsets_world_um'].items()}
         assert set(moves) <= visible-locked
         diagnostics = selected['native_diagnostics']
     elif amount:
-        if muzzle:
+        if contacting_lids:
+            authored, diagnostics = plan_refined_contacting_lids(
+                dict(enumerate(p)), orbits, adjacency, visible, locked, project_contact, amount,
+            )
+        elif muzzle:
             authored, diagnostics = plan_c140_muzzle_planes(
                 dict(enumerate(p)), adjacency, visible, locked, oral, amount,
             )
@@ -246,7 +282,7 @@ def trial(label, amount):
             authored, diagnostics = plan_c140_lid_form(dict(enumerate(p)), orbits, visible, locked, adjacency, amount)
         assert isinstance(authored, dict) and isinstance(diagnostics, dict) and authored
         assert set(authored) <= visible-locked
-        bound = .005501 if reseat else .005001 if midface or muzzle else .004201
+        bound = .004801 if contacting_lids else .005501 if reseat else .005001 if midface or muzzle else .004201
         assert all(Vector(v).length <= bound and all(map(isfinite, v)) for v in authored.values())
         if muzzle:
             assert all(hypot(delta[0], delta[2]) < 1e-7 for i, delta in authored.items()
@@ -296,7 +332,7 @@ def trial(label, amount):
     sight_ok = all(data['visible_samples'] >= .85*baseline_sight[name]['visible_samples']
                    and (len(data['components']) <= len(baseline_sight[name]['components'])
                         or max(data['components'][1:], default=0) <= 3) for name, data in sight.items())
-    if reseat_visibility:
+    if reseat_visibility or contacting_lids:
         # Far-eye visibility changes with orbit depth. Check for continuity in
         # every view and compare projected area in the front and near views.
         far_side = {'L/other_quarter', 'R/quarter'}
@@ -310,10 +346,12 @@ def trial(label, amount):
     aperture_ok = aperture_now == baseline_openings
     mouth_ok = lips == expected_mouth
     contact_errors = {}
-    if midface:
+    if midface or contacting_lids:
         aperture_ok = all(
-            abs(aperture_now[side][name]-baseline_openings[side][name]) <= .45
+            abs(aperture_now[side][name]-baseline_openings[side][name]) <=
+            (.35 if contacting_lids else .45)
             for side in orbits for name in ('width_mm', 'height_mm')
+            if not contacting_lids or name == 'width_mm'
         )
         for i, side in mobile_contact.items():
             if i in moves:
@@ -321,8 +359,15 @@ def trial(label, amount):
                     'tangential_mm': 1000.*hypot(moves[i].x, moves[i].z),
                     'signed_depth_delta_mm': 1000.*abs(signed_clearance(eye_trees[side], moved[i])[0]-baseline_wet[i]),
                 }
-        aperture_ok = aperture_ok and all(r['tangential_mm'] <= .751 and r['signed_depth_delta_mm'] <= .03
+        contact_limit = 1.501 if contacting_lids else .751
+        aperture_ok = aperture_ok and all(r['tangential_mm'] <= contact_limit and r['signed_depth_delta_mm'] <= .03
                                           for r in contact_errors.values())
+    if contacting_lids and amount:
+        aperture_ok = aperture_ok and all(
+            .5 <= baseline_openings[side]['height_mm']-aperture_now[side]['height_mm'] <= 1.45
+            for side in orbits
+        )
+    if midface:
         mouth_ok = all(lips[angle]['area_mm2'] <= old['area_mm2'] + .050001 for angle, old in expected_mouth.items())
     if muzzle:
         mouth_ok = all(lips[angle]['area_mm2'] <= old['area_mm2'] + .050001 for angle, old in expected_mouth.items())
@@ -335,7 +380,7 @@ def trial(label, amount):
                           for i, side in mobile_contact.items()}
         aperture_ok = aperture_ok and max(contact_errors.values()) < .001
     checks = {
-        'wet_aperture_and_globes_preserved': aperture_ok,
+        'contact_and_aperture_within_design' if contacting_lids else 'wet_aperture_and_globes_preserved': aperture_ok,
         'no_new_detached_or_obscured_globe': sight_ok,
         'preserved_neutral_mouth': mouth_ok,
         'no_new_exterior_overlap': not crossings and not component_crossings,
@@ -353,6 +398,14 @@ def trial(label, amount):
         result.update({'wet_contact': contact_errors, 'stations_y_mm': stations,
                        'station_deltas_y_mm': {name: mm-baseline_stations[name]
                                               for name, mm in stations.items() if name in baseline_stations}})
+    if contacting_lids:
+        result['wet_contact'] = contact_errors
+        result['central_arc_deltas_mm'] = lid_profile_deltas(moved)
+        result['aperture_deltas_mm'] = {
+            side: {name: aperture_now[side][name] - baseline_openings[side][name]
+                   for name in ('width_mm', 'height_mm')}
+            for side in orbits
+        }
     if reseat:
         result['setback_mm'] = amount*1000.
         result['wet_signed_clearance_delta_mm'] = contact_errors
@@ -372,7 +425,9 @@ try:
         for name in ('checks', 'oral_aperture', 'aperture', 'globe_visibility', 'offsets_world_um'):
             assert json.loads(json.dumps(verified[name])) == selected[name], name
         assert verified['technical_pass']
-        if muzzle:
+        if contacting_lids:
+            key.name = 'Tarin Vey continuous contacting lids'
+        elif muzzle:
             key.name = 'Tarin Vey cheek and muzzle planes'
         else:
             key.name = 'Tarin Vey shaped midface and seated canthi' if midface else 'Tarin Vey rounded eyelid wrap'
@@ -407,12 +462,12 @@ try:
                 scalp_combination[name] = {'scalp_fingerprint': fingerprint, 'new_combination_contact_pairs': additional}
                 assert not additional, (name, additional)
             assert measure_mesh(body)[0] == head_with_midface[0]
-        candidate_snapshot = ear_foundation_snapshot(scene) if muzzle else oral_foundation_snapshot(scene)
+        candidate_snapshot = ear_foundation_snapshot(scene) if muzzle or contacting_lids else oral_foundation_snapshot(scene)
         assert candidate_snapshot['shape_keys'][:-1] == base_snapshot['shape_keys']
         expected_other_meshes = base_snapshot['other_meshes'] | expected_scalp
         assert candidate_snapshot['other_meshes'] == expected_other_meshes
         assert candidate_snapshot['mouth_aperture'] == (selected['oral_aperture'] if muzzle else expected_mouth)
-        if muzzle:
+        if muzzle or contacting_lids:
             assert candidate_snapshot['ear_shape_keys'] == base_snapshot['ear_shape_keys']
         assert not Path(save_path).exists()
         bpy.ops.wm.save_as_mainfile(filepath=save_path, check_existing=False, copy=True)
@@ -439,7 +494,7 @@ with open(report_path, 'x') as output:
                'scar_support_vertices': sorted(rim_support), 'locked_vertices': len(locked),
                'candidate_snapshot': candidate_snapshot, 'scalp_combination': scalp_combination,
                'muzzle_scope': scope_measurements,
-               'far_eye_projected_area_evaluated_visually': reseat_visibility}, output)
+               'far_eye_projected_area_evaluated_visually': reseat_visibility or contacting_lids}, output)
 print('__ORCH_JSON__:' + json.dumps({
     'source_restored': True,
     'passes': [row['label'] for row in variants if row['technical_pass']],
