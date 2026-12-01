@@ -1,0 +1,271 @@
+{
+  "status": "FACE_GATE_PENDING",
+  "working_editable_candidate": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_dorsal_lower_planes.blend",
+    "sha256": "5fd9e76af501331721f41ed445f67085549a908b70fc24635ac69447f217a3a1"
+  },
+  "saved_candidate_validation": {
+    "file": "diagnostics/c134-face-rebuild/saved-c140-dorsal-lower-planes-validation.json",
+    "sha256": "9c68a0a84d256e41e62c23510dc23415a16372bb870c42b5ba2a8d8062f8bc3b"
+  },
+  "formal_face_gate": {
+    "file": "diagnostics/c134-face-rebuild/formal-dorsal-lower-planes-review/face-gate-report.json",
+    "sha256": "de3bff2ca68e3c24a6a5d1910a098acff19f944b12fda50efd8c45f3141e71bc"
+  },
+  "blender_source_atlas": {
+    "file": "diagnostics/c134-face-rebuild/c140-closed-lip-structure-atlas.json",
+    "sha256": "b4e155ad37208e43eaca75cb23ec3185207f0503932a5312a103f8bf8deb7681"
+  },
+  "native_actors": [
+    {
+      "evidence": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-lip-structure-response.json",
+        "sha256": "9728855747704c65422106ef7a3f7356f53fd5056970d06fb92e62a29bce6a00"
+      },
+      "session": "ses_dcc8aad40ffeO946Gsq5zMXLLW"
+    },
+    {
+      "evidence": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-response.json",
+        "sha256": "c952c4ef49784e9bf1a4cdf0d01d49c708dedc9f6feb352a061596aa7be3a688"
+      },
+      "session": "ses_dcc85accbffeBClQVeSGBb3FU6"
+    }
+  ],
+  "first_blender_sculpt": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-lip-structure-validation.json",
+    "sha256": "bea2b953e78617da9b29875c6f53ca69a743397871d1a54990b0c5800f4405af"
+  },
+  "corrected_blender_sculpt": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-validation.json",
+    "sha256": "60f13400441429fc5e41a6a42c1f08fe4da53b4564530ab5497377ba04b702d8"
+  },
+  "independent_visual_comparison": {
+    "evidence": {
+      "file": "diagnostics/c134-face-rebuild/native-c140-lip-structure-contact-corrected-blind-review/independent-review.json",
+      "sha256": "6780d171ac321e65b3ab42bb336b2c71ad035df5bea509b60fe3ab8f3f29a461"
+    },
+    "model": "openai/gpt-6.2-sol",
+    "session": "ses_dcc82847fffem1WvK61VUcxIHt",
+    "preferred_candidate": null,
+    "visual_tie": true,
+    "portrait_assessment": false,
+    "remaining_visual_defects": [
+      "The under-eye wedge reads as a separate malar mound above a cheek hollow rather than as one continuous turn toward the jaw.",
+      "The broad nose retains a shallow, softly defined bridge with a slightly angular profile transition.",
+      "The mouth-to-chin transition remains abrupt in profile, and the chin silhouette still shows visible faceting in the close view."
+    ]
+  },
+  "verified_render_counts": {
+    "source_atlas": 3,
+    "initial_sculpt": 9,
+    "corrected_sculpt": 27
+  },
+  "editable_study": {
+    "blend": {
+      "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_lip_structure_study.blend",
+      "sha256": "6b7791314d2f9bed5977c710917411c24ffb71821b9d48c63b197ec822fed3ce"
+    },
+    "validation": {
+      "file": "diagnostics/c134-face-rebuild/editable-study-c140-lip-structure-validation.json",
+      "sha256": "2137da7c99fcd1070db40d84d88f7221f8d2baed022c1afb38ac2e8a6923a383"
+    },
+    "disposition": "UNPROMOTED_STUDY"
+  },
+  "contact_scan_inputs": {
+    "baseline_profile_rays": 1740,
+    "angular_contact_views": [
+      "front",
+      "right",
+      "left"
+    ],
+    "baseline_contact_anchors": 15
+  },
+  "initial_shape_findings": {
+    "source": {
+      "technical_pass": true,
+      "lip_crest_above_centre_mm": {
+        "-1": 0.4375,
+        "1": 0.5625
+      },
+      "wide_opening_area_mm2": {
+        "front": 0.88,
+        "right": 0.885,
+        "left": 0.87
+      },
+      "largest_sampled_gap_thickness_mm": {
+        "front": 0.2,
+        "right": 0.2,
+        "left": 0.15000000000000002
+      },
+      "new_crossing_face_pairs": [],
+      "failed_checks": []
+    },
+    "moderate": {
+      "technical_pass": false,
+      "lip_crest_above_centre_mm": {
+        "-1": 1.0625,
+        "1": 1.0625
+      },
+      "wide_opening_area_mm2": {
+        "front": 0.925,
+        "right": 0.92,
+        "left": 0.915
+      },
+      "largest_sampled_gap_thickness_mm": {
+        "front": 0.15000000000000002,
+        "right": 0.2,
+        "left": 0.15000000000000002
+      },
+      "new_crossing_face_pairs": [
+        [
+          [
+            8622,
+            8623,
+            8642,
+            8643
+          ],
+          [
+            8647,
+            8661,
+            8903,
+            8904
+          ]
+        ],
+        [
+          [
+            8642,
+            8643,
+            8696,
+            8713
+          ],
+          [
+            8647,
+            8661,
+            8903,
+            8904
+          ]
+        ]
+      ],
+      "failed_checks": [
+        "no_new_surface_intersections_or_inversion"
+      ]
+    },
+    "full": {
+      "technical_pass": false,
+      "lip_crest_above_centre_mm": {
+        "-1": 1.375,
+        "1": 1.4375
+      },
+      "wide_opening_area_mm2": {
+        "front": 0.935,
+        "right": 0.91,
+        "left": 0.915
+      },
+      "largest_sampled_gap_thickness_mm": {
+        "front": 0.2,
+        "right": 0.2,
+        "left": 0.2
+      },
+      "new_crossing_face_pairs": [
+        [
+          [
+            8622,
+            8623,
+            8642,
+            8643
+          ],
+          [
+            8647,
+            8661,
+            8903,
+            8904
+          ]
+        ],
+        [
+          [
+            8642,
+            8643,
+            8696,
+            8713
+          ],
+          [
+            8647,
+            8661,
+            8903,
+            8904
+          ]
+        ]
+      ],
+      "failed_checks": [
+        "no_increase_in_oral_gap_area_or_thickness",
+        "no_new_surface_intersections_or_inversion"
+      ]
+    }
+  },
+  "corrected_shape_findings": {
+    "source": {
+      "technical_pass": true,
+      "lip_crest_above_centre_mm": {
+        "-1": 0.4375,
+        "1": 0.5625
+      },
+      "wide_opening_area_mm2": {
+        "front": 0.88,
+        "right": 0.885,
+        "left": 0.87
+      },
+      "largest_sampled_gap_thickness_mm": {
+        "front": 0.2,
+        "right": 0.2,
+        "left": 0.15000000000000002
+      },
+      "new_crossing_face_pairs": [],
+      "failed_checks": []
+    },
+    "moderate": {
+      "technical_pass": true,
+      "lip_crest_above_centre_mm": {
+        "-1": 1.0,
+        "1": 1.0
+      },
+      "wide_opening_area_mm2": {
+        "front": 0.91,
+        "right": 0.915,
+        "left": 0.915
+      },
+      "largest_sampled_gap_thickness_mm": {
+        "front": 0.15000000000000002,
+        "right": 0.15000000000000002,
+        "left": 0.15000000000000002
+      },
+      "new_crossing_face_pairs": [],
+      "failed_checks": []
+    },
+    "full": {
+      "technical_pass": true,
+      "lip_crest_above_centre_mm": {
+        "-1": 1.3125,
+        "1": 1.375
+      },
+      "wide_opening_area_mm2": {
+        "front": 0.905,
+        "right": 0.9,
+        "left": 0.885
+      },
+      "largest_sampled_gap_thickness_mm": {
+        "front": 0.2,
+        "right": 0.2,
+        "left": 0.15000000000000002
+      },
+      "new_crossing_face_pairs": [],
+      "failed_checks": []
+    }
+  },
+  "correction": "Apply one smooth field to both lips and preserve every vertex of the two face pairs that crossed in the initial sculpt. The Blender check compares closure to the measured source opening of .87 to .885 mm² with a .05 mm² area tolerance and a .05 mm sampling tolerance for gap thickness.",
+  "decision": "Retain the existing checkpoint after a tie in full portraits. Preserve the stronger correction as a separate editable study because it clarified the upper-lip center in close-up and held the measured seam thickness.",
+  "verification": {
+    "focused_unit_tests_passed": 44,
+    "isolated_live_blender_mcp_tests_passed": 2
+  }
+}
