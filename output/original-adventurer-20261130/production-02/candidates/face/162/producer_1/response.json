@@ -1,0 +1,43 @@
+{
+  "session_id": "ses_dce547120ffeDX8pGAuxFklC5p",
+  "text": "```python\nimport json\nfrom hashlib import sha256\nfrom pathlib import Path\nfrom mathutils import Vector\n\ncontrol = Path(bpy.data.filepath).resolve().parents[2] / 'face-native-c173-brow-malar-production-controls.json'\nraw = control.read_bytes()\nassert sha256(raw).hexdigest() == 'ecc465cd6d7465807c01b424ce396633f595ea558fed493def623d20da69be0f'\nmeasured = json.loads(raw)\nbody = scene.objects['SM_BaseBody']\nkeys = body.data.shape_keys\nbasis = keys.reference_key\ninverse = body.matrix_world.to_3x3().inverted()\nassert keys.use_relative and not measured['eye_world_matrices']\nassert len(measured['SM_BaseBody']) == 3\nfor name, values in measured['SM_BaseBody'].items():\n    assert values and name not in keys.key_blocks\n    local = {int(i): inverse @ (Vector(v) * 1e-6) for i, v in values.items()}\n    key = body.shape_key_add(name=name, from_mix=False)\n    assert key.name == name\n    key.relative_key = basis\n    for i, vertex in enumerate(key.data):\n        vertex.co = basis.data[i].co + local.get(i, Vector())\n    key.value = 1.0\n    for i, vertex in enumerate(key.data):\n        assert (vertex.co - basis.data[i].co - local.get(i, Vector())).length < 7e-7\nbpy.context.view_layer.update()\n```",
+  "errors": [],
+  "compactions": 0,
+  "tokens": {
+    "input": 3729,
+    "output": 333,
+    "reasoning": 222,
+    "cache": {
+      "read": 5632,
+      "write": 0
+    }
+  },
+  "returncode": 0,
+  "duration_sec": 26.117,
+  "quota_blocked": null,
+  "stderr": "",
+  "timed_out": false,
+  "attached_files": [],
+  "model_id": "openai/gpt-6.2-sol",
+  "effective_model_id": "openai/gpt-6.2-sol#high",
+  "effective_prompt_sha256": "1cdf67a140fe032131ed92d10ff200b39ace2840636b2a172f68ca26acca0b5f",
+  "native_skills_required": [
+    "character-artist",
+    "sculpting",
+    "retopology",
+    "stylized-style"
+  ],
+  "native_skills_loaded": [
+    "character-artist",
+    "retopology",
+    "sculpting",
+    "stylized-style"
+  ],
+  "native_skill_reads": [
+    "character-artist/references/facial-topology.md",
+    "retopology/references/facial-retopo.md",
+    "sculpting/references/brush-guide.md",
+    "stylized-style/references/npr-shaders.md",
+    "stylized-style/references/palette-examples.md"
+  ]
+}
