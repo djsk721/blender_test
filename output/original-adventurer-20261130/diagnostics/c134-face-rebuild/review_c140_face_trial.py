@@ -14,13 +14,14 @@ directory = Path(__file__).resolve().parent
 base = directory.parent.parent
 arguments = sys.argv[1:]
 assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-seating'], ['--globe-supported'],
-                     ['--ear-cartilage'], ['--ear-exterior'])
+                     ['--ear-cartilage'], ['--ear-exterior'], ['--ear-integration'], ['--muzzle-planes'])
 kind = arguments[0][2:] if arguments else 'oral'
+ear_review = kind.startswith('ear-')
 header = 'reconstruction' if kind == 'midface' else 'rebuild'
 validation_file = directory / f'native-c140-{kind}-{header}-validation.json'
 if kind == 'scalp':
     validation_file = directory / 'scalp-contact-validation.json'
-elif kind in ('globe-seating', 'ear-cartilage', 'ear-exterior'):
+elif ear_review or kind in ('globe-seating', 'muzzle-planes'):
     validation_file = directory / f'native-c140-{kind}-validation.json'
 if kind == 'globe-seating':
     validation_file = directory / 'native-c140-globe-seating-visual-validation.json'
@@ -35,7 +36,7 @@ if kind == 'scalp':
     approved = proof['variants']
     names = ('source', 'seated')
 else:
-    if kind in ('ear-cartilage', 'ear-exterior'):
+    if ear_review:
         retained = json.loads((directory / 'saved-c140-midface-foundation-validation.json').read_text())['saved_foundation']
         assert retained['sha256'] == validation['source_sha256']
     else:
@@ -67,9 +68,13 @@ else:
     views += [('mouth_oblique', 'clay'), ('mouth_profile', 'clay')]
 if kind == 'midface':
     views += [('nose_profile', 'clay'), ('muzzle_three_quarter', 'clay')]
+if kind == 'muzzle-planes':
+    views = [('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'clay'),
+             ('face_three_quarter', 'clay'), ('nose_profile', 'clay'), ('muzzle_three_quarter', 'clay'),
+             ('muzzle_profile', 'clay')]
 if kind == 'scalp':
     views = [(view, 'lookdev') for view in ('face_front', 'face_side', 'face_rear', 'face_three_quarter')]
-if kind in ('ear-cartilage', 'ear-exterior'):
+if ear_review:
     views = [('face_side', 'lookdev'), ('face_three_quarter', 'lookdev')]
     views += [(f'ear_{view}_{side}', 'clay') for side in ('L', 'R') for view in ('profile', 'oblique')]
 for view, mode in views:
@@ -142,7 +147,7 @@ if kind in ('globe-seating', 'globe-supported'):
         'Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, '
         'visible_regressions_by_candidate, and unresolved_face_defects. Ties are allowed.'
     )
-if kind in ('ear-cartilage', 'ear-exterior'):
+if ear_review:
     prompt = (
         'Independently compare the anonymized, camera-matched actual Blender ears of this original fantasy warden. Inspect '
         'both sides in profile and tilted front oblique. Evaluate whether the rounded helix, inner antihelix, tragus and lobe '
@@ -151,6 +156,17 @@ if kind in ('ear-cartilage', 'ear-exterior'):
         'decide whether an improvement is visible at ordinary scale. The final image is only a form-quality benchmark. '
         'Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, '
         'visible_regressions_by_candidate, and unresolved_face_defects. Ties are allowed.'
+    )
+if kind == 'muzzle-planes':
+    prompt = (
+        'Independently compare the anonymized, matching Blender portraits of the same original fantasy warden. The last '
+        'image is solely a quality benchmark for strong and connected planes. Examine front, profile and three-quarter '
+        'at page scale. Judge whether the cheekbone turns clearly into the side face and jaw, the mouth corner sits '
+        'naturally in the cheek, and the lips and chin are distinct without a stacked wedge profile. Check the nose side '
+        'for a shallow bridge inflection, broad tip and naturally attached ala. Inspect close crops for pinches, double '
+        'seams, a hard groove, a changed jaw outline, or a lumpy nose. Confirm preservation of original expression, gaze '
+        'and scar. Ties are allowed. Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, '
+        'evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
     )
 model = 'openai/gpt-6.2-sol'
 response = invoke_opencode_gpt(
