@@ -13,12 +13,19 @@ root = Path.cwd()
 directory = Path(__file__).resolve().parent
 base = directory.parent.parent
 arguments = sys.argv[1:]
-assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'])
+assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-seating'], ['--globe-supported'],
+                     ['--ear-cartilage'], ['--ear-exterior'])
 kind = arguments[0][2:] if arguments else 'oral'
 header = 'reconstruction' if kind == 'midface' else 'rebuild'
 validation_file = directory / f'native-c140-{kind}-{header}-validation.json'
 if kind == 'scalp':
     validation_file = directory / 'scalp-contact-validation.json'
+elif kind in ('globe-seating', 'ear-cartilage', 'ear-exterior'):
+    validation_file = directory / f'native-c140-{kind}-validation.json'
+if kind == 'globe-seating':
+    validation_file = directory / 'native-c140-globe-seating-visual-validation.json'
+if kind == 'globe-supported':
+    validation_file = directory / 'native-c140-globe-seating-supported-validation.json'
 validation = json.loads(validation_file.read_text())
 if kind == 'scalp':
     retained = json.loads((directory / 'saved-c140-lid-foundation-validation.json').read_text())['saved_foundation']
@@ -28,9 +35,13 @@ if kind == 'scalp':
     approved = proof['variants']
     names = ('source', 'seated')
 else:
-    assert CheckpointManager(base / 'production-02').verify('ckpt_140').sha256 == validation['source_sha256']
+    if kind in ('ear-cartilage', 'ear-exterior'):
+        retained = json.loads((directory / 'saved-c140-midface-foundation-validation.json').read_text())['saved_foundation']
+        assert retained['sha256'] == validation['source_sha256']
+    else:
+        assert CheckpointManager(base / 'production-02').verify('ckpt_140').sha256 == validation['source_sha256']
     proof = validation['measurements']
-    if kind in ('orbital', 'midface'):
+    if kind != 'oral':
         assert proof['source_restored']
         approved = {row['label']: row['renders'] for row in proof['variants'] if row['technical_pass']}
     else:
@@ -50,7 +61,7 @@ output.mkdir(exist_ok=True)
 submissions = {}
 inputs = []
 views = [('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'clay')]
-if kind in ('orbital', 'midface'):
+if kind in ('orbital', 'midface', 'globe-seating', 'globe-supported'):
     views += [('face_three_quarter', 'clay'), ('eyes_three_quarter', 'clay'), ('eyes_far_quarter', 'clay')]
 else:
     views += [('mouth_oblique', 'clay'), ('mouth_profile', 'clay')]
@@ -58,6 +69,9 @@ if kind == 'midface':
     views += [('nose_profile', 'clay'), ('muzzle_three_quarter', 'clay')]
 if kind == 'scalp':
     views = [(view, 'lookdev') for view in ('face_front', 'face_side', 'face_rear', 'face_three_quarter')]
+if kind in ('ear-cartilage', 'ear-exterior'):
+    views = [('face_side', 'lookdev'), ('face_three_quarter', 'lookdev')]
+    views += [(f'ear_{view}_{side}', 'clay') for side in ('L', 'R') for view in ('profile', 'oblique')]
 for view, mode in views:
     selection = []
     for panel, label in mapping.items():
@@ -117,6 +131,26 @@ if kind == 'scalp':
         'panel. Look for a silhouette or brow scar change. The final hairstyle is still provisional. Ties are allowed. '
         'Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, '
         'visible_regressions_by_candidate, and unresolved_face_defects.'
+    )
+if kind in ('globe-seating', 'globe-supported'):
+    prompt = (
+        'Independently compare the anonymized front, profile and three-quarter Blender portraits of the same original male '
+        'fantasy warden. The final image is strictly a quality benchmark. Evaluate whether the eyes sit inside one connected '
+        'brow, socket, lower lid and cheek. Choose the clearest volume at portrait scale. Check whether either model loses '
+        'air around the eye, shows floating sclera, deep eye holes, changed gaze or iris scale, a sharp upper shelf, flat lower '
+        'lid or sudden pinch at either corner. Inspect both close-up angles and check that the brow scar and intended eyes remain. '
+        'Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, '
+        'visible_regressions_by_candidate, and unresolved_face_defects. Ties are allowed.'
+    )
+if kind in ('ear-cartilage', 'ear-exterior'):
+    prompt = (
+        'Independently compare the anonymized, camera-matched actual Blender ears of this original fantasy warden. Inspect '
+        'both sides in profile and tilted front oblique. Evaluate whether the rounded helix, inner antihelix, tragus and lobe '
+        'read as connected anatomy instead of a shallow cup. Check the skin attachment, ear silhouette and hair clearance, '
+        'and look for ridges that appear pasted on, abrupt dents, gaps or asymmetry. In the side and three-quarter portraits '
+        'decide whether an improvement is visible at ordinary scale. The final image is only a form-quality benchmark. '
+        'Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, '
+        'visible_regressions_by_candidate, and unresolved_face_defects. Ties are allowed.'
     )
 model = 'openai/gpt-6.2-sol'
 response = invoke_opencode_gpt(

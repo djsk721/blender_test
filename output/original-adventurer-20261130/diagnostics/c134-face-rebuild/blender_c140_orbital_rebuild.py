@@ -3,7 +3,7 @@ from hashlib import sha256
 from math import atan2, degrees, hypot, isfinite
 from pathlib import Path
 
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 
@@ -26,6 +26,9 @@ secondary = {
     if obj.type == 'MESH' and obj.name.startswith(('SM_Brow_', 'SM_Hair_', 'SM_Ear_', 'SM_Eye_Seated_'))
 }
 eye_trees = {side: secondary['SM_Eye_Seated_' + side][-1] for side in orbits}
+eyes = {side: scene.objects['SM_Eye_Seated_' + side] for side in orbits}
+eye_origins = {side: obj.matrix_world.copy() for side, obj in eyes.items()}
+eye_materials = {side: tuple(slot.material for slot in obj.material_slots) for side, obj in eyes.items()}
 globes = eye_trees
 other_mesh_facts = {name: bc.evaluated_mesh_fingerprint(scene.objects[name]) for name in secondary}
 
@@ -40,6 +43,11 @@ for name, pairs in baseline_contacts.items():
 locked = wet | rim_support
 visible = set(dry)
 mobile_contact = {}
+if reseat:
+    visible.update(wet)
+    locked.difference_update(wet)
+    locked.update(rim_support)
+    mobile_contact = {i: side for side, rows in orbits.items() for row in rows for i in row[7:9]}
 if midface:
     # Refit only at the inner and outer attachments of each lid.
     for side, rows in orbits.items():
@@ -51,6 +59,7 @@ if midface:
     keys = body.data.shape_keys.key_blocks
     lip_contact = keys['Tarin Vey neutral lip contact']
     locked.update(i for i, v in enumerate(lip_contact.data) if (v.co-lip_contact.relative_key.data[i].co).length > 3e-7)
+if midface or reseat:
     for name, (_, _, _, _, tree) in secondary.items():
         if not name.startswith('SM_Brow_'):
             continue
@@ -99,8 +108,10 @@ signed = {side: {i: signed_clearance(eye_trees[side], p[i])[0] for ring in rows 
           for side, rows in orbits.items()}
 baseline_wet = {i: signed_clearance(eye_trees[side], p[i])[0] for i, side in mobile_contact.items()}
 old_key_names = tuple(body.data.shape_keys.key_blocks.keys())
-assert old_key_names[-1] == ('Tarin Vey rounded eyelid wrap' if midface else 'Tarin Vey neutral lip contact')
-assert len(old_key_names) == (41 if midface else 40)
+expected_key = ('Tarin Vey shaped midface and seated canthi' if reseat else
+                'Tarin Vey rounded eyelid wrap' if midface else 'Tarin Vey neutral lip contact')
+assert old_key_names[-1] == expected_key
+assert len(old_key_names) == (42 if reseat else 41 if midface else 40)
 base_snapshot = oral_foundation_snapshot(scene) if save_path else None
 basis = body.data.shape_keys.reference_key
 key = body.shape_key_add(name='Temporary Tarin lid recovery test', from_mix=False)
@@ -150,6 +161,31 @@ def midface_stations(tree):
 
 baseline_stations = midface_stations(original_tree) if midface else {}
 
+def retain_lower_lid_projection(authored, setback):
+    revised = dict(authored)
+    reduced = {}
+    cap = {3: .87, 4: .86, 5: .94, 6: 1.0}
+    for rows in orbits.values():
+        end_at_min_x = min((p[row[7]] for row in rows), key=lambda q: q.x)
+        end_at_max_x = max((p[row[7]] for row in rows), key=lambda q: q.x)
+        for row in rows:
+            point = p[row[7]]
+            fraction = (point.x-end_at_min_x.x)/(end_at_max_x.x-end_at_min_x.x)
+            level = end_at_min_x.z + fraction*(end_at_max_x.z-end_at_min_x.z)
+            weight = min(1., max(0., (level-point.z)/.0032))
+            weight = weight*weight*(3.-2.*weight)
+            for rail, scale in cap.items():
+                index = row[rail]
+                if index not in authored:
+                    continue
+                delta = Vector(authored[index])
+                correction = max(0., delta.y-setback*scale)*weight
+                if correction > 1e-6:
+                    delta.y -= correction
+                    revised[index] = delta
+                    reduced[index] = correction*1000.
+    return revised, reduced
+
 def trial(label, amount):
     if save_path:
         moves = {int(i): Vector(delta)*1e-6 for i, delta in selected['offsets_world_um'].items()}
@@ -160,38 +196,72 @@ def trial(label, amount):
             authored, diagnostics = plan_c140_midface(
                 dict(enumerate(p)), orbits, adjacency, visible, locked, project_contact, amount,
             )
+        elif reseat:
+            authored, diagnostics = plan_c140_reseat(dict(enumerate(p)), orbits, adjacency, visible, locked, amount)
+            offset = Vector((0., amount, 0.))
+            assert all((Vector(authored.get(i, Vector()))-offset).length < 6e-8 for i in mobile_contact)
+            if retain_lower_lid:
+                authored, reduced = retain_lower_lid_projection(authored, amount)
+                diagnostics['lower_lid_recession_recovered_mm'] = reduced
         else:
             authored, diagnostics = plan_c140_lid_form(dict(enumerate(p)), orbits, visible, locked, adjacency, amount)
         assert isinstance(authored, dict) and isinstance(diagnostics, dict) and authored
         assert set(authored) <= visible-locked
-        bound = .005001 if midface else .004201
+        bound = .005501 if reseat else .005001 if midface else .004201
         assert all(Vector(v).length <= bound and all(map(isfinite, v)) for v in authored.values())
         moves = {i: Vector(round(v*1e6)*1e-6 for v in offset) for i, offset in authored.items()
                  if Vector(offset).length >= 1e-6}
     else:
         moves, diagnostics = {}, {}
+    optical = {}
+    if reseat:
+        delta = Vector((0., amount, 0.))
+        for side, obj in eyes.items():
+            obj.matrix_world = Matrix.Translation(delta) @ eye_origins[side]
+        bpy.context.view_layer.update()
+        for side, obj in eyes.items():
+            native = secondary[obj.name]
+            actual = measure_mesh(obj)
+            drift = max((a-(b+delta)).length for a, b in zip(actual[0], native[0], strict=True))
+            assert drift <= 7e-7 and actual[3] == native[3]
+            assert tuple(slot.material for slot in obj.material_slots) == eye_materials[side]
+            optical[side] = {'translated_mesh': actual, 'max_rigid_fit_delta_mm': drift*1000.,
+                             'matrix_world': [list(row) for row in obj.matrix_world]}
+    trial_eye_trees = {side: data['translated_mesh'][-1] for side, data in optical.items()} if optical else eye_trees
     sample = evaluate(moves)
     moved = sample[0]
     assert sample[3] == faces
     assert all((a-b).length < 7e-7 for i, (a,b) in enumerate(zip(moved,p)) if i not in moves)
     assert all((moved[i]-p[i]).length < 7e-7 for i in locked)
-    assert all(bc.evaluated_mesh_fingerprint(scene.objects[name]) == value for name, value in other_mesh_facts.items())
+    assert all(bc.evaluated_mesh_fingerprint(scene.objects[name]) == value
+               for name, value in other_mesh_facts.items() if not (reseat and name.startswith('SM_Eye_Seated_')))
     crossings = sorted(independent_overlaps(sample) - baseline_skin_crossings)
     triangles = triangle_integrity(moved, set(moves))
     component_crossings = {}
     for name, part in secondary.items():
+        if reseat and name.startswith('SM_Eye_Seated_'):
+            part = optical[name.rsplit('_', 1)[1]]['translated_mesh']
         added = component_pairs(sample, part) - baseline_contacts[name]
         if name.startswith('SM_Eye_Seated_'):
             added = {pair for pair in added if face_sets[pair[0]].isdisjoint(wet)}
         if added:
             component_crossings[name] = sorted(added)
     new_penetration = {side: [i for i, previous in values.items()
-                             if signed_clearance(eye_trees[side], moved[i])[0] < min(-.00004, previous-.000075)]
+                             if signed_clearance(trial_eye_trees[side], moved[i])[0] < min(-.00004, previous-.000075)]
                        for side, values in signed.items()}
-    sight = orbital_sight(sample[-1], eye_trees)
+    sight = orbital_sight(sample[-1], trial_eye_trees)
     sight_ok = all(data['visible_samples'] >= .85*baseline_sight[name]['visible_samples']
                    and (len(data['components']) <= len(baseline_sight[name]['components'])
                         or max(data['components'][1:], default=0) <= 3) for name, data in sight.items())
+    if reseat_visibility:
+        # Far-eye visibility changes with orbit depth. Check for continuity in
+        # every view and compare projected area in the front and near views.
+        far_side = {'L/other_quarter', 'R/quarter'}
+        sight_ok = all(
+            data['visible_samples'] > 0 and len(data['components']) == 1
+            and (name in far_side or data['visible_samples'] >= .85*baseline_sight[name]['visible_samples'])
+            for name, data in sight.items()
+        )
     aperture_now = {side: aperture(moved, side) for side in orbits}
     lips = oral_counts(sample[-1])
     aperture_ok = aperture_now == baseline_openings
@@ -211,6 +281,14 @@ def trial(label, amount):
         aperture_ok = aperture_ok and all(r['tangential_mm'] <= .751 and r['signed_depth_delta_mm'] <= .03
                                           for r in contact_errors.values())
         mouth_ok = all(lips[angle]['area_mm2'] <= old['area_mm2'] + .050001 for angle, old in expected_mouth.items())
+    if reseat:
+        aperture_ok = all(
+            abs(aperture_now[side][name]-baseline_openings[side][name]) < .001
+            for side in orbits for name in ('width_mm', 'height_mm', 'tilt_degrees')
+        )
+        contact_errors = {i: abs(signed_clearance(trial_eye_trees[side], moved[i])[0]-baseline_wet[i])*1000.
+                          for i, side in mobile_contact.items()}
+        aperture_ok = aperture_ok and max(contact_errors.values()) < .001
     checks = {
         'wet_aperture_and_globes_preserved': aperture_ok,
         'no_new_detached_or_obscured_globe': sight_ok,
@@ -230,6 +308,12 @@ def trial(label, amount):
         result.update({'wet_contact': contact_errors, 'stations_y_mm': stations,
                        'station_deltas_y_mm': {name: mm-baseline_stations[name]
                                               for name, mm in stations.items() if name in baseline_stations}})
+    if reseat:
+        result['setback_mm'] = amount*1000.
+        result['wet_signed_clearance_delta_mm'] = contact_errors
+        result['optical_transform_proof'] = {side: {name: value for name, value in data.items()
+                                                     if name != 'translated_mesh'}
+                                             for side, data in optical.items()}
     if result['technical_pass'] and not save_path:
         result['renders'] = render_views(label)
     return result
@@ -284,20 +368,27 @@ try:
         bpy.ops.wm.save_as_mainfile(filepath=save_path, check_existing=False, copy=True)
         variants = [verified]
     else:
-        variants = [trial(label, amount) for label, amount in (('source', 0.), ('moderate', .7), ('full', 1.))]
+        setting = (('source', 0.), ('moderate', .0018), ('full', .0028)) if reseat else (
+            ('source', 0.), ('moderate', .7), ('full', 1.))
+        variants = [trial(label, amount) for label, amount in setting]
 finally:
     for obj, shape, added_basis in reversed(scalp_keys):
         obj.shape_key_remove(shape)
         if added_basis is not None:
             obj.shape_key_remove(added_basis)
     body.shape_key_remove(key)
+    if reseat:
+        for side, obj in eyes.items():
+            obj.matrix_world = eye_origins[side]
     bpy.context.view_layer.update()
 assert tuple(body.data.shape_keys.key_blocks.keys()) == old_key_names
 assert measure_mesh(body)[0] == p
+assert all(bc.evaluated_mesh_fingerprint(scene.objects[name]) == value for name, value in other_mesh_facts.items())
 with open(report_path, 'x') as output:
     json.dump({'source_restored': True, 'variants': variants, 'visible_vertices': len(visible),
                'scar_support_vertices': sorted(rim_support), 'locked_vertices': len(locked),
-               'candidate_snapshot': candidate_snapshot, 'scalp_combination': scalp_combination}, output)
+               'candidate_snapshot': candidate_snapshot, 'scalp_combination': scalp_combination,
+               'far_eye_projected_area_evaluated_visually': reseat_visibility}, output)
 print('__ORCH_JSON__:' + json.dumps({
     'source_restored': True,
     'passes': [row['label'] for row in variants if row['technical_pass']],
