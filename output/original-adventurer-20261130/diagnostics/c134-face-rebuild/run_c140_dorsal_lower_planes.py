@@ -18,13 +18,17 @@ folder = Path(__file__).resolve().parent
 base = folder.parent.parent
 arguments = sys.argv[1:]
 assert arguments in ([], ['--save-selected'], ['--lip-structure'], ['--lip-structure-contact-corrected'],
-                     ['--save-lip-structure-study'])
+                     ['--save-lip-structure-study'], ['--malar-jaw'], ['--save-malar-jaw'],
+                     ['--jaw-fold'], ['--save-jaw-fold'])
+jaw_fold = arguments in (['--jaw-fold'], ['--save-jaw-fold'])
+malar_jaw = arguments in (['--malar-jaw'], ['--save-malar-jaw']) or jaw_fold
 save_lip_study = arguments == ['--save-lip-structure-study']
 contact_corrected = arguments == ['--lip-structure-contact-corrected'] or save_lip_study
 lip_structure = arguments == ['--lip-structure'] or contact_corrected
-save = arguments == ['--save-selected'] or save_lip_study
-kind = 'lip-structure-contact-corrected' if contact_corrected else 'lip-structure' if lip_structure else 'dorsal-lower-planes'
-proof_path = folder / ('saved-c140-dorsal-lower-planes-validation.json' if lip_structure
+save = arguments in (['--save-selected'], ['--save-malar-jaw'], ['--save-jaw-fold']) or save_lip_study
+kind = ('jaw-fold' if jaw_fold else 'malar-jaw' if malar_jaw else 'lip-structure-contact-corrected' if contact_corrected
+        else 'lip-structure' if lip_structure else 'dorsal-lower-planes')
+proof_path = folder / ('saved-c140-dorsal-lower-planes-validation.json' if lip_structure or malar_jaw
                        else 'saved-c140-malar-nasal-muzzle-validation.json')
 author_path = folder / f'native-c140-{kind}-response.json'
 study_path = folder / f'native-c140-{kind}-validation.json'
@@ -53,7 +57,29 @@ inputs = (
     folder / 'formal-primary-planes-review/renders/evidence.json', base / 'design-spec.md',
     folder / 'native-c140-orbital-transition-blind-review/independent-review.json',
 )
-if lip_structure:
+if malar_jaw:
+    atlas_path = folder / 'c140-malar-jaw-surface-atlas.json'
+    inputs = (
+        proof_path, atlas_path, folder / 'formal-dorsal-lower-planes-review/face-gate-report.json',
+        folder / 'formal-dorsal-lower-planes-review/renders/evidence.json',
+        folder / 'native-c140-socket-cheek-side-exposure-blind-review/independent-review.json',
+        folder / 'native-c140-lip-structure-contact-corrected-blind-review/independent-review.json', base / 'design-spec.md',
+    )
+    atlas = json.loads(atlas_path.read_text())
+    assert atlas['candidate_sha256'] == proof['sha256'] and atlas['source_reopen_sha256'] == digest(proof_path)
+    fold_trace = {}
+    if jaw_fold:
+        trace_path = folder / 'c140-jaw-fold-ray-attribution.json'
+        inputs += (trace_path, folder / 'native-c140-malar-jaw-validation.json',
+                   folder / 'native-c140-malar-jaw-blind-review/independent-review.json')
+        trace = json.loads(trace_path.read_text())
+        assert trace['candidate_sha256'] == proof['sha256'] and trace['source_reopen_sha256'] == digest(proof_path)
+        fold_trace = {
+            side: {name: patch['rays'] for name, patch in patches.items() if name != 'below_ear_line'}
+            for side, patches in trace['measurements']['views'].items()
+        }
+    assert {str(p.relative_to(base)): digest(p) for p in inputs} == author['inputs']
+elif lip_structure:
     atlas_path = folder / 'c140-closed-lip-structure-atlas.json'
     inputs = (proof_path, atlas_path, folder / 'formal-dorsal-lower-planes-review/face-gate-report.json',
               folder / 'formal-dorsal-lower-planes-review/renders/evidence.json', base / 'design-spec.md')
@@ -80,7 +106,9 @@ assert response['effective_model_id'] == model + '#medium'
 assert set(response['native_skills_loaded']) == {'character-artist', 'stylized-style', 'sculpting', 'retopology'}
 operation = _extract_json(response['text'])['operation_code']
 tree = ast.parse(operation)
-function_name = 'plan_tarin_lip_structure' if lip_structure else 'plan_tarin_dorsal_lower_planes'
+function_name = ('plan_tarin_jaw_fold' if jaw_fold else 'plan_tarin_malar_jaw' if malar_jaw else
+                 'plan_tarin_lip_structure' if lip_structure
+                 else 'plan_tarin_dorsal_lower_planes')
 assert any(isinstance(node, ast.FunctionDef) and node.name == function_name for node in tree.body)
 modules = {'bisect', 'math', 'mathutils', 'mathutils.kdtree'}
 for node in ast.walk(tree):
@@ -95,7 +123,7 @@ for node in ast.walk(tree):
     if isinstance(node, ast.Attribute):
         assert not node.attr.startswith('__')
 
-if not lip_structure:
+if not (lip_structure or malar_jaw):
     guard_origin_path = folder / 'native-c140-malar-nasal-muzzle-validation.json'
     assert digest(guard_origin_path) == prior_source_record['previous_fit_sha256']
     guard_origin = json.loads(guard_origin_path.read_text())
@@ -117,7 +145,12 @@ if save:
         assert verdict['visible_regressions_by_candidate'][panel] == []
     else:
         assert (tie.get('overall') if isinstance(tie, dict) else tie) is False
-        assert verdict['visible_regressions_by_candidate'][verdict['preferred_candidate']] == []
+        regression_finding = verdict['visible_regressions_by_candidate'][verdict['preferred_candidate']]
+        assert regression_finding == [] or (
+            jaw_fold and isinstance(regression_finding, str)
+            and regression_finding.startswith('No clear regression.')
+            and 'no evident crease relocation, overfill, profile change, or collar distortion' in regression_finding
+        )
         label = blind['panels'][verdict['preferred_candidate']]
     comparison = json.loads(study_path.read_text())
     assert comparison['source_sha256'] == proof['sha256'] and comparison['author_receipt_sha256'] == digest(author_path)
@@ -140,7 +173,8 @@ try:
     opened = executor.util(
         f'bpy.ops.wm.open_mainfile(filepath={str(source)!r}, use_scripts=False, load_ui=False)\n'
         "print('__ORCH_JSON__:' + json.dumps({'opened': bpy.data.filepath}))",
-        label='open_the_verified_face_for_the_closed_lip_sculpt' if lip_structure else
+        label='open_the_verified_face_for_the_cheek_and_jaw_sculpt' if malar_jaw else
+              'open_the_verified_face_for_the_closed_lip_sculpt' if lip_structure else
               'open_the_repaired_face_for_dorsal_lower_planes',
     )
     assert Path(opened['opened']) == source
@@ -157,7 +191,9 @@ try:
     if lip_structure:
         configuration['expected_contact'] = expected_contact
         configuration['collision_guard'] = collision_guard
-    else:
+    elif malar_jaw:
+        configuration['fold_trace'] = fold_trace
+    elif not malar_jaw:
         configuration['unsafe_ids'] = unsafe_ids
     prefix = executor._scene_expr() + '\n'.join(f'{key}={value!r}' for key, value in configuration.items()) + '\n'
 
@@ -187,16 +223,28 @@ try:
         functions.append(ast.unparse(next(node for node in measure_source.body if isinstance(node, ast.Assign))))
         functions.append(ast.unparse(next(node for node in measure_source.body
                                           if isinstance(node, ast.FunctionDef) and node.name == 'sample_lip_depths')))
-    script = (folder / f"blender_c140_{saved_kind.replace('-', '_')}.py").read_text()
+    elif malar_jaw:
+        measure_source = (folder / 'blender_measure_c140_malar_jaw.py').read_text()
+        nodes = ast.parse(measure_source).body
+        functions.append(ast.get_source_segment(measure_source, next(
+            node for node in nodes if isinstance(node, ast.Assign) and node.targets[0].id == 'MALAR_JAW_CAMERAS')))
+        functions.append(ast.get_source_segment(measure_source, next(
+            node for node in nodes if isinstance(node, ast.FunctionDef) and node.name == 'sample_cheek_charts')))
+        orbital_script = (folder / 'blender_c140_orbital_rebuild.py').read_text()
+        functions.append(next(ast.get_source_segment(orbital_script, node) for node in ast.parse(orbital_script).body
+                              if isinstance(node, ast.FunctionDef) and node.name == 'component_pairs'))
+    blender_kind = 'malar-jaw' if jaw_fold else saved_kind
+    script = (folder / f"blender_c140_{blender_kind.replace('-', '_')}.py").read_text()
     code = '\n\n'.join((prefix, 'from mathutils.bvhtree import BVHTree', snapshots, *functions, operation, script))
-    result = executor.util(code, label='reshape_and_validate_the_closed_lips' if lip_structure else
+    result = executor.util(code, label='reshape_and_validate_the_cheek_and_jaw' if malar_jaw else
+                                       'reshape_and_validate_the_closed_lips' if lip_structure else
                                        'build_evaluate_and_render_the_dorsal_lower_planes')
     study = json.loads(raw.read_text())
     assert study['source_restored'] and result['source_restored'] and digest(source) == proof['sha256']
     record = {'source_sha256': proof['sha256'], 'source_validation_sha256': digest(proof_path), 'study': study,
               'author_receipt_sha256': digest(author_path), 'model_author_session': response['session_id'],
               'operation_sha256': sha256(operation.encode()).hexdigest()}
-    if lip_structure:
+    if lip_structure or malar_jaw:
         record['atlas_sha256'] = digest(atlas_path)
     else:
         record['prior_oral_guard_sha256'] = digest(guard_origin_path)

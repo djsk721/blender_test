@@ -1,0 +1,102 @@
+{
+  "source_sha256": "5fd9e76af501331721f41ed445f67085549a908b70fc24635ac69447f217a3a1",
+  "validation_sha256": "35036e8b4f7cba6d6206d02f9a03cb2838bde1792b5d759c6239233e9e590998",
+  "panels": {
+    "A": "full",
+    "B": "moderate",
+    "C": "source"
+  },
+  "views": {
+    "face_front_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/full_lookdev_face_front.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/moderate_lookdev_face_front.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/source_lookdev_face_front.png"
+    },
+    "face_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/full_lookdev_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/moderate_lookdev_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/source_lookdev_face_three_quarter.png"
+    },
+    "face_side_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/full_clay_face_side.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/moderate_clay_face_side.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/source_clay_face_side.png"
+    },
+    "face_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/full_clay_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/moderate_clay_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/source_clay_face_three_quarter.png"
+    },
+    "malar_oblique_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/full_detail_malar_oblique.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/moderate_detail_malar_oblique.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/source_detail_malar_oblique.png"
+    },
+    "malar_other_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/full_detail_malar_other_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/moderate_detail_malar_other_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/source_detail_malar_other_quarter.png"
+    },
+    "mandible_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/full_detail_mandible_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/moderate_detail_mandible_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/source_detail_mandible_three_quarter.png"
+    },
+    "mandible_profile_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/full_detail_mandible_profile.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/moderate_detail_mandible_profile.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-renders/source_detail_mandible_profile.png"
+    }
+  },
+  "model": "openai/gpt-6.2-sol",
+  "response": {
+    "session_id": "ses_dcc7ad7abffeh19NqEL3zl3boA",
+    "text": "{\n  \"preferred_candidate\": \"C\",\n  \"visual_tie\": false,\n  \"improvement_at_portrait_scale\": \"Small but visible in the three-quarter portrait: C has the clearest cheekbone-to-lateral-cheek turn. The front portraits are effectively tied, and there is no meaningful silhouette gain. The close-ups confirm the cheek improvement more clearly than the full portraits show it.\",\n  \"evidence_by_view\": {\n    \"face_front_lookdev.png\": \"The three read nearly the same at portrait scale. The eyes remain seated, the brow scar is intact, and the broad nose and neutral sealed mouth are preserved. Chin width and neck outline are effectively unchanged.\",\n    \"face_three_quarter_lookdev.png\": \"A has a small, isolated highlight below the main under-eye plane. B reduces it but leaves a softer cheekbone. C reads as a more continuous cheekbone with a clearer turn into the darker lower and lateral cheek. Chin projection, neck silhouette and collar clearance look unchanged.\",\n    \"face_side_clay.png\": \"No meaningful change in chin projection, jaw outline, neck contour or collar relationship. A short diagonal mark at the back of the jaw remains in all three.\",\n    \"face_three_quarter_clay.png\": \"C separates the upper cheek from the lower cheek most clearly. A has a patchier transition and B is smoother but less defined. The jaw-to-neck turn is still locally angular; no new collar contact is apparent.\",\n    \"malar_oblique_clay.png\": \"A's small bright patch reads apart from the cheekbone. B makes it less conspicuous but does not fully integrate it. C carries the under-eye light across a broader malar plane into a stronger cheek turn. The deeper hollow is more apparent in C, but it does not read as a separate gouge.\",\n    \"malar_other_quarter_clay.png\": \"C retains the clearest upper-cheek-to-side-plane distinction from the opposite angle. B is more diffuse and A is slightly patchier. None shows a convincing increase in under-eye puffiness or a change in eyelid seating.\",\n    \"mandible_three_quarter_clay.png\": \"All three retain a visible angular fold at the rear mandibular turn. C's stronger underside shading makes it a little easier to notice, rather than smoothing it away. The tight under-chin collar relationship is shared.\",\n    \"mandible_profile_clay.png\": \"The chin and neck silhouettes and front collar edge essentially overlap. The diagonal jaw-to-neck fold persists in all three. No candidate-specific new contact or clipping is visible.\",\n    \"zelda_face_hair.png\": \"Quality benchmark only: the reference has cleaner transitions between facial planes and a simpler jaw-to-neck read. It is not a target for Tarin's proportions or expression.\"\n  },\n  \"visible_regressions_by_candidate\": {\n    \"A\": [\"The narrow, isolated cheek highlight makes the malar surface look patchier and locally fuller without strengthening the cheekbone.\"],\n    \"B\": [\"The smoother blend reduces the highlight artifact but also softens the bony cheek read, especially from the opposite quarter.\"],\n    \"C\": [\"The stronger under-cheek shadow makes the hollow more pronounced and draws slightly more attention to the existing mandibular fold. No clear silhouette or collar regression is visible.\"]\n  },\n  \"unresolved_face_defects\": [\n    \"The rear mandibular turn still reads as a short line or angular fold instead of a continuous jaw-to-neck transition.\",\n    \"The under-eye, malar and lateral-cheek planes could still be separated more cleanly without deepening the hollow or creating another isolated highlight.\",\n    \"The chin-to-collar spacing is tight in all three; the renders show no new contact, but do not establish whether the shared tight area intersects.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 12742,
+      "output": 787,
+      "reasoning": 113,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 22.379,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-malar-jaw-blind-review/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-malar-jaw-blind-review/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-malar-jaw-blind-review/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-malar-jaw-blind-review/face_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-malar-jaw-blind-review/malar_oblique_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-malar-jaw-blind-review/malar_other_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-malar-jaw-blind-review/mandible_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-malar-jaw-blind-review/mandible_profile_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "08f7ea61d8a6af9c0431e89b2a126c781f0e209c6f56474ce0873d728ef65860",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "prompt": "Independently compare anonymous camera-matched Blender portraits of original adult Tarin Vey. The last image is a sculpt quality benchmark. Judge full portraits first. Compare whether the under-eye and malar planes have a distinct readable cheekbone that turns into the lower and lateral cheek. Look for an isolated narrow highlight, abrupt hollow, lost cheekbone, puffiness, softened bony form, and a visible line or angular fold at the mandibular turn. Evaluate the chin, jaw and neck silhouettes and any new collar contact in the three-quarter, side and detail views. Check both cheek angles and preservation of the seated eyes, scar, broad nose and neutral sealed mouth. Distinguish portrait-scale and close-up gains, and allow ties. Return strict JSON with preferred_candidate (letter or null), visual_tie (boolean), improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.",
+  "failure": null,
+  "submitted_images": {
+    "face_front_lookdev.png": "bb8ff710cf12e39d209198458ea5635f43bff06e33f4e173cafa3e73aa49daed",
+    "face_three_quarter_lookdev.png": "7ea565268340d9c56fc72629f829cec89ba74db2396ec19a32f4177e37ff1634",
+    "face_side_clay.png": "41565837defda8b7a17e196ff8f8111576fb31f4be061db36b3d240bd55e734f",
+    "face_three_quarter_clay.png": "0e1671014cd6c0d256d65513a4f5020178c68963f184d2b34da37ee0ec001977",
+    "malar_oblique_clay.png": "bad0e45e2c4afefcfa6029868123f438b9f75e6a52df1faecc542397baf6d06a",
+    "malar_other_quarter_clay.png": "6f3d98b8a7811b01d0696da4ab39accaa3e952bcf4059bbaa3a70fc35307270f",
+    "mandible_three_quarter_clay.png": "b09dcef5a576a7e7b577c90550b9a9558b0d32cbd6b8c8e53a5573f1f7e1180b",
+    "mandible_profile_clay.png": "7472c353b514ae1ed04c7c71c8921e9580d589844e04122a7cf8bf90968f958c",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}
