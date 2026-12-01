@@ -1,0 +1,88 @@
+{
+  "source_sha256": "a3637eab06b72df6c4229d1d1f45f2a47b19eac3873a65e561f299cd61edf9c1",
+  "validation_sha256": "472a02b94216cace2df66d093c94cd8c697409d8991fc9308684700e36759414",
+  "panels": {
+    "A": "moderate",
+    "B": "source",
+    "C": "full"
+  },
+  "views": {
+    "face_front_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-lash-detail-renders/moderate_lookdev_face_front.png",
+      "B": "diagnostics/c134-face-rebuild/native-lash-detail-renders/source_lookdev_face_front.png",
+      "C": "diagnostics/c134-face-rebuild/native-lash-detail-renders/full_lookdev_face_front.png"
+    },
+    "face_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-lash-detail-renders/moderate_lookdev_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-lash-detail-renders/source_lookdev_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-lash-detail-renders/full_lookdev_face_three_quarter.png"
+    },
+    "face_side_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-lash-detail-renders/moderate_clay_face_side.png",
+      "B": "diagnostics/c134-face-rebuild/native-lash-detail-renders/source_clay_face_side.png",
+      "C": "diagnostics/c134-face-rebuild/native-lash-detail-renders/full_clay_face_side.png"
+    },
+    "eyes_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-lash-detail-renders/moderate_clay_detail_eyes_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-lash-detail-renders/source_clay_detail_eyes_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-lash-detail-renders/full_clay_detail_eyes_three_quarter.png"
+    },
+    "eyes_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-lash-detail-renders/moderate_lookdev_detail_eyes_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-lash-detail-renders/source_lookdev_detail_eyes_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-lash-detail-renders/full_lookdev_detail_eyes_three_quarter.png"
+    },
+    "eyes_far_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-lash-detail-renders/moderate_lookdev_detail_eyes_far_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-lash-detail-renders/source_lookdev_detail_eyes_far_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-lash-detail-renders/full_lookdev_detail_eyes_far_quarter.png"
+    }
+  },
+  "model": "openai/gpt-6.2-sol",
+  "response": {
+    "session_id": "ses_dcd841e03ffeRWYYLyODy5MaaH",
+    "text": "{\n  \"preferred_candidate\": \"B\",\n  \"visual_tie\": {\n    \"at_portrait_scale\": [\"A\", \"B\", \"C\"],\n    \"in_closeups\": [\"A\", \"C\"]\n  },\n  \"improvement_at_portrait_scale\": \"No meaningful improvement separates the three. A and C give the upper eye edge slightly more definition, but the brows already separate clearly from the skin in all three, and the eyes look equally seated. B wins narrowly on closeup integration, not on portrait readability.\",\n  \"evidence_by_view\": {\n    \"face_front_lookdev.png\": \"The upper lids read without a heavy outline in all three. Eye opening, apparent gaze, brow-scar break, and neutral, watchful expression look unchanged.\",\n    \"face_three_quarter_lookdev.png\": \"Both eyes read as seated in their sockets. The near upper lid separates the white of the eye from the skin without needing a stronger line. None of the variants changes the character of this broad, angular male face.\",\n    \"face_side_clay.png\": \"No clear difference in the lid or eyeball silhouette. No obvious piece projects away from the lid at this scale.\",\n    \"eyes_three_quarter_clay.png\": \"A and C show a fine doubled contour under the upper lid that can read as a join. B has a cleaner, single lid-to-eye transition. The opening itself appears unchanged.\",\n    \"eyes_three_quarter_lookdev.png\": \"A and C add a narrow dark accent at the upper eye edge. It does not read as thick makeup, but B reads more like a natural contact shadow. Iris position and apparent gaze stay consistent.\",\n    \"eyes_far_quarter_lookdev.png\": \"A and C's thin rim is easier to read as a separate line at this angle, but there is no convincing gap or detached silhouette. The brow scar is more visibly raised and blade-like than the lid edge in all three.\",\n    \"zelda_face_hair.png\": \"The benchmark shows clearer separation among brow, skin, and upper eye edge, with clean tapers at the corners. That clarity is worth borrowing; its broader lash treatment and larger eye shapes are not needed for this warden.\"\n  },\n  \"visible_regressions_by_candidate\": {\n    \"A\": [\"The fine upper-lid accent creates a faint doubled edge in clay without a clear portrait-scale gain.\"],\n    \"B\": [\"The upper eye edge is marginally softer, but it remains readable in both portraits.\"],\n    \"C\": [\"The fine upper-lid accent has the same seam-like closeup read as A; no reliable improvement over A is visible.\"]\n  },\n  \"unresolved_face_defects\": [\n    \"The brow scar still looks like a raised sliver crossing the brow rather than a mark integrated into the skin.\",\n    \"The brows have blunt, graphic breaks, particularly at their inner ends.\",\n    \"The heavy lower-lid rolls and simplified eye corners make the eyes feel somewhat inset, even though they do not look detached.\",\n    \"Small scratch-like marks near the outer eye and nose bridge are still visible in closeup.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 9941,
+      "output": 655,
+      "reasoning": 53,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 22.286,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lash-detail-blind-review/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lash-detail-blind-review/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lash-detail-blind-review/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lash-detail-blind-review/eyes_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lash-detail-blind-review/eyes_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lash-detail-blind-review/eyes_far_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "b69ba5224eb2d4150a521c10724308b1b1336f2cc6bc2407984cfc1b4babf328",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "prompt": "Independently compare these camera-matched Blender portraits of the same original adult fantasy warden. The last image is a quality benchmark. At portrait scale judge natural readability of the upper eye edge, separation of eye and brow from the skin, and whether the eyes look anatomically attached. In the closeups, look for a piece hovering off the lid, thick makeup, visible joins or a scratch silhouette. Check the opening, apparent gaze, scar, and expression. Judge how the result fits this specific original male face. Ties are allowed. Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.",
+  "failure": null,
+  "submitted_images": {
+    "face_front_lookdev.png": "1e68b55e49cd1c7039643178bc50b50fb0dfbab5d59d5d2f485c375dffec5880",
+    "face_three_quarter_lookdev.png": "535bd9bdea163e22f071428bcfadf3698fb36de42ffac6410328ebba9323ebcc",
+    "face_side_clay.png": "8582f0607889c2f844fd01379dced46e3ac55b34db878e1d09e4b865065f74a4",
+    "eyes_three_quarter_clay.png": "b2050c7d514ee2d5f9c0f2b1d2f4fd79d6986b47ba694b21e5165ba76389d6c2",
+    "eyes_three_quarter_lookdev.png": "9bacf7581be772fdb472e8023d4811f072de90fc15e9023aa698dd6769476667",
+    "eyes_far_quarter_lookdev.png": "73967aa4b97f0f46e7fc917c42469f6eec16eff5c2bdf3e15bafa135c249c00b",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}
