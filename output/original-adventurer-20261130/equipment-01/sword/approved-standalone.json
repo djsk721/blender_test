@@ -1,0 +1,95 @@
+{
+  "approval_scope": "standalone Cinder Span sword asset",
+  "standalone_visual_gate": "PASS",
+  "technical_round_trip": "PASS",
+  "design_spec_sha256": "932c47d4319938ea623511ee62b42d9c938a71bbf3b5e0515b3617be4703d98c",
+  "prop_design_work_order": "equipment-01/sword/design-work-order.md",
+  "blend": {
+    "path": "equipment-01/sword/attempt_05/Tarin_Vey_Cinder_Span_Sword.blend",
+    "sha256": "40f6adda6e464b2acee55ec1f08a035cdca88d0cdaed524ac712e0c7f59fece2"
+  },
+  "glb": {
+    "path": "equipment-01/sword/attempt_05/Tarin_Vey_Cinder_Span_Sword.glb",
+    "sha256": "f8bbd68d7c706f03bffc4f3999c43d92acab7a0e8f9f727020c57e76fb08e43e"
+  },
+  "renders": [
+    {
+      "view": "front",
+      "path": "equipment-01/sword/attempt_05/renders/front.png",
+      "resolution": [
+        720,
+        1040
+      ],
+      "sha256": "bc541cb5979b12a2b6c91b7f26b7d097bb280b3ba88c441fbc4881808c67b89c"
+    },
+    {
+      "view": "rear",
+      "path": "equipment-01/sword/attempt_05/renders/rear.png",
+      "resolution": [
+        720,
+        1040
+      ],
+      "sha256": "e5ff2de4b4f7f3bff3d12c6a10209c95965c6b6d127fea6c8ce291446e790f24"
+    },
+    {
+      "view": "edge",
+      "path": "equipment-01/sword/attempt_05/renders/edge.png",
+      "resolution": [
+        720,
+        1040
+      ],
+      "sha256": "ef0a87886d2e04a159cc0a1c8521e5e47ebf387ef6f3b12555466600f07cab14"
+    },
+    {
+      "view": "three_quarter",
+      "path": "equipment-01/sword/attempt_05/renders/three_quarter.png",
+      "resolution": [
+        720,
+        1040
+      ],
+      "sha256": "44e1d6bcc283af27971072ee8b390becbfc93009c16ea5c6f496a0e596992bd9"
+    },
+    {
+      "view": "guard_detail",
+      "path": "equipment-01/sword/attempt_05/renders/guard_detail.png",
+      "resolution": [
+        960,
+        760
+      ],
+      "sha256": "8b43905e2541dd121cc8c9b835110f30f731d1b0e0cd502c13139df5e4795f62"
+    }
+  ],
+  "independent_reviews": [
+    {
+      "path": "equipment-01/sword/attempt_05/blind_review_01/review.json",
+      "sha256": "b44161314ee0315deec8ce5a3f1fba73c0077465eec1d99b3cc9e1923658c15b",
+      "model": "openai/gpt-6.2-sol",
+      "session": "ses_dd0db9b4bffeWn6p3fcQr3Ch7d",
+      "score": 84
+    },
+    {
+      "path": "equipment-01/sword/attempt_05/blind_review_02/review.json",
+      "sha256": "b016c5dcb86f366f0bb33529a8c9678302101cd8718928a301f3940068a2f260",
+      "model": "openai/gpt-6.2-sol",
+      "session": "ses_dd0db9ca2ffepxI0FGbpNArtSo",
+      "score": 85
+    },
+    {
+      "path": "equipment-01/sword/attempt_05/blind_review_03/review.json",
+      "sha256": "04db01f5bc6460d1e88c8ecfca54d220c9488249ca549d57c57750d23ebaccec",
+      "model": "openai/gpt-6.2-sol",
+      "session": "ses_dd0db9cc7ffed9LOEBPIa9DGTf",
+      "score": 84
+    }
+  ],
+  "scores": [
+    84,
+    85,
+    84
+  ],
+  "median": 84,
+  "technical_validation": "equipment-01/sword/attempt_05/validation.json",
+  "provenance": "equipment-01/sword/attempt_05/provenance.jsonl",
+  "assembled_character_approval": "PENDING",
+  "animation_clearance": "PENDING"
+}
