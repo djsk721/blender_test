@@ -1,0 +1,127 @@
+{
+  "provider": {
+    "session_id": "ses_dd03e721dffePVqfif6S6lfc8n",
+    "text": "{\n  \"feature_rankings\": {\n    \"inner_eye_corner\": {\n      \"best\": [\"B\"],\n      \"comparison\": \"In quarter_clay.png, the nose-side corner of the nearer eye tapers into the lid rims in B. A has a darker, more abrupt notch at that junction. B reads as a closed corner rather than a cutout.\"\n    },\n    \"lower_eyelid_roll\": {\n      \"best\": [\"D\"],\n      \"comparison\": \"In front_clay.png, D has a more legible rounded band immediately below the viewer-left eye opening than B. B's lower rim blends into the cheek sooner. D makes the lid easier to read, though the band still looks too uniform.\"\n    },\n    \"globe_depth\": {\n      \"best\": [\"A\", \"B\", \"C\", \"D\"],\n      \"comparison\": \"No defensible winner. In profile_clay.png, the small visible eye arc beneath the brow does not show a reliable change in projection. The changing shadow at the nearer inner corner in quarter_clay.png is evidence of a different lid read, not enough to establish that the globe moved.\"\n    },\n    \"mouth\": {\n      \"best\": [\"C\"],\n      \"comparison\": \"Slight preference. In quarter_clay.png, C separates the closed lip seam from the lit lower-lip surface more clearly than B, especially just before the seam fades into the near cheek. It reads as two lips in neutral contact, without an apparent smile or opening.\"\n    },\n    \"nasal_profile\": {\n      \"best\": [\"A\", \"B\", \"C\", \"D\"],\n      \"comparison\": \"In profile_clay.png, the shallow bridge bump, rounded tip, and turn beneath the tip have no reliably distinguishable silhouette changes. There is no basis to favor one variant for Tarin's nose.\"\n    },\n    \"ear_attachment\": {\n      \"best\": [\"C\"],\n      \"comparison\": \"In profile_clay.png, C's lobule blends into the side of the head without the small projecting step and dark notch visible beneath the lobule in A, B, and D. The cleaner join preserves the rounded human ear outline.\"\n    }\n  },\n  \"indistinguishable_features\": [\n    {\n      \"panels\": \"A, B, C, D \u2014 profile_clay.png\",\n      \"landmarks\": \"The bridge bump and nose-tip silhouette are visually tied. The visible eye arc also does not resolve a difference in globe depth.\"\n    },\n    {\n      \"panels\": \"A, B, D \u2014 profile_clay.png\",\n      \"landmark\": \"The projecting lower ear root and the notch immediately beneath it are effectively tied; C is the visible departure.\"\n    },\n    {\n      \"panels\": \"A, B \u2014 quarter_material.png\",\n      \"landmark\": \"The near mouth corner and the lower-lip highlight are effectively indistinguishable at this scale.\"\n    }\n  ],\n  \"highest_impact_eye_intervention\": {\n    \"rank\": 1,\n    \"change\": \"Shape the lower lid as a wrap over the globe: keep the roll clearest beneath the iris, then taper it into a small, readable inner-corner junction. Preserve Tarin's eye opening and dark amber iris rather than enlarging the eye or moving the globe on the evidence available.\",\n    \"baseline\": \"In front_clay.png, D makes the lower roll more visible; in quarter_clay.png, B gives the nearer inner corner a softer termination. Neither clearly shows the roll tapering into that corner.\",\n    \"distinguishing_evidence\": \"Matched front and quarter crops should show a lower-lid highlight beneath the iris that narrows and ends before the inner corner. The quarter view should show the two lid rims meeting without A's dark notch or a continuous raised band.\"\n  },\n  \"highest_impact_lower_face_intervention\": {\n    \"rank\": 1,\n    \"change\": \"Reshape the turn from the lower lip into the mouth corner and chin. Keep the central lip contact readable, let the seam fade as the corner turns into the cheek, and carry the lower-lip volume into a shallow transition above the chin. Keep the mouth closed and neutral and the square, tapered jaw silhouette intact.\",\n    \"baseline\": \"In quarter_clay.png, C gives the lower lip a clearer surface below the seam than B, but the near corner still reads mainly as the fading end of a line rather than a turn in the surface.\",\n    \"distinguishing_evidence\": \"A matched quarter crop should show the lower-lip highlight folding away before the seam ends, not simply a darker or longer seam. Profile should show a shallow break between the lower lip and chin, while front view should retain level corners and the same jaw outline.\"\n  }\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 9176,
+      "output": 996,
+      "reasoning": 287,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 40.236,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/face-blind-comparison-134-137-138-140/front_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/face-blind-comparison-134-137-138-140/profile_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/face-blind-comparison-134-137-138-140/quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/face-blind-comparison-134-137-138-140/quarter_material.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_front_side_back.png.jpg"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "7879d88b282ce7f38e11cd938f68a211049386e25bccb410e5d8486ce9b5f28f",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "failure": null,
+  "role": "design diagnostic outside acceptance gate",
+  "blind_labels_to_face_candidates": {
+    "A": 125,
+    "B": 122,
+    "C": 128,
+    "D": 126
+  },
+  "native_source_renders": {
+    "front_clay": {
+      "A": {
+        "file": "production-02/candidates/face/125/renders/face_face_front.png",
+        "sha256": "6657896f96ff5808bf596da0e0e9cdcc1d834b28dc9c9add32e0ba180be973f2"
+      },
+      "B": {
+        "file": "production-02/candidates/face/122/renders/face_face_front.png",
+        "sha256": "86732e37662999242234eba9e956314328471c662262196691143accd245cf20"
+      },
+      "C": {
+        "file": "production-02/candidates/face/128/renders/face_face_front.png",
+        "sha256": "a80fb3e29837d0a5b9065f081b1d24e73ad9c695e259eac345b3d4c5bea5b1f5"
+      },
+      "D": {
+        "file": "production-02/candidates/face/126/renders/face_face_front.png",
+        "sha256": "85829da9af50c964fc756af3517ccede9090119302989226bb384c69348b32db"
+      }
+    },
+    "profile_clay": {
+      "A": {
+        "file": "production-02/candidates/face/125/renders/face_face_side.png",
+        "sha256": "6a1a17d0cb4d28602f77da561ceaad03dc8724e834e8a37ba273a0bf985b8597"
+      },
+      "B": {
+        "file": "production-02/candidates/face/122/renders/face_face_side.png",
+        "sha256": "63954d37f938a7d79a70623b163298c076b960a55af02f6476341126f325cf0e"
+      },
+      "C": {
+        "file": "production-02/candidates/face/128/renders/face_face_side.png",
+        "sha256": "5eeeef0df5c26c191075426623fb47ec49c1c2968ed76bbd92257c4d71fd9c45"
+      },
+      "D": {
+        "file": "production-02/candidates/face/126/renders/face_face_side.png",
+        "sha256": "e32b7063daa8a16fe66b760a9fcf913e282d3dbb33b056053d292560e9586c8f"
+      }
+    },
+    "quarter_clay": {
+      "A": {
+        "file": "production-02/candidates/face/125/renders/face_face_three_quarter.png",
+        "sha256": "fd2493fac2bbc5bd08e2e9be83259d56546f7c6c39935badc3e5198f8fe88cf6"
+      },
+      "B": {
+        "file": "production-02/candidates/face/122/renders/face_face_three_quarter.png",
+        "sha256": "ef927459e080a498e4952db5bea66f55aecf219147899929fdc11a98ba972505"
+      },
+      "C": {
+        "file": "production-02/candidates/face/128/renders/face_face_three_quarter.png",
+        "sha256": "e7097bddb81e2e7205b0b16c559d5ace6afe904d6d241fc349b0875d7b87edaf"
+      },
+      "D": {
+        "file": "production-02/candidates/face/126/renders/face_face_three_quarter.png",
+        "sha256": "eeba337b738e834bc83862d752308a422bb07bd6b0dd992e6f690785e29a719c"
+      }
+    },
+    "quarter_material": {
+      "A": {
+        "file": "production-02/candidates/face/125/renders/face_material_face_three_quarter.png",
+        "sha256": "ea77621e7d9727c025bf19af8fd4e5d09a239876402d6fbf7baa08b74c3b75ae"
+      },
+      "B": {
+        "file": "production-02/candidates/face/122/renders/face_material_face_three_quarter.png",
+        "sha256": "426fca1eeb8c9dd7c7d7a8a5913d3b7c9fcfcd1e62ada033eafaf736c0fcce7f"
+      },
+      "C": {
+        "file": "production-02/candidates/face/128/renders/face_material_face_three_quarter.png",
+        "sha256": "5f740dc2218c1d81a3c2f4d13ff477aa2fedc3d9ae861e4b8a009f64d9e82910"
+      },
+      "D": {
+        "file": "production-02/candidates/face/126/renders/face_material_face_three_quarter.png",
+        "sha256": "c132803c34df5fecff4d84cbda3e231e760d18713b150a7372452a5398687dee"
+      }
+    }
+  },
+  "prompt": "You are a fresh, independent sculpt-design reviewer comparing Blender renders of the same original young adult fantasy adventurer Tarin Vey. This is a comparative design diagnostic. Never declare a production gate passed or supply code. The two Zelda images are only visual-quality benchmarks. All requirements are for the original man Tarin with an angular young face, gently broad nose with one shallow bridge bump, warm umber skin, dark amber eyes, square but tapered jaw, human ears, and a closed neutral mouth. Evaluate actual differences in the four same-camera grids labelled A, B, C, D. Color and lighting are fixed. Avoid extrapolating unmeasured millimeters. Report what looks best separately for inner eye corner, lower eyelid roll, globe depth, mouth, nasal profile, and ear attachment. Each observation must cite one specific comparative panel and a visible landmark that changes. Point out cases where appearances are indistinguishable. Give one ranked high-impact intervention for the eye region and one for the lower face that could meaningfully improve perception, keeping the original design. Say what new visible evidence would distinguish that intervention from these variants. Return JSON fields feature_rankings, indistinguishable_features, highest_impact_eye_intervention, and highest_impact_lower_face_intervention.",
+  "review_images": {
+    "front_clay.png": "c2b983da1e88debbcd5e941afc325f958d8e0dd01afa0696c947c0059240466b",
+    "profile_clay.png": "b4c492db4ff201d02a6d703469175172e8c9d132e8021e9669fcce0b89f8a831",
+    "quarter_clay.png": "981c4c4286dc835d8d698a83e9314e3f0542057bd9440a8a387965c441891572",
+    "quarter_material.png": "42e9ee5d748d75b50046a074f878bf6a3118204e38704787a26ebb640ad3d6d2",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be",
+    "zelda_front_side_back.png.jpg": "5ff804834e75772a3656157afe4136bf10329427104dc1119f3150c1fe12efe1"
+  }
+}
