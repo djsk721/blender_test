@@ -1,0 +1,88 @@
+{
+  "source_sha256": "15707ed743e455e6380f4d2c14909953ba29c4514298d78ba87f5441a848137f",
+  "validation_sha256": "c13dc039c31b69a09b37b00f0ee518bf2cab6984ab6315c68af925121f151c5f",
+  "panels": {
+    "A": "moderate",
+    "B": "full",
+    "C": "source"
+  },
+  "views": {
+    "face_front_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-lower-orbit-renders/moderate_lookdev_face_front.png",
+      "B": "diagnostics/c134-face-rebuild/native-lower-orbit-renders/full_lookdev_face_front.png",
+      "C": "diagnostics/c134-face-rebuild/native-lower-orbit-renders/source_lookdev_face_front.png"
+    },
+    "face_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-lower-orbit-renders/moderate_lookdev_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-lower-orbit-renders/full_lookdev_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-lower-orbit-renders/source_lookdev_face_three_quarter.png"
+    },
+    "face_side_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-lower-orbit-renders/moderate_clay_face_side.png",
+      "B": "diagnostics/c134-face-rebuild/native-lower-orbit-renders/full_clay_face_side.png",
+      "C": "diagnostics/c134-face-rebuild/native-lower-orbit-renders/source_clay_face_side.png"
+    },
+    "face_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-lower-orbit-renders/moderate_clay_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-lower-orbit-renders/full_clay_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-lower-orbit-renders/source_clay_face_three_quarter.png"
+    },
+    "eyes_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-lower-orbit-renders/moderate_detail_eyes_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-lower-orbit-renders/full_detail_eyes_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-lower-orbit-renders/source_detail_eyes_three_quarter.png"
+    },
+    "eyes_far_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-lower-orbit-renders/moderate_detail_eyes_far_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-lower-orbit-renders/full_detail_eyes_far_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-lower-orbit-renders/source_detail_eyes_far_quarter.png"
+    }
+  },
+  "model": "openai/gpt-6.2-sol",
+  "response": {
+    "session_id": "ses_dcd9a4db6ffeVXWR2B0W0yTy1Z",
+    "text": "{\n  \"preferred_candidate\": \"B\",\n  \"visual_tie\": false,\n  \"improvement_at_portrait_scale\": false,\n  \"evidence_by_view\": {\n    \"face_front_lookdev.png\": \"Portrait-scale tie. The gaze remains aligned and forward, the upper-lid arcs and brow scar read the same, and the expression stays neutral and watchful. The lower-lid differences are too small to rank reliably here.\",\n    \"face_three_quarter_lookdev.png\": \"The cheekbone highlight and its turn into the side plane read much the same in all three. The near eye still reads a little like an insert; none of the candidates changes that impression decisively at this scale.\",\n    \"face_side_clay.png\": \"No meaningful silhouette change. The small sliver of visible eye makes this view better for checking cheek projection than for judging either corner.\",\n    \"face_three_quarter_clay.png\": \"The cheekbone and side-plane break are effectively unchanged. C's lower edge is faintly more legible, but the full-face view does not show a clearly better transition.\",\n    \"eyes_three_quarter_clay.png\": \"A nearly loses the lower-lid roll into the cheek. B retains a shallow roll without a strong second contour beneath it. C shows a rounder, more separate rim with a shallow trough below it. The inner corner remains tight and the outer corner tapers; neither is clearly rebuilt.\",\n    \"eyes_far_quarter_clay.png\": \"This is the clearest separation. A looks flattest beneath the eyes, especially the far eye. B keeps a modest change of plane into the cheek, while C's rounded band and trough show under both eyes and make the lower lid look more attached than integrated. The upper-lid contours and brow scar appear unchanged.\",\n    \"zelda_face_hair.png\": \"The benchmark distinguishes the lower eye edge without outlining it with a second swollen band. The cheek reads as a continuous surface beneath it. B comes closest to that balance in the crops, though the warden's corners still look less integrated.\"\n  },\n  \"visible_regressions_by_candidate\": {\n    \"A\": [\"In the tight crops, the lower lid blends away enough to flatten the turn into the cheek and leave the globe looking more like a cutout.\"],\n    \"B\": [\"No clear portrait-scale regression. In the crops, the lower edge still fades before both corners feel fully seated.\"],\n    \"C\": [\"In the tight crops, the rounded lower rims and shallow troughs create a double contour that interrupts the turn into the cheek, especially in the far-quarter view.\"]\n  },\n  \"unresolved_face_defects\": [\n    \"The inner corners still pinch, and the outer corners taper into the side plane without a fully convincing wrap. Small angular marks near the orbit remain visible in the crops, but no candidate shows a clear new notch in the lid opening.\",\n    \"The upper lids retain a heavy rolled contour over a relatively simple globe opening, so the eyes can still read as inserts.\",\n    \"The broad cheekbone-to-side-plane turn is intact, but the local handoff from the lower lid into that turn is not fully resolved in any candidate.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 9950,
+      "output": 668,
+      "reasoning": 68,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 26.885,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lower-orbit-blind-review/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lower-orbit-blind-review/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lower-orbit-blind-review/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lower-orbit-blind-review/face_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lower-orbit-blind-review/eyes_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lower-orbit-blind-review/eyes_far_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "3f7084cbcbaa1fb052b9bcbe1c4b95be1ff68fb434cb8f43be897e7e8244c982",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "prompt": "Independently compare these camera-matched Blender views of the same original fantasy warden. The last image is a form-quality benchmark. Judge the lower eyelid and whether the adjoining surface turns cleanly into the cheekbone and side plane. Look for separate rounded rims, a trough, angular notches, excessive flatness, or an eye that reads as a surface insert. Check both eye corners, gaze, contour of the upper lids, brow scar, and expression. Distinguish changes visible at portrait scale from changes visible only in a tight crop. Ties are allowed. Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.",
+  "failure": null,
+  "submitted_images": {
+    "face_front_lookdev.png": "cfe29aa2d38b77abb468da6d73c3bae84d11c6c94bdf75fb61f1e1e9cb69218d",
+    "face_three_quarter_lookdev.png": "2d90ad287b1aa649bcdc94e67652d482f20cd7b82279e3d5b03d13516c3eeb7e",
+    "face_side_clay.png": "075715c666014acdeafd7df644f86e5b974102d40fbb473ec2012dd2ba2bf0c5",
+    "face_three_quarter_clay.png": "b4dac64993ddfe92c696b830ec6b0adf7d0c90ff67aa7fc0bb6d5981f8cd979c",
+    "eyes_three_quarter_clay.png": "5d2cc1bbada4fa0dd86cd009a1780fc3916ae5a6949b9acb989a469bd570856a",
+    "eyes_far_quarter_clay.png": "a727eb67830947c69de4f3eae8b074518606cdc3ef34e82658111695b53bbcc9",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}

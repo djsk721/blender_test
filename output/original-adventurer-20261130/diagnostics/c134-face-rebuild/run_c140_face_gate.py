@@ -21,10 +21,12 @@ directory = Path(__file__).resolve().parent
 base = directory.parent.parent
 production = base / 'production-02'
 midface = sys.argv[1:] == ['--midface']
-refined = sys.argv[1:] == ['--refined']
+lower_orbit = sys.argv[1:] == ['--lower-orbit']
+refined = sys.argv[1:] == ['--refined'] or lower_orbit
 assert not sys.argv[1:] or midface or refined
-out = directory / ('formal-refined-review' if refined else 'formal-midface-review' if midface else 'formal-face-review')
-saved_name = 'refined-face' if refined else 'midface' if midface else 'lid'
+out = directory / ('formal-lower-orbit-review' if lower_orbit else 'formal-refined-review' if refined else
+                   'formal-midface-review' if midface else 'formal-face-review')
+saved_name = 'lower-orbit' if lower_orbit else 'refined-face' if refined else 'midface' if midface else 'lid'
 saved_file = directory / f'saved-c140-{saved_name}-foundation-validation.json'
 save = json.loads(saved_file.read_text())
 source = save['saved_foundation']
@@ -34,7 +36,7 @@ def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 assert digest(current) == source['sha256']
-assert len(source['reopened_geometry']['shape_keys']) == (44 if refined else 42 if midface else 41)
+assert len(source['reopened_geometry']['shape_keys']) == (45 if lower_orbit else 44 if refined else 42 if midface else 41)
 assert save['measurements']['variants'][0]['technical_pass']
 manager = CheckpointManager(production)
 assert manager.verify('ckpt_140').sha256 == save['source_sha256']
@@ -51,6 +53,9 @@ if midface or refined:
 if refined:
     for name in ('saved-c140-midface-foundation-validation.json', 'saved-c140-ear-integration-validation.json'):
         producer_sessions.add(json.loads((directory / name).read_text())['model_author_session'])
+if lower_orbit:
+    path = directory / 'saved-c140-refined-face-foundation-validation.json'
+    producer_sessions.add(json.loads(path.read_text())['model_author_session'])
 out.mkdir(exist_ok=False)
 tmp = Path(tempfile.mkdtemp(prefix='tarin-c140-formal-face-gate-'))
 with socket.socket() as listener:

@@ -19,9 +19,11 @@ base = directory.parent.parent
 manager = CheckpointManager(base / 'production-02')
 checkpoint = manager.verify('ckpt_140')
 measurement_file = directory / 'c140-orbital-sections.json'
-save_trial = sys.argv[1:] in (['--save-preferred'], ['--save-midface'], ['--save-muzzle'], ['--save-contacting-lids'])
+save_trial = sys.argv[1:] in (['--save-preferred'], ['--save-midface'], ['--save-muzzle'],
+                             ['--save-contacting-lids'], ['--save-lower-orbit'])
 contacting_lids = sys.argv[1:] in (['--contacting-lids'], ['--save-contacting-lids'])
 bridge = sys.argv[1:] == ['--bridge-flanks']
+lower_orbit = sys.argv[1:] in (['--lower-orbit'], ['--save-lower-orbit'])
 midface = sys.argv[1:] in (['--midface'], ['--save-midface'])
 profile_support = sys.argv[1:] in (['--muzzle-profile'], ['--save-muzzle'])
 keep_nose = sys.argv[1:] == ['--muzzle-cheek'] or profile_support
@@ -29,14 +31,16 @@ muzzle = sys.argv[1:] == ['--muzzle'] or keep_nose
 retain_lower_lid = sys.argv[1:] == ['--reseat-supported']
 reseat_visibility = sys.argv[1:] == ['--reseat-visual'] or retain_lower_lid
 reseat = sys.argv[1:] == ['--reseat'] or reseat_visibility
-assert not sys.argv[1:] or save_trial or midface or reseat or muzzle or contacting_lids or bridge
-region = ('bridge-flanks' if bridge else 'contacting-lids' if contacting_lids else 'muzzle-planes' if muzzle else
+refined_source = contacting_lids or bridge or lower_orbit
+assert not sys.argv[1:] or save_trial or midface or reseat or muzzle or refined_source
+region = ('lower-orbit' if lower_orbit else 'bridge-flanks' if bridge else
+          'contacting-lids' if contacting_lids else 'muzzle-planes' if muzzle else
           'globe-seating' if reseat else 'midface' if midface else 'orbital')
 stem = f'native-c140-{region}'
-if not (reseat or muzzle or contacting_lids or bridge):
+if not (reseat or muzzle or refined_source):
     stem += '-reconstruction' if midface else '-rebuild'
 author_file = directory / f'{stem}-response.json'
-if contacting_lids or bridge:
+if refined_source:
     proof_file = directory / 'saved-c140-refined-face-foundation-validation.json'
     measurement_file = directory / 'c140-refined-orbital-sections.json'
 elif reseat or muzzle:
@@ -56,7 +60,8 @@ elif keep_nose:
     tested_file = directory / f'{stem}-cheek-validation.json'
 else:
     tested_file = initial_test
-saved_kind = 'contacting-lids' if contacting_lids else 'refined-face' if muzzle else 'midface' if midface else 'lid'
+saved_kind = ('lower-orbit' if lower_orbit else 'contacting-lids' if contacting_lids else
+              'refined-face' if muzzle else 'midface' if midface else 'lid')
 output = directory / f'saved-c140-{saved_kind}-foundation-validation.json' if save_trial else tested_file
 assert not output.exists()
 author = json.loads(author_file.read_text())
@@ -64,12 +69,22 @@ proof = json.loads(proof_file.read_text())
 measurement = json.loads(measurement_file.read_text())
 assert not author['failure'] and proof['source_sha256'] == checkpoint.sha256
 reopened = proof['saved_foundation']
-assert measurement['source_sha256'] == (reopened['sha256'] if contacting_lids or bridge else checkpoint.sha256)
-receipts = author['measurements'] if reseat or muzzle or contacting_lids or bridge else author['inputs']
+assert measurement['source_sha256'] == (reopened['sha256'] if refined_source else checkpoint.sha256)
+receipts = author['measurements'] if reseat or muzzle or refined_source else author['inputs']
 if not (muzzle or bridge):
     assert sha256(measurement_file.read_bytes()).hexdigest() == receipts[measurement_file.name]
 bridge_trace = {}
-if bridge:
+lower_sections = {}
+if lower_orbit:
+    assert (reopened['file'], reopened['sha256']) == (author['source_file'], author['source_sha256'])
+    section_file = directory / 'c140-refined-lower-orbit-sections.json'
+    paths = (proof_file, measurement_file, section_file, directory / 'native-c140-bridge-flanks-validation.json',
+             directory / 'native-c140-bridge-flanks-blind-review/independent-review.json')
+    assert {path.name: sha256(path.read_bytes()).hexdigest() for path in paths} == receipts
+    section = json.loads(section_file.read_text())
+    assert section['source_snapshot_sha256'] == receipts[proof_file.name]
+    lower_sections = section['measurements']['surface_sections']
+elif bridge:
     assert (reopened['file'], reopened['sha256']) == (author['source_file'], author['source_sha256'])
     trace_file = directory / 'c140-refined-canthus-occlusion.json'
     paths = (proof_file, trace_file, directory / 'native-c140-contacting-lids-validation.json',
@@ -137,7 +152,9 @@ if profile_support:
     tied = _extract_json(cheek['response']['text'])['visual_tie']
     assert {cheek['panels'][label] for label in tied} == {'moderate', 'full'}
     cheek_review_sha256 = sha256(cheek_path.read_bytes()).hexdigest()
-if contacting_lids:
+if lower_orbit:
+    trial_scene = directory / 'Tarin_Vey_C140_lower_orbit.blend'
+elif contacting_lids:
     trial_scene = directory / 'Tarin_Vey_C140_contacting_lids.blend'
 elif muzzle:
     trial_scene = directory / 'Tarin_Vey_C140_refined_face.blend'
@@ -156,12 +173,16 @@ if save_trial:
     reviewed = json.loads(reviewed_file.read_text())
     expected = sha256(tested_file.read_bytes()).hexdigest()
     assert not reviewed['failure'] and reviewed['validation_sha256'] == expected
+    if lower_orbit:
+        assert reviewed['response']['session_id'] != author['response']['session_id']
     decision = _extract_json(reviewed['response']['text'])
     preferred = 'moderate'
-    if contacting_lids or muzzle:
+    if lower_orbit or contacting_lids or muzzle:
         preferred = reviewed['panels'].get(decision['preferred_candidate'])
         assert preferred in ('moderate', 'full') and not decision['visual_tie']
-        if contacting_lids:
+        if lower_orbit:
+            selection_reason = 'The independent reviewer preferred the revised lower lid and cheek transition.'
+        elif contacting_lids:
             selection_reason = 'The independent reviewer preferred the revised opening and continuous upper lid.'
         else:
             selection_reason = 'The independent reviewer preferred the revised cheek and muzzle while the retained nose profile held.'
@@ -179,6 +200,8 @@ if save_trial:
     assert tested['author_receipt_sha256'] == sha256(author_file.read_bytes()).hexdigest()
     selected = next(row for row in tested['measurements']['variants'] if row['label'] == preferred)
     assert selected['technical_pass']
+    if lower_orbit:
+        selected = {name: value for name, value in selected.items() if name not in ('lower_orbit_sections', 'renders')}
     saved_inputs = {
         'comparison_validation_sha256': expected, 'review_sha256': sha256(reviewed_file.read_bytes()).hexdigest(),
         'selected_label': preferred, 'selection_reason': selection_reason,
@@ -261,7 +284,9 @@ if profile_support:
     assert operation.count(old_sample) == 1
     operation = operation.replace(old_sample, softened)
 parsed = ast.parse(operation)
-if bridge:
+if lower_orbit:
+    entry_point = 'plan_c140_lower_orbit_flow'
+elif bridge:
     entry_point = 'plan_c140_bridge_flanks'
 elif contacting_lids:
     entry_point = 'plan_refined_contacting_lids'
@@ -328,6 +353,8 @@ try:
             'contacting_lids': contacting_lids,
             'bridge_flanks': bridge,
             'expected_occlusion': bridge_trace,
+            'lower_orbit_flow': lower_orbit,
+            'expected_lower_orbit_sections': lower_sections,
             'muzzle': muzzle,
             'reseat': reseat,
             'reseat_visibility': reseat_visibility,
@@ -346,6 +373,11 @@ try:
         trace_function = next(ast.get_source_segment(trace_source, node) for node in ast.parse(trace_source).body
                               if isinstance(node, ast.FunctionDef) and node.name == 'trace_canthus_occlusion')
         snapshot += '\n\nfrom collections import Counter\n\n' + trace_function
+    if lower_orbit:
+        lower_source = (directory / 'blender_measure_c140_lower_orbit.py').read_text()
+        lower_function = next(ast.get_source_segment(lower_source, node) for node in ast.parse(lower_source).body
+                              if isinstance(node, ast.FunctionDef) and node.name == 'lower_orbit_sections')
+        snapshot += '\n\n' + lower_function
     summary = executor.util(
         '\n\n'.join((prefix, geometry, benchmarks, snapshot, operation,
                      (directory / 'blender_c140_orbital_rebuild.py').read_text())),
@@ -360,11 +392,11 @@ try:
             label='reopen_the_C140_lid_and_neutral_contact_scene',
         )
         check = '\n\n'.join((executor._scene_expr(), geometry, benchmarks, snapshot))
-        snapshot_name = 'ear_foundation_snapshot' if muzzle or contacting_lids else 'oral_foundation_snapshot'
+        snapshot_name = 'ear_foundation_snapshot' if muzzle or contacting_lids or lower_orbit else 'oral_foundation_snapshot'
         check += f'\nprint("__ORCH_JSON__:" + json.dumps({snapshot_name}(scene)))'
         details = executor.util(check, label='verify_the_saved_face_and_inherited_shape_keys')
         assert details == measurements['candidate_snapshot']
-        assert len(details['shape_keys']) == (45 if contacting_lids else 44 if muzzle else 42 if midface else 41)
+        assert len(details['shape_keys']) == (45 if contacting_lids or lower_orbit else 44 if muzzle else 42 if midface else 41)
         saved_inputs.update({'file': trial_scene.name, 'sha256': sha256(trial_scene.read_bytes()).hexdigest(),
                              'reopened_geometry': details})
     with output.open('x') as stream:

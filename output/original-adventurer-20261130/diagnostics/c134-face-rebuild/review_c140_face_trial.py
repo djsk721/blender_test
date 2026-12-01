@@ -15,14 +15,14 @@ base = directory.parent.parent
 arguments = sys.argv[1:]
 assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-seating'], ['--globe-supported'],
                      ['--ear-cartilage'], ['--ear-exterior'], ['--ear-integration'], ['--muzzle-planes'], ['--muzzle-cheek'],
-                     ['--muzzle-profile'], ['--contacting-lids'], ['--nape-taper'], ['--bridge-flanks'])
+                     ['--muzzle-profile'], ['--contacting-lids'], ['--nape-taper'], ['--bridge-flanks'], ['--lower-orbit'])
 kind = arguments[0][2:] if arguments else 'oral'
 ear_review = kind.startswith('ear-')
 header = 'reconstruction' if kind == 'midface' else 'rebuild'
 validation_file = directory / f'native-c140-{kind}-{header}-validation.json'
 if kind == 'scalp':
     validation_file = directory / 'scalp-contact-validation.json'
-elif ear_review or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids', 'nape-taper', 'bridge-flanks'):
+elif ear_review or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids', 'nape-taper', 'bridge-flanks', 'lower-orbit'):
     validation_file = directory / f'native-c140-{kind}-validation.json'
 if kind == 'globe-seating':
     validation_file = directory / 'native-c140-globe-seating-visual-validation.json'
@@ -53,7 +53,7 @@ else:
         assert retained['sha256'] == validation['source_sha256']
     else:
         assert CheckpointManager(base / 'production-02').verify('ckpt_140').sha256 == validation['source_sha256']
-    if kind in ('contacting-lids', 'bridge-flanks'):
+    if kind in ('contacting-lids', 'bridge-flanks', 'lower-orbit'):
         retained = json.loads((directory / 'saved-c140-refined-face-foundation-validation.json').read_text())['saved_foundation']
         assert retained['sha256'] == validation['editable_neutral_foundation_sha256']
     proof = validation['measurements']
@@ -68,6 +68,8 @@ else:
         }
         approved['source'] = proof['source_renders']
     names = ('source', 'full', 'moderate')
+    if kind == 'lower-orbit':
+        names = ('moderate', 'full', 'source')
 assert 'source' in approved and len(approved) > 1
 mapping = {
     panel: label for panel, label in zip('ABC', (label for label in names if label in approved))
@@ -77,7 +79,7 @@ output.mkdir(exist_ok=True)
 submissions = {}
 inputs = []
 views = [('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'clay')]
-if kind in ('orbital', 'midface', 'globe-seating', 'globe-supported', 'contacting-lids', 'bridge-flanks'):
+if kind in ('orbital', 'midface', 'globe-seating', 'globe-supported', 'contacting-lids', 'bridge-flanks', 'lower-orbit'):
     views += [('face_three_quarter', 'clay'), ('eyes_three_quarter', 'clay'), ('eyes_far_quarter', 'clay')]
 else:
     views += [('mouth_oblique', 'clay'), ('mouth_profile', 'clay')]
@@ -133,6 +135,16 @@ if kind == 'orbital':
         'visible in the full portrait and whether nose, lips, cheek, and original character identity hold. Ties are allowed. '
         'Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, '
         'visible_regressions_by_candidate, and unresolved_face_defects. Do not guess how the geometry was authored.'
+    )
+if kind == 'lower-orbit':
+    prompt = (
+        'Independently compare these camera-matched Blender views of the same original fantasy warden. The last image '
+        'is a form-quality benchmark. Judge the lower eyelid and whether the adjoining surface turns cleanly into the '
+        'cheekbone and side plane. Look for separate rounded rims, a trough, angular notches, excessive flatness, '
+        'or an eye that reads as a surface insert. Check both eye corners, gaze, contour of the upper lids, brow scar, '
+        'and expression. Distinguish changes visible at portrait scale from changes visible only in a tight crop. '
+        'Ties are allowed. Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, '
+        'evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
     )
 if kind == 'bridge-flanks':
     prompt = (
