@@ -20,7 +20,7 @@ assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-se
                      ['--outer-orbit-evaluated-donor'], ['--lash-detail'], ['--temple-uv'], ['--orbital-frame'],
                      ['--orbital-frame-stabilized'], ['--mandibular-turn'], ['--lid-junction'], ['--lid-junction-cheek'],
                      ['--tapered-aperture'], ['--tapered-aperture-contact-refit'], ['--tapered-aperture-limited-contact'],
-                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'], ['--facial-reblock'], ['--facial-reblock-faired'], ['--facial-reblock-balanced'], ['--facial-reblock-balanced-faired'], ['--lamella'], ['--eye-shape-warp'], ['--scleral-gradient'], ['--brow-transition'], ['--optic-profile'], ['--canthal-overlap'], ['--surface-fairing'], ['--surface-fairing-expanded'], ['--support-ring'], ['--lower-lid-loft'], ['--malar-nasal-muzzle-refit'], ['--joined-lid-fit-profile'], ['--joined-lid-retune'], ['--orbital-transition'], ['--dorsal-lower-planes'], ['--lid-shell'], ['--lid-shell-profile-fit'], ['--lid-finish'], ['--medial-canthus'], ['--medial-rounding'], ['--socket-cheek'], ['--socket-cheek-side-exposure'], ['--lid-flow-anatomical'], ['--lip-structure-contact-corrected'], ['--malar-jaw'], ['--jaw-fold'], ['--lid-turn-profile'], ['--lid-turn-retain-rim'], ['--palpebral-diagnostic'])
+                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'], ['--facial-reblock'], ['--facial-reblock-faired'], ['--facial-reblock-balanced'], ['--facial-reblock-balanced-faired'], ['--lamella'], ['--eye-shape-warp'], ['--scleral-gradient'], ['--brow-transition'], ['--optic-profile'], ['--canthal-overlap'], ['--surface-fairing'], ['--surface-fairing-expanded'], ['--support-ring'], ['--lower-lid-loft'], ['--malar-nasal-muzzle-refit'], ['--joined-lid-fit-profile'], ['--joined-lid-retune'], ['--orbital-transition'], ['--dorsal-lower-planes'], ['--lid-shell'], ['--lid-shell-profile-fit'], ['--lid-finish'], ['--medial-canthus'], ['--medial-rounding'], ['--socket-cheek'], ['--socket-cheek-side-exposure'], ['--lid-flow-anatomical'], ['--lip-structure-contact-corrected'], ['--malar-jaw'], ['--jaw-fold'], ['--lid-turn-profile'], ['--lid-turn-retain-rim'], ['--palpebral-diagnostic'], ['--iris-edge'])
 kind = arguments[0][2:] if arguments else 'oral'
 ear_review = kind.startswith('ear-')
 aperture_review = kind.startswith('tapered-aperture')
@@ -39,8 +39,9 @@ jaw_fold_review = kind == 'jaw-fold'
 malar_jaw_review = kind == 'malar-jaw' or jaw_fold_review
 planes_review = kind == 'malar-nasal-muzzle-refit' or dorsal_review or lip_structure_review or malar_jaw_review
 orbital_transition_review = kind == 'orbital-transition'
+iris_edge_review = kind == 'iris-edge'
 palpebral_contour_review = kind == 'palpebral-diagnostic'
-lid_turn_review = kind in ('lid-turn-profile', 'lid-turn-retain-rim') or palpebral_contour_review
+lid_turn_review = kind in ('lid-turn-profile', 'lid-turn-retain-rim') or palpebral_contour_review or iris_edge_review
 lid_flow_review = kind == 'lid-flow-anatomical'
 socket_cheek_review = kind in ('socket-cheek','socket-cheek-side-exposure')
 orbital_cheek_views = lid_flow_review or socket_cheek_review
@@ -96,6 +97,10 @@ elif material_review or support_ring_review or loft_review or planes_review or j
                 assert [name for name, state in row['checks'].items() if not state] == ['same_orbital_readability']
                 assert all(state for name, state in row['visibility_checks'].items() if not name.endswith('/side'))
                 approved[row['label']] = row['renders']
+    if iris_edge_review:
+        contour, = (row for row in proof['variants'] if row['label'] == 'contour')
+        assert contour['diagnostic_only'] and not contour['technical_pass']
+        approved['contour'] = contour['renders']
     names = {
         'nape-taper': ('full', 'source', 'moderate'),
         'lash-detail': ('moderate', 'source', 'full'),
@@ -116,6 +121,7 @@ elif material_review or support_ring_review or loft_review or planes_review or j
         'lid-turn-profile': ('full', 'source', 'moderate'),
         'lid-turn-retain-rim': ('moderate', 'full', 'source'),
         'palpebral-diagnostic': ('moderate', 'source', 'full'),
+        'iris-edge': ('minimum', 'source', 'next', 'contour'),
         'lid-shell': ('full', 'source', 'moderate'),
         'lid-shell-profile-fit': ('moderate', 'full', 'source'),
         'lid-finish': ('full', 'source', 'moderate'),
@@ -245,6 +251,12 @@ if lid_turn_review:
         ('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'clay'),
         ('eyes_three_quarter', 'clay'), ('eyes_far_quarter', 'clay'), ('eye_corners', 'clay'),
         ('orbital_profile', 'clay'), ('eyes_three_quarter', 'lookdev'), ('eye_corners', 'lookdev'),
+    ]
+if iris_edge_review:
+    views = [
+        ('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'lookdev'),
+        ('eyes_three_quarter', 'clay'), ('eye_corners', 'clay'), ('orbital_profile', 'clay'),
+        ('eyes_three_quarter', 'lookdev'), ('eye_corners', 'lookdev'),
     ]
 if dorsal_review:
     views += [('dorsal_profile', 'clay')]
@@ -494,6 +506,20 @@ if palpebral_contour_review:
         'and crop-scale findings. Ties are allowed. Return strict JSON containing preferred_candidate (letter or '
         'null), visual_tie (boolean), improvement_at_portrait_scale, evidence_by_view keyed by submitted image '
         'file, visible_regressions_by_candidate (per-candidate arrays, [] if none), and unresolved_face_defects.'
+    )
+if iris_edge_review:
+    prompt = (
+        'Independently compare anonymous matched Blender portraits of original adult Tarin Vey. The last image '
+        'is a modeling quality benchmark only. Compare the full portraits before the close-ups. Evaluate whether the '
+        'eye shape keeps a deliberate upper and lower form and smooth corner taper, and whether the amber iris is '
+        'legible in profile without crowding the ivory, changing the gaze, enlarging the apparent pupil, or making '
+        'Tarin look younger, alarmed, or squinted. Compare globe seating, pupil center, lower rim, upper lid shelf, '
+        'and brow scar. Distinguish portrait-scale differences from crop-only ones. If two or more panels have '
+        'the same best geometry with a visually harmless optical difference, identify the tied panels explicitly, '
+        'which of them you would deploy, and the reason. If all tie, return null preference. Return strict JSON '
+        'with preferred_candidate (letter or null), visual_tie (boolean for all panels), improvement_at_portrait_scale, '
+        'tied_best_panels (array), evidence_by_view (using submitted filenames), visible_regressions_by_candidate '
+        '(arrays of concrete regressions, or []), and unresolved_face_defects.'
     )
 if dorsal_review:
     prompt = (
