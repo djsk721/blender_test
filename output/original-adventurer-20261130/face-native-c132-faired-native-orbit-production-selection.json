@@ -1,0 +1,64 @@
+{
+  "source_checkpoint": "ckpt_132",
+  "source_sha256": "e0d060d01c1756acadf5e681e0fb8d353c7f121e8ed4db8fc2c82938b857eb4f",
+  "rendered_variant": "faired_30",
+  "measured_native_transport": {
+    "retained_vertices": 10689,
+    "added_vertices": 1664,
+    "retained_faces": 10795,
+    "added_faces": 1882,
+    "retained_displacement_count": 197,
+    "key_count": 37,
+    "groups": 13,
+    "uv_degenerate_new_triangles": {
+      "UVMap": 0,
+      "FaceProjection": 6,
+      "AnteriorBrowProjection": 6
+    },
+    "maximum_retained_pose_error_m": 1.862645149230957e-08,
+    "maximum_pose_error_m": 1.5359765386647212e-07,
+    "patch_evaluated_triangle_overlap_pairs": [],
+    "unique_primary_uv_tiles": [
+      [
+        0.015625,
+        0.90625,
+        0.0859375,
+        0.0546875
+      ],
+      [
+        0.890625,
+        0.90625,
+        0.0859375,
+        0.0546875
+      ]
+    ]
+  },
+  "topology_checks": {
+    "boundary_or_nonmanifold": 0,
+    "bad_winding": 0,
+    "degenerate_faces": 0,
+    "new_region_raw_overlap_pairs": []
+  },
+  "eye_ray_exposure_ratios": {
+    "1/face_front": 1.0725,
+    "1/face_three_quarter": 1.0409,
+    "1/face_side": 1.6463,
+    "-1/face_front": 1.0887,
+    "-1/face_three_quarter": 1.0605,
+    "-1/face_side": 1.6463
+  },
+  "diagnostic_files": {
+    "face-native-c132-eyelid-reconstruction-boundaries.json": "586aecc5bc0fb433b389d20910dccc38302b55ed10d8b43d54f5b6d637fbe27f",
+    "face-native-c132-shared-orbital-boundary-fairing-study.json": "7b301ff20f3a69a987162e26b0b6976c40ee2ec27b011a0d75bd59ddfacbb631",
+    "face-native-c132-editable-valid-uv-orbital-transport-study.json": "92f26e761cf1f7b13fb419435ae984513af6108e941bec6033ac931a8043f10f",
+    "face-native-c132-faired-orbit-topology-weights-uv-transfer.json": "fc6709e68cab19289c88ab6706a0c51c939753258fe7ec37ec09db60869828d0"
+  },
+  "rendered_diagnostic_images": {
+    "diagnostics/c132-orbital-boundary-fairing/faired_30_material_face_three_quarter.png": "351f0a761bb065d9cd9f644b95f0c0d49bfa3993a3b01acecb824eabc0a28248",
+    "diagnostics/c132-orbital-boundary-fairing/faired_30_face_three_quarter.png": "f56d3367a431a887fde69f5d6e2f0add27275e60910020df165ec98935815b6a",
+    "diagnostics/c132-orbital-boundary-fairing/faired_30_material_face_side.png": "62726462f42ceffe5d6002f7de24b8a2711eb4311bf935fa3f855a64b172cd27",
+    "diagnostics/c132-orbital-boundary-fairing/faired_30_face_front.png": "ed122602ba2f893574c03b02f353ec5073eb36afe5f790e8412a910c492b655b",
+    "diagnostics/c132-orbital-boundary-fairing/faired_30_face_side.png": "8d25cd73d05f4cb6156d434fb338dfa8990ee091b1bf68807443e603c1dd189a",
+    "diagnostics/c132-orbital-boundary-fairing/faired_30_material_face_front.png": "dc26be9fd931f83ec49356703a50ac96e05656080a4b756ef2fe28d1741146bc"
+  }
+}

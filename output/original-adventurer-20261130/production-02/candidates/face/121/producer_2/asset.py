@@ -1,0 +1,345 @@
+import json
+import math
+from array import array
+from collections import Counter, defaultdict
+from hashlib import sha256
+from itertools import chain
+from pathlib import Path
+from mathutils.bvhtree import BVHTree
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+def verified(path, digest):
+    require(path.is_file(), f"Missing required input: {path}")
+    payload = path.read_bytes()
+    require(sha256(payload).hexdigest() == digest, f"SHA-256 mismatch: {path}")
+    return payload
+
+def snapshot(obj):
+    bpy.context.view_layer.update()
+    graph = bpy.context.evaluated_depsgraph_get()
+    eo = obj.evaluated_get(graph)
+    data = eo.to_mesh(preserve_all_data_layers=True, depsgraph=graph)
+    try:
+        data.calc_loop_triangles()
+        return dict(points=[v.co.copy() for v in data.vertices],
+                    triangles=[tuple(t.vertices) for t in data.loop_triangles],
+                    owners=[t.polygon_index for t in data.loop_triangles],
+                    faces=[tuple(p.vertices) for p in data.polygons],
+                    materials=[p.material_index for p in data.polygons])
+    finally:
+        eo.to_mesh_clear()
+
+def transfer_samples(rows, triangles, expected):
+    require(len(rows) == expected, "Incomplete per-vertex transfer")
+    samples, clamped = [], 0
+    for i, (t, row) in enumerate(rows):
+        require(type(t) is int and 0 <= t < len(triangles), f"Invalid evaluated source triangle at row {i}: {t}")
+        require(len(row) == 3 and all(math.isfinite(v) for v in row), f"Invalid barycentric data at row {i}: {row}")
+        clamped += any(v < 0.0 for v in row)
+        w = [max(0.0, v) for v in row]
+        total = math.fsum(w)
+        require(math.isfinite(total) and total > 0.0, f"Cannot normalize barycentric row {i}: {row}")
+        samples.append(dict(vertices=triangles[t], weights=[v / total for v in w]))
+    return samples, clamped
+
+def edge_key(a, b):
+    return (min(a, b), max(a, b))
+
+def edge_defects(faces):
+    incidence = defaultdict(list)
+    for face in faces:
+        for a, b in zip(face, face[1:] + face[:1]):
+            incidence[edge_key(a, b)].append(a < b)
+    return {e: (len(s), min(sum(s), len(s)-sum(s))) for e, s in incidence.items()
+            if len(s) != 2 or s[0] == s[1]}, set(incidence)
+
+def zero_faces(snap):
+    p = snap["points"]
+    areas = Counter()
+    for (a, b, c), f in zip(snap["triangles"], snap["owners"]):
+        areas[f] += (p[b]-p[a]).cross(p[c]-p[a]).length
+    return {f for f in range(len(snap["faces"])) if areas[f] <= 1e-12}
+
+def audit_surface(snap, split):
+    origin = snap["points"][snap["triangles"][-1][0]]
+    verts, tris, patch = [], [], []
+    for tri, face in zip(snap["triangles"], snap["owners"]):
+        a, b, c = [snap["points"][i]-origin for i in tri]
+        center = (a+b+c)/3
+        if face >= split:
+            patch.append(len(tris))
+        tris.append(tuple(range(len(verts), len(verts)+3)))
+        verts.extend(v.lerp(center, 0.00015) for v in (a, b, c))
+    full = BVHTree.FromPolygons(verts, tris, all_triangles=True)
+    local = BVHTree.FromPolygons(verts, [tris[i] for i in patch], all_triangles=True)
+    clashes = [(patch[a], b) for a, b in local.overlap(full) if patch[a] != b]
+    require(not clashes, f"New surface intersects at evaluated triangle pairs: {clashes[:8]}")
+
+def cross(a, b, c):
+    return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
+
+def uv_overlap(a, b):
+    for tri in (a, b):
+        for p, q in zip(tri, tri[1:] + tri[:1]):
+            u, v = q[0]-p[0], q[1]-p[1]
+            eps = 1e-8*math.hypot(u, v)
+            pa, pb = [v*x-u*y for x, y in a], [v*x-u*y for x, y in b]
+            if min(max(pa), max(pb))-max(min(pa), min(pb)) <= eps:
+                return False
+    return True
+
+def audit_uv(mesh, split):
+    mesh.calc_loop_triangles()
+    uv = mesh.uv_layers["UVMap"].uv
+    grid, patch, triangles = defaultdict(list), [], []
+    for tri in mesh.loop_triangles:
+        coords = tuple(tuple(uv[i].vector) for i in tri.loops)
+        require(all(math.isfinite(v) for p in coords for v in p), "Non-finite UVMap coordinate")
+        is_new = tri.polygon_index >= split
+        area = abs(cross(*coords))
+        require(not is_new or area > 1e-13, f"New UVMap collapse at face {tri.polygon_index}")
+        if area <= 1e-13:
+            continue
+        ranges = [range(math.floor(48*min(p[d] for p in coords)),
+                        math.floor(48*max(p[d] for p in coords))+1) for d in range(2)]
+        cells = [(x, y) for x in ranges[0] for y in ranges[1]]
+        i = len(triangles)
+        triangles.append(coords)
+        for cell in cells:
+            grid[cell].append(i)
+        if is_new:
+            patch.append((i, cells))
+    for i, cells in patch:
+        near = {j for cell in cells for j in grid[cell] if j != i}
+        require(not any(uv_overlap(triangles[i], triangles[j]) for j in near),
+                f"Primary UV overlap involving patch triangle {i}")
+
+def copy_uv(old, new, loops, values):
+    require(set(old.uv_layers.keys()) == set(values), "UV transfer layers do not match source")
+    for src in old.uv_layers:
+        dst = new.uv_layers.new(name=src.name, do_init=False)
+        tail = values[src.name]
+        count = len(new.loops)-len(loops)
+        if tail and len(tail) == 2*count and isinstance(tail[0], (int, float)):
+            tail = list(zip(tail[::2], tail[1::2]))
+        require(len(tail) == count and all(len(row) == 2 and all(math.isfinite(v) for v in row)
+                                         for row in tail), f"Invalid loop UVs: {src.name}")
+        for i, j in enumerate(loops):
+            dst.uv[i].vector = src.uv[j].vector
+        for i, xy in enumerate(tail, start=len(loops)):
+            dst.uv[i].vector = xy
+    new.uv_layers.active_index = old.uv_layers.active_index
+    for src in old.uv_layers:
+        for flag in ("active_render", "active_clone"):
+            if getattr(src, flag, False):
+                setattr(new.uv_layers[src.name], flag, True)
+
+def copy_attributes(old, new, maps, samples):
+    fields = dict(FLOAT="value", INT="value", INT8="value", BOOLEAN="value",
+                  FLOAT_VECTOR="vector", FLOAT2="vector", FLOAT_COLOR="color", BYTE_COLOR="color")
+    for src in list(old.attributes):
+        field = fields.get(src.data_type)
+        if not field or src.domain not in maps or src.name in {"position", "material_index"} or src.name in old.uv_layers:
+            continue
+        if src.is_required:
+            continue
+        dst = new.attributes.get(src.name)
+        if dst is None:
+            dst = new.attributes.new(name=src.name, type=src.data_type, domain=src.domain)
+        for i, j in enumerate(maps[src.domain]):
+            if j is not None:
+                setattr(dst.data[i], field, getattr(src.data[j], field))
+        if src.domain == "POINT":
+            for i, sample in enumerate(samples, start=len(maps["POINT"])):
+                w = sample["weights"]
+                vals = [getattr(src.data[j], field) for j in sample["vertices"]]
+                if src.data_type == "FLOAT":
+                    value = sum(a*b for a, b in zip(vals, w))
+                elif field in {"vector", "color"}:
+                    value = [sum(a[d]*b for a, b in zip(vals, w)) for d in range(len(vals[0]))]
+                else:
+                    value = vals[max(range(3), key=w.__getitem__)]
+                setattr(dst.data[i], field, value)
+
+def restore_groups(obj, specs, weights, active):
+    obj.vertex_groups.clear()
+    groups = [obj.vertex_groups.new(name=name) for name, locked in specs]
+    for i, row in enumerate(weights):
+        for g, w in row.items():
+            groups[g].add(index=[i], weight=min(1.0, w), type='REPLACE')
+    for group, (_, locked) in zip(groups, specs):
+        group.lock_weight = locked
+    obj.vertex_groups.active_index = active
+
+def blend(points, vertices, weights):
+    return sum((points[j]*w for j, w in zip(vertices, weights)), Vector((0, 0, 0)))
+
+def transfer_coordinates(coords, retained, offsets, targets, samples, evaluated):
+    return chain((coords[j]+offsets[j] if j in offsets else coords[j] for j in retained),
+                 (p+blend(coords, **sample)-blend(evaluated, **sample) for p, sample in zip(targets, samples)))
+
+def restore_keys(obj, source, retained, offsets, targets, samples, evaluated):
+    made = {}
+    for src in source.key_blocks:
+        dst = obj.shape_key_add(name=src.name, from_mix=False)
+        coords = [v.co.copy() for v in src.data]
+        points = transfer_coordinates(coords=coords, retained=retained, offsets=offsets,
+                                      targets=targets, samples=samples, evaluated=evaluated)
+        dst.data.foreach_set("co", array('f', chain.from_iterable(points)))
+        dst.slider_min = min(src.slider_min, dst.slider_min)
+        dst.slider_max, dst.slider_min = src.slider_max, src.slider_min
+        dst.interpolation, dst.vertex_group = src.interpolation, src.vertex_group
+        dst.value, dst.mute = src.value, src.mute
+        made[src.name] = dst
+    keys = obj.data.shape_keys
+    keys.use_relative = True
+    for src in source.key_blocks:
+        made[src.name].relative_key = made[src.relative_key.name]
+    if source.animation_data and source.animation_data.action:
+        src = source.animation_data
+        dst = keys.animation_data_create()
+        dst.action = src.action
+        if src.action_slot is not None:
+            dst.action_slot = src.action_slot
+    return list(made.values())
+
+def remodel():
+    require(bool(bpy.data.filepath), "No loaded checkpoint path")
+    checkpoint = Path(bpy.data.filepath).resolve()
+    verified(path=checkpoint, digest="e0d060d01c1756acadf5e681e0fb8d353c7f121e8ed4db8fc2c82938b857eb4f")
+    transfer = checkpoint.parents[2] / "face-native-c132-faired-orbit-topology-weights-uv-transfer.json"
+    doc = json.loads(verified(path=transfer, digest="fc6709e68cab19289c88ab6706a0c51c939753258fe7ec37ec09db60869828d0"))
+    body = bpy.data.objects.get("SM_BaseBody")
+    require(body is not None and body.type == 'MESH' and body.mode == 'OBJECT', "Missing object-mode SM_BaseBody")
+    old, before, plan = body.data, snapshot(obj=body), doc["mesh"]
+    keys = old.shape_keys
+    require(keys and keys.use_relative and len(keys.key_blocks) == 37, "Unexpected native shape stack")
+    anim = keys.animation_data
+    require(not anim or not (len(anim.drivers) or len(anim.nla_tracks)), "Unexpected shape-key drivers or NLA")
+    groups = [(g.name, g.lock_weight) for g in body.vertex_groups]
+    require(len(groups) == 13 and "ANAT_Head" in dict(groups), "Unexpected native deform groups")
+    require(len(before["points"]) == len(old.vertices), "Source evaluated vertex indices are not native")
+    retained, kept = plan["retained_source_vertex_ids"], plan["retained_source_polygon_ids"]
+    remap = {j: i for i, j in enumerate(retained)}
+    world = body.matrix_world.copy()
+    inverse = world.inverted()
+    inv3, linear = inverse.to_3x3(), world.to_3x3()
+    offsets = {int(i): inv3 @ Vector(v) for i, v in plan["retained_world_position_offsets_m"].items()}
+    targets = [inverse @ Vector(p) for p in plan["added_world_vertices_m"]]
+    tail = [tuple(p) for p in plan["added_mesh_faces"]]
+    require((len(remap), len(kept), len(offsets), len(targets), len(tail)) == (10689, 10795, 197, 1664, 1882),
+            "Unexpected transfer counts")
+    require(set(offsets) <= remap.keys(), "A seam offset refers to a removed vertex")
+    samples, clamped = transfer_samples(rows=plan["nearest_source_triangulation_and_barycentric_weights"],
+                                        triangles=before["triangles"], expected=len(targets))
+    source_zero = zero_faces(snap=before)
+    raw = [v.co.copy() for v in old.vertices]
+    native_faces = [tuple(p.vertices) for p in old.polygons]
+    faces = [tuple(remap[j] for j in native_faces[i]) for i in kept] + tail
+    split = len(kept)
+    base_defects, native_edges = edge_defects(faces=native_faces)
+    defects, _ = edge_defects(faces=faces)
+    require(all(max(e) < len(retained) and base_defects.get(edge_key(*(retained[i] for i in e))) == mode
+                for e, mode in defects.items()), "New open, non-manifold, or inconsistently wound edge")
+    loose = [tuple(remap[i] for i in e.vertices) for e in old.edges if tuple(sorted(e.vertices)) not in native_edges
+             and all(i in remap for i in e.vertices)]
+    source_weights = [{g.group: g.weight for g in v.groups} for v in old.vertices]
+    weights = [source_weights[i] for i in retained]
+    for sample in samples:
+        row = defaultdict(float)
+        for j, k in zip(sample["vertices"], sample["weights"]):
+            for g, value in source_weights[j].items():
+                row[g] += k*value
+        weights.append({g: v for g, v in row.items() if v > 0})
+    zero = Vector((0, 0, 0))
+    eval_target = [before["points"][j]+offsets.get(j, zero) for j in retained]+targets
+    ref = BVHTree.FromPolygons(before["points"], before["triangles"], all_triangles=True)
+    nearest, face_map = [], list(kept)
+    native_lookup = {tuple(sorted(f)): i for i, f in enumerate(native_faces)}
+    for f in tail:
+        center = sum((eval_target[i] for i in f), Vector((0, 0, 0)))/len(f)
+        _, _, tri_id, _ = ref.find_nearest(center)
+        require(tri_id is not None and 0 <= tri_id < len(before["owners"]), "No source skin hit for a new polygon")
+        pid = before["owners"][tri_id]
+        nearest.append(before["materials"][pid])
+        face_map.append(native_lookup.get(tuple(sorted(before["faces"][pid]))))
+    slots = [(s.link, s.material) for s in body.material_slots]
+    active = dict(group=body.vertex_groups.active_index, key=body.active_shape_key_index,
+                  material=body.active_material_index, show_key=body.show_only_shape_key)
+    new = bpy.data.meshes.new(name=old.name+"_WeldedOrbits")
+    verts = transfer_coordinates(coords=raw, retained=retained, offsets=offsets,
+                                 targets=targets, samples=samples, evaluated=before["points"])
+    new.from_pydata(vertices=list(verts), edges=loose, faces=faces)
+    new.update(calc_edges=True)
+    for mat in old.materials:
+        new.materials.append(mat)
+    for i, p in enumerate(new.polygons):
+        src = old.polygons[kept[i]] if i < split else None
+        p.material_index = src.material_index if src is not None else nearest[i-split]
+        p.use_smooth = src.use_smooth if src is not None else True
+    loop_map = [j for i in kept for j in old.polygons[i].loop_indices]
+    copy_uv(old=old, new=new, loops=loop_map, values=doc["new_polygon_uv_values_in_loop_order"])
+    old_edges = {tuple(sorted(e.vertices)): e.index for e in old.edges}
+    edges = [old_edges.get(edge_key(*(retained[i] for i in e.vertices)))
+             if max(e.vertices) < len(retained) else None for e in new.edges]
+    copy_attributes(old=old, new=new, maps=dict(POINT=retained, EDGE=edges, FACE=face_map, CORNER=loop_map),
+                    samples=samples)
+    for i, j in enumerate(edges):
+        if j is not None:
+            new.edges[i].use_seam = old.edges[j].use_seam
+            new.edges[i].use_edge_sharp = old.edges[j].use_edge_sharp
+    audit_uv(mesh=new, split=split)
+    old.use_fake_user = keys.use_fake_user = True
+
+    def set_slots():
+        for slot, (link, mat) in zip(body.material_slots, slots):
+            slot.link = link
+            if link == 'OBJECT':
+                slot.material = mat
+        body.active_material_index = active["material"]
+
+    try:
+        body.data = new
+        set_slots()
+        restore_groups(obj=body, specs=groups, weights=weights, active=active["group"])
+        blocks = restore_keys(obj=body, source=keys, retained=retained, offsets=offsets,
+                              targets=targets, samples=samples, evaluated=before["points"])
+        body.active_shape_key_index, body.show_only_shape_key = active["key"], active["show_key"]
+        for attempt in range(5):
+            new.update()
+            body.update_tag(refresh={'DATA'})
+            after = snapshot(obj=body)
+            require(after["faces"] == faces and len(after["points"]) == len(eval_target), "Unexpected evaluated topology")
+            residual = [a-b for a, b in zip(eval_target, after["points"])]
+            lengths = [(linear @ d).length for d in residual]
+            require(all(math.isfinite(d) for d in lengths), "Non-finite evaluated pose residual")
+            retained_error, patch_error = max(lengths[:len(retained)]), max(lengths[len(retained):])
+            if patch_error <= 1.3e-7 or attempt == 4:
+                break
+            corrections = [(i, residual[i]) for i in range(len(retained), len(residual)) if lengths[i] > 6e-8]
+            for key in blocks:
+                for i, delta in corrections:
+                    key.data[i].co = key.data[i].co + delta
+        require(max(retained_error, patch_error) <= 7e-7, f"Pose error in metres: {retained_error}, {patch_error}")
+        require(not (zero_faces(snap=after)-{i for i, j in enumerate(kept) if j in source_zero}), "New zero-area face")
+        audit_surface(snap=after, split=split)
+        require(len(blocks) == 37 and [(g.name, g.lock_weight) for g in body.vertex_groups] == groups,
+                "Native shape stack or groups were not restored")
+    except Exception:
+        body.data = old
+        restore_groups(obj=body, specs=groups, weights=source_weights, active=active["group"])
+        set_slots()
+        body.active_shape_key_index, body.show_only_shape_key = active["key"], active["show_key"]
+        raise
+    new.calc_loop_triangles()
+    print(json.dumps(dict(stage="Phase 2", object=body.name, mesh=new.name, backup=old.name,
+                          vertices=len(new.vertices), polygons=len(new.polygons), keys=len(blocks),
+                          groups=len(groups), source_triangles=len(new.loop_triangles),
+                          evaluated_triangles=len(after["triangles"]), retained_error_m=retained_error,
+                          patch_error_m=patch_error, clamped_barycentric_rows=clamped,
+                          topology="passed", primary_uv="passed")))
+
+remodel()
