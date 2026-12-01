@@ -1,0 +1,38 @@
+{
+  "recorded_utc": "2026-12-01T10:34:00.192521+00:00",
+  "checkpoint": "ckpt_170",
+  "unit": {
+    "args": [
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/blender_mcp/test_opencode_gpt.py",
+      "tests/blender_mcp/test_v3_geometry.py"
+    ],
+    "exit_code": 0,
+    "passed": 23,
+    "skipped": 1,
+    "skip_reason": "The live Blender test is opt-in and was executed separately."
+  },
+  "live_mcp": {
+    "args": [
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/blender_mcp/test_v3_geometry.py",
+      "-k",
+      "live_exact_mesh_selection"
+    ],
+    "environment": {
+      "V3_LIVE_MCP": "1"
+    },
+    "exit_code": 0,
+    "passed": 1,
+    "deselected": 17,
+    "duration_sec": 72.02,
+    "scope": "Isolated generic Blender MCP integration on an ephemeral local port."
+  },
+  "scope": "Pipeline unit and live MCP tests. Character visual acceptance is tracked separately in the production review audit."
+}
