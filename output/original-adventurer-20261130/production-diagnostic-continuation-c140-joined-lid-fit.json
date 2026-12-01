@@ -110,5 +110,49 @@
     "sha256": "92eed135667f33125f51214a6a4b02b66fc768bfbab5f113f758066af53a1809"
   },
   "next_trial": "Measure and remodel the skin transitions beyond the registered eyelid rings. The sustained defect is a visible under-eye ledge and padded upper rim with weak corners.",
-  "focused_unit_tests_passed": 44
+  "focused_unit_tests_passed": 44,
+  "orbital_transition_atlas": {
+    "file": "diagnostics/c134-face-rebuild/c140-primary-planes-orbital-transitions.json",
+    "sha256": "aef2d509c746a5685266fa22af83d61037bc689b1531bf3ab0730d608b367c39"
+  },
+  "orbital_transition_measurement": {
+    "cross_sections": 32,
+    "anterior_surface_samples": 1538,
+    "samples_outside_existing_orbit_rings": 768,
+    "source_y_depth_change_mm": {
+      "left_upper_central": {
+        "2.0 to 4.0 mm": 0.041,
+        "4.0 to 6.0 mm": 0.129,
+        "6.0 to 8.0 mm": -3.395,
+        "8.0 to 10.0 mm": -4.265,
+        "10.0 to 12.0 mm": -3.069,
+        "12.0 to 16.0 mm": -4.261
+      },
+      "right_upper_central": {
+        "2.0 to 4.0 mm": 0.037,
+        "4.0 to 6.0 mm": 0.042,
+        "6.0 to 8.0 mm": -3.626,
+        "8.0 to 10.0 mm": -4.414,
+        "10.0 to 12.0 mm": -3.262,
+        "12.0 to 16.0 mm": -4.054
+      },
+      "left_lower_central": {
+        "2.0 to 4.0 mm": 0.897,
+        "4.0 to 6.0 mm": -1.093,
+        "6.0 to 8.0 mm": -2.737,
+        "8.0 to 10.0 mm": -2.475,
+        "10.0 to 12.0 mm": -1.633,
+        "12.0 to 16.0 mm": -2.378
+      },
+      "right_lower_central": {
+        "2.0 to 4.0 mm": 0.899,
+        "4.0 to 6.0 mm": -1.083,
+        "6.0 to 8.0 mm": -2.718,
+        "8.0 to 10.0 mm": -2.484,
+        "10.0 to 12.0 mm": -1.654,
+        "12.0 to 16.0 mm": -2.435
+      }
+    },
+    "interpretation": "The lower central arc has a shallow near-rim shelf followed by a steeper cheekward run. The upper central sections also show a change in slope between the moving lid and the brow return. The section atlas locates both transitions on the exact retained mesh."
+  }
 }

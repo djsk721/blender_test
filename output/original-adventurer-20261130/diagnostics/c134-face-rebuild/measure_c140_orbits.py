@@ -26,14 +26,16 @@ reblock_lower = sys.argv[1:] == ['--reblock-lower']
 reblock_orbits = sys.argv[1:] == ['--reblock-orbits']
 reblock_optics = sys.argv[1:] == ['--reblock-eye-profile']
 reblock_marks = sys.argv[1:] == ['--reblock-surface-marks']
+transitions = sys.argv[1:] == ['--transitions']
 reblock_source = reblock_lower or reblock_orbits or reblock_optics or reblock_marks
 lower_orbit = sys.argv[1:] == ['--lower-orbit'] or frame_lower or reblock_lower
 eye_profile = sys.argv[1:] == ['--eye-profile'] or reblock_optics
 surface_marks = sys.argv[1:] == ['--surface-marks'] or reblock_marks
 temple_pigment = sys.argv[1:] == ['--temple-pigment']
-refined = sys.argv[1:] == ['--refined'] or nape or canthus or lower_orbit or eye_profile or surface_marks or temple_pigment or reblock_source
+refined = sys.argv[1:] == ['--refined'] or nape or canthus or lower_orbit or eye_profile or surface_marks or temple_pigment or reblock_source or transitions
 assert not sys.argv[1:] or refined
-latest_proof = directory / ('saved-c140-facial-reblock-foundation-validation.json' if reblock_source else
+latest_proof = directory / ('saved-c140-malar-nasal-muzzle-validation.json' if transitions else
+                            'saved-c140-facial-reblock-foundation-validation.json' if reblock_source else
                             'saved-c140-orbital-frame-foundation-validation.json' if frame_lower else
                             'saved-c140-refined-face-foundation-validation.json')
 if refined:
@@ -42,11 +44,15 @@ if refined:
     source_sha = current['saved_foundation']['sha256']
     assert source_sha == sha256(source_scene.read_bytes()).hexdigest()
     expected_keys = len(current['saved_foundation']['reopened_geometry']['shape_keys'])
-    assert expected_keys == (45 if frame_lower or reblock_source else 44)
+    assert expected_keys == (46 if transitions else 45 if frame_lower or reblock_source else 44)
     if reblock_source:
         gate = json.loads((directory / 'formal-facial-reblock-review/face-gate-report.json').read_text())
         assert gate['candidate_sha256'] == source_sha
-    report_name = ('c140-facial-reblock-surface-marks.json' if reblock_marks else
+    if transitions:
+        gate = json.loads((directory / 'formal-primary-planes-review/face-gate-report.json').read_text())
+        assert gate['candidate_sha256'] == source_sha and not gate['face_gate_passed']
+    report_name = ('c140-primary-planes-orbital-transitions.json' if transitions else
+                   'c140-facial-reblock-surface-marks.json' if reblock_marks else
                    'c140-facial-reblock-eye-profile.json' if reblock_optics else
                    'c140-facial-reblock-lower-sections.json' if reblock_lower else
                    'c140-facial-reblock-orbital-sections.json' if reblock_orbits else
@@ -64,7 +70,8 @@ else:
     report_name = 'c140-orbital-sections.json'
 atlas = base / 'face-native-c134-c170-registered-surface-mapped-study.json'
 c140_layout = json.loads(atlas.read_text())['ckpt_170']['form']['orbital_ring_rows']
-rows = {side: [c140_layout[side][str(c)]['ids'] for c in range(64)] for side in ('L', 'R')}
+rows = (current['saved_foundation']['orbital_rows_after_patch'] if transitions else
+        {side: [c140_layout[side][str(c)]['ids'] for c in range(64)] for side in ('L', 'R')})
 temp = Path(tempfile.mkdtemp(prefix='tarin-c140-orbit-work-'))
 with socket.socket() as listener:
     listener.bind(('127.0.0.1', 0))
@@ -94,10 +101,11 @@ try:
                         if isinstance(n, ast.FunctionDef) and n.name == 'measure_mesh')
     prefix = executor._scene_expr() + f'rails={rows!r}\nreport_path={str(output_file)!r}\n'
     prefix += f'reblock_marks={reblock_marks!r}\n'
-    if nape or canthus or lower_orbit or eye_profile or surface_marks or temple_pigment:
+    if nape or canthus or lower_orbit or eye_profile or surface_marks or temple_pigment or transitions:
         expected = current['saved_foundation']['reopened_geometry']
         prefix += f'expected={expected!r}\n'
-    script = ('blender_measure_c140_nape.py' if nape else
+    script = ('blender_measure_c140_transitions.py' if transitions else
+              'blender_measure_c140_nape.py' if nape else
               'blender_measure_c140_canthus.py' if canthus else
               'blender_measure_c140_eye_profile.py' if eye_profile else
               'blender_measure_c140_surface_marks.py' if surface_marks else
@@ -111,14 +119,18 @@ try:
         keys = ['269,237', '271,237', '274,237', '265,239', '266,240', '270,233', '272,243', '276,242']
         prefix += f'pixel_probes={({key: rows[key] for key in keys})!r}\n'
     operation = '\n\n'.join((prefix, capture_mesh, (directory / script).read_text()))
-    summary = executor.util(operation, label='measure_the_evaluated_nape' if nape else
+    summary = executor.util(operation, label='measure_the_orbital_transition_to_the_surrounding_brow_and_cheek' if transitions else
+                            'measure_the_evaluated_nape' if nape else
                             'trace_the_far_eye_occlusion' if canthus else
                             'measure_the_exposed_eye_and_protected_contact' if eye_profile else
                             'trace_reviewed_skin_marks_from_the_render_cameras' if surface_marks else
                             'trace_the_temple_pigment_in_the_existing_shader' if temple_pigment else
                             'measure_the_lower_lid_to_cheek_surface' if lower_orbit else
                             'measure_real_C140_tarsal_and_canthal_sections')
-    if nape:
+    if transitions:
+        assert summary['shape_keys'] == expected_keys and summary['sections'] == 32
+        assert summary['signed_surface_samples'] >= 1200 and summary['outside_boundary_samples'] > 400
+    elif nape:
         assert summary['shape_keys'] == expected_keys and summary['profile_columns'] > 15
     elif canthus:
         assert summary['shape_keys'] == expected_keys and all(t > 200 for t in summary['front_open_samples'].values())
