@@ -1,0 +1,78 @@
+{
+  "status": "FACE_GATE_PENDING",
+  "working_editable_candidate": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_dorsal_lower_planes.blend",
+    "sha256": "5fd9e76af501331721f41ed445f67085549a908b70fc24635ac69447f217a3a1"
+  },
+  "saved_candidate_validation": {
+    "file": "diagnostics/c134-face-rebuild/saved-c140-dorsal-lower-planes-validation.json",
+    "sha256": "9c68a0a84d256e41e62c23510dc23415a16372bb870c42b5ba2a8d8062f8bc3b"
+  },
+  "formal_face_gate": {
+    "file": "diagnostics/c134-face-rebuild/formal-dorsal-lower-planes-review/face-gate-report.json",
+    "sha256": "de3bff2ca68e3c24a6a5d1910a098acff19f944b12fda50efd8c45f3141e71bc"
+  },
+  "native_author": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-lid-shell-response.json",
+    "sha256": "ab813a8412bfd9ed53374efc3fbaf528e6a7a4cc041a460f28048879e26fab06"
+  },
+  "blender_mcp_validation": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-lid-shell-validation.json",
+    "sha256": "f7d286e041eed2711d246e83630c4a4ed67628944f5617e7ea1f74a52e19794b"
+  },
+  "independent_comparison": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-lid-shell-blind-review/independent-review.json",
+    "sha256": "244b2b9e98d54dfdd7ee8236d1db0069efe276c5687e06de72b664bdd5cda4d9"
+  },
+  "verified_topology": {
+    "added_vertices": 256,
+    "closed_loop_edges_verified": 256,
+    "faces_replaced": 256,
+    "preserved_outside_face_count": 14142,
+    "retained_original_shape_keys": 47
+  },
+  "planner_compatibility": "The planner read three missing outer slots. The harness supplies the adjacent fixed point in each unused slot while retaining the actual outer topology.",
+  "eye_metrics": {
+    "source": {
+      "central_aperture_height_mm": {
+        "L": 9.59103093519209,
+        "R": 9.590820050138893
+      },
+      "far_iris_samples": {
+        "L/other_quarter": 554,
+        "R/quarter": 542
+      },
+      "max_globe_contact_error_mm": null
+    },
+    "moderate": {
+      "central_aperture_height_mm": {
+        "L": 8.340192711566274,
+        "R": 8.340368783794405
+      },
+      "far_iris_samples": {
+        "L/other_quarter": 498,
+        "R/quarter": 484
+      },
+      "max_globe_contact_error_mm": 0.0014994792607581076
+    },
+    "full": {
+      "central_aperture_height_mm": {
+        "L": 7.851080524529097,
+        "R": 7.851290737189709
+      },
+      "far_iris_samples": {
+        "L/other_quarter": 474,
+        "R/quarter": 459
+      },
+      "max_globe_contact_error_mm": 0.0014988947327765345
+    }
+  },
+  "decision": "Retain the previous face. Both rebuilt shells pass technical checks. The independent reviewer preferred the taller original opening and found the lower rim more legible there.",
+  "remaining_visual_defects": [
+    "The inner corners are still softly modeled in all three; the renders suggest contact but do not fully resolve the upper-to-lower lid junction.",
+    "The upper fold stays restrained, but its broad, soft transition does not separate as cleanly from the lid as in the benchmark.",
+    "The under-eye-to-cheek transition remains broad, and the brow scar still reads as a sharp slit in clay close-up."
+  ],
+  "focused_unit_tests_passed": 44,
+  "next_trial": "Refit the new connected loops with the eye height and width close to source, and sculpt the upper and lower returns and corner joins independently of those aperture dimensions."
+}
