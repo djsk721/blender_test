@@ -16,13 +16,22 @@ from blender_orchestration.v3.reviewer import _extract_json
 root = Path.cwd()
 folder = Path(__file__).resolve().parent
 base = folder.parent.parent
-proof_path = folder / 'saved-c140-dorsal-lower-planes-validation.json'
 arguments = sys.argv[1:]
-assert arguments in ([], ['--side-exposure'], ['--lid-flow-anatomical'])
+assert arguments in ([], ['--side-exposure'], ['--lid-flow-anatomical'], ['--lid-turn'],
+                     ['--lid-turn-profile'], ['--lid-turn-retain-rim'])
+retain_rim = arguments == ['--lid-turn-retain-rim']
+profile_turn = arguments == ['--lid-turn-profile']
+lid_turn = arguments == ['--lid-turn'] or profile_turn or retain_rim
+proof_path = folder / ('saved-c140-jaw-fold-validation.json' if lid_turn
+                       else 'saved-c140-dorsal-lower-planes-validation.json')
 lid_flow = arguments == ['--lid-flow-anatomical']
 side_exposure = arguments == ['--side-exposure'] or lid_flow
-name = 'lid-flow-anatomical' if lid_flow else 'socket-cheek-side-exposure' if side_exposure else 'socket-cheek'
-author_path = folder / ('native-c140-lid-flow-response.json' if lid_flow else 'native-c140-socket-cheek-response.json')
+name = ('lid-turn-retain-rim' if retain_rim else 'lid-turn-profile' if profile_turn
+        else 'lid-turn' if lid_turn else 'lid-flow-anatomical' if lid_flow
+        else 'socket-cheek-side-exposure' if side_exposure else 'socket-cheek')
+author_path = folder / ('native-c140-lid-turn-retain-rim-response.json' if retain_rim else
+                        'native-c140-lid-turn-response.json' if lid_turn else
+                        'native-c140-lid-flow-response.json' if lid_flow else 'native-c140-socket-cheek-response.json')
 initial_path = folder / 'native-c140-socket-cheek-validation.json'
 study_path = folder / f'native-c140-{name}-validation.json'
 assert not study_path.exists()
@@ -36,14 +45,24 @@ source = folder / proof['file']
 assert digest(source) == proof['sha256']
 author = json.loads(author_path.read_text())
 assert (author['source_file'], author['source_sha256']) == (source.name, proof['sha256'])
-atlas_path = folder / 'c140-dorsal-socket-cheek-atlas.json'
+atlas_path = folder / ('c140-jaw-fold-lid-turn-atlas.json' if lid_turn else 'c140-dorsal-socket-cheek-atlas.json')
 inputs = (
     proof_path, atlas_path, folder / 'formal-dorsal-lower-planes-review/face-gate-report.json',
     folder / 'formal-dorsal-lower-planes-review/renders/evidence.json',
     folder / 'native-c140-medial-rounding-blind-review/independent-review.json',
     folder / 'native-c140-orbital-transition-blind-review/independent-review.json', base / 'design-spec.md',
 )
-if lid_flow:
+if lid_turn:
+    inputs = (
+        proof_path, atlas_path, folder / 'formal-jaw-fold-review/face-gate-report.json',
+        folder / 'formal-jaw-fold-review/renders/evidence.json',
+        folder / 'native-c140-lid-flow-anatomical-blind-review/independent-review.json',
+        folder / 'native-c140-lid-shell-profile-fit-blind-review/independent-review.json', base / 'design-spec.md',
+    )
+    if retain_rim:
+        inputs += (folder / 'native-c140-lid-turn-profile-validation.json',
+                   folder / 'native-c140-lid-turn-profile-blind-review/independent-review.json')
+elif lid_flow:
     inputs = (
         proof_path, atlas_path, folder / 'native-c140-socket-cheek-side-exposure-validation.json',
         folder / 'native-c140-socket-cheek-side-exposure-blind-review/independent-review.json', base / 'design-spec.md',
@@ -51,21 +70,34 @@ if lid_flow:
 assert not author['failure'] and {str(p.relative_to(base)):digest(p) for p in inputs} == author['inputs']
 atlas = json.loads(atlas_path.read_text())
 assert atlas['source_sha256']==proof['sha256'] and atlas['source_snapshot_sha256']==digest(proof_path)
-exterior = {i for side in atlas['measurements']['malar_grid'].values() for row in side for i in row['vertex_ids']}
-exterior.update(i for eye in atlas['measurements']['sections'].values() for section in eye
-                for row in section['profile'] if row['distance_mm'] >= section['outer_boundary_projected_mm']-1.
-                for i in row['vertex_ids'])
-assert len(exterior) >= 220
+exterior = set()
+if not lid_turn:
+    exterior = {i for side in atlas['measurements']['malar_grid'].values() for row in side for i in row['vertex_ids']}
+    exterior.update(i for eye in atlas['measurements']['sections'].values() for section in eye
+                    for row in section['profile'] if row['distance_mm'] >= section['outer_boundary_projected_mm']-1.
+                    for i in row['vertex_ids'])
+    assert len(exterior) >= 220
 model = 'openai/gpt-6.2-sol'
 response = author['response']
 assert response['effective_model_id'] == model + '#medium'
 assert set(response['native_skills_loaded']) == {'character-artist', 'stylized-style', 'sculpting', 'retopology'}
 operation = _extract_json(response['text'])['operation_code']
+native_operation_sha256 = sha256(operation.encode()).hexdigest()
+if lid_turn and not retain_rim:
+    # The native code indexes the dry-rail arrays by R0 through R6.
+    assert operation.count('[(0.0, 0.0)]*6') == 3
+    operation = operation.replace('[(0.0, 0.0)]*6', '[(0.0, 0.0)]*7')
 tree = ast.parse(operation)
-function_name = 'plan_tarin_lid_flow' if lid_flow else 'plan_tarin_socket_cheek'
+function_name = 'plan_tarin_lid_turn' if lid_turn else 'plan_tarin_lid_flow' if lid_flow else 'plan_tarin_socket_cheek'
 assert any(isinstance(node, ast.FunctionDef) and node.name == function_name for node in tree.body)
 profiles = {}
-if lid_flow:
+if lid_turn:
+    for side, rows in atlas['measurements']['profiles'].items():
+        profiles[side] = {
+            int(c): row | {'rails': {int(r): record for r, record in row['rails'].items()}}
+            for c, row in rows.items()
+        }
+elif lid_flow:
     definitions = author['profile_controls']
     radii = definitions['radii_mm']
     profiles['radii_mm'] = radii
@@ -92,7 +124,15 @@ for node in ast.walk(tree):
     if isinstance(node, ast.Attribute):
         assert not node.attr.startswith('__')
 
-tmp = Path(tempfile.mkdtemp(prefix='tarin-c140-socket-cheek-'))
+initial_turn = {}
+if profile_turn:
+    initial_turn_path = folder / 'native-c140-lid-turn-validation.json'
+    prior_turn = json.loads(initial_turn_path.read_text())
+    assert prior_turn['source_sha256'] == proof['sha256'] and prior_turn['author_receipt_sha256'] == digest(author_path)
+    initial_turn = {
+        row['label']: row['offsets_mm'] for row in prior_turn['study']['variants'] if row['label'] != 'source'
+    }
+tmp = Path(tempfile.mkdtemp(prefix=f'tarin-c140-{name}-'))
 with socket.socket() as listener:
     listener.bind(('127.0.0.1', 0))
     port = listener.getsockname()[1]
@@ -108,10 +148,11 @@ try:
     opened = executor.util(
         f'bpy.ops.wm.open_mainfile(filepath={str(source)!r}, use_scripts=False, load_ui=False)\n'
         "print('__ORCH_JSON__:' + json.dumps({'opened': bpy.data.filepath}))",
-        label='open_the_verified_face_for_the_broad_orbital_planes',
+        label='open_the_verified_face_for_the_lid_wrap' if lid_turn else
+              'open_the_verified_face_for_the_broad_orbital_planes',
     )
     assert Path(opened['opened']) == source
-    raw = tmp / 'socket-cheek.json'
+    raw = tmp / f'{name}.json'
     expected = dict(proof['reopened_geometry'])
     expected_uv = expected.pop('temple_uv')
     expected_skin = expected.pop('skin_finish')
@@ -121,6 +162,8 @@ try:
         'report_path': str(raw), 'render_dir': str(folder / f'native-c140-{name}-renders'),
         'atlas_exterior': exterior, 'side_exposure': side_exposure,
         'lid_flow': lid_flow, 'profiles': profiles,
+        'profile_turn': profile_turn or retain_rim, 'initial_turn': initial_turn,
+        'retain_rim': retain_rim,
     }.items()) + '\n'
 
     functions = []
@@ -148,16 +191,38 @@ try:
         source_text = (folder / module_file).read_text()
         functions.append(next(ast.get_source_segment(source_text, node) for node in ast.parse(source_text).body
                               if isinstance(node, ast.FunctionDef) and node.name == wanted))
+    if lid_turn:
+        fit = (folder / 'blender_c140_joined_lid_fit.py').read_text()
+        functions.extend(ast.get_source_segment(fit, node) for node in ast.parse(fit).body
+                         if isinstance(node, ast.FunctionDef) and node.name in ('signed_globe', 'fit_contact'))
+        measures = (folder / 'blender_measure_c140_lid_turn.py').read_text()
+        functions.append(ast.get_source_segment(measures, next(node for node in ast.parse(measures).body
+                                                              if isinstance(node, ast.Assign))))
+    if profile_turn or retain_rim:
+        shell = (folder / 'blender_c140_lid_shell.py').read_text()
+        functions.append(ast.get_source_segment(shell, next(node for node in ast.parse(shell).body
+                            if isinstance(node, ast.FunctionDef) and node.name == 'restored_profile_vertices')))
     snapshots = (folder / 'blender_verify_oral_foundation.py').read_text()
-    script = (folder / 'blender_c140_socket_cheek.py').read_text()
+    script = (folder / ('blender_c140_lid_turn.py' if lid_turn else 'blender_c140_socket_cheek.py')).read_text()
     code = '\n\n'.join((prefix, 'from mathutils.bvhtree import BVHTree', snapshots, *functions, operation, script))
-    result = executor.util(code, label='sculpt_and_validate_the_broad_brow_and_cheek_relief')
+    result = executor.util(code, label='sculpt_and_validate_the_two_eyelid_turns' if lid_turn else
+                                       'sculpt_and_validate_the_broad_brow_and_cheek_relief')
     study = json.loads(raw.read_text())
     assert study['source_restored'] and result['source_restored'] and digest(source) == proof['sha256']
     record = {'source_sha256': proof['sha256'], 'source_validation_sha256': digest(proof_path), 'study': study,
               'author_receipt_sha256': digest(author_path), 'model_author_session': response['session_id'],
               'operation_sha256': sha256(operation.encode()).hexdigest()}
     record['input_digests_by_path'] = {str(p.relative_to(base)):digest(p) for p in inputs}
+    if lid_turn:
+        record['native_operation_sha256'] = native_operation_sha256
+        record['adapter_repairs'] = [
+            'Initialize the three unused missing R0 slots with the adjacent R1 ID for planner input only.',
+            'Retain an individual wet vertex when the existing contact projector has no valid result.',
+        ]
+        if not retain_rim:
+            record['adapter_repairs'].insert(1, 'Allocate seven entries for each of the three rail-indexed arrays that use index 6.')
+    if profile_turn:
+        record['initial_lid_turn_validation_sha256'] = digest(initial_turn_path)
     if side_exposure and not lid_flow:
         original = json.loads(initial_path.read_text())
         assert original['source_sha256']==proof['sha256'] and original['author_receipt_sha256']==digest(author_path)

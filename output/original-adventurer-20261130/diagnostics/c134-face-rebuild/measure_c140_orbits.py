@@ -27,15 +27,17 @@ reblock_orbits = sys.argv[1:] == ['--reblock-orbits']
 reblock_optics = sys.argv[1:] == ['--reblock-eye-profile']
 reblock_marks = sys.argv[1:] == ['--reblock-surface-marks']
 broad_cheek = sys.argv[1:] == ['--broad-cheek']
+lid_turn = sys.argv[1:] == ['--lid-turn']
 transitions = sys.argv[1:] == ['--transitions'] or broad_cheek
 reblock_source = reblock_lower or reblock_orbits or reblock_optics or reblock_marks
 lower_orbit = sys.argv[1:] == ['--lower-orbit'] or frame_lower or reblock_lower
 eye_profile = sys.argv[1:] == ['--eye-profile'] or reblock_optics
 surface_marks = sys.argv[1:] == ['--surface-marks'] or reblock_marks
 temple_pigment = sys.argv[1:] == ['--temple-pigment']
-refined = sys.argv[1:] == ['--refined'] or nape or canthus or lower_orbit or eye_profile or surface_marks or temple_pigment or reblock_source or transitions
+refined = sys.argv[1:] == ['--refined'] or nape or canthus or lower_orbit or eye_profile or surface_marks or temple_pigment or reblock_source or transitions or lid_turn
 assert not sys.argv[1:] or refined
-latest_proof = directory / ('saved-c140-dorsal-lower-planes-validation.json' if broad_cheek else
+latest_proof = directory / ('saved-c140-jaw-fold-validation.json' if lid_turn else
+                            'saved-c140-dorsal-lower-planes-validation.json' if broad_cheek else
                             'saved-c140-malar-nasal-muzzle-validation.json' if transitions else
                             'saved-c140-facial-reblock-foundation-validation.json' if reblock_source else
                             'saved-c140-orbital-frame-foundation-validation.json' if frame_lower else
@@ -46,7 +48,8 @@ if refined:
     source_sha = current['saved_foundation']['sha256']
     assert source_sha == sha256(source_scene.read_bytes()).hexdigest()
     expected_keys = len(current['saved_foundation']['reopened_geometry']['shape_keys'])
-    assert expected_keys == (47 if broad_cheek else 46 if transitions else 45 if frame_lower or reblock_source else 44)
+    assert expected_keys == (48 if lid_turn else 47 if broad_cheek else 46 if transitions else
+                             45 if frame_lower or reblock_source else 44)
     if reblock_source:
         gate = json.loads((directory / 'formal-facial-reblock-review/face-gate-report.json').read_text())
         assert gate['candidate_sha256'] == source_sha
@@ -54,7 +57,11 @@ if refined:
         gate_folder = 'formal-dorsal-lower-planes-review' if broad_cheek else 'formal-primary-planes-review'
         gate = json.loads((directory / gate_folder / 'face-gate-report.json').read_text())
         assert gate['candidate_sha256'] == source_sha and not gate['face_gate_passed']
-    report_name = ('c140-dorsal-socket-cheek-atlas.json' if broad_cheek else
+    if lid_turn:
+        gate = json.loads((directory / 'formal-jaw-fold-review/face-gate-report.json').read_text())
+        assert gate['candidate_sha256'] == source_sha and not gate['face_gate_passed']
+    report_name = ('c140-jaw-fold-lid-turn-atlas.json' if lid_turn else
+                   'c140-dorsal-socket-cheek-atlas.json' if broad_cheek else
                    'c140-primary-planes-orbital-transitions.json' if transitions else
                    'c140-facial-reblock-surface-marks.json' if reblock_marks else
                    'c140-facial-reblock-eye-profile.json' if reblock_optics else
@@ -74,7 +81,7 @@ else:
     report_name = 'c140-orbital-sections.json'
 atlas = base / 'face-native-c134-c170-registered-surface-mapped-study.json'
 c140_layout = json.loads(atlas.read_text())['ckpt_170']['form']['orbital_ring_rows']
-rows = (current['saved_foundation']['orbital_rows_after_patch'] if transitions else
+rows = (current['saved_foundation']['orbital_rows_after_patch'] if transitions or lid_turn else
         {side: [c140_layout[side][str(c)]['ids'] for c in range(64)] for side in ('L', 'R')})
 temp = Path(tempfile.mkdtemp(prefix='tarin-c140-orbit-work-'))
 with socket.socket() as listener:
@@ -105,10 +112,13 @@ try:
                         if isinstance(n, ast.FunctionDef) and n.name == 'measure_mesh')
     prefix = executor._scene_expr() + f'rails={rows!r}\nreport_path={str(output_file)!r}\n'
     prefix += f'reblock_marks={reblock_marks!r}\nbroad_cheek={broad_cheek!r}\n'
-    if nape or canthus or lower_orbit or eye_profile or surface_marks or temple_pigment or transitions:
+    if lid_turn:
+        prefix += f'atlas_render_dir={str(directory / "lid-turn-atlas-closeups")!r}\n'
+    if nape or canthus or lower_orbit or eye_profile or surface_marks or temple_pigment or transitions or lid_turn:
         expected = current['saved_foundation']['reopened_geometry']
         prefix += f'expected={expected!r}\n'
-    script = ('blender_measure_c140_transitions.py' if transitions else
+    script = ('blender_measure_c140_lid_turn.py' if lid_turn else
+              'blender_measure_c140_transitions.py' if transitions else
               'blender_measure_c140_nape.py' if nape else
               'blender_measure_c140_canthus.py' if canthus else
               'blender_measure_c140_eye_profile.py' if eye_profile else
@@ -123,7 +133,8 @@ try:
         keys = ['269,237', '271,237', '274,237', '265,239', '266,240', '270,233', '272,243', '276,242']
         prefix += f'pixel_probes={({key: rows[key] for key in keys})!r}\n'
     operation = '\n\n'.join((prefix, capture_mesh, (directory / script).read_text()))
-    summary = executor.util(operation, label='measure_the_orbital_transition_to_the_surrounding_brow_and_cheek' if transitions else
+    summary = executor.util(operation, label='measure_the_signed_eyelid_sections_for_the_rebuilt_roll' if lid_turn else
+                            'measure_the_orbital_transition_to_the_surrounding_brow_and_cheek' if transitions else
                             'measure_the_evaluated_nape' if nape else
                             'trace_the_far_eye_occlusion' if canthus else
                             'measure_the_exposed_eye_and_protected_contact' if eye_profile else
@@ -131,7 +142,10 @@ try:
                             'trace_the_temple_pigment_in_the_existing_shader' if temple_pigment else
                             'measure_the_lower_lid_to_cheek_surface' if lower_orbit else
                             'measure_real_C140_tarsal_and_canthal_sections')
-    if transitions:
+    if lid_turn:
+        assert summary['shape_keys'] == expected_keys and summary['stations'] == 128
+        assert summary['rails'] == 1661 and summary['new_closeups'] == 4
+    elif transitions:
         assert summary['shape_keys'] == expected_keys and summary['sections'] == 32
         assert summary['signed_surface_samples'] >= 1200 and summary['outside_boundary_samples'] > 400
         if broad_cheek:
