@@ -1,0 +1,698 @@
+{
+  "status": "FACE_GATE_PENDING",
+  "working_editable_candidate": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_jaw_fold.blend",
+    "sha256": "bd9e5e0d6d1fec4bc334967e168367dece737ecf67be57f6cfd1c9550f7a046b"
+  },
+  "saved_candidate_validation": {
+    "file": "diagnostics/c134-face-rebuild/saved-c140-jaw-fold-validation.json",
+    "sha256": "174b611738d57c1997ea98572937233a3a52461a9caffc3d8f27ac56349877f8"
+  },
+  "formal_face_gate": {
+    "file": "diagnostics/c134-face-rebuild/formal-jaw-fold-review/face-gate-report.json",
+    "sha256": "7f60ba266d236b35ceb64a73943461c26ab8db74dc02f089e005e6e9bb345434"
+  },
+  "formal_gate_results": {
+    "technical_passed": true,
+    "visual_verdict": "FAIL",
+    "face_gate_passed": false,
+    "verified_renders": 9,
+    "reviews": [
+      {
+        "file": "diagnostics/c134-face-rebuild/formal-jaw-fold-review/blind_review_01/review.json",
+        "sha256": "b72fd97b7734c558809f54b84cbd970b0e8a86686b6efac320fe3438fdc72afc",
+        "session": "ses_dcc71c3caffe8hPJhFDwbtT8R2",
+        "verdict": "FAIL",
+        "score": 68.0
+      },
+      {
+        "file": "diagnostics/c134-face-rebuild/formal-jaw-fold-review/blind_review_02/review.json",
+        "sha256": "3e280ad2fb06ddb4123a291d362fe40cb5e09554e621c5e7e63d68093fe973ba",
+        "session": "ses_dcc71c402ffeanWHlQ9dsuCqr4",
+        "verdict": "FAIL",
+        "score": 69.0
+      },
+      {
+        "file": "diagnostics/c134-face-rebuild/formal-jaw-fold-review/blind_review_03/review.json",
+        "sha256": "38735a377c77d6395630cff2690a514f69c8583f7e2294e7a3c3ed9c76309938",
+        "session": "ses_dcc71c016ffeacLOKgkSvLCQ5t",
+        "verdict": "FAIL",
+        "score": 67.0
+      }
+    ]
+  },
+  "blender_surface_atlas": {
+    "file": "diagnostics/c134-face-rebuild/c140-malar-jaw-surface-atlas.json",
+    "sha256": "536a83333503cc244008fa9bece9aa679f0d9edd2c218595f161ff32a0056808",
+    "measured_points_per_side": {
+      "L": 2748,
+      "R": 2748
+    },
+    "verified_renders": 4
+  },
+  "broad_sculpt": {
+    "native_author": {
+      "file": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-response.json",
+      "sha256": "35487335aaddaad48ddd0a6c820871ba862fec8ddbd5ce0dcbe1ca6619524ca9",
+      "session": "ses_dcc7ed86cffe8wt7tcDEbdmQ06"
+    },
+    "blender_mcp_validation": {
+      "file": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-validation.json",
+      "sha256": "35036e8b4f7cba6d6206d02f9a03cb2838bde1792b5d759c6239233e9e590998"
+    },
+    "independent_review": {
+      "evidence": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-malar-jaw-blind-review/independent-review.json",
+        "sha256": "3638f5fa717a1285b7a38b55a4d8d0f1a661f4a6144c5fbc5df36f309c596cbe"
+      },
+      "session": "ses_dcc7ad7abffeh19NqEL3zl3boA",
+      "preferred_candidate": "source",
+      "visual_tie": false,
+      "portrait_assessment": "Small but visible in the three-quarter portrait: C has the clearest cheekbone-to-lateral-cheek turn. The front portraits are effectively tied, and there is no meaningful silhouette gain. The close-ups confirm the cheek improvement more clearly than the full portraits show it.",
+      "remaining_visual_defects": [
+        "The rear mandibular turn still reads as a short line or angular fold instead of a continuous jaw-to-neck transition.",
+        "The under-eye, malar and lateral-cheek planes could still be separated more cleanly without deepening the hollow or creating another isolated highlight.",
+        "The chin-to-collar spacing is tight in all three; the renders show no new contact, but do not establish whether the shared tight area intersects."
+      ]
+    },
+    "verified_render_count": 30,
+    "technical_passing_variants": [
+      "source",
+      "moderate",
+      "full"
+    ],
+    "witnesses_by_variant": {
+      "source": {
+        "geometry_witnesses": {
+          "L": {
+            "malar_apex": {
+              "matched_samples": 27,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 19.52846194090838
+            },
+            "cheek_shoulder": {
+              "matched_samples": 88,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 12.894952336914377
+            },
+            "front_lower_cheek": {
+              "matched_samples": 80,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 13.752667856090714
+            },
+            "jaw_turn": {
+              "matched_samples": 128,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 23.6089757529722
+            }
+          },
+          "R": {
+            "malar_apex": {
+              "matched_samples": 27,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 15.386360313098555
+            },
+            "cheek_shoulder": {
+              "matched_samples": 88,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 13.599937142286413
+            },
+            "front_lower_cheek": {
+              "matched_samples": 80,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 14.846370679959223
+            },
+            "jaw_turn": {
+              "matched_samples": 128,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 22.709518386456974
+            }
+          }
+        }
+      },
+      "moderate": {
+        "moved_over_one_mm": 96,
+        "max_displacement_mm": 3.3104609234033266,
+        "geometry_witnesses": {
+          "L": {
+            "malar_apex": {
+              "matched_samples": 27,
+              "median_signed_depth_change_mm": 0.0027999999999934744,
+              "median_abs_depth_change_mm": 0.0027999999999934744,
+              "max_abs_depth_change_mm": 0.04070000000000107,
+              "normal_step_p90_degrees": 19.52846194090838
+            },
+            "cheek_shoulder": {
+              "matched_samples": 88,
+              "median_signed_depth_change_mm": 2.2095999999999982,
+              "median_abs_depth_change_mm": 2.2095999999999982,
+              "max_abs_depth_change_mm": 3.2764999999999986,
+              "normal_step_p90_degrees": 16.492120128399428
+            },
+            "front_lower_cheek": {
+              "matched_samples": 80,
+              "median_signed_depth_change_mm": 1.5592000000000006,
+              "median_abs_depth_change_mm": 1.5592000000000006,
+              "max_abs_depth_change_mm": 4.317700000000002,
+              "normal_step_p90_degrees": 16.045162794397548
+            },
+            "jaw_turn": {
+              "matched_samples": 128,
+              "median_signed_depth_change_mm": -0.5701999999999963,
+              "median_abs_depth_change_mm": 0.5701999999999963,
+              "max_abs_depth_change_mm": 3.1739000000000033,
+              "normal_step_p90_degrees": 19.9853179265649
+            }
+          },
+          "R": {
+            "malar_apex": {
+              "matched_samples": 27,
+              "median_signed_depth_change_mm": 0.002300000000005298,
+              "median_abs_depth_change_mm": 0.002300000000005298,
+              "max_abs_depth_change_mm": 0.043300000000002115,
+              "normal_step_p90_degrees": 15.484481103167665
+            },
+            "cheek_shoulder": {
+              "matched_samples": 88,
+              "median_signed_depth_change_mm": 2.212950000000003,
+              "median_abs_depth_change_mm": 2.212950000000003,
+              "max_abs_depth_change_mm": 3.277300000000011,
+              "normal_step_p90_degrees": 16.055636889489765
+            },
+            "front_lower_cheek": {
+              "matched_samples": 80,
+              "median_signed_depth_change_mm": 1.56475,
+              "median_abs_depth_change_mm": 1.56475,
+              "max_abs_depth_change_mm": 4.4405,
+              "normal_step_p90_degrees": 17.04685272486223
+            },
+            "jaw_turn": {
+              "matched_samples": 128,
+              "median_signed_depth_change_mm": -0.6274999999999977,
+              "median_abs_depth_change_mm": 0.6274999999999977,
+              "max_abs_depth_change_mm": 3.2541999999999973,
+              "normal_step_p90_degrees": 18.599993345893527
+            }
+          }
+        },
+        "new_component_pairs": {},
+        "new_overlap": [],
+        "checks": {
+          "same_mesh_and_protected_vertices_exact": true,
+          "no_new_self_or_secondary_mesh_intersections": true,
+          "no_flipped_triangles": true,
+          "mouth_contact_eyes_and_nose_exact": true,
+          "skin_uv_and_existing_keys_exact": true,
+          "other_meshes_exact": true
+        }
+      },
+      "full": {
+        "moved_over_one_mm": 112,
+        "max_displacement_mm": 4.597862221807838,
+        "geometry_witnesses": {
+          "L": {
+            "malar_apex": {
+              "matched_samples": 27,
+              "median_signed_depth_change_mm": 0.0037999999999982492,
+              "median_abs_depth_change_mm": 0.0037999999999982492,
+              "max_abs_depth_change_mm": 0.05660000000000309,
+              "normal_step_p90_degrees": 19.52846194090838
+            },
+            "cheek_shoulder": {
+              "matched_samples": 88,
+              "median_signed_depth_change_mm": 3.063649999999999,
+              "median_abs_depth_change_mm": 3.063649999999999,
+              "max_abs_depth_change_mm": 4.536299999999997,
+              "normal_step_p90_degrees": 18.639343773249262
+            },
+            "front_lower_cheek": {
+              "matched_samples": 80,
+              "median_signed_depth_change_mm": 2.161850000000001,
+              "median_abs_depth_change_mm": 2.161850000000001,
+              "max_abs_depth_change_mm": 5.938899999999997,
+              "normal_step_p90_degrees": 18.789167387788076
+            },
+            "jaw_turn": {
+              "matched_samples": 128,
+              "median_signed_depth_change_mm": -0.8242000000000012,
+              "median_abs_depth_change_mm": 0.8242000000000012,
+              "max_abs_depth_change_mm": 4.299599999999998,
+              "normal_step_p90_degrees": 18.43329233391561
+            }
+          },
+          "R": {
+            "malar_apex": {
+              "matched_samples": 27,
+              "median_signed_depth_change_mm": 0.003200000000006753,
+              "median_abs_depth_change_mm": 0.003200000000006753,
+              "max_abs_depth_change_mm": 0.0601999999999947,
+              "normal_step_p90_degrees": 15.524342087163859
+            },
+            "cheek_shoulder": {
+              "matched_samples": 88,
+              "median_signed_depth_change_mm": 3.0800499999999964,
+              "median_abs_depth_change_mm": 3.0800499999999964,
+              "max_abs_depth_change_mm": 4.537300000000002,
+              "normal_step_p90_degrees": 16.941129934246895
+            },
+            "front_lower_cheek": {
+              "matched_samples": 80,
+              "median_signed_depth_change_mm": 2.1789000000000005,
+              "median_abs_depth_change_mm": 2.1789000000000005,
+              "max_abs_depth_change_mm": 5.994500000000002,
+              "normal_step_p90_degrees": 19.093214966238488
+            },
+            "jaw_turn": {
+              "matched_samples": 128,
+              "median_signed_depth_change_mm": -0.8994999999999997,
+              "median_abs_depth_change_mm": 0.8994999999999997,
+              "max_abs_depth_change_mm": 4.395099999999999,
+              "normal_step_p90_degrees": 17.338249085422486
+            }
+          }
+        },
+        "new_component_pairs": {},
+        "new_overlap": [],
+        "checks": {
+          "same_mesh_and_protected_vertices_exact": true,
+          "no_new_self_or_secondary_mesh_intersections": true,
+          "no_flipped_triangles": true,
+          "mouth_contact_eyes_and_nose_exact": true,
+          "skin_uv_and_existing_keys_exact": true,
+          "other_meshes_exact": true
+        }
+      }
+    }
+  },
+  "rear_jaw_trace": {
+    "file": "diagnostics/c134-face-rebuild/c140-jaw-fold-ray-attribution.json",
+    "sha256": "43ce1c310657f49ae24f349d6981d6acc8f4527842b7c767ad4a9e6d15b7f436",
+    "visible_body_rays": 1530,
+    "faces": 10
+  },
+  "traced_fold_sculpt": {
+    "native_author": {
+      "file": "diagnostics/c134-face-rebuild/native-c140-jaw-fold-response.json",
+      "sha256": "10325d47bdd26f1cb14453c091946f87f3abcd974305d224c930aabfeb719d63",
+      "session": "ses_dcc77fbffffeLxnYQ8JpUmeYVm"
+    },
+    "blender_mcp_validation": {
+      "file": "diagnostics/c134-face-rebuild/native-c140-jaw-fold-validation.json",
+      "sha256": "603ee11dba93f84c579a77dbefb21006721e4c56ff2c74c6e496feac403a9af1"
+    },
+    "independent_review": {
+      "evidence": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-jaw-fold-blind-review/independent-review.json",
+        "sha256": "dd1c3d630e7da3756e5bbeb1e09b6d974e3fee054007283c6dc01b64c3c48328"
+      },
+      "session": "ses_dcc73afb6ffepOQT2FGrGum3Tm",
+      "preferred_candidate": "moderate",
+      "visual_tie": false,
+      "portrait_assessment": "Subtle and localized. A and C reduce the distracting notch in the full profile and quarter portraits; the front portraits are effectively tied. A's slight edge over C is visible in the crops, not reliably at portrait scale.",
+      "remaining_visual_defects": [
+        "The small separate dimple immediately below the ear remains visible, especially in clay.",
+        "The cheek and under-eye planes still show some uneven shading across all three candidates.",
+        "The dark contact line beneath the chin at the collar is shared by all three; it does not appear to be a new attachment issue."
+      ]
+    },
+    "verified_render_count": 36,
+    "technical_passing_variants": [
+      "source",
+      "moderate",
+      "full"
+    ],
+    "witnesses_by_variant": {
+      "source": {
+        "geometry_witnesses": {
+          "L": {
+            "malar_apex": {
+              "matched_samples": 27,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 19.52846194090838
+            },
+            "cheek_shoulder": {
+              "matched_samples": 88,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 12.894952336914377
+            },
+            "front_lower_cheek": {
+              "matched_samples": 80,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 13.752667856090714
+            },
+            "jaw_turn": {
+              "matched_samples": 128,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 23.6089757529722
+            }
+          },
+          "R": {
+            "malar_apex": {
+              "matched_samples": 27,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 15.386360313098555
+            },
+            "cheek_shoulder": {
+              "matched_samples": 88,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 13.599937142286413
+            },
+            "front_lower_cheek": {
+              "matched_samples": 80,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 14.846370679959223
+            },
+            "jaw_turn": {
+              "matched_samples": 128,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 22.709518386456974
+            }
+          }
+        },
+        "profile_fold_witnesses": {
+          "L": {
+            "fold_point": {
+              "rays": 153,
+              "worst_step_degrees": 60.18412990929731,
+              "mean_step_degrees": 3.062617208736531
+            },
+            "upper_fold": {
+              "rays": 153,
+              "worst_step_degrees": 60.18412990929731,
+              "mean_step_degrees": 3.0092064954648654
+            },
+            "fold_turn": {
+              "rays": 153,
+              "worst_step_degrees": 60.18412990929731,
+              "mean_step_degrees": 3.0092064954648654
+            },
+            "lower_fold": {
+              "rays": 153,
+              "worst_step_degrees": 21.321734937684397,
+              "mean_step_degrees": 0.6091924267909827
+            }
+          },
+          "R": {
+            "fold_point": {
+              "rays": 153,
+              "worst_step_degrees": 34.17696204061233,
+              "mean_step_degrees": 1.586787523314144
+            },
+            "upper_fold": {
+              "rays": 153,
+              "worst_step_degrees": 34.17696204061233,
+              "mean_step_degrees": 1.7088481020306165
+            },
+            "fold_turn": {
+              "rays": 153,
+              "worst_step_degrees": 34.17696204061233,
+              "mean_step_degrees": 1.586787523314144
+            },
+            "lower_fold": {
+              "rays": 153,
+              "worst_step_degrees": 43.079109585915965,
+              "mean_step_degrees": 4.47976940982149
+            }
+          }
+        }
+      },
+      "moderate": {
+        "moved_over_one_mm": 4,
+        "max_displacement_mm": 4.314410843591247,
+        "geometry_witnesses": {
+          "L": {
+            "malar_apex": {
+              "matched_samples": 27,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 19.52846194090838
+            },
+            "cheek_shoulder": {
+              "matched_samples": 88,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 12.894952336914377
+            },
+            "front_lower_cheek": {
+              "matched_samples": 80,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 13.752667856090714
+            },
+            "jaw_turn": {
+              "matched_samples": 128,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 1.8245999999999967,
+              "normal_step_p90_degrees": 21.514462385494646
+            }
+          },
+          "R": {
+            "malar_apex": {
+              "matched_samples": 27,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 15.386360313098555
+            },
+            "cheek_shoulder": {
+              "matched_samples": 88,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 13.599937142286413
+            },
+            "front_lower_cheek": {
+              "matched_samples": 80,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 14.846370679959223
+            },
+            "jaw_turn": {
+              "matched_samples": 128,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 1.8218000000000032,
+              "normal_step_p90_degrees": 22.099355389784932
+            }
+          }
+        },
+        "profile_fold_witnesses": {
+          "L": {
+            "fold_point": {
+              "rays": 153,
+              "worst_step_degrees": 25.773650531151414,
+              "mean_step_degrees": 1.8498327748629009
+            },
+            "upper_fold": {
+              "rays": 153,
+              "worst_step_degrees": 25.773650531151414,
+              "mean_step_degrees": 1.38073127845454
+            },
+            "fold_turn": {
+              "rays": 153,
+              "worst_step_degrees": 25.773650531151414,
+              "mean_step_degrees": 1.38073127845454
+            },
+            "lower_fold": {
+              "rays": 153,
+              "worst_step_degrees": 0.0,
+              "mean_step_degrees": 0.0
+            }
+          },
+          "R": {
+            "fold_point": {
+              "rays": 153,
+              "worst_step_degrees": 7.462376111663499,
+              "mean_step_degrees": 0.2398620893034696
+            },
+            "upper_fold": {
+              "rays": 153,
+              "worst_step_degrees": 7.462376111663499,
+              "mean_step_degrees": 0.4264214920950571
+            },
+            "fold_turn": {
+              "rays": 153,
+              "worst_step_degrees": 7.462376111663499,
+              "mean_step_degrees": 0.399770148839116
+            },
+            "lower_fold": {
+              "rays": 153,
+              "worst_step_degrees": 39.69735656934301,
+              "mean_step_degrees": 0.8506576407716359
+            }
+          }
+        },
+        "new_component_pairs": {},
+        "new_overlap": [],
+        "checks": {
+          "same_mesh_and_protected_vertices_exact": true,
+          "no_new_self_or_secondary_mesh_intersections": true,
+          "no_flipped_triangles": true,
+          "mouth_contact_eyes_and_nose_exact": true,
+          "skin_uv_and_existing_keys_exact": true,
+          "other_meshes_exact": true
+        }
+      },
+      "full": {
+        "moved_over_one_mm": 4,
+        "max_displacement_mm": 4.8077460141563595,
+        "geometry_witnesses": {
+          "L": {
+            "malar_apex": {
+              "matched_samples": 27,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 19.52846194090838
+            },
+            "cheek_shoulder": {
+              "matched_samples": 88,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 12.894952336914377
+            },
+            "front_lower_cheek": {
+              "matched_samples": 80,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 13.752667856090714
+            },
+            "jaw_turn": {
+              "matched_samples": 128,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 2.102400000000003,
+              "normal_step_p90_degrees": 21.75996499747429
+            }
+          },
+          "R": {
+            "malar_apex": {
+              "matched_samples": 27,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 15.386360313098555
+            },
+            "cheek_shoulder": {
+              "matched_samples": 88,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 13.599937142286413
+            },
+            "front_lower_cheek": {
+              "matched_samples": 80,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 0.0,
+              "normal_step_p90_degrees": 14.846370679959223
+            },
+            "jaw_turn": {
+              "matched_samples": 128,
+              "median_signed_depth_change_mm": 0.0,
+              "median_abs_depth_change_mm": 0.0,
+              "max_abs_depth_change_mm": 2.1818000000000026,
+              "normal_step_p90_degrees": 22.099355389784932
+            }
+          }
+        },
+        "profile_fold_witnesses": {
+          "L": {
+            "fold_point": {
+              "rays": 153,
+              "worst_step_degrees": 23.04500361810966,
+              "mean_step_degrees": 1.5948564648642696
+            },
+            "upper_fold": {
+              "rays": 153,
+              "worst_step_degrees": 23.04500361810966,
+              "mean_step_degrees": 1.2345537652558747
+            },
+            "fold_turn": {
+              "rays": 153,
+              "worst_step_degrees": 23.04500361810966,
+              "mean_step_degrees": 1.2345537652558747
+            },
+            "lower_fold": {
+              "rays": 153,
+              "worst_step_degrees": 0.0,
+              "mean_step_degrees": 0.0
+            }
+          },
+          "R": {
+            "fold_point": {
+              "rays": 153,
+              "worst_step_degrees": 1.1415817028983581,
+              "mean_step_degrees": 0.04484785261386407
+            },
+            "upper_fold": {
+              "rays": 153,
+              "worst_step_degrees": 1.1415817028983581,
+              "mean_step_degrees": 0.06115616265526919
+            },
+            "fold_turn": {
+              "rays": 153,
+              "worst_step_degrees": 1.1415817028983581,
+              "mean_step_degrees": 0.06115616265526919
+            },
+            "lower_fold": {
+              "rays": 153,
+              "worst_step_degrees": 41.828908345142246,
+              "mean_step_degrees": 0.5975558335020321
+            }
+          }
+        },
+        "new_component_pairs": {},
+        "new_overlap": [],
+        "checks": {
+          "same_mesh_and_protected_vertices_exact": true,
+          "no_new_self_or_secondary_mesh_intersections": true,
+          "no_flipped_triangles": true,
+          "mouth_contact_eyes_and_nose_exact": true,
+          "skin_uv_and_existing_keys_exact": true,
+          "other_meshes_exact": true
+        }
+      }
+    }
+  },
+  "focused_unit_tests_passed": 44
+}
