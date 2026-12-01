@@ -27,9 +27,11 @@ skin_sheen = sys.argv[1:] == ['--skin-sheen']
 facial_reblock = sys.argv[1:] == ['--facial-reblock']
 support_ring = sys.argv[1:] == ['--support-ring']
 primary_planes = sys.argv[1:] == ['--primary-planes']
-refined = sys.argv[1:] == ['--refined'] or lower_orbit or orbital_frame or skin_sheen or facial_reblock or support_ring or primary_planes
+dorsal_lower_planes = sys.argv[1:] == ['--dorsal-lower-planes']
+refined = sys.argv[1:] == ['--refined'] or lower_orbit or orbital_frame or skin_sheen or facial_reblock or support_ring or primary_planes or dorsal_lower_planes
 assert not sys.argv[1:] or midface or refined
-out = directory / ('formal-primary-planes-review' if primary_planes else
+out = directory / ('formal-dorsal-lower-planes-review' if dorsal_lower_planes else
+                   'formal-primary-planes-review' if primary_planes else
                    'formal-support-ring-review' if support_ring else
                    'formal-facial-reblock-review' if facial_reblock else
                    'formal-skin-sheen-review' if skin_sheen else
@@ -38,7 +40,8 @@ out = directory / ('formal-primary-planes-review' if primary_planes else
                    'formal-midface-review' if midface else 'formal-face-review')
 saved_name = ('facial-reblock' if facial_reblock else 'orbital-frame' if orbital_frame else 'lower-orbit' if lower_orbit else
               'refined-face' if refined else 'midface' if midface else 'lid')
-saved_file = (directory / 'saved-c140-malar-nasal-muzzle-validation.json' if primary_planes
+saved_file = (directory / 'saved-c140-dorsal-lower-planes-validation.json' if dorsal_lower_planes
+              else directory / 'saved-c140-malar-nasal-muzzle-validation.json' if primary_planes
               else directory / 'saved-c140-support-ring-validation.json' if support_ring
               else directory / 'saved-c140-skin-sheen-validation.json' if skin_sheen
               else directory / f'saved-c140-{saved_name}-foundation-validation.json')
@@ -63,8 +66,10 @@ if skin_sheen:
     assert all(source['reopened']['material'][name] == value for name, value in before['reopened'].items())
     assert len(source['reopened']['material']['body_shape_keys']) == 44
     assert save['study']['variants'][0]['technical_pass']
-elif primary_planes:
-    origin = json.loads((directory / 'saved-c140-support-ring-validation.json').read_text())['saved_foundation']
+elif primary_planes or dorsal_lower_planes:
+    previous_file = directory / ('saved-c140-malar-nasal-muzzle-validation.json' if dorsal_lower_planes
+                                 else 'saved-c140-support-ring-validation.json')
+    origin = json.loads(previous_file.read_text())['saved_foundation']
     assert save['source_sha256'] == origin['sha256'] == digest(directory / origin['file'])
     proof = source['reopened_geometry']
     before = origin['reopened_geometry']
@@ -129,8 +134,9 @@ if support_ring:
     assert prior_face['candidate_sha256'] == origin['sha256']
     producer_sessions.update(prior_face['producer_sessions'])
     assert None not in producer_sessions
-if primary_planes:
-    prior_face = json.loads((directory / 'formal-support-ring-review/face-gate-report.json').read_text())
+if primary_planes or dorsal_lower_planes:
+    prior_directory = 'formal-primary-planes-review' if dorsal_lower_planes else 'formal-support-ring-review'
+    prior_face = json.loads((directory / prior_directory / 'face-gate-report.json').read_text())
     assert prior_face['candidate_sha256'] == origin['sha256'] and not prior_face['face_gate_passed']
     producer_sessions.update(prior_face['producer_sessions'])
     assert None not in producer_sessions
