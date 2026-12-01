@@ -1,0 +1,160 @@
+{
+  "status": "FACE_GATE_PENDING",
+  "working_editable_candidate": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_facial_reblock.blend",
+    "sha256": "f6107a9f256ee2982b61c1f0f949782de37ebd0bdc0b6ec4dff50555f125fd30"
+  },
+  "saved_candidate_validation": {
+    "file": "diagnostics/c134-face-rebuild/saved-c140-facial-reblock-foundation-validation.json",
+    "sha256": "e680b3b458b40405ab218046aae9bb457719554ff667b6990a91b78bba4a08c5"
+  },
+  "previous_source_validation": {
+    "file": "diagnostics/c134-face-rebuild/saved-c140-skin-sheen-validation.json",
+    "sha256": "03dc6a9461cb6b538bf0c6f0a08a3eda7c47b80afa0425d245a47aec4d5f300a"
+  },
+  "producer_and_blender_receipts": [
+    {
+      "file": "diagnostics/c134-face-rebuild/native-c140-facial-reblock-response.json",
+      "sha256": "bdff208d547e2d65fdb3e9f033b0e38a0720e309626ecc43819bb65f5f63fa6a"
+    },
+    {
+      "file": "diagnostics/c134-face-rebuild/native-c140-facial-reblock-validation.json",
+      "sha256": "565dc52ea952885fc79566d3a4caf172051bffa1f53f7a39881a7544e5a93f3a"
+    },
+    {
+      "file": "diagnostics/c134-face-rebuild/native-c140-facial-reblock-faired-validation.json",
+      "sha256": "36a1f908047f501b8bd99058d0dba4fa29a7abf1301e29b7abb2dcc07a6f53d0"
+    },
+    {
+      "file": "diagnostics/c134-face-rebuild/native-c140-cheek-muzzle-balance-response.json",
+      "sha256": "02bd90ad842b39cfcb2fb0e9b50d2729a52da91d0c7262399b8bc7b68bf40ad6"
+    },
+    {
+      "file": "diagnostics/c134-face-rebuild/native-c140-facial-reblock-balanced-validation.json",
+      "sha256": "d6525c68cc2be1c502c76393d56fb43a523f34faad5ab9c18726dd1505196a1e"
+    },
+    {
+      "file": "diagnostics/c134-face-rebuild/native-c140-facial-reblock-balanced-faired-validation.json",
+      "sha256": "ae40f5835c9978a0ffb209a485f8e46adc57f38ee5bac3d7f1f786f7f563d812"
+    }
+  ],
+  "blind_comparisons": [
+    {
+      "file": "diagnostics/c134-face-rebuild/native-c140-facial-reblock-faired-blind-review/independent-review.json",
+      "sha256": "d994fd7a0d55d476ca1579843a2083a4803320f047547567d4953236a2aa7224"
+    },
+    {
+      "file": "diagnostics/c134-face-rebuild/native-c140-facial-reblock-balanced-faired-blind-review/independent-review.json",
+      "sha256": "7114a0d161dac1aa6c4676a870f804f031d8f3c43fb7e7ee413b1b730a0e6b60"
+    }
+  ],
+  "formal_face_gate": {
+    "file": "diagnostics/c134-face-rebuild/formal-facial-reblock-review/face-gate-report.json",
+    "sha256": "ceacd32e854628cd6a76b62b4103b7b8a3c64a2ccb2875717de2e127b44792fe"
+  },
+  "formal_independent_reports": [
+    {
+      "file": "diagnostics/c134-face-rebuild/formal-facial-reblock-review/blind_review_01/review.json",
+      "sha256": "013a7dcc8a30d5469f18e3eef2635066dab52d75feb6f463464c92a39c00793a"
+    },
+    {
+      "file": "diagnostics/c134-face-rebuild/formal-facial-reblock-review/blind_review_02/review.json",
+      "sha256": "a4afb32fcda5f79e24114e3ef3c762d2b13d81a3b8932c1308ded69a63c86f1f"
+    },
+    {
+      "file": "diagnostics/c134-face-rebuild/formal-facial-reblock-review/blind_review_03/review.json",
+      "sha256": "fa30ce89a66f986839450db403448930fb0080b5679538eae00e9c8479be4dd0"
+    }
+  ],
+  "formal_scores": [
+    71.0,
+    69.0,
+    70.0
+  ],
+  "remaining_major_defects": [
+    {
+      "defect_id": "R1-D1",
+      "region": "eyes",
+      "observed": "The eyes sit beneath recognizable brow overhangs, but the weak lower rims and indistinct corners make the openings look stamped into the face in front and perched against the cheek in three-quarter.",
+      "expected_correction": "Rebuild the local upper and lower lid loops around each globe, joining them at distinct inner and outer corners. Seat the globes into the orbital rim by roughly 0.002–0.004 m as needed, keeping the gaze and overall eye spacing.",
+      "severity": "MAJOR",
+      "verification_criterion": "Clay front, three-quarter, and side show continuous lid contact and identifiable corners without a protruding globe edge; material views retain a clear amber iris without widening the scleral opening.",
+      "category": "orbital_lid_integration",
+      "object": null,
+      "reference_image": "zelda_face_hair.png",
+      "reference_viewpoint": "face",
+      "structural": true,
+      "review_index": 1
+    },
+    {
+      "defect_id": "R1-D2",
+      "region": "face",
+      "observed": "The cheek swells abruptly immediately below the near eye, and the mouth surround rolls into the cheek without a clear change of plane. The jaw taper survives, but the middle face looks soft in clay.",
+      "expected_correction": "Reduce the high cheek bulge by roughly 0.002–0.003 m just below the lower lid and carry a gentler cheek plane back toward the ear. Define the turn from the cheek into the mouth surround without narrowing the jaw.",
+      "severity": "MAJOR",
+      "verification_criterion": "Three-quarter clay shows a distinct lower-lid transition, cheek plane, and mouth surround under the same lighting, while the front jaw outline remains intact.",
+      "category": "facial_planes",
+      "object": null,
+      "reference_image": "zelda_face_hair.png",
+      "reference_viewpoint": "face",
+      "structural": false,
+      "review_index": 1
+    },
+    {
+      "defect_id": "R2-D1",
+      "region": "eyes",
+      "observed": "The globes read as exposed inserts: the upper lid is visible, but the lower rim dissolves into the cheek, the corners lack clear junctions, and the eye surface reads close to the lid contour in profile.",
+      "expected_correction": "Rebuild the local lid openings around the globes. Seat the exposed ocular surface a few millimetres rearward toward +Y as needed, then form continuous upper and lower rims that follow each globe and meet at distinct inner and outer corners.",
+      "severity": "MAJOR",
+      "verification_criterion": "Front and three-quarter clay show continuous wrapping rims and legible canthi; profile shows the lid rim enclosing the globe, and material views show no sclera leaking through either corner.",
+      "category": "orbital-lid-integration",
+      "object": null,
+      "reference_image": "zelda_face_hair.png",
+      "reference_viewpoint": "face",
+      "structural": true,
+      "review_index": 2
+    },
+    {
+      "defect_id": "R2-D2",
+      "region": "face",
+      "observed": "The cheek rolls into the jaw side plane, the bridge reads mostly as a smooth run into a bulbous nose tip, and the mouth corners fade while the lips jut in profile.",
+      "expected_correction": "Clarify the cheekbone-to-jaw transition with a shallow setback below the cheekbone, raise a localized bridge bump without narrowing the alar base, and tuck the lateral lip ends back into the mouth corners while softening their forward shelf.",
+      "severity": "MAJOR",
+      "verification_criterion": "Three-quarter clay separates cheek, jaw, and mouth planes without hard grooves; side clay shows the shallow bridge bump, separate lips, and distinct chin while the front retains the broad nose and tapered square jaw.",
+      "category": "facial-planes",
+      "object": null,
+      "reference_image": "zelda_official_art.png",
+      "reference_viewpoint": "3/4",
+      "structural": false,
+      "review_index": 2
+    },
+    {
+      "defect_id": "R3-D1",
+      "region": "eyes",
+      "observed": "The upper lids are narrow ridges, the lower lids dissolve into the cheeks, and the inner and outer corners do not anchor the opening. The globes read as oval inserts in front and three-quarter even though they sit behind the brow in profile.",
+      "expected_correction": "Rebuild the local lid rims and corner junctions to follow each globe. Give the lower lid about 0.001–0.002 m of readable rim and turn it into the cheek below; deepen the socket transition behind the outer corner by roughly 0.002–0.003 m while preserving the current eye spacing and gaze.",
+      "severity": "MAJOR",
+      "verification_criterion": "Front and three-quarter clay show continuous upper and lower rims meeting at both corners; profile shows the rims following the globe, and material views retain visible amber irises without an insert-like scleral outline.",
+      "category": "orbital_lid_integration",
+      "object": "Eye globes and lid region; mesh names not visible",
+      "reference_image": "zelda_face_hair.png",
+      "reference_viewpoint": "face",
+      "structural": true,
+      "review_index": 3
+    }
+  ],
+  "globe_setback_mm": 1.4,
+  "protected_wet_contact_drift_mm": {
+    "max_coordinate_error_mm": 2.3283064365386963e-06,
+    "max_nearest_surface_distance_error_mm": 0.00010395888239145279
+  },
+  "modified_geometry_by_region": {
+    "orbital_dry_moved_over_1mm": 627,
+    "oral_moved_over_1mm": 63,
+    "skin_support_moved_over_1mm": 126,
+    "maximum_move_mm": 3.838126739976342,
+    "maximum_lip_seam_drift_mm": 0.0
+  },
+  "decision": "Retain the independently preferred coordinated facial reblock as the editable candidate. The face gate remains unmet.",
+  "approved_asset": null
+}
