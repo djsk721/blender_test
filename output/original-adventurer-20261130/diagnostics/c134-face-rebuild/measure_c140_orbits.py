@@ -23,7 +23,9 @@ nape = sys.argv[1:] == ['--nape']
 canthus = sys.argv[1:] == ['--canthus']
 lower_orbit = sys.argv[1:] == ['--lower-orbit']
 eye_profile = sys.argv[1:] == ['--eye-profile']
-refined = sys.argv[1:] == ['--refined'] or nape or canthus or lower_orbit or eye_profile
+surface_marks = sys.argv[1:] == ['--surface-marks']
+temple_pigment = sys.argv[1:] == ['--temple-pigment']
+refined = sys.argv[1:] == ['--refined'] or nape or canthus or lower_orbit or eye_profile or surface_marks or temple_pigment
 assert not sys.argv[1:] or refined
 latest_proof = directory / 'saved-c140-refined-face-foundation-validation.json'
 if refined:
@@ -36,6 +38,8 @@ if refined:
     report_name = ('c140-refined-nape-sections.json' if nape else
                    'c140-refined-canthus-occlusion.json' if canthus else
                    'c140-refined-eye-profile.json' if eye_profile else
+                   'c140-refined-surface-mark-rays.json' if surface_marks else
+                   'c140-refined-temple-pigment.json' if temple_pigment else
                    'c140-refined-lower-orbit-sections.json' if lower_orbit else 'c140-refined-orbital-sections.json')
 else:
     source_scene = None
@@ -73,17 +77,28 @@ try:
     capture_mesh = next(ast.get_source_segment(shared, n) for n in ast.parse(shared).body
                         if isinstance(n, ast.FunctionDef) and n.name == 'measure_mesh')
     prefix = executor._scene_expr() + f'rails={rows!r}\nreport_path={str(output_file)!r}\n'
-    if nape or canthus or lower_orbit or eye_profile:
+    if nape or canthus or lower_orbit or eye_profile or surface_marks or temple_pigment:
         expected = current['saved_foundation']['reopened_geometry']
         prefix += f'expected={expected!r}\n'
     script = ('blender_measure_c140_nape.py' if nape else
               'blender_measure_c140_canthus.py' if canthus else
               'blender_measure_c140_eye_profile.py' if eye_profile else
+              'blender_measure_c140_surface_marks.py' if surface_marks else
+              'blender_measure_c140_temple_pigment.py' if temple_pigment else
               'blender_measure_c140_lower_orbit.py' if lower_orbit else 'blender_measure_c140_orbits.py')
+    marks = directory / 'c140-refined-surface-mark-rays.json'
+    if temple_pigment:
+        evidence = json.loads(marks.read_text())
+        assert evidence['source_sha256'] == source_sha
+        rows = evidence['measurements']['inspected_regions']['temple']['pointwise']
+        keys = ['269,237', '271,237', '274,237', '265,239', '266,240', '270,233', '272,243', '276,242']
+        prefix += f'pixel_probes={({key: rows[key] for key in keys})!r}\n'
     operation = '\n\n'.join((prefix, capture_mesh, (directory / script).read_text()))
     summary = executor.util(operation, label='measure_the_evaluated_nape' if nape else
                             'trace_the_far_eye_occlusion' if canthus else
                             'measure_the_exposed_eye_and_protected_contact' if eye_profile else
+                            'trace_reviewed_skin_marks_from_the_render_cameras' if surface_marks else
+                            'trace_the_temple_pigment_in_the_existing_shader' if temple_pigment else
                             'measure_the_lower_lid_to_cheek_surface' if lower_orbit else
                             'measure_real_C140_tarsal_and_canthal_sections')
     if nape:
@@ -94,6 +109,10 @@ try:
         assert summary['shape_keys'] == expected_keys and summary['connected_sections'] >= 20
     elif eye_profile:
         assert summary['shape_keys'] == expected_keys and min(summary['exposed'].values()) > 150
+    elif surface_marks:
+        assert summary['shape_keys'] == expected_keys and summary['camera_regions'] == 2
+    elif temple_pigment:
+        assert summary['shape_keys'] == expected_keys and summary['pixel_probes'] == len(keys)
     else:
         assert summary == {'registered_orbital_vertices': 1664, 'sections': 96, 'shape_keys': expected_keys}
     with (directory / report_name).open('x') as output:
@@ -103,6 +122,7 @@ try:
             'source_snapshot_sha256': sha256(latest_proof.read_bytes()).hexdigest() if refined else None,
             'orbit_mesh_registration_sha256': sha256(atlas.read_bytes()).hexdigest(),
             'post_ear_proof_sha256': sha256(ear_proof.read_bytes()).hexdigest(),
+            **({'surface_mark_rays_sha256': sha256(marks.read_bytes()).hexdigest()} if temple_pigment else {}),
             'measurements': json.loads(output_file.read_text()),
         }, output, indent=2)
         output.write('\n')

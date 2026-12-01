@@ -24,6 +24,10 @@ save_trial = sys.argv[1:] in (['--save-preferred'], ['--save-midface'], ['--save
 contacting_lids = sys.argv[1:] in (['--contacting-lids'], ['--save-contacting-lids'])
 bridge = sys.argv[1:] == ['--bridge-flanks']
 lower_orbit = sys.argv[1:] in (['--lower-orbit'], ['--save-lower-orbit'])
+upper_orbit = sys.argv[1:] == ['--upper-orbit']
+outer_evaluated_donor = sys.argv[1:] == ['--outer-orbit-evaluated-donor']
+outer_mirror = sys.argv[1:] == ['--outer-orbit-mirror-guide'] or outer_evaluated_donor
+outer_orbit = sys.argv[1:] == ['--outer-orbit'] or outer_mirror
 midface = sys.argv[1:] in (['--midface'], ['--save-midface'])
 profile_support = sys.argv[1:] in (['--muzzle-profile'], ['--save-muzzle'])
 keep_nose = sys.argv[1:] == ['--muzzle-cheek'] or profile_support
@@ -31,15 +35,19 @@ muzzle = sys.argv[1:] == ['--muzzle'] or keep_nose
 retain_lower_lid = sys.argv[1:] == ['--reseat-supported']
 reseat_visibility = sys.argv[1:] == ['--reseat-visual'] or retain_lower_lid
 reseat = sys.argv[1:] == ['--reseat'] or reseat_visibility
-refined_source = contacting_lids or bridge or lower_orbit
+refined_source = contacting_lids or bridge or lower_orbit or upper_orbit or outer_orbit
 assert not sys.argv[1:] or save_trial or midface or reseat or muzzle or refined_source
-region = ('lower-orbit' if lower_orbit else 'bridge-flanks' if bridge else
+region = ('outer-orbit-evaluated-donor' if outer_evaluated_donor else
+          'outer-orbit-mirror-guide' if outer_mirror else 'outer-orbit' if outer_orbit else
+          'upper-orbit' if upper_orbit else
+          'lower-orbit' if lower_orbit else 'bridge-flanks' if bridge else
           'contacting-lids' if contacting_lids else 'muzzle-planes' if muzzle else
           'globe-seating' if reseat else 'midface' if midface else 'orbital')
 stem = f'native-c140-{region}'
 if not (reseat or muzzle or refined_source):
     stem += '-reconstruction' if midface else '-rebuild'
-author_file = directory / f'{stem}-response.json'
+author_file = directory / ('native-c140-outer-orbit-mirror-guide-response.json'
+                           if outer_evaluated_donor else f'{stem}-response.json')
 if refined_source:
     proof_file = directory / 'saved-c140-refined-face-foundation-validation.json'
     measurement_file = directory / 'c140-refined-orbital-sections.json'
@@ -75,7 +83,29 @@ if not (muzzle or bridge):
     assert sha256(measurement_file.read_bytes()).hexdigest() == receipts[measurement_file.name]
 bridge_trace = {}
 lower_sections = {}
-if lower_orbit:
+previous_donor = None
+if outer_orbit:
+    assert (reopened['file'], reopened['sha256']) == (author['source_file'], author['source_sha256'])
+    paths = (proof_file, measurement_file, directory / 'c140-refined-surface-mark-rays.json',
+             directory / 'native-c140-contacting-lids-validation.json')
+    if outer_mirror:
+        paths += (directory / 'native-c140-outer-orbit-validation.json',)
+    assert {path.name: sha256(path.read_bytes()).hexdigest() for path in paths} == receipts
+    if outer_evaluated_donor:
+        comparison = directory / 'native-c140-outer-orbit-mirror-guide-validation.json'
+        prior = json.loads(comparison.read_text())
+        assert prior['editable_neutral_foundation_sha256'] == reopened['sha256']
+        assert prior['author_receipt_sha256'] == sha256(author_file.read_bytes()).hexdigest()
+        assert all(v['native_diagnostics']['status'] == 'donor_hinge_not_clean_or_degenerate'
+                   for v in prior['measurements']['variants'] if v['strength'])
+        previous_donor = sha256(comparison.read_bytes()).hexdigest()
+elif upper_orbit:
+    assert (reopened['file'], reopened['sha256']) == (author['source_file'], author['source_sha256'])
+    paths = (proof_file, measurement_file, directory / 'c140-refined-eye-profile.json',
+             directory / 'formal-lower-orbit-review/face-gate-report.json',
+             directory / 'native-c140-contacting-lids-blind-review/independent-review.json')
+    assert {path.name: sha256(path.read_bytes()).hexdigest() for path in paths} == receipts
+elif lower_orbit:
     assert (reopened['file'], reopened['sha256']) == (author['source_file'], author['source_sha256'])
     section_file = directory / 'c140-refined-lower-orbit-sections.json'
     paths = (proof_file, measurement_file, section_file, directory / 'native-c140-bridge-flanks-validation.json',
@@ -238,6 +268,21 @@ reply = author['response']
 assert reply['effective_model_id'] == 'openai/gpt-6.2-sol#high'
 assert set(reply['native_skills_loaded']) == {'character-artist', 'retopology', 'sculpting', 'stylized-style'}
 operation = _extract_json(reply['text'])['operation_code']
+if outer_evaluated_donor:
+    approximate = (
+        '    opposite = min(cheek, key=lambda v: abs(dot(unit(n0), unit(hinge(original, v)))-0.5468))\n'
+        '    q = unit(hinge(original, opposite))\n'
+        '    rq_n = unit(hinge(reflected, opposite))'
+    )
+    # Blender's evaluated quad diagonals differ across the two sides.
+    exact = (
+        '    opposite = evaluated_hinge_corners[qid]\n'
+        '    donor_opposite = next(v for v in cheek if mirror[v] == evaluated_hinge_corners[rq])\n'
+        '    q = unit(hinge(original, opposite))\n'
+        '    rq_n = unit(hinge(reflected, donor_opposite))'
+    )
+    assert operation.count(approximate) == 1
+    operation = operation.replace(approximate, exact)
 if bridge:
     # The Blender harness supplies sets for both masks.
     mask_adapter = (
@@ -284,7 +329,11 @@ if profile_support:
     assert operation.count(old_sample) == 1
     operation = operation.replace(old_sample, softened)
 parsed = ast.parse(operation)
-if lower_orbit:
+if outer_orbit:
+    entry_point = 'plan_c140_outer_orbit'
+elif upper_orbit:
+    entry_point = 'plan_c140_upper_orbit'
+elif lower_orbit:
     entry_point = 'plan_c140_lower_orbit_flow'
 elif bridge:
     entry_point = 'plan_c140_bridge_flanks'
@@ -355,6 +404,10 @@ try:
             'expected_occlusion': bridge_trace,
             'lower_orbit_flow': lower_orbit,
             'expected_lower_orbit_sections': lower_sections,
+            'upper_orbit_form': upper_orbit,
+            'outer_orbit_fan': outer_orbit,
+            'outer_mirror_guide': outer_mirror,
+            'outer_evaluated_donor': outer_evaluated_donor,
             'muzzle': muzzle,
             'reseat': reseat,
             'reseat_visibility': reseat_visibility,
@@ -409,6 +462,7 @@ try:
                    'previous_reseat_review_sha256': previous_reseat_review,
                    'previous_muzzle_review_sha256': previous_muzzle_review,
                    'cheek_review_sha256': cheek_review_sha256,
+                   'previous_donor_validation_sha256': previous_donor,
                    'previous_visibility_validation_sha256': previous_visibility}, stream, indent=2)
         stream.write('\n')
     print(summary)

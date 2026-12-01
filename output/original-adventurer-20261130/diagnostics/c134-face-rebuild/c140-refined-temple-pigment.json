@@ -1,0 +1,340 @@
+{
+  "source_checkpoint": "ckpt_140",
+  "source_sha256": "a3637eab06b72df6c4229d1d1f45f2a47b19eac3873a65e561f299cd61edf9c1",
+  "source_scene": "Tarin_Vey_C140_refined_face.blend",
+  "source_snapshot_sha256": "2fd25c0d5eb5b929e16cdbbdf0464b83f2ebce71fe9e4fc9af7eedda93f08fd7",
+  "orbit_mesh_registration_sha256": "c1159e7f7918f60060b4547acf3e9ffe8aa2e4a40d70f10e40a920cad25ae1d5",
+  "post_ear_proof_sha256": "db7311418867f2b5dddd6cacb959ab9239d18b708e3bb7247b44f61e94a61243",
+  "surface_mark_rays_sha256": "3e075bebb2db05237f51eb651edf61b2591b33a67dd3c8d27437c83f0f43c084",
+  "measurements": {
+    "materials": {
+      "Tarin_Umber.001": {
+        "nodes": [
+          {
+            "name": "Principled BSDF",
+            "type": "ShaderNodeBsdfPrincipled",
+            "label": ""
+          },
+          {
+            "name": "Material Output",
+            "type": "ShaderNodeOutputMaterial",
+            "label": ""
+          },
+          {
+            "name": "UV Map",
+            "type": "ShaderNodeUVMap",
+            "label": "",
+            "uv_map": "AnteriorBrowProjection"
+          },
+          {
+            "name": "Image Texture",
+            "type": "ShaderNodeTexImage",
+            "label": "",
+            "image": "Tarin_BrowArcs_Scar",
+            "dimensions": [
+              640,
+              384
+            ],
+            "packed": true,
+            "interpolation": "Linear"
+          },
+          {
+            "name": "Mix (Legacy)",
+            "type": "ShaderNodeMixRGB",
+            "label": ""
+          }
+        ],
+        "links": [
+          [
+            "Principled BSDF",
+            "BSDF",
+            "Material Output",
+            "Surface"
+          ],
+          [
+            "UV Map",
+            "UV",
+            "Image Texture",
+            "Vector"
+          ],
+          [
+            "Image Texture",
+            "Alpha",
+            "Mix (Legacy)",
+            "Factor"
+          ],
+          [
+            "Image Texture",
+            "Color",
+            "Mix (Legacy)",
+            "Color2"
+          ],
+          [
+            "Mix (Legacy)",
+            "Color",
+            "Principled BSDF",
+            "Base Color"
+          ]
+        ]
+      }
+    },
+    "pixels": {
+      "269,237": {
+        "face": 257,
+        "material": "Tarin_Umber.001",
+        "uv": {
+          "UVMap": [
+            0.6866751909255981,
+            0.8263170719146729
+          ],
+          "FaceProjection": [
+            0.0,
+            0.0
+          ],
+          "AnteriorBrowProjection": [
+            0.787060022354126,
+            0.4537103772163391
+          ]
+        },
+        "direct_mask_samples": {
+          "Image Texture": {
+            "image_pixel_bottom_left": [
+              503,
+              174
+            ],
+            "sample_rgba": [
+              0.14509804546833038,
+              0.08235294371843338,
+              0.0784313753247261,
+              0.9764706492424011
+            ]
+          }
+        }
+      },
+      "271,237": {
+        "face": 257,
+        "material": "Tarin_Umber.001",
+        "uv": {
+          "UVMap": [
+            0.6890053749084473,
+            0.82599937915802
+          ],
+          "FaceProjection": [
+            0.0,
+            0.0
+          ],
+          "AnteriorBrowProjection": [
+            0.7855575084686279,
+            0.4519387483596802
+          ]
+        },
+        "direct_mask_samples": {
+          "Image Texture": {
+            "image_pixel_bottom_left": [
+              502,
+              173
+            ],
+            "sample_rgba": [
+              0.14509804546833038,
+              0.08235294371843338,
+              0.0784313753247261,
+              0.988235354423523
+            ]
+          }
+        }
+      },
+      "274,237": {
+        "face": 257,
+        "material": "Tarin_Umber.001",
+        "uv": {
+          "UVMap": [
+            0.6925054788589478,
+            0.8255224227905273
+          ],
+          "FaceProjection": [
+            0.0,
+            0.0
+          ],
+          "AnteriorBrowProjection": [
+            0.78330397605896,
+            0.44928085803985596
+          ]
+        },
+        "direct_mask_samples": {
+          "Image Texture": {
+            "image_pixel_bottom_left": [
+              501,
+              172
+            ],
+            "sample_rgba": [
+              0.14509804546833038,
+              0.08235294371843338,
+              0.0784313753247261,
+              0.9960784912109375
+            ]
+          }
+        }
+      },
+      "265,239": {
+        "face": 258,
+        "material": "Tarin_Umber.001",
+        "uv": {
+          "UVMap": [
+            0.6822785139083862,
+            0.8239434361457825
+          ],
+          "FaceProjection": [
+            0.0,
+            0.0
+          ],
+          "AnteriorBrowProjection": [
+            0.7946092486381531,
+            0.44664305448532104
+          ]
+        },
+        "direct_mask_samples": {
+          "Image Texture": {
+            "image_pixel_bottom_left": [
+              508,
+              171
+            ],
+            "sample_rgba": [
+              0.14509804546833038,
+              0.08235294371843338,
+              0.0784313753247261,
+              0.8588235974311829
+            ]
+          }
+        }
+      },
+      "266,240": {
+        "face": 258,
+        "material": "Tarin_Umber.001",
+        "uv": {
+          "UVMap": [
+            0.6835590600967407,
+            0.8222479820251465
+          ],
+          "FaceProjection": [
+            0.0,
+            0.0
+          ],
+          "AnteriorBrowProjection": [
+            0.7901136875152588,
+            0.4378128945827484
+          ]
+        },
+        "direct_mask_samples": {
+          "Image Texture": {
+            "image_pixel_bottom_left": [
+              505,
+              168
+            ],
+            "sample_rgba": [
+              0.14509804546833038,
+              0.08235294371843338,
+              0.0784313753247261,
+              0.9411765336990356
+            ]
+          }
+        }
+      },
+      "270,233": {
+        "face": 257,
+        "material": "Tarin_Umber.001",
+        "uv": {
+          "UVMap": [
+            0.6874774694442749,
+            0.8322179317474365
+          ],
+          "FaceProjection": [
+            0.0,
+            0.0
+          ],
+          "AnteriorBrowProjection": [
+            0.8453112840652466,
+            0.5073121190071106
+          ]
+        },
+        "direct_mask_samples": {
+          "Image Texture": {
+            "image_pixel_bottom_left": [
+              540,
+              194
+            ],
+            "sample_rgba": [
+              0.14509804546833038,
+              0.08235294371843338,
+              0.0784313753247261,
+              0.0
+            ]
+          }
+        }
+      },
+      "272,243": {
+        "face": 261,
+        "material": "Tarin_Umber.001",
+        "uv": {
+          "UVMap": [
+            0.6911706328392029,
+            0.8162211179733276
+          ],
+          "FaceProjection": [
+            0.0,
+            0.0
+          ],
+          "AnteriorBrowProjection": [
+            0.7353724837303162,
+            0.3890220820903778
+          ]
+        },
+        "direct_mask_samples": {
+          "Image Texture": {
+            "image_pixel_bottom_left": [
+              470,
+              149
+            ],
+            "sample_rgba": [
+              0.14509804546833038,
+              0.08235294371843338,
+              0.0784313753247261,
+              0.0
+            ]
+          }
+        }
+      },
+      "276,242": {
+        "face": 260,
+        "material": "Tarin_Umber.001",
+        "uv": {
+          "UVMap": [
+            0.6957855224609375,
+            0.8168779015541077
+          ],
+          "FaceProjection": [
+            0.0,
+            0.0
+          ],
+          "AnteriorBrowProjection": [
+            0.6116946339607239,
+            0.33263909816741943
+          ]
+        },
+        "direct_mask_samples": {
+          "Image Texture": {
+            "image_pixel_bottom_left": [
+              391,
+              127
+            ],
+            "sample_rgba": [
+              0.14509804546833038,
+              0.08235294371843338,
+              0.0784313753247261,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

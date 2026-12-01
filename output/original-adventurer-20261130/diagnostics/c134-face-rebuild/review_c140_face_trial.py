@@ -15,14 +15,18 @@ base = directory.parent.parent
 arguments = sys.argv[1:]
 assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-seating'], ['--globe-supported'],
                      ['--ear-cartilage'], ['--ear-exterior'], ['--ear-integration'], ['--muzzle-planes'], ['--muzzle-cheek'],
-                     ['--muzzle-profile'], ['--contacting-lids'], ['--nape-taper'], ['--bridge-flanks'], ['--lower-orbit'])
+                     ['--muzzle-profile'], ['--contacting-lids'], ['--nape-taper'], ['--bridge-flanks'],
+                     ['--lower-orbit'], ['--upper-orbit'], ['--outer-orbit'], ['--outer-orbit-mirror-guide'],
+                     ['--outer-orbit-evaluated-donor'], ['--lash-detail'], ['--temple-uv'])
 kind = arguments[0][2:] if arguments else 'oral'
 ear_review = kind.startswith('ear-')
 header = 'reconstruction' if kind == 'midface' else 'rebuild'
 validation_file = directory / f'native-c140-{kind}-{header}-validation.json'
 if kind == 'scalp':
     validation_file = directory / 'scalp-contact-validation.json'
-elif ear_review or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids', 'nape-taper', 'bridge-flanks', 'lower-orbit'):
+elif ear_review or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids', 'nape-taper', 'bridge-flanks',
+                            'lower-orbit', 'upper-orbit', 'outer-orbit', 'outer-orbit-mirror-guide',
+                            'outer-orbit-evaluated-donor', 'lash-detail', 'temple-uv'):
     validation_file = directory / f'native-c140-{kind}-validation.json'
 if kind == 'globe-seating':
     validation_file = directory / 'native-c140-globe-seating-visual-validation.json'
@@ -40,20 +44,24 @@ if kind == 'scalp':
     assert proof['source_restored'] and all(row['replays_previous_geometry'] for row in proof['hair_validation'].values())
     approved = proof['variants']
     names = ('source', 'seated')
-elif kind == 'nape-taper':
+elif kind in ('nape-taper', 'lash-detail', 'temple-uv'):
     retained = json.loads((directory / 'saved-c140-refined-face-foundation-validation.json').read_text())['saved_foundation']
     assert retained['sha256'] == validation['source_sha256']
     proof = validation['study']
     assert proof['source_restored']
     approved = {row['label']: row['renders'] for row in proof['variants'] if row['technical_pass']}
-    names = ('full', 'source', 'moderate')
+    names = {
+        'nape-taper': ('full', 'source', 'moderate'),
+        'lash-detail': ('moderate', 'source', 'full'),
+        'temple-uv': ('mapped', 'source'),
+    }[kind]
 else:
     if ear_review:
         retained = json.loads((directory / 'saved-c140-midface-foundation-validation.json').read_text())['saved_foundation']
         assert retained['sha256'] == validation['source_sha256']
     else:
         assert CheckpointManager(base / 'production-02').verify('ckpt_140').sha256 == validation['source_sha256']
-    if kind in ('contacting-lids', 'bridge-flanks', 'lower-orbit'):
+    if kind in ('contacting-lids', 'bridge-flanks', 'lower-orbit', 'upper-orbit') or kind.startswith('outer-orbit'):
         retained = json.loads((directory / 'saved-c140-refined-face-foundation-validation.json').read_text())['saved_foundation']
         assert retained['sha256'] == validation['editable_neutral_foundation_sha256']
     proof = validation['measurements']
@@ -70,6 +78,10 @@ else:
     names = ('source', 'full', 'moderate')
     if kind == 'lower-orbit':
         names = ('moderate', 'full', 'source')
+    if kind == 'upper-orbit':
+        names = ('full', 'source', 'moderate')
+    if kind.startswith('outer-orbit'):
+        names = ('moderate', 'source', 'full')
 assert 'source' in approved and len(approved) > 1
 mapping = {
     panel: label for panel, label in zip('ABC', (label for label in names if label in approved))
@@ -79,7 +91,8 @@ output.mkdir(exist_ok=True)
 submissions = {}
 inputs = []
 views = [('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'clay')]
-if kind in ('orbital', 'midface', 'globe-seating', 'globe-supported', 'contacting-lids', 'bridge-flanks', 'lower-orbit'):
+if kind in ('orbital', 'midface', 'globe-seating', 'globe-supported', 'contacting-lids', 'bridge-flanks',
+            'lower-orbit', 'upper-orbit') or kind.startswith('outer-orbit'):
     views += [('face_three_quarter', 'clay'), ('eyes_three_quarter', 'clay'), ('eyes_far_quarter', 'clay')]
 else:
     views += [('mouth_oblique', 'clay'), ('mouth_profile', 'clay')]
@@ -95,6 +108,11 @@ if kind == 'scalp':
     views = [(view, 'lookdev') for view in ('face_front', 'face_side', 'face_rear', 'face_three_quarter')]
 if kind == 'nape-taper':
     views = [(view, 'lookdev') for view in ('face_rear', 'face_rear_quarter', 'face_side', 'face_three_quarter')]
+if kind == 'lash-detail':
+    views = [('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'clay'),
+             ('eyes_three_quarter', 'clay'), ('eyes_three_quarter', 'lookdev'), ('eyes_far_quarter', 'lookdev')]
+if kind == 'temple-uv':
+    views = [(view, 'lookdev') for view in ('face_front', 'face_three_quarter', 'face_side', 'temple_detail')]
 if ear_review:
     views = [('face_side', 'lookdev'), ('face_three_quarter', 'lookdev')]
     views += [(f'ear_{view}_{side}', 'clay') for side in ('L', 'R') for view in ('profile', 'oblique')]
@@ -144,6 +162,47 @@ if kind == 'lower-orbit':
         'or an eye that reads as a surface insert. Check both eye corners, gaze, contour of the upper lids, brow scar, '
         'and expression. Distinguish changes visible at portrait scale from changes visible only in a tight crop. '
         'Ties are allowed. Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, '
+        'evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
+    )
+if kind == 'upper-orbit':
+    prompt = (
+        'Independently compare these camera-matched Blender views of the same original fantasy warden. The final image '
+        'is a sculpt-quality benchmark. Judge whether the upper lid forms an anatomically continuous, readable turn '
+        'from brow to eye and around each corner, and whether the top rim appears like a separate shelf. Check for a '
+        'new groove, angular liner, weak lid definition, loss of gaze, or a different expression. Inspect the lower '
+        'lids and scar for visual regressions. Compare front and three-quarter at ordinary portrait scale before using '
+        'the closeups and distinguish portrait-scale from crop-only differences. Ties are allowed. Return JSON with '
+        'preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, '
+        'and unresolved_face_defects.'
+    )
+if kind.startswith('outer-orbit'):
+    prompt = (
+        'Independently compare these camera-matched Blender portraits of the same original fantasy warden. The last '
+        'image is a sculpt-quality benchmark. In the two clay eye crops, inspect the skin just below and outward from '
+        'the nearer outer eye corner. Judge which panel has the cleanest cheek-to-lid surface and smallest sharp '
+        'notch or scratch. Check the opposite side and the larger portraits for a collapsed cheek, changed eye '
+        'opening, moved corner, new dimple, or change in expression. Distinguish visible crop changes from '
+        'portrait-scale differences and allow ties. Return JSON with preferred_candidate, visual_tie, '
+        'improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
+    )
+if kind == 'lash-detail':
+    prompt = (
+        'Independently compare these camera-matched Blender portraits of the same original adult fantasy warden. '
+        'The last image is a quality benchmark. At portrait scale judge natural readability of the upper eye edge, '
+        'separation of eye and brow from the skin, and whether the eyes look anatomically attached. In the closeups, '
+        'look for a piece hovering off the lid, thick makeup, visible joins or a scratch silhouette. Check the '
+        'opening, apparent gaze, scar, and expression. Judge how the result fits this specific original male face. '
+        'Ties are allowed. Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, '
+        'evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
+    )
+if kind == 'temple-uv':
+    prompt = (
+        'Independently compare the matched Blender portraits of this original adult fantasy warden. The last image '
+        'is a quality benchmark. The visible brow scar is intentional. In the closeup and the quarter view inspect '
+        'the skin from the eyebrow tail to the hairline on the side facing the camera. Identify an unintended '
+        'dark brush-like mark, a new color patch or broken skin shading if present. Check that the intended brows '
+        'and scar retain their shape and appearance. Judge the face at portrait scale as well as close-up. Ties '
+        'are allowed. Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, '
         'evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
     )
 if kind == 'bridge-flanks':

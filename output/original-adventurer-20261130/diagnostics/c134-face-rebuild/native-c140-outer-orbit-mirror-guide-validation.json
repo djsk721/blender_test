@@ -1,0 +1,631 @@
+{
+  "source_checkpoint": "ckpt_140",
+  "source_sha256": "15707ed743e455e6380f4d2c14909953ba29c4514298d78ba87f5441a848137f",
+  "editable_neutral_foundation_sha256": "a3637eab06b72df6c4229d1d1f45f2a47b19eac3873a65e561f299cd61edf9c1",
+  "author_receipt_sha256": "7928e966bcf0b32f44af15d9d0452e894687765ca450dcafbf620bc715e93d0f",
+  "operation_sha256": "19de675acc2c2f8484148a6f0f3dc95cd15b494e1362bfce24f48d35f196e8be",
+  "model_author_session": "ses_dcd845f28ffeczd51xehoRv6Be",
+  "measurements": {
+    "source_restored": true,
+    "variants": [
+      {
+        "label": "source",
+        "strength": 0.0,
+        "technical_pass": true,
+        "checks": {
+          "wet_aperture_and_globes_preserved": true,
+          "no_new_detached_or_obscured_globe": true,
+          "preserved_neutral_mouth": true,
+          "no_new_exterior_overlap": true,
+          "no_new_dry_lid_penetration": true,
+          "no_reversed_or_collapsed_triangles": true,
+          "native_fan_repair_produced_offsets": true
+        },
+        "aperture": {
+          "L": {
+            "width_mm": 25.74016898870468,
+            "height_mm": 9.59103093519209,
+            "inner_world_mm": [
+              19.061119079589844,
+              -46.90361785888672,
+              1654.1480712890625
+            ],
+            "outer_world_mm": [
+              44.80128860473633,
+              -46.3903923034668,
+              1655.735595703125
+            ],
+            "tilt_degrees": 3.529214026447454
+          },
+          "R": {
+            "width_mm": 25.739852339029312,
+            "height_mm": 9.590820050138893,
+            "inner_world_mm": [
+              -19.061283111572266,
+              -46.90974044799805,
+              1654.1514892578125
+            ],
+            "outer_world_mm": [
+              -44.8011360168457,
+              -46.390228271484375,
+              1655.7327880859375
+            ],
+            "tilt_degrees": 3.515510976579933
+          }
+        },
+        "oral_aperture": {
+          "front": {
+            "gap_samples": 176,
+            "area_mm2": 0.88,
+            "sample_signature": "27feb4cf91ba989f2d30ab4eaf717611d62200fbc64dc5460bb2ef7e74c21f67"
+          },
+          "right": {
+            "gap_samples": 177,
+            "area_mm2": 0.885,
+            "sample_signature": "2df0906d40e9e1a21935982d034b597fa9a7bc5c76b7d05c0cf1d137a9e316d8"
+          },
+          "left": {
+            "gap_samples": 175,
+            "area_mm2": 0.875,
+            "sample_signature": "28be97e2a006cd961757543eaa9522b102506029a80d740edb93688a631ea667"
+          }
+        },
+        "globe_visibility": {
+          "L/front": {
+            "visible_samples": 1524,
+            "components": [
+              1524
+            ]
+          },
+          "L/quarter": {
+            "visible_samples": 1113,
+            "components": [
+              1113
+            ]
+          },
+          "L/other_quarter": {
+            "visible_samples": 613,
+            "components": [
+              613
+            ]
+          },
+          "R/front": {
+            "visible_samples": 1524,
+            "components": [
+              1524
+            ]
+          },
+          "R/quarter": {
+            "visible_samples": 597,
+            "components": [
+              597
+            ]
+          },
+          "R/other_quarter": {
+            "visible_samples": 1114,
+            "components": [
+              1114
+            ]
+          }
+        },
+        "skin_crossings": [],
+        "component_crossings": {},
+        "new_dry_penetrations": {
+          "L": [],
+          "R": []
+        },
+        "triangle_integrity": {
+          "sample_count": 0,
+          "minimum_area_ratio": 1.0,
+          "collapsed": [],
+          "reversed": []
+        },
+        "offsets_world_um": {},
+        "native_diagnostics": {},
+        "outer_orbit_shared_face_turn_degrees": {
+          "L": {
+            "edge": [
+              9530,
+              10226
+            ],
+            "source": {
+              "facets": [
+                5116,
+                10447
+              ],
+              "angle_degrees": 56.85467223610456
+            },
+            "trial": {
+              "facets": [
+                5116,
+                10447
+              ],
+              "angle_degrees": 56.85467223610456
+            }
+          },
+          "R": {
+            "edge": [
+              8692,
+              9387
+            ],
+            "source": {
+              "facets": [
+                5954,
+                11331
+              ],
+              "angle_degrees": 6.011673814030409
+            },
+            "trial": {
+              "facets": [
+                5954,
+                11331
+              ],
+              "angle_degrees": 6.011673814030409
+            }
+          }
+        },
+        "renders": [
+          {
+            "view": "face_front",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-outer-orbit-mirror-guide-renders/source_clay_face_front.png",
+            "bytes": 227357,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "29b530235589086f591f2b2f50e585d292721ede8d6a4ddb67f45667b0abdfba"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-outer-orbit-mirror-guide-renders/source_clay_face_three_quarter.png",
+            "bytes": 230743,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "24e234b615701ce79c5b907c861ba839ffd40bb2bfc928605c2f4a62c9d727ab"
+          },
+          {
+            "view": "face_side",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-outer-orbit-mirror-guide-renders/source_clay_face_side.png",
+            "bytes": 231984,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "3f01b59e2e05896d0675546dd087a5c7926c05163c452f82c5551017d9738040"
+          },
+          {
+            "view": "face_front",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-outer-orbit-mirror-guide-renders/source_lookdev_face_front.png",
+            "bytes": 247946,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "9392627358ae8b82fe66a532f6f62433c5de5207b9a582fab84cb6ba22afa90a"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-outer-orbit-mirror-guide-renders/source_lookdev_face_three_quarter.png",
+            "bytes": 252649,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "d19eb221a1d364609e9f32c6ae73a87231b15f6de26fab10593ca7fd8a6d78d5"
+          },
+          {
+            "view": "face_side",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-outer-orbit-mirror-guide-renders/source_lookdev_face_side.png",
+            "bytes": 251614,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "4ce0386e7fa121a63a40327098e5f610f196353aaa6bcab7a835fe6e32fcf0f3"
+          },
+          {
+            "view": "eyes_three_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-outer-orbit-mirror-guide-renders/source_detail_eyes_three_quarter.png",
+            "bytes": 391859,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "ae754527edac28568c03a1262ba0b786d0f1c0ebdfe4abbee32cc2962cbc2640"
+          },
+          {
+            "view": "eyes_far_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-outer-orbit-mirror-guide-renders/source_detail_eyes_far_quarter.png",
+            "bytes": 386877,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "6c7c88f2c81baed143fc9d5ac1d64327b0d6d3fbac7d577395a4417e1c2bfbcb"
+          }
+        ]
+      },
+      {
+        "label": "moderate",
+        "strength": 0.65,
+        "technical_pass": false,
+        "checks": {
+          "wet_aperture_and_globes_preserved": true,
+          "no_new_detached_or_obscured_globe": true,
+          "preserved_neutral_mouth": true,
+          "no_new_exterior_overlap": true,
+          "no_new_dry_lid_penetration": true,
+          "no_reversed_or_collapsed_triangles": true,
+          "native_fan_repair_produced_offsets": false
+        },
+        "aperture": {
+          "L": {
+            "width_mm": 25.74016898870468,
+            "height_mm": 9.59103093519209,
+            "inner_world_mm": [
+              19.061119079589844,
+              -46.90361785888672,
+              1654.1480712890625
+            ],
+            "outer_world_mm": [
+              44.80128860473633,
+              -46.3903923034668,
+              1655.735595703125
+            ],
+            "tilt_degrees": 3.529214026447454
+          },
+          "R": {
+            "width_mm": 25.739852339029312,
+            "height_mm": 9.590820050138893,
+            "inner_world_mm": [
+              -19.061283111572266,
+              -46.90974044799805,
+              1654.1514892578125
+            ],
+            "outer_world_mm": [
+              -44.8011360168457,
+              -46.390228271484375,
+              1655.7327880859375
+            ],
+            "tilt_degrees": 3.515510976579933
+          }
+        },
+        "oral_aperture": {
+          "front": {
+            "gap_samples": 176,
+            "area_mm2": 0.88,
+            "sample_signature": "27feb4cf91ba989f2d30ab4eaf717611d62200fbc64dc5460bb2ef7e74c21f67"
+          },
+          "right": {
+            "gap_samples": 177,
+            "area_mm2": 0.885,
+            "sample_signature": "2df0906d40e9e1a21935982d034b597fa9a7bc5c76b7d05c0cf1d137a9e316d8"
+          },
+          "left": {
+            "gap_samples": 175,
+            "area_mm2": 0.875,
+            "sample_signature": "28be97e2a006cd961757543eaa9522b102506029a80d740edb93688a631ea667"
+          }
+        },
+        "globe_visibility": {
+          "L/front": {
+            "visible_samples": 1524,
+            "components": [
+              1524
+            ]
+          },
+          "L/quarter": {
+            "visible_samples": 1113,
+            "components": [
+              1113
+            ]
+          },
+          "L/other_quarter": {
+            "visible_samples": 613,
+            "components": [
+              613
+            ]
+          },
+          "R/front": {
+            "visible_samples": 1524,
+            "components": [
+              1524
+            ]
+          },
+          "R/quarter": {
+            "visible_samples": 597,
+            "components": [
+              597
+            ]
+          },
+          "R/other_quarter": {
+            "visible_samples": 1114,
+            "components": [
+              1114
+            ]
+          }
+        },
+        "skin_crossings": [],
+        "component_crossings": {},
+        "new_dry_penetrations": {
+          "L": [],
+          "R": []
+        },
+        "triangle_integrity": {
+          "sample_count": 0,
+          "minimum_area_ratio": 1.0,
+          "collapsed": [],
+          "reversed": []
+        },
+        "offsets_world_um": {},
+        "native_diagnostics": {
+          "left_faces": [
+            5116,
+            10447
+          ],
+          "left_edge": [
+            10226,
+            9530
+          ],
+          "right_faces": [
+            5954,
+            11331
+          ],
+          "right_edge": [
+            9387,
+            8692
+          ],
+          "reflection_rms_mm": 0.4395463007612453,
+          "right_moved": false,
+          "status": "donor_hinge_not_clean_or_degenerate"
+        },
+        "outer_orbit_shared_face_turn_degrees": {
+          "L": {
+            "edge": [
+              9530,
+              10226
+            ],
+            "source": {
+              "facets": [
+                5116,
+                10447
+              ],
+              "angle_degrees": 56.85467223610456
+            },
+            "trial": {
+              "facets": [
+                5116,
+                10447
+              ],
+              "angle_degrees": 56.85467223610456
+            }
+          },
+          "R": {
+            "edge": [
+              8692,
+              9387
+            ],
+            "source": {
+              "facets": [
+                5954,
+                11331
+              ],
+              "angle_degrees": 6.011673814030409
+            },
+            "trial": {
+              "facets": [
+                5954,
+                11331
+              ],
+              "angle_degrees": 6.011673814030409
+            }
+          }
+        }
+      },
+      {
+        "label": "full",
+        "strength": 1.0,
+        "technical_pass": false,
+        "checks": {
+          "wet_aperture_and_globes_preserved": true,
+          "no_new_detached_or_obscured_globe": true,
+          "preserved_neutral_mouth": true,
+          "no_new_exterior_overlap": true,
+          "no_new_dry_lid_penetration": true,
+          "no_reversed_or_collapsed_triangles": true,
+          "native_fan_repair_produced_offsets": false
+        },
+        "aperture": {
+          "L": {
+            "width_mm": 25.74016898870468,
+            "height_mm": 9.59103093519209,
+            "inner_world_mm": [
+              19.061119079589844,
+              -46.90361785888672,
+              1654.1480712890625
+            ],
+            "outer_world_mm": [
+              44.80128860473633,
+              -46.3903923034668,
+              1655.735595703125
+            ],
+            "tilt_degrees": 3.529214026447454
+          },
+          "R": {
+            "width_mm": 25.739852339029312,
+            "height_mm": 9.590820050138893,
+            "inner_world_mm": [
+              -19.061283111572266,
+              -46.90974044799805,
+              1654.1514892578125
+            ],
+            "outer_world_mm": [
+              -44.8011360168457,
+              -46.390228271484375,
+              1655.7327880859375
+            ],
+            "tilt_degrees": 3.515510976579933
+          }
+        },
+        "oral_aperture": {
+          "front": {
+            "gap_samples": 176,
+            "area_mm2": 0.88,
+            "sample_signature": "27feb4cf91ba989f2d30ab4eaf717611d62200fbc64dc5460bb2ef7e74c21f67"
+          },
+          "right": {
+            "gap_samples": 177,
+            "area_mm2": 0.885,
+            "sample_signature": "2df0906d40e9e1a21935982d034b597fa9a7bc5c76b7d05c0cf1d137a9e316d8"
+          },
+          "left": {
+            "gap_samples": 175,
+            "area_mm2": 0.875,
+            "sample_signature": "28be97e2a006cd961757543eaa9522b102506029a80d740edb93688a631ea667"
+          }
+        },
+        "globe_visibility": {
+          "L/front": {
+            "visible_samples": 1524,
+            "components": [
+              1524
+            ]
+          },
+          "L/quarter": {
+            "visible_samples": 1113,
+            "components": [
+              1113
+            ]
+          },
+          "L/other_quarter": {
+            "visible_samples": 613,
+            "components": [
+              613
+            ]
+          },
+          "R/front": {
+            "visible_samples": 1524,
+            "components": [
+              1524
+            ]
+          },
+          "R/quarter": {
+            "visible_samples": 597,
+            "components": [
+              597
+            ]
+          },
+          "R/other_quarter": {
+            "visible_samples": 1114,
+            "components": [
+              1114
+            ]
+          }
+        },
+        "skin_crossings": [],
+        "component_crossings": {},
+        "new_dry_penetrations": {
+          "L": [],
+          "R": []
+        },
+        "triangle_integrity": {
+          "sample_count": 0,
+          "minimum_area_ratio": 1.0,
+          "collapsed": [],
+          "reversed": []
+        },
+        "offsets_world_um": {},
+        "native_diagnostics": {
+          "left_faces": [
+            5116,
+            10447
+          ],
+          "left_edge": [
+            10226,
+            9530
+          ],
+          "right_faces": [
+            5954,
+            11331
+          ],
+          "right_edge": [
+            9387,
+            8692
+          ],
+          "reflection_rms_mm": 0.4395463007612453,
+          "right_moved": false,
+          "status": "donor_hinge_not_clean_or_degenerate"
+        },
+        "outer_orbit_shared_face_turn_degrees": {
+          "L": {
+            "edge": [
+              9530,
+              10226
+            ],
+            "source": {
+              "facets": [
+                5116,
+                10447
+              ],
+              "angle_degrees": 56.85467223610456
+            },
+            "trial": {
+              "facets": [
+                5116,
+                10447
+              ],
+              "angle_degrees": 56.85467223610456
+            }
+          },
+          "R": {
+            "edge": [
+              8692,
+              9387
+            ],
+            "source": {
+              "facets": [
+                5954,
+                11331
+              ],
+              "angle_degrees": 6.011673814030409
+            },
+            "trial": {
+              "facets": [
+                5954,
+                11331
+              ],
+              "angle_degrees": 6.011673814030409
+            }
+          }
+        }
+      }
+    ],
+    "visible_vertices": 47,
+    "scar_support_vertices": [
+      8716,
+      8813
+    ],
+    "locked_vertices": 7204,
+    "candidate_snapshot": null,
+    "scalp_combination": {},
+    "muzzle_scope": {
+      "outer_orbit_vertices": 17
+    },
+    "far_eye_projected_area_evaluated_visually": false
+  },
+  "saved_foundation": null,
+  "previous_reseat_review_sha256": null,
+  "previous_muzzle_review_sha256": null,
+  "cheek_review_sha256": null,
+  "previous_visibility_validation_sha256": null
+}
