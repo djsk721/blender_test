@@ -1,0 +1,150 @@
+{
+  "source_sha256": "bb33b907eb172622ecf91c997f8b4ba08c14121e7f22aefef42d54b04340d636",
+  "choices": {
+    "A": "full",
+    "B": "source",
+    "C": "moderate"
+  },
+  "evidence": {
+    "face_front_lookdev": [
+      {
+        "panel": "A",
+        "path": "diagnostics/c173-orbital-contour/renders/full_lookdev_face_front.png",
+        "sha256": "8aa37ae2e50dba51ca655c69c89e73115825dd59d77f3a02c7b1e82397ca7880"
+      },
+      {
+        "panel": "B",
+        "path": "diagnostics/c173-orbital-contour/renders/source_lookdev_face_front.png",
+        "sha256": "b23f7047677fa67e271c09d8caa687c74dd1d8388b6272074135ec9e5a569615"
+      },
+      {
+        "panel": "C",
+        "path": "diagnostics/c173-orbital-contour/renders/moderate_lookdev_face_front.png",
+        "sha256": "0afc447fc888e6b672f4c0662dcc2e69f3802fdf3a4deb582b96766b4c3bec8e"
+      }
+    ],
+    "face_three_quarter_lookdev": [
+      {
+        "panel": "A",
+        "path": "diagnostics/c173-orbital-contour/renders/full_lookdev_face_three_quarter.png",
+        "sha256": "81c367e3425f81eb4d67419d922a70e4d54afb472595ac062bcaac5264553ecd"
+      },
+      {
+        "panel": "B",
+        "path": "diagnostics/c173-orbital-contour/renders/source_lookdev_face_three_quarter.png",
+        "sha256": "a675afa0742270d6d075f57f5c172f2655c43f8a72afb4280d1fbb90ff0d254e"
+      },
+      {
+        "panel": "C",
+        "path": "diagnostics/c173-orbital-contour/renders/moderate_lookdev_face_three_quarter.png",
+        "sha256": "1b98e7fde14ad9e03599026e2e2e3ce28ebc417f2e0709500f2cc2a00a01549c"
+      }
+    ],
+    "face_side_clay": [
+      {
+        "panel": "A",
+        "path": "diagnostics/c173-orbital-contour/renders/full_clay_face_side.png",
+        "sha256": "c1d83735d151adbe3b5ef96e2515b65d549acf0b4b1098ba18c03831baec83b3"
+      },
+      {
+        "panel": "B",
+        "path": "diagnostics/c173-orbital-contour/renders/source_clay_face_side.png",
+        "sha256": "0954fa71d7b1a855c6724155a0203a300ee0558960c066a0810ada0f32b70e00"
+      },
+      {
+        "panel": "C",
+        "path": "diagnostics/c173-orbital-contour/renders/moderate_clay_face_side.png",
+        "sha256": "05f16aed998ad6f312a6174dbab86e2794dfa77fb5b030a3dc88ec87d9862f8b"
+      }
+    ],
+    "face_three_quarter_clay": [
+      {
+        "panel": "A",
+        "path": "diagnostics/c173-orbital-contour/renders/full_clay_face_three_quarter.png",
+        "sha256": "a740c42f6e027fe3eab224b82667a2122c79f77e10016cfe3d54b19a89daf5ef"
+      },
+      {
+        "panel": "B",
+        "path": "diagnostics/c173-orbital-contour/renders/source_clay_face_three_quarter.png",
+        "sha256": "9ddefbe56abd153eb8a350bebe087531d9e21f26c7685b1a61085b1be93b6e6f"
+      },
+      {
+        "panel": "C",
+        "path": "diagnostics/c173-orbital-contour/renders/moderate_clay_face_three_quarter.png",
+        "sha256": "aa57ebb8fad1dc309dbe1a1c74ffde1b5b84a770976a26e12429abc4f022d6fb"
+      }
+    ],
+    "eyes_three_quarter_details": [
+      {
+        "panel": "A",
+        "path": "diagnostics/c173-orbital-contour/renders/full_detail_eyes_three_quarter.png",
+        "sha256": "e25a4b73aa53906416208a067fc3c4c0ae6840731502771c355bf41a84e4a813"
+      },
+      {
+        "panel": "B",
+        "path": "diagnostics/c173-orbital-contour/renders/source_detail_eyes_three_quarter.png",
+        "sha256": "e073dd1b16b0f37f12964f779585706ec35131cc6eac16c567b9a4cf143c1b73"
+      },
+      {
+        "panel": "C",
+        "path": "diagnostics/c173-orbital-contour/renders/moderate_detail_eyes_three_quarter.png",
+        "sha256": "876b87a6a6efcb9a5775c4ad249b9f530632ef67db3c9526a4322d8c49994e40"
+      }
+    ],
+    "eyes_far_quarter_details": [
+      {
+        "panel": "A",
+        "path": "diagnostics/c173-orbital-contour/renders/full_detail_eyes_far_quarter.png",
+        "sha256": "8180190f55807d1f568d7497a91c4e850c473b8344e0051d2fcc60fd1970ca80"
+      },
+      {
+        "panel": "B",
+        "path": "diagnostics/c173-orbital-contour/renders/source_detail_eyes_far_quarter.png",
+        "sha256": "24dcd5b3d995ab8db3dcbc9824bf14cdf3552272ac12bcbb6fea3fe8ccb34f8d"
+      },
+      {
+        "panel": "C",
+        "path": "diagnostics/c173-orbital-contour/renders/moderate_detail_eyes_far_quarter.png",
+        "sha256": "028db572821b92b2e5d36555f1646f499e718d558eaa1fb9df662febe9256dc1"
+      }
+    ]
+  },
+  "prompt": "Independently review these anonymized, camera-matched Blender render series of the same original stylized fantasy adventurer. Use the last image only as a benchmark for anatomy and clarity. Judge the eyelid margins, rounded canthi, continuity of the outer upper lid, and the lower lid-to-cheek plane. Evaluate whether either face reads with materially better eye structure at full portrait scale. Verify continuity across front, side and both oblique views. Note signs of a startled or sleepy expression, unwanted sclera, new creases, breaks, bumps, or shifts in gaze, and whether the existing small brow scar and facial identity remain. Return only strict JSON with preferred_candidate, second_choice, improvement_at_full_head as a boolean, independent_evidence by view, regression_concerns, and remaining_face_gate_defects. Keep close-up observations distinct from full-head improvements. Ties are allowed. Compare what the images show without guessing their construction.",
+  "reference_sha256": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be",
+  "failure": null,
+  "response": {
+    "session_id": "ses_dce678929ffeo7yUQjZL6hHvDi",
+    "text": "{\n  \"preferred_candidate\": [\"A\", \"C\"],\n  \"second_choice\": \"B\",\n  \"improvement_at_full_head\": false,\n  \"independent_evidence\": {\n    \"front_lookdev_full_head\": \"A and C read alike. B gives the lower rims slightly more definition, but it does not materially improve the eye structure at portrait scale. Iris placement and scleral exposure look stable. The small brow scar remains visible in all three, and facial identity is unchanged.\",\n    \"three_quarter_lookdev_full_head\": \"B shows a slightly stronger line beneath the near eye. A and C blend more softly into the cheek. The eye openings, gaze, and expression read essentially the same, with no obvious break in the outer upper lid.\",\n    \"side_clay_full_head\": \"The lid-to-cheek profile stays in the same place. B shows a slightly more pronounced lower-rim step, not a clearer overall eye silhouette. No obvious gap or isolated bump appears in profile.\",\n    \"three_quarter_clay_full_head\": \"B separates the lower margin from the cheek more visibly, but the eye opening and outer corner do not read materially better. A and C remain difficult to distinguish.\",\n    \"three_quarter_clay_close_up\": \"B has the most legible lower margin and corner turn, but the lower highlight also reads as a narrow rim set off from the cheek. A and C transition more softly, at the cost of some margin definition. The outer upper arc looks continuous in all three, and the brow scar is retained.\",\n    \"opposite_oblique_clay_close_up\": \"The same tradeoff holds from the other side. B's lower edge is more distinct and nearly rings the far eye; A and C blend more gradually into the cheek. The near outer corner narrows without a visible split, but its rounded turn is still subtle. This oblique has no full-head lookdev counterpart.\",\n    \"anatomy_and_clarity_benchmark\": \"The benchmark makes the upper-lid arc and corner turn easier to read without outlining the entire lower lid. That clarity is the comparison point, not its eye size or character styling.\"\n  },\n  \"regression_concerns\": [\n    \"B's stronger lower rim can read as a shallow added crease or shelf in both close-ups, especially around the far eye. This is a contour concern, not a visible break.\",\n    \"No convincing gaze shift, new band of unwanted sclera, or materially more startled or sleepy expression is visible in the color portraits. The clay crops cannot independently verify gaze or scleral exposure.\"\n  ],\n  \"remaining_face_gate_defects\": [\n    \"The canthi still taper more clearly than they round, and the outer upper-lid margin loses definition as it approaches the corner at portrait scale.\",\n    \"The lower lid-to-cheek plane is not consistently resolved: A and C soften enough to lose the margin, while B risks a separate ridge. None makes both the margin and the cheek transition clearly readable at full-head scale.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 9991,
+      "output": 631,
+      "reasoning": 141,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 37.973,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c173-orbital-contour/blind-comparison/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c173-orbital-contour/blind-comparison/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c173-orbital-contour/blind-comparison/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c173-orbital-contour/blind-comparison/face_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c173-orbital-contour/blind-comparison/eyes_three_quarter_details.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c173-orbital-contour/blind-comparison/eyes_far_quarter_details.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "7a2b5b7f648c3aafb8b902c41c0d53e284700119b4fbc1d00f1df92c367101ff",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  }
+}

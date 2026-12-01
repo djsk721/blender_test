@@ -43,7 +43,15 @@ orbit_index = {i: (side, col, rail) for side, rows in orbits.items()
 stitch_core = {int(i) for i in stitch_repair['offsets_world_um']}
 stitch_core.update(i for fan in stitch_fans.values() for i in fan['central_vertices'])
 locked = stitch_core | set(stitch_repair['original_scar_support_ids'])
-locked.update(i for _, rows in orbits.items() for row in rows for i in (row[0], row[12]))
+pinned_rails = (0, 12) if revision_kind == 'aperture' else (0, 7, 8, 9, 10, 11, 12)
+locked.update(row[rail] for rows in orbits.values() for row in rows for rail in pinned_rails)
+section_measurements = json.loads(Path(sections_path).read_text())['measurements']['eyes']
+section_columns = {
+    (side, section, margin): data['column']
+    for side, eye in section_measurements.items()
+    for section, sections in eye['mid_and_lateral_cross_sections'].items()
+    for margin, data in sections.items()
+}
 focus = bc.face_focus_boxes(scene)
 frame = {'min': [-.537, -.2685, 0.], 'max': [.537, .2685, 1.79],
          'center': [0., 0., .895], 'size': [1.074, .537, 1.79]}
@@ -142,13 +150,18 @@ def apply_field(moves):
 
 
 def measure_variant(label, strength):
-    authored, diagnostics = (plan_compound_orbit(dict(enumerate(p)), orbits, locked, project_contact, strength)
-                             if strength else ({}, {}))
+    if not strength:
+        authored, diagnostics = {}, {}
+    elif revision_kind == 'aperture':
+        authored, diagnostics = plan_compound_orbit(dict(enumerate(p)), orbits, locked, project_contact, strength)
+    else:
+        authored, diagnostics = plan_redistributed_orbit(dict(enumerate(p)), orbits, locked, strength)
     assert isinstance(authored, dict) and isinstance(diagnostics, dict)
     assert set(authored) <= orbit_index.keys() and not set(authored) & locked
     moves = {i: Vector(round(v * 1e6) * 1e-6 for v in delta)
              for i, delta in authored.items() if Vector(delta).length > 5e-7}
-    assert all(v.length <= .003102 and all(isfinite(value) for value in v) for v in moves.values())
+    maximum_offset = .003102 if revision_kind == 'aperture' else .002502
+    assert all(v.length <= maximum_offset and all(isfinite(value) for value in v) for v in moves.values())
     evaluated = apply_field(moves)
     moved, _, _, topology, tree = evaluated
     assert topology == faces
@@ -184,8 +197,24 @@ def measure_variant(label, strength):
                     and .35 <= aperture_now[side]['height_mm'] - old['height_mm'] <= 1.5
                     and abs(aperture_now[side]['tilt_degrees'] - old['tilt_degrees']) <= 1.0
                     for side, old in base_apertures.items())
+    sampled_contours = {}
+    for (side, section, margin), col in section_columns.items():
+        rail = orbits[side][col]
+        profile = {
+            i: {'source_relative_mm': list((p[rail[i]] - p[rail[7]]) * 1000.),
+                'trial_relative_mm': list((moved[rail[i]] - moved[rail[7]]) * 1000.),
+                'delta_world_mm': list((moved[rail[i]] - p[rail[i]]) * 1000.)}
+            for i in range(8)
+        }
+        sampled_contours[f'{side}/{section}/{margin}'] = profile
+    if revision_kind == 'contour':
+        target_ok = aperture_now == base_apertures
+    profile_ok = all(rails[5]['delta_world_mm'][1] >= .35
+                     for name, rails in sampled_contours.items() if name.endswith('/lower'))
     gates = {
-        'target_aperture': not strength or target_ok, 'fixed_eyes_and_other_vertices': True,
+        'target_aperture': not strength or target_ok,
+        'lower_ridge_projection_reduced': not strength or revision_kind == 'aperture' or profile_ok,
+        'fixed_eyes_and_other_vertices': True,
         'mouth_aperture_preserved': prior_mouth == mouth,
         'wet_and_posterior_signed_depth_within_0_15_mm': contact <= .15,
         'no_new_dry_lid_penetrations': not new_dry_penetrations,
@@ -198,7 +227,7 @@ def measure_variant(label, strength):
         'changed_vertices': len(moves), 'aperture': aperture_now, 'stitches': stitches, 'oral_aperture': mouth,
         'max_outside_drift_m': max_unscoped, 'max_contact_drift_mm': contact,
         'new_dry_penetrations': new_dry_penetrations, 'new_nonadjacent_overlaps': overlaps,
-        'triangle_quality': quality, 'sight': visual_rays,
+        'triangle_quality': quality, 'sight': visual_rays, 'sampled_contours': sampled_contours,
         'offsets_world_um': {i: [round(x * 1e6) for x in delta] for i, delta in moves.items()},
     }
     if result['technical_pass']:

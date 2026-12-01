@@ -1,6 +1,7 @@
 from hashlib import sha256
 import json
 from pathlib import Path
+import sys
 
 from blender_orchestration.v3.agents import response_failure
 from blender_orchestration.v3.opencode_gpt import invoke_opencode_gpt
@@ -10,6 +11,8 @@ from blender_orchestration.v3.reviewer import compose_sheet
 root = Path.cwd()
 base = root / 'output/original-adventurer-20261130'
 directory = Path(__file__).resolve().parent
+if len(sys.argv) == 2 and sys.argv[1] == 'contour':
+    directory = directory.with_name('c173-orbital-contour')
 study = json.loads((directory / 'blender-revision-validation.json').read_text())
 assert sha256((base / study['source']).read_bytes()).hexdigest() == study['source_sha256']
 options = {row['label']: row for row in study['form']['variants'] if row['technical_pass'] and row.get('renders')}
@@ -40,7 +43,7 @@ prompt = (
     'outer upper lid, and the lower lid-to-cheek plane. Evaluate whether either face reads with materially better eye structure at full '
     'portrait scale. Verify continuity across front, side and both oblique views. Note signs of a startled or sleepy expression, '
     'unwanted sclera, new creases, breaks, bumps, or shifts in gaze, and whether the existing small brow scar and facial identity remain. '
-    'Return strict JSON with preferred_candidate, second_choice, improvement_at_full_head as a boolean, independent_evidence by '
+    'Return only strict JSON with preferred_candidate, second_choice, improvement_at_full_head as a boolean, independent_evidence by '
     'view, regression_concerns, and remaining_face_gate_defects. Keep close-up observations distinct from full-head improvements. '
     'Ties are allowed. Compare what the images show without guessing their construction.'
 )

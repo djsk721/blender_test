@@ -3,6 +3,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import socket
+import sys
 import tempfile
 
 from blender_orchestration.sequential_benchmark import BlenderSessionResetter
@@ -14,10 +15,13 @@ from blender_orchestration.v3.reviewer import _extract_json
 
 root = Path.cwd()
 base = root / 'output/original-adventurer-20261130'
-directory = Path(__file__).resolve().parent
-receipt_path = directory / 'native-orbital-author-response.json'
+program_directory = Path(__file__).resolve().parent
+kind = sys.argv[1] if len(sys.argv) == 2 else 'aperture'
+assert kind in {'aperture', 'contour'} and len(sys.argv) <= 2
+directory = program_directory if kind == 'aperture' else program_directory.with_name('c173-orbital-contour')
+receipt_path = directory / ('native-orbital-author-response.json' if kind == 'aperture' else 'native-contour-author-response.json')
 receipt = json.loads(receipt_path.read_text())
-measurement_path = directory / 'reopened-orbital-sections.json'
+measurement_path = program_directory / 'reopened-orbital-sections.json'
 measurements = json.loads(measurement_path.read_text())
 source = base / measurements['source']
 source_hash = sha256(source.read_bytes()).hexdigest()
@@ -32,7 +36,8 @@ payload = _extract_json(producer['text'])
 assert payload is not None and isinstance(payload.get('operation_code'), str)
 operation = payload['operation_code']
 tree = ast.parse(operation)
-assert any(isinstance(n, ast.FunctionDef) and n.name == 'plan_compound_orbit' for n in tree.body)
+entry_point = 'plan_compound_orbit' if kind == 'aperture' else 'plan_redistributed_orbit'
+assert any(isinstance(n, ast.FunctionDef) and n.name == entry_point for n in tree.body)
 for node in ast.walk(tree):
     if isinstance(node, ast.Import):
         assert all(a.name in {'math', 'mathutils', 'collections', 'statistics', 'bisect'} for a in node.names)
@@ -43,7 +48,7 @@ for node in ast.walk(tree):
     if isinstance(node, ast.Attribute):
         indexed_extremum = node.attr == '__getitem__' and isinstance(node.value, ast.Name) and node.value.id == 'xs'
         assert not node.attr.startswith('__') or indexed_extremum
-stage = 'compound_orbital_revision'
+stage = f'orbital_{kind}_revision'
 publication = directory / 'blender-revision-validation.json'
 assert not publication.exists()
 temp = Path(tempfile.mkdtemp(prefix='tarin-compound-orbit-'))
@@ -81,16 +86,17 @@ try:
         'stitch_path': str(base / 'face-native-c173-orbital-stitch-fans-study.json'),
         'prior_path': str(base / 'face-native-c173-tangent-stitch-repair-study.json'),
         'report_path': str(local_report), 'render_directory': str(directory / 'renders'),
+        'revision_kind': kind, 'sections_path': str(measurement_path),
     }
     code = executor._scene_expr() + '\n'.join(f'{k}={v!r}' for k, v in variables.items()) + '\n'
-    code += '\n\n'.join((shared, operation, (directory / 'blender_compound_revision.py').read_text()))
+    code += '\n\n'.join((shared, operation, (program_directory / 'blender_compound_revision.py').read_text()))
     compile(code, '<Tarin compound orbital Blender operation>', 'exec')
     summary = executor.util(code, label=stage)
     info = json.loads(local_report.read_text())
     assert summary['variants'] == len(info['variants'])
     with publication.open('x') as transfer:
         json.dump({
-            'source': measurements['source'], 'source_sha256': source_hash,
+            'revision_kind': kind, 'source': measurements['source'], 'source_sha256': source_hash,
             'model_author_session': producer['session_id'], 'model_id': producer['effective_model_id'],
             'author_response_sha256': sha256(receipt_path.read_bytes()).hexdigest(),
             'source_measurements_sha256': sha256(measurement_path.read_bytes()).hexdigest(),
