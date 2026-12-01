@@ -1,0 +1,180 @@
+{
+  "source_sha256": "f6107a9f256ee2982b61c1f0f949782de37ebd0bdc0b6ec4dff50555f125fd30",
+  "author_receipt_sha256": "12d97e4abb7dc7339e2311690c2bd39996a07262baeda8f5ac3e9dcecc70c950",
+  "model_author_session": "ses_dcd1e5834ffewjv4Vb8GE6AdIt",
+  "operation_sha256": "863d6637779461803e526052eaf16664a1fe10521e02c1357cbbd22fc8ded118",
+  "study": {
+    "source_restored": true,
+    "source_eye_texture_sha256": "85997f6364a655a2210f61a880b9e2079c1e76b5408dde8d21c6e3d18ec1d3a7",
+    "original_iris_uv_sha256": [
+      "4ce17d85104231bc8eb45a00609ee78d5b6bc868247606e387e32003086bb434",
+      "3128058a188c64f19aff759a949503ff621e04dc0c72a7276df090b5bc94a727"
+    ],
+    "variants": [
+      {
+        "label": "source",
+        "technical_pass": true,
+        "renders": [
+          {
+            "view": "face_front",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-scleral-gradient-renders/source_face_front.png",
+            "bytes": 247335,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "1732d5919446de718323ddb56e987bc1e969b98215004532f863a62de4f8912e"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-scleral-gradient-renders/source_face_three_quarter.png",
+            "bytes": 251718,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "b1c6538a806646d74a554d5f15eaeb55ef79161892d8919bb547ce20f2ed5141"
+          },
+          {
+            "view": "face_side",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-scleral-gradient-renders/source_face_side.png",
+            "bytes": 249969,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "fd990ad3f0b103963ddc747937a9bf9645f9705fe584815f4c261cf25316abec"
+          },
+          {
+            "view": "face_color_close",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-scleral-gradient-renders/source_detail_face_color_close.png",
+            "bytes": 419271,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "035f61194f6e8e0384d034cec1cbb392cc10ae30ed168613a66aaf441137c68a"
+          }
+        ]
+      },
+      {
+        "label": "moderate",
+        "strength": 0.7,
+        "technical_pass": true,
+        "renders": [
+          {
+            "view": "face_front",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-scleral-gradient-renders/moderate_face_front.png",
+            "bytes": 247204,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "18e2f524d7ade38b99dbad48581df12fd925e0c159159c8b4df391e021e338a9"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-scleral-gradient-renders/moderate_face_three_quarter.png",
+            "bytes": 251846,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "2729e04b66f0a99d8c52462fac48e0c6ab2a43da12959cb586d75d22f011589f"
+          },
+          {
+            "view": "face_side",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-scleral-gradient-renders/moderate_face_side.png",
+            "bytes": 249890,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "5cf0b794244c3da877d4ca0690926a7bcc2106e90881030d093da91455c10650"
+          },
+          {
+            "view": "face_color_close",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-scleral-gradient-renders/moderate_detail_face_color_close.png",
+            "bytes": 419447,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "ec7f04baf877ff37e86fdfd2a203f059681c8e1ff61a85b63203a48c7b520507"
+          }
+        ],
+        "texture": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-scleral-gradient-textures/Tarin_Sclera_moderate.png",
+        "texture_sha256": "71e298a9427c5f25ed24a86f118f4882eeeb2a7511e636d127a379c2e896a797",
+        "changed_texels": 6312,
+        "protected_texels": 3393,
+        "maximum_protected_rgb_drift": 0.0,
+        "maximum_rgb_delta": 0.12156867980957031
+      },
+      {
+        "label": "full",
+        "strength": 1.0,
+        "technical_pass": true,
+        "renders": [
+          {
+            "view": "face_front",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-scleral-gradient-renders/full_face_front.png",
+            "bytes": 247299,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "c5586f7a84ddaf249f6048158993bd021a0050281bea604afeb1a991dc114e81"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-scleral-gradient-renders/full_face_three_quarter.png",
+            "bytes": 251909,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "29eeeaa22c59fca8c2da8f4db423cd9be7967519f2ab741307e560792987ddc7"
+          },
+          {
+            "view": "face_side",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-scleral-gradient-renders/full_face_side.png",
+            "bytes": 250069,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "0ad684b74b03cf0c94c09dd3d7c3f24193a819c76815da1e49930127966c3fc2"
+          },
+          {
+            "view": "face_color_close",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-scleral-gradient-renders/full_detail_face_color_close.png",
+            "bytes": 419457,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "fef0ed28c0bd9f492003ceb0d5f70fe1e063a845eef353aff492cc2bf96a29c1"
+          }
+        ],
+        "texture": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-scleral-gradient-textures/Tarin_Sclera_full.png",
+        "texture_sha256": "cbe60e0f3faa415d1711672977313e307c59e0cdd8ccda2a6700cb05664d121f",
+        "changed_texels": 6899,
+        "protected_texels": 3393,
+        "maximum_protected_rgb_drift": 0.0,
+        "maximum_rgb_delta": 0.1725490689277649
+      }
+    ]
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "source_sha256": "15707ed743e455e6380f4d2c14909953ba29c4514298d78ba87f5441a848137f",
+  "validation_sha256": "8f9beb79dda6cde44aae57c353295dce74e0768070285a58748e2429e0ec9275",
+  "panels": {
+    "A": "moderate",
+    "B": "full",
+    "C": "source"
+  },
+  "views": {
+    "face_front_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-eye-shape-warp-renders/moderate_lookdev_face_front.png",
+      "B": "diagnostics/c134-face-rebuild/native-eye-shape-warp-renders/full_lookdev_face_front.png",
+      "C": "diagnostics/c134-face-rebuild/native-eye-shape-warp-renders/source_lookdev_face_front.png"
+    },
+    "face_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-eye-shape-warp-renders/moderate_lookdev_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-eye-shape-warp-renders/full_lookdev_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-eye-shape-warp-renders/source_lookdev_face_three_quarter.png"
+    },
+    "face_side_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-eye-shape-warp-renders/moderate_clay_face_side.png",
+      "B": "diagnostics/c134-face-rebuild/native-eye-shape-warp-renders/full_clay_face_side.png",
+      "C": "diagnostics/c134-face-rebuild/native-eye-shape-warp-renders/source_clay_face_side.png"
+    },
+    "face_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-eye-shape-warp-renders/moderate_clay_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-eye-shape-warp-renders/full_clay_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-eye-shape-warp-renders/source_clay_face_three_quarter.png"
+    },
+    "eyes_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-eye-shape-warp-renders/moderate_detail_eyes_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-eye-shape-warp-renders/full_detail_eyes_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-eye-shape-warp-renders/source_detail_eyes_three_quarter.png"
+    },
+    "eyes_far_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-eye-shape-warp-renders/moderate_detail_eyes_far_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-eye-shape-warp-renders/full_detail_eyes_far_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-eye-shape-warp-renders/source_detail_eyes_far_quarter.png"
+    },
+    "orbital_profile_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-eye-shape-warp-renders/moderate_detail_orbital_profile.png",
+      "B": "diagnostics/c134-face-rebuild/native-eye-shape-warp-renders/full_detail_orbital_profile.png",
+      "C": "diagnostics/c134-face-rebuild/native-eye-shape-warp-renders/source_detail_orbital_profile.png"
+    }
+  },
+  "model": "openai/gpt-6.2-sol",
+  "response": {
+    "session_id": "ses_dcd1fd880ffetoaf5905TuPmPP",
+    "text": "{\n  \"preferred_candidate\": null,\n  \"visual_tie\": true,\n  \"improvement_at_portrait_scale\": \"No clear winner. C has a slightly shorter, rounder opening in the clay close-ups, but at normal portrait scale A, B, and C retain the same alert, neutral expression and coordinated amber gaze. None reads as distinctly wide-eyed or squinting.\",\n  \"evidence_by_view\": {\n    \"front\": {\n      \"files\": [\"face_front_lookdev.png\"],\n      \"observations\": \"The amber irises sit at comparable heights and point together; neither eye visibly wanders. The openings are somewhat broad and shallow, but no candidate looks conspicuously stretched sideways at this scale. The eye size and amber gaze suit Tarin's young-adult proportions without making the face read younger.\"\n    },\n    \"oblique\": {\n      \"files\": [\"face_three_quarter_lookdev.png\", \"face_three_quarter_clay.png\", \"eyes_three_quarter_clay.png\", \"eyes_far_quarter_clay.png\"],\n      \"observations\": \"The upper lid follows the globe, and a thin lower rim remains visible in all three. The near eye's temple-side corner tapers to a point; the nose-side corner is blunter and sits in a darker seam. C shortens the point slightly relative to A and B. The bright temple-side scleral wedge is conspicuous in lookdev, but the clay shows a bordering lid, not a clearly unsupported sliver. The far eye is foreshortened and partly occluded; its smaller visible opening does not read as unequal gaze.\"\n    },\n    \"profile\": {\n      \"files\": [\"face_side_clay.png\", \"orbital_profile_clay.png\"],\n      \"observations\": \"In all three, the exposed globe sits between the projecting upper lid and a smaller but still visible lower-lid shelf. The visible outer junction closes without a clear open gap. The lids read as wrapping the globe, though the upper rim looks more like a raised bead than a smoothly blended fold. This view cannot verify the hidden inner corner.\"\n    },\n    \"benchmark\": {\n      \"files\": [\"zelda_face_hair.png\"],\n      \"observations\": \"Use the benchmark for the clarity of the upper-lid arc, the corner terminations, and the lower eye contour, not as a target for eye size, iris color, or character proportions.\"\n    }\n  },\n  \"visible_regressions_by_candidate\": {\n    \"A\": [\"The near opening reads slightly longer and more pointed than C in the clay crops, with no clear portrait-scale penalty.\"],\n    \"B\": [\"The near opening retains the same slight lateral pull as A. No reliable regression relative to A is visible.\"],\n    \"C\": [\"The shorter opening gives the corner a slightly rounder termination in close-up. It does not produce a visible squint or erase the lower lid at portrait scale.\"]\n  },\n  \"unresolved_face_defects\": [\n    \"The inner corner still reads as a dark, blunt junction in the oblique clay close-up. No open gap is evident, but neither corner is consistently resolved as a smooth attachment across views.\",\n    \"The lower lid is present in all three but loses definition as it blends into the cheek, especially in the far-quarter crop.\",\n    \"A small pointed crease tail remains outside the eye in the far-quarter crop. The diagonal brow notch and short mark beside the nasal bridge are also shared across candidates; they are separate from the lid opening.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 11321,
+      "output": 735,
+      "reasoning": 110,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 25.239,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-eye-shape-warp-blind-review/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-eye-shape-warp-blind-review/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-eye-shape-warp-blind-review/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-eye-shape-warp-blind-review/face_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-eye-shape-warp-blind-review/eyes_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-eye-shape-warp-blind-review/eyes_far_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-eye-shape-warp-blind-review/orbital_profile_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "e20971a255610abc5cacdcdf8d0e65ee9c2c40c511052119f41752c7bed252e0",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "prompt": "Blindly compare matched Blender renders of original young adult Tarin Vey. Last image is a sculpt-quality benchmark. Judge whether the eyelid and visible globe read as connected forms, whether both corners naturally taper and attach, and whether the proportions and amber gaze suit the original adult character. Check for eyes pulled horizontally, wide or squinting expressions, unequal gaze, crease spikes, unsupported bright wedges, corner gaps, and any loss of lower lid. Cite specific front, oblique, and profile evidence and visible differences at normal portrait scale. Ties are allowed. Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.",
+  "failure": null,
+  "submitted_images": {
+    "face_front_lookdev.png": "9e74f663848da7446cddddcf84bc168b74d6ae0d57cb0400ac4f278ca41e41fc",
+    "face_three_quarter_lookdev.png": "229a94fd88945a455c6ff0959ef32b54f8bdb400b55b5eb4ce846926e302e8ed",
+    "face_side_clay.png": "76887e3e361c3040b3a6c7955e33c7dda1720ca6793fb0eef7ab87c5cf99b395",
+    "face_three_quarter_clay.png": "2aae72afd8f22545d5c99418f36c9543aabc01edad508b24a90a20ca78afb496",
+    "eyes_three_quarter_clay.png": "4e32a7661389a2190fd9a2c23204c3f6c7cd39f274749ab89d9f40e2a9981323",
+    "eyes_far_quarter_clay.png": "10ade7d861c73d07db6b2d22227bd0f2f0cd9b3c9b394c5e6c82e5e6eb062a96",
+    "orbital_profile_clay.png": "52e41e41e85686d9cca64a4f7f296fdd86e38f00a88bcaa030405904f4cc9029",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}
