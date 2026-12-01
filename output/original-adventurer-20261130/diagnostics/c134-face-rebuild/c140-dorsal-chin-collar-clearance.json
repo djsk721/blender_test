@@ -1,0 +1,88 @@
+{
+  "candidate_sha256": "5fd9e76af501331721f41ed445f67085549a908b70fc24635ac69447f217a3a1",
+  "review_sha256": "de3bff2ca68e3c24a6a5d1910a098acff19f944b12fda50efd8c45f3141e71bc",
+  "source_reopen_sha256": "9c68a0a84d256e41e62c23510dc23415a16372bb870c42b5ba2a8d8062f8bc3b",
+  "measurements": {
+    "garments": {
+      "SM_Collar_Stand": {
+        "sampled_clearance_mm": 17.595555633306503,
+        "nearest_chin_point_world_mm": [
+          -15.659276008605957,
+          -45.474609375,
+          1539.62451171875
+        ],
+        "nearest_garment_point_world_mm": [
+          -9.620409965515137,
+          -29.917795181274414,
+          1534.0457763671875
+        ],
+        "nearest_chin_face": 5528,
+        "nearest_garment_face": 318,
+        "intersecting_visible_chin_face_pairs": [],
+        "intersecting_pairs_at_or_above_base_of_neck": 110
+      },
+      "SM_Collar_Lapel_L": {
+        "sampled_clearance_mm": 69.36731934547424,
+        "nearest_chin_point_world_mm": [
+          15.575287818908691,
+          -53.00679016113281,
+          1541.4561767578125
+        ],
+        "nearest_garment_point_world_mm": [
+          31.954668045043945,
+          -70.79036712646484,
+          1476.4385986328125
+        ],
+        "nearest_chin_face": 402,
+        "nearest_garment_face": 34,
+        "intersecting_visible_chin_face_pairs": [],
+        "intersecting_pairs_at_or_above_base_of_neck": 0
+      },
+      "SM_Collar_Lapel_R": {
+        "sampled_clearance_mm": 69.34112310409546,
+        "nearest_chin_point_world_mm": [
+          -15.55482292175293,
+          -53.00611877441406,
+          1541.4229736328125
+        ],
+        "nearest_garment_point_world_mm": [
+          -31.929195404052734,
+          -70.79452514648438,
+          1476.433349609375
+        ],
+        "nearest_chin_face": 5528,
+        "nearest_garment_face": 16,
+        "intersecting_visible_chin_face_pairs": [],
+        "intersecting_pairs_at_or_above_base_of_neck": 0
+      },
+      "SM_Top_WoolShirt": {
+        "sampled_clearance_mm": 42.405206710100174,
+        "nearest_chin_point_world_mm": [
+          -15.659276008605957,
+          -45.474609375,
+          1539.62451171875
+        ],
+        "nearest_garment_point_world_mm": [
+          -14.369450569152832,
+          -18.838525772094727,
+          1506.6539306640625
+        ],
+        "nearest_chin_face": 5528,
+        "nearest_garment_face": 5321,
+        "intersecting_visible_chin_face_pairs": [],
+        "intersecting_pairs_at_or_above_base_of_neck": 54
+      }
+    },
+    "chin_triangle_count": 295,
+    "chin_sample_count": 2065,
+    "region": {
+      "z_m": [
+        1.541,
+        1.575
+      ],
+      "abs_x_max_m": 0.056,
+      "y_max_m": -0.047
+    },
+    "method": "BVH triangle overlap on evaluated meshes and sampled nearest garment distances on chin triangles."
+  }
+}
