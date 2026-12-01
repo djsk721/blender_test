@@ -20,7 +20,7 @@ assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-se
                      ['--outer-orbit-evaluated-donor'], ['--lash-detail'], ['--temple-uv'], ['--orbital-frame'],
                      ['--orbital-frame-stabilized'], ['--mandibular-turn'], ['--lid-junction'], ['--lid-junction-cheek'],
                      ['--tapered-aperture'], ['--tapered-aperture-contact-refit'], ['--tapered-aperture-limited-contact'],
-                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'], ['--facial-reblock'], ['--facial-reblock-faired'], ['--facial-reblock-balanced'], ['--facial-reblock-balanced-faired'], ['--lamella'], ['--eye-shape-warp'], ['--scleral-gradient'], ['--brow-transition'], ['--optic-profile'], ['--canthal-overlap'], ['--surface-fairing'], ['--surface-fairing-expanded'])
+                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'], ['--facial-reblock'], ['--facial-reblock-faired'], ['--facial-reblock-balanced'], ['--facial-reblock-balanced-faired'], ['--lamella'], ['--eye-shape-warp'], ['--scleral-gradient'], ['--brow-transition'], ['--optic-profile'], ['--canthal-overlap'], ['--surface-fairing'], ['--surface-fairing-expanded'], ['--support-ring'])
 kind = arguments[0][2:] if arguments else 'oral'
 ear_review = kind.startswith('ear-')
 aperture_review = kind.startswith('tapered-aperture')
@@ -31,13 +31,14 @@ brow_transition_review = kind == 'brow-transition'
 optic_profile_review = kind == 'optic-profile'
 canthal_overlap_review = kind == 'canthal-overlap'
 surface_fairing_review = kind.startswith('surface-fairing')
+support_ring_review = kind == 'support-ring'
 material_review = kind in ('complexion', 'skin-sheen', 'scleral-gradient')
 reblock_review = kind.startswith('facial-reblock')
 header = 'reconstruction' if kind == 'midface' else 'rebuild'
 validation_file = directory / f'native-c140-{kind}-{header}-validation.json'
 if kind == 'scalp':
     validation_file = directory / 'scalp-contact-validation.json'
-elif ear_review or aperture_review or lacrimal_review or material_review or reblock_review or lamella_review or eye_shape_review or brow_transition_review or optic_profile_review or canthal_overlap_review or surface_fairing_review or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids', 'nape-taper', 'bridge-flanks',
+elif ear_review or aperture_review or lacrimal_review or material_review or reblock_review or lamella_review or eye_shape_review or brow_transition_review or optic_profile_review or canthal_overlap_review or surface_fairing_review or support_ring_review or kind in ('globe-seating', 'muzzle-planes', 'contacting-lids', 'nape-taper', 'bridge-flanks',
                             'lower-orbit', 'upper-orbit', 'outer-orbit', 'outer-orbit-mirror-guide',
                             'outer-orbit-evaluated-donor', 'lash-detail', 'temple-uv', 'orbital-frame',
                             'orbital-frame-stabilized', 'mandibular-turn', 'lid-junction', 'lid-junction-cheek'):
@@ -58,8 +59,8 @@ if kind == 'scalp':
     assert proof['source_restored'] and all(row['replays_previous_geometry'] for row in proof['hair_validation'].values())
     approved = proof['variants']
     names = ('source', 'seated')
-elif material_review or kind in ('nape-taper', 'lash-detail', 'temple-uv'):
-    source_record = ('saved-c140-facial-reblock-foundation-validation.json' if kind == 'scleral-gradient' else
+elif material_review or support_ring_review or kind in ('nape-taper', 'lash-detail', 'temple-uv'):
+    source_record = ('saved-c140-facial-reblock-foundation-validation.json' if kind == 'scleral-gradient' or support_ring_review else
                      'saved-c140-temple-uv-validation.json' if material_review else
                      'saved-c140-refined-face-foundation-validation.json')
     retained = json.loads((directory / source_record).read_text())['saved_foundation']
@@ -74,6 +75,7 @@ elif material_review or kind in ('nape-taper', 'lash-detail', 'temple-uv'):
         'complexion': ('moderate', 'source', 'full'),
         'skin-sheen': ('dry', 'balanced', 'source'),
         'scleral-gradient': ('full', 'source', 'moderate'),
+        'support-ring': ('patched', 'source'),
     }[kind]
 else:
     if ear_review:
@@ -129,7 +131,7 @@ output.mkdir(exist_ok=True)
 submissions = {}
 inputs = []
 views = [('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'clay')]
-if aperture_review or lacrimal_review or reblock_review or lamella_review or eye_shape_review or brow_transition_review or optic_profile_review or canthal_overlap_review or surface_fairing_review or kind in ('orbital', 'midface', 'globe-seating', 'globe-supported', 'contacting-lids',
+if aperture_review or lacrimal_review or reblock_review or lamella_review or eye_shape_review or brow_transition_review or optic_profile_review or canthal_overlap_review or surface_fairing_review or support_ring_review or kind in ('orbital', 'midface', 'globe-seating', 'globe-supported', 'contacting-lids',
                                'bridge-flanks', 'lower-orbit', 'upper-orbit') or kind.startswith(('outer-orbit', 'orbital-frame', 'lid-junction')):
     views += [('face_three_quarter', 'clay'), ('eyes_three_quarter', 'clay'), ('eyes_far_quarter', 'clay')]
 else:
@@ -267,7 +269,7 @@ elif reblock_review:
         'Ties are allowed. Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, '
         'evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
     )
-if surface_fairing_review:
+if surface_fairing_review or support_ring_review:
     prompt = (
         'Blindly compare matched Blender portraits of original young adult Tarin Vey. The final image is a form-quality '
         'benchmark. Preserve the intentional diagonal scar in the dark brow. Compare three other short skin creases '

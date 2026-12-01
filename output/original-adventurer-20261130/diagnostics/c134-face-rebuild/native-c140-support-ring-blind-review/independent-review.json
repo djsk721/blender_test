@@ -1,0 +1,81 @@
+{
+  "source_sha256": "f6107a9f256ee2982b61c1f0f949782de37ebd0bdc0b6ec4dff50555f125fd30",
+  "validation_sha256": "332d9818abe5eb1ab3a5b96d2c1f7f63d91a3308edbbdeb25df880fb799254ed",
+  "panels": {
+    "A": "patched",
+    "B": "source"
+  },
+  "views": {
+    "face_front_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-support-ring-renders/patched_lookdev_face_front.png",
+      "B": "diagnostics/c134-face-rebuild/native-support-ring-renders/source_lookdev_face_front.png"
+    },
+    "face_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-support-ring-renders/patched_lookdev_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-support-ring-renders/source_lookdev_face_three_quarter.png"
+    },
+    "face_side_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-support-ring-renders/patched_clay_face_side.png",
+      "B": "diagnostics/c134-face-rebuild/native-support-ring-renders/source_clay_face_side.png"
+    },
+    "face_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-support-ring-renders/patched_clay_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-support-ring-renders/source_clay_face_three_quarter.png"
+    },
+    "eyes_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-support-ring-renders/patched_details_eyes_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-support-ring-renders/source_details_eyes_three_quarter.png"
+    },
+    "eyes_far_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-support-ring-renders/patched_details_eyes_far_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-support-ring-renders/source_details_eyes_far_quarter.png"
+    }
+  },
+  "model": "openai/gpt-6.2-sol",
+  "response": {
+    "session_id": "ses_dccf6cd39ffeBbPBtC2BbReS4H",
+    "text": "{\n  \"preferred_candidate\": \"A\",\n  \"visual_tie\": false,\n  \"improvement_at_portrait_scale\": false,\n  \"evidence_by_view\": {\n    \"face_front_lookdev.png\": \"The diagonal scar still breaks the dark brow in both versions. Lid shape and gaze match. B's nose-side mark is barely visible at this scale; A has no meaningful full-portrait advantage.\",\n    \"face_three_quarter_lookdev.png\": \"The eye opening, gaze, nose and cheek planes read the same. The local cleanup does not change the overall portrait.\",\n    \"face_side_clay.png\": \"The nose profile and brow-to-cheek contour match, with no visible silhouette change.\",\n    \"face_three_quarter_clay.png\": \"The cheek and orbital planes hold in A. At this scale, the two versions are effectively tied.\",\n    \"eyes_three_quarter_clay.png\": \"B has a short nick below the cheek-side outer eye corner. A removes the distinct nick without visibly shifting the lid edge or leaving a replacement ridge or bump.\",\n    \"eyes_far_quarter_clay.png\": \"B shows a short temple notch at brow height and a separate horizontal cut beside the nose. In A, the notch blends into the brow-to-temple transition and the nose-side cut no longer reads as a line. A faint soft transition remains, but it does not clearly read as a new dent, bump or flat patch. The intentional diagonal scar, lid contour and nose shape hold. This is the clearest gain for a tight in-game dialogue close-up.\",\n    \"zelda_face_hair.png\": \"Used only as a form-quality benchmark. A removes small surface distractions but does not materially change the broader facial forms.\"\n  },\n  \"visible_regressions_by_candidate\": {\n    \"A\": [],\n    \"B\": [\n      \"Three more conspicuous short creases: below the cheek-side outer eye corner, at brow height on the opposite temple, and beside the nose.\"\n    ]\n  },\n  \"unresolved_face_defects\": [\n    \"Both versions retain a small indentation below the ear and a sharper pinch near the rear jaw-to-neck transition in the clay views; neither is addressed by the eye-area cleanup.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 7242,
+      "output": 466,
+      "reasoning": 0,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 13.734,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-support-ring-blind-review/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-support-ring-blind-review/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-support-ring-blind-review/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-support-ring-blind-review/face_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-support-ring-blind-review/eyes_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-support-ring-blind-review/eyes_far_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "6b5405d8cfd72019b1764e33a6f7aef813276999dd3bbe1da83b32bf7352830e",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "prompt": "Blindly compare matched Blender portraits of original young adult Tarin Vey. The final image is a form-quality benchmark. Preserve the intentional diagonal scar in the dark brow. Compare three other short skin creases visible in close obliques: under the cheek-side outer corner, in the opposite temple at brow height, and beside the nose. Judge whether these actual marks are visibly cleaned up while the original lid shape, nose, scar, gaze and facial planes hold. Watch for moved ridge, a filled depression that becomes a bump, a flat patch, or a new impression. Decide whether the cleaned details would matter in a game close-up, and distinguish this from any full-portrait gain. Ties are allowed. Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.",
+  "failure": null,
+  "submitted_images": {
+    "face_front_lookdev.png": "b49eb3b4b8ea5e5e78b0d35f7738e1c7ec8866deb93ebffe9cd4d046757ff118",
+    "face_three_quarter_lookdev.png": "a25d164a83c48cb05b2c9b14564c4116dca3a90e33d3fbfadb10f056ddc0a896",
+    "face_side_clay.png": "4e4deb30bb3825818ffd849193618c00107d22212975a4983a19c785ef596c43",
+    "face_three_quarter_clay.png": "e95d834d1fb156e73a85fdc6a0e98fd47bf36abeece6e708cafbeb40a95c96d4",
+    "eyes_three_quarter_clay.png": "852492dd251be2d3abd68ace88e05c3dbdf83d723ba1425e41e494a6cd061f76",
+    "eyes_far_quarter_clay.png": "4b5a20923e00f40394ec52607431cec5c93cdd4697e268fde867fae01381479d",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}
