@@ -1,0 +1,141 @@
+{
+  "checkpoint": "ckpt_158",
+  "source_sha256": "9a57b24b271b772e551ec97ea9eceffcba87042b4fd140e51b981d19743c5612",
+  "variants": {
+    "A": "saved_checkpoint_158_face",
+    "B": "readable_upper_roll_and_firmer_tapered_corners",
+    "C": "defined_upper_lid_fold_with_soft_canthus"
+  },
+  "comparison_images": {
+    "eyes_front_lookdev": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c158-tarsal-roll/saved_checkpoint_158_face_detail_lookdev_eyes_front.png",
+        "sha256": "1870323a2e3b4e9a02db39c04174cd8b2ffae6cd62567573ba53c9ffbe911d7b"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c158-tarsal-roll/readable_upper_roll_and_firmer_tapered_corners_detail_lookdev_eyes_front.png",
+        "sha256": "07b20b32093fd5e7628851152a9849adf278bfe9a3fbedf2cf4fb532d68120da"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c158-tarsal-roll/defined_upper_lid_fold_with_soft_canthus_detail_lookdev_eyes_front.png",
+        "sha256": "e48321ebba61c8b65a06da3caa32aa764934e4eb1df9942e73fea4340d219163"
+      }
+    ],
+    "eyes_three_quarter_lookdev": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c158-tarsal-roll/saved_checkpoint_158_face_detail_lookdev_eyes_three_quarter.png",
+        "sha256": "cfaa9d480ead95e83c95660e03a9a563eb5859c9585bf1a69e5621dfc9715925"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c158-tarsal-roll/readable_upper_roll_and_firmer_tapered_corners_detail_lookdev_eyes_three_quarter.png",
+        "sha256": "dea314094ab91be0999a5e038e0e3cb4a29782798a99abdf2c71cb38d7230179"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c158-tarsal-roll/defined_upper_lid_fold_with_soft_canthus_detail_lookdev_eyes_three_quarter.png",
+        "sha256": "43017376a32d96071ba4d0b48356d35c9ee557546badfcb51dbb9f3c0c06626e"
+      }
+    ],
+    "eyes_other_three_quarter_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c158-tarsal-roll/saved_checkpoint_158_face_detail_clay_eyes_other_three_quarter.png",
+        "sha256": "409a2a06bb11f2d100fa4be1b182d2f0b191c8bb77ea83c1741d12cf1f33a81e"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c158-tarsal-roll/readable_upper_roll_and_firmer_tapered_corners_detail_clay_eyes_other_three_quarter.png",
+        "sha256": "a7b2c508b58d994335efc36779083f8491dafb4d1b862484f923b7ad495199a0"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c158-tarsal-roll/defined_upper_lid_fold_with_soft_canthus_detail_clay_eyes_other_three_quarter.png",
+        "sha256": "b0d740024294c5e0a9871f2d73d9a5b40e75e6dc682e6a0e6f9c8a928eae3b25"
+      }
+    ],
+    "eyes_skimming_profile_clay": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c158-tarsal-roll/saved_checkpoint_158_face_detail_clay_eyes_skimming_profile.png",
+        "sha256": "b572c6378e5866fde9ddd2f52f8315085ee3337649cacdbde4fc8e173e6c4b60"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c158-tarsal-roll/readable_upper_roll_and_firmer_tapered_corners_detail_clay_eyes_skimming_profile.png",
+        "sha256": "b81faceabe64ca865c1964f37d90f94167380f4b6fb6024183bc1241b11b3d28"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c158-tarsal-roll/defined_upper_lid_fold_with_soft_canthus_detail_clay_eyes_skimming_profile.png",
+        "sha256": "76eee5ca34a5b16f3a7b0afce07e549fcaba0876e860eaf2fda58a8e25871d84"
+      }
+    ],
+    "face_front_lookdev": [
+      {
+        "panel": "A",
+        "source": "diagnostics/c158-tarsal-roll/saved_checkpoint_158_face_material_face_front.png",
+        "sha256": "d9fa613835f12ebc9cbe8bc36e2f101dc71cb343111ac2961a42700586c54a2a"
+      },
+      {
+        "panel": "B",
+        "source": "diagnostics/c158-tarsal-roll/readable_upper_roll_and_firmer_tapered_corners_material_face_front.png",
+        "sha256": "4b99d2a8f4773a9e633cccc7b661436dd5fd80e7cefab7ced9991bfd30c42cff"
+      },
+      {
+        "panel": "C",
+        "source": "diagnostics/c158-tarsal-roll/defined_upper_lid_fold_with_soft_canthus_material_face_front.png",
+        "sha256": "e77ef4aa6f4e5363df0acf9674c083d80d39fde819f10a30d7dcb244218d0bdf"
+      }
+    ]
+  },
+  "prompt": "Compare three native Blender eye-contour variants for the same original young adult adventurer. The source label is withheld. Judge if a continuous upper lid actually rolls over the visible globe while the lower lid joins it through a believable medial and outer corner. Examine the pairs of almond contours and definition of the contour at the opposite near/far eye in the tilted shots. Check both amber iris visibility and natural gaze, any too-sharp shelf under an eye, and whether the fold looks taut or swollen. Evaluate front full face as well as close-ups, and say which geometric differences are clearest. The supplied art is a general benchmark of readable stylized forms. Diagnostic only. Return JSON with preferred_candidate, second_choice, visibly_meaningful_difference, evidence_by_view, and remaining_defect. Name any new pinching or loss of visible iris.",
+  "diagnostic_only": true,
+  "failure": null,
+  "results": {
+    "session_id": "ses_dcf9adaaaffe6YNnFvML6YKQf7",
+    "text": "{\n  \"preferred_candidate\": \"C\",\n  \"second_choice\": \"B\",\n  \"visibly_meaningful_difference\": \"Yes, in close-up; barely at full-face scale. The clearest differences are the upper lid's roll over the globe, the taper where the lids meet, and the amount of lower-lid projection. C has the best balance of definition and softness. B is close but reads a little firmer at the corners; A has a slightly wider opening and a softer, fuller fold.\",\n  \"evidence_by_view\": {\n    \"eyes_front_lookdev.png\": \"C reads as a matched pair of almonds, with a continuous upper arc and a lower rim that tapers into both corners. B is similarly readable but a little tighter at the tips. A shows slightly more of the upper amber iris. Both irises remain clearly visible in all three, and the gaze looks aligned.\",\n    \"eyes_three_quarter_lookdev.png\": \"On the near eye at image right, C's upper lid reads as a rounded rim wrapping over the globe. The far eye at image left stays readable despite foreshortening, though its nose-side join is compressed. B keeps a similarly clear contour but looks a touch more angular at the joins. The ledge beneath the far eye is still visible in all three.\",\n    \"eyes_other_three_quarter_clay.png\": \"With the near eye now at image left, B and C show a more distinct upper rim than A without relying on iris or sclera contrast. C's fold looks relatively taut rather than swollen. The far eye at image right keeps a readable upper arc, but its lower rim and corner are less distinct than the near eye's in all three.\",\n    \"eyes_skimming_profile_clay.png\": \"This is the clearest view of the roll: C's upper lid turns over the convex globe and thins toward the outer corner, where the lower edge meets it. B also wraps convincingly, with a slightly sharper tip. A's transition is softer and less clearly separated from the surrounding fold.\",\n    \"face_front_lookdev.png\": \"At portrait scale, all three preserve the same expression and natural gaze. C and B read marginally cleaner around the eyes, but the difference is too small to change the face as a whole.\",\n    \"zelda_face_hair.png\": \"The reference is useful as a benchmark for an upper contour that remains readable on the far eye. C comes closest to that clarity without needing to match the reference's eye size or graphic lash treatment.\"\n  },\n  \"remaining_defect\": \"C still has a short, slightly sharp shelf under the far eye in the color three-quarter view, and the medial join is less clearly resolved than the outer corner. B shows a hint of extra corner pinching relative to A; C does not show an obvious new pinch. B and C cover a thin extra sliver of the upper amber irises relative to A, most apparent on the foreshortened eye, but neither loses meaningful iris visibility or changes the apparent gaze.\"\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 8596,
+      "output": 634,
+      "reasoning": 118,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 25.278,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c158-tarsal-roll-comparison/eyes_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c158-tarsal-roll-comparison/eyes_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c158-tarsal-roll-comparison/eyes_other_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c158-tarsal-roll-comparison/eyes_skimming_profile_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c158-tarsal-roll-comparison/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "801298eb04d555083a4441fce0a72848bc771597738921c57f42b0bda3a6d70d",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "submitted_images": {
+    "eyes_front_lookdev.png": "09a9354a98ac3b689c458458a0ac91d06214bbed139aa6550df7661e921dd2be",
+    "eyes_three_quarter_lookdev.png": "0d6b4d28e5385e5741e49db23e69e73e72ee301aa2c779bdb394e529e74cb5fa",
+    "eyes_other_three_quarter_clay.png": "aee229507c924b9cb70d304e3d98f2f88bec2fe64f4c410c1c6d72aa35769b79",
+    "eyes_skimming_profile_clay.png": "14558e1a9326727da52324a4c52ec18253840ac22d3ca8ab9e22e15c7bdf788a",
+    "face_front_lookdev.png": "593136d899227d3fa76b808ce3acec7b7ebb85042e5d83537d673ec91ade6f95",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}
