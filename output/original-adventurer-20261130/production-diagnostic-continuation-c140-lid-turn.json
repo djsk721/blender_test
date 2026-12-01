@@ -1,0 +1,820 @@
+{
+  "status": "FACE_GATE_PENDING",
+  "working_checkpoint": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_jaw_fold.blend",
+    "sha256": "bd9e5e0d6d1fec4bc334967e168367dece737ecf67be57f6cfd1c9550f7a046b"
+  },
+  "saved_checkpoint_proof": {
+    "file": "diagnostics/c134-face-rebuild/saved-c140-jaw-fold-validation.json",
+    "sha256": "174b611738d57c1997ea98572937233a3a52461a9caffc3d8f27ac56349877f8"
+  },
+  "formal_face_gate": {
+    "file": "diagnostics/c134-face-rebuild/formal-jaw-fold-review/face-gate-report.json",
+    "sha256": "7f60ba266d236b35ceb64a73943461c26ab8db74dc02f089e005e6e9bb345434"
+  },
+  "lid_contact_atlas": {
+    "file": "diagnostics/c134-face-rebuild/c140-jaw-fold-lid-turn-atlas.json",
+    "sha256": "e71bc4ce9e33d156665745bef28611630c2169eabc30f2b50c7e3e9d01fecc5f"
+  },
+  "native_author": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-lid-turn-response.json",
+    "sha256": "4ca22e0e22d2ef22effe067f59d4d7f659b2323a301e90163d0654bd763f147d",
+    "session": "ses_dcc6dbdb2ffewEJPXVh6i93991"
+  },
+  "native_adapter_repairs": [
+    "Initialize the three unused missing R0 slots with the adjacent R1 ID for planner input only.",
+    "Allocate seven entries for each of the three rail-indexed arrays that use index 6.",
+    "Retain an individual wet vertex when the existing contact projector has no valid result."
+  ],
+  "first_blender_mcp_trial": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-lid-turn-validation.json",
+    "sha256": "8c772c7979fa2b0049fedf8f0411bf8519fececfae467afac947c37e04b56e9b"
+  },
+  "profile_fit_blender_mcp_trial": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-lid-turn-profile-validation.json",
+    "sha256": "1c1619a89816000109e2d21895b55786109ab5a58227eb29aba9401b2c7b1049"
+  },
+  "initial_shape_witnesses": {
+    "source": {
+      "technical_pass": true,
+      "checks_failed": [],
+      "lateral_visible_counts": {
+        "L/side": {
+          "samples": 259,
+          "iris": 41,
+          "components": [
+            259
+          ]
+        },
+        "R/side": {
+          "samples": 259,
+          "iris": 41,
+          "components": [
+            259
+          ]
+        }
+      },
+      "lower_rim_width_mm": {
+        "L": 0.3198597551090643,
+        "R": 0.31979351842892356
+      },
+      "upper_pad_depth_mm": {
+        "L": 2.136651426553726,
+        "R": 2.1375752985477448
+      },
+      "anchor_opening_width_and_height_mm": {
+        "L": [
+          25.74016898870468,
+          9.714603424072266
+        ],
+        "R": [
+          25.739852339029312,
+          9.714603424072266
+        ]
+      },
+      "profile_fit": []
+    },
+    "moderate": {
+      "technical_pass": false,
+      "checks_failed": [
+        "same_orbital_readability"
+      ],
+      "lateral_visible_counts": {
+        "L/side": {
+          "samples": 280,
+          "iris": 44,
+          "components": [
+            280
+          ]
+        },
+        "R/side": {
+          "samples": 280,
+          "iris": 44,
+          "components": [
+            280
+          ]
+        }
+      },
+      "lower_rim_width_mm": {
+        "L": 1.1172540107509121,
+        "R": 1.1173467501066625
+      },
+      "upper_pad_depth_mm": {
+        "L": 1.623399555683136,
+        "R": 1.6260147094726562
+      },
+      "anchor_opening_width_and_height_mm": {
+        "L": [
+          25.659410282969475,
+          9.714603424072266
+        ],
+        "R": [
+          25.659099221229553,
+          9.714603424072266
+        ]
+      },
+      "profile_fit": []
+    },
+    "full": {
+      "technical_pass": false,
+      "checks_failed": [
+        "same_orbital_readability"
+      ],
+      "lateral_visible_counts": {
+        "L/side": {
+          "samples": 288,
+          "iris": 45,
+          "components": [
+            288
+          ]
+        },
+        "R/side": {
+          "samples": 288,
+          "iris": 45,
+          "components": [
+            288
+          ]
+        }
+      },
+      "lower_rim_width_mm": {
+        "L": 1.4589476922992617,
+        "R": 1.4590629434678704
+      },
+      "upper_pad_depth_mm": {
+        "L": 1.4034360647201538,
+        "R": 1.4067739248275757
+      },
+      "anchor_opening_width_and_height_mm": {
+        "L": [
+          25.624802336096764,
+          9.714603424072266
+        ],
+        "R": [
+          25.624487549066544,
+          9.714603424072266
+        ]
+      },
+      "profile_fit": []
+    }
+  },
+  "corrected_shape_witnesses": {
+    "source": {
+      "technical_pass": true,
+      "checks_failed": [],
+      "lateral_visible_counts": {
+        "L/side": {
+          "samples": 259,
+          "iris": 41,
+          "components": [
+            259
+          ]
+        },
+        "R/side": {
+          "samples": 259,
+          "iris": 41,
+          "components": [
+            259
+          ]
+        }
+      },
+      "lower_rim_width_mm": {
+        "L": 0.3198597551090643,
+        "R": 0.31979351842892356
+      },
+      "upper_pad_depth_mm": {
+        "L": 2.136651426553726,
+        "R": 2.1375752985477448
+      },
+      "anchor_opening_width_and_height_mm": {
+        "L": [
+          25.74016898870468,
+          9.714603424072266
+        ],
+        "R": [
+          25.739852339029312,
+          9.714603424072266
+        ]
+      },
+      "profile_fit": []
+    },
+    "moderate": {
+      "technical_pass": true,
+      "checks_failed": [],
+      "lateral_visible_counts": {
+        "L/side": {
+          "samples": 258,
+          "iris": 41,
+          "components": [
+            258
+          ]
+        },
+        "R/side": {
+          "samples": 258,
+          "iris": 41,
+          "components": [
+            258
+          ]
+        }
+      },
+      "lower_rim_width_mm": {
+        "L": 1.1172540107509121,
+        "R": 1.1173467501066625
+      },
+      "upper_pad_depth_mm": {
+        "L": 1.623399555683136,
+        "R": 1.6260147094726562
+      },
+      "anchor_opening_width_and_height_mm": {
+        "L": [
+          25.659410282969475,
+          9.714603424072266
+        ],
+        "R": [
+          25.659099221229553,
+          9.714603424072266
+        ]
+      },
+      "profile_fit": [
+        {
+          "lateral_globe_samples_before": {
+            "L": 280,
+            "R": 280
+          },
+          "lateral_globe_samples_after": {
+            "L": 258,
+            "R": 258
+          },
+          "direct_profile_vertices": [
+            10423,
+            10424,
+            10436,
+            10437,
+            10438,
+            10449,
+            10450,
+            10451,
+            10462,
+            10463,
+            10464,
+            10476,
+            10477,
+            10489,
+            10490,
+            11086,
+            11087,
+            11099,
+            11100,
+            11112,
+            11113,
+            11125,
+            11126,
+            11138,
+            11139,
+            11151,
+            11152,
+            11307,
+            11308,
+            11320,
+            11321,
+            11333,
+            11334,
+            11346,
+            11347,
+            11359,
+            11360,
+            11372,
+            11373,
+            11969,
+            11970,
+            11982,
+            11983,
+            11994,
+            11995,
+            11996,
+            12006,
+            12007,
+            12008,
+            12019,
+            12020,
+            12021,
+            12032,
+            12033
+          ],
+          "feathered_neighbors": [
+            10410,
+            10411,
+            10422,
+            10425,
+            10435,
+            10448,
+            10461,
+            10475,
+            10488,
+            10502,
+            10503,
+            11073,
+            11074,
+            11085,
+            11098,
+            11111,
+            11124,
+            11137,
+            11150,
+            11164,
+            11165,
+            11294,
+            11295,
+            11306,
+            11319,
+            11332,
+            11345,
+            11358,
+            11371,
+            11385,
+            11386,
+            11956,
+            11957,
+            11968,
+            11981,
+            11993,
+            12005,
+            12018,
+            12031,
+            12034,
+            12045,
+            12046
+          ],
+          "selected_blend": 1.0
+        }
+      ]
+    },
+    "full": {
+      "technical_pass": true,
+      "checks_failed": [],
+      "lateral_visible_counts": {
+        "L/side": {
+          "samples": 257,
+          "iris": 41,
+          "components": [
+            257
+          ]
+        },
+        "R/side": {
+          "samples": 257,
+          "iris": 41,
+          "components": [
+            257
+          ]
+        }
+      },
+      "lower_rim_width_mm": {
+        "L": 1.4589476922992617,
+        "R": 1.4590629434678704
+      },
+      "upper_pad_depth_mm": {
+        "L": 1.4034360647201538,
+        "R": 1.4067739248275757
+      },
+      "anchor_opening_width_and_height_mm": {
+        "L": [
+          25.624802336096764,
+          9.714603424072266
+        ],
+        "R": [
+          25.624487549066544,
+          9.714603424072266
+        ]
+      },
+      "profile_fit": [
+        {
+          "lateral_globe_samples_before": {
+            "L": 288,
+            "R": 288
+          },
+          "lateral_globe_samples_after": {
+            "L": 257,
+            "R": 257
+          },
+          "direct_profile_vertices": [
+            10423,
+            10424,
+            10436,
+            10437,
+            10438,
+            10449,
+            10450,
+            10451,
+            10462,
+            10463,
+            10464,
+            10476,
+            10477,
+            10489,
+            10490,
+            11086,
+            11087,
+            11098,
+            11099,
+            11100,
+            11111,
+            11112,
+            11113,
+            11125,
+            11126,
+            11138,
+            11139,
+            11151,
+            11152,
+            11307,
+            11308,
+            11320,
+            11321,
+            11333,
+            11334,
+            11345,
+            11346,
+            11347,
+            11358,
+            11359,
+            11360,
+            11372,
+            11373,
+            11969,
+            11970,
+            11982,
+            11983,
+            11994,
+            11995,
+            11996,
+            12006,
+            12007,
+            12008,
+            12019,
+            12020,
+            12021,
+            12032,
+            12033
+          ],
+          "feathered_neighbors": [
+            10410,
+            10411,
+            10422,
+            10425,
+            10435,
+            10448,
+            10461,
+            10475,
+            10488,
+            10502,
+            10503,
+            11073,
+            11074,
+            11085,
+            11097,
+            11110,
+            11124,
+            11137,
+            11150,
+            11164,
+            11165,
+            11294,
+            11295,
+            11306,
+            11319,
+            11332,
+            11344,
+            11357,
+            11371,
+            11385,
+            11386,
+            11956,
+            11957,
+            11968,
+            11981,
+            11993,
+            12005,
+            12018,
+            12031,
+            12034,
+            12045,
+            12046
+          ],
+          "selected_blend": 1.0
+        }
+      ]
+    }
+  },
+  "independent_visual_comparison": {
+    "evidence": {
+      "file": "diagnostics/c134-face-rebuild/native-c140-lid-turn-profile-blind-review/independent-review.json",
+      "sha256": "9679f855ac01e7870d12a777abe32b45b2f0e8414b17442a90801e7e4365c479"
+    },
+    "session": "ses_dcc667df0ffea21NWKe0LWt5T2",
+    "preferred_candidate": "source",
+    "visual_tie": false,
+    "portrait_assessment": "Small. B gives the eyes a slightly clearer skin border in the front and three-quarter portraits, but the advantage is much easier to see in the close-ups. A and C are effectively tied at portrait scale.",
+    "remaining_visual_defects": [
+      "The lower lid still loses definition at portrait scale, particularly in A and C.",
+      "The globe remains somewhat bead-like in profile, most clearly in A and C; B improves the wrap but does not fully eliminate that read.",
+      "The inner corners remain somewhat pinched and lack a clearly modeled tear-duct transition."
+    ]
+  },
+  "retained_rim_rebuild": {
+    "native_author": {
+      "file": "diagnostics/c134-face-rebuild/native-c140-lid-turn-retain-rim-response.json",
+      "sha256": "c4122eaafbfc2365f936e67ffe4242243f31106caf2fa0516991406882116431",
+      "session": "ses_dcc656a6bffeFKvi0JP0IBfyci"
+    },
+    "blender_mcp_trial": {
+      "file": "diagnostics/c134-face-rebuild/native-c140-lid-turn-retain-rim-validation.json",
+      "sha256": "a22587bb61f86c908fcc812fea2216dd3d30d84414dbd31bb5d8632cee076a06"
+    },
+    "witnesses": {
+      "source": {
+        "technical_pass": true,
+        "checks_failed": [],
+        "lateral_visible_counts": {
+          "L/side": {
+            "samples": 259,
+            "iris": 41,
+            "components": [
+              259
+            ]
+          },
+          "R/side": {
+            "samples": 259,
+            "iris": 41,
+            "components": [
+              259
+            ]
+          }
+        },
+        "lower_rim_width_mm": {
+          "L": 0.3198597551090643,
+          "R": 0.31979351842892356
+        },
+        "upper_pad_depth_mm": {
+          "L": 2.136651426553726,
+          "R": 2.1375752985477448
+        },
+        "anchor_opening_width_and_height_mm": {
+          "L": [
+            25.74016898870468,
+            9.714603424072266
+          ],
+          "R": [
+            25.739852339029312,
+            9.714603424072266
+          ]
+        },
+        "profile_fit": []
+      },
+      "moderate": {
+        "technical_pass": true,
+        "checks_failed": [],
+        "lateral_visible_counts": {
+          "L/side": {
+            "samples": 259,
+            "iris": 42,
+            "components": [
+              259
+            ]
+          },
+          "R/side": {
+            "samples": 259,
+            "iris": 42,
+            "components": [
+              259
+            ]
+          }
+        },
+        "lower_rim_width_mm": {
+          "L": 1.129856871557422,
+          "R": 1.1298556200927123
+        },
+        "upper_pad_depth_mm": {
+          "L": 2.136651426553726,
+          "R": 2.1375752985477448
+        },
+        "anchor_opening_width_and_height_mm": {
+          "L": [
+            25.74016898870468,
+            9.714603424072266
+          ],
+          "R": [
+            25.739852339029312,
+            9.714603424072266
+          ]
+        },
+        "profile_fit": [
+          {
+            "lateral_globe_samples_before": {
+              "L": 264,
+              "R": 264
+            },
+            "lateral_globe_samples_after": {
+              "L": 259,
+              "R": 259
+            },
+            "direct_profile_vertices": [
+              11086,
+              11087,
+              11099,
+              11100,
+              11112,
+              11113,
+              11125,
+              11126,
+              11188,
+              11189,
+              11201,
+              11202,
+              11253,
+              11254,
+              11266,
+              11267,
+              11333,
+              11334,
+              11346,
+              11347,
+              11359,
+              11360,
+              11372,
+              11373
+            ],
+            "feathered_neighbors": [
+              11073,
+              11074,
+              11085,
+              11098,
+              11111,
+              11124,
+              11138,
+              11139,
+              11175,
+              11176,
+              11187,
+              11190,
+              11200,
+              11203,
+              11214,
+              11215,
+              11240,
+              11241,
+              11252,
+              11255,
+              11265,
+              11268,
+              11279,
+              11280,
+              11320,
+              11321,
+              11332,
+              11345,
+              11358,
+              11371,
+              11385,
+              11386
+            ],
+            "selected_blend": 0.7
+          }
+        ]
+      },
+      "full": {
+        "technical_pass": true,
+        "checks_failed": [],
+        "lateral_visible_counts": {
+          "L/side": {
+            "samples": 260,
+            "iris": 42,
+            "components": [
+              260
+            ]
+          },
+          "R/side": {
+            "samples": 260,
+            "iris": 42,
+            "components": [
+              260
+            ]
+          }
+        },
+        "lower_rim_width_mm": {
+          "L": 1.209998306876514,
+          "R": 1.2099576852051541
+        },
+        "upper_pad_depth_mm": {
+          "L": 2.136651426553726,
+          "R": 2.1375752985477448
+        },
+        "anchor_opening_width_and_height_mm": {
+          "L": [
+            25.74016898870468,
+            9.714603424072266
+          ],
+          "R": [
+            25.739852339029312,
+            9.714603424072266
+          ]
+        },
+        "profile_fit": [
+          {
+            "lateral_globe_samples_before": {
+              "L": 264,
+              "R": 264
+            },
+            "lateral_globe_samples_after": {
+              "L": 260,
+              "R": 260
+            },
+            "direct_profile_vertices": [
+              11086,
+              11087,
+              11099,
+              11100,
+              11112,
+              11113,
+              11125,
+              11126,
+              11188,
+              11189,
+              11201,
+              11202,
+              11253,
+              11254,
+              11266,
+              11267,
+              11333,
+              11334,
+              11346,
+              11347,
+              11359,
+              11360,
+              11372,
+              11373
+            ],
+            "feathered_neighbors": [
+              11073,
+              11074,
+              11085,
+              11098,
+              11111,
+              11124,
+              11138,
+              11139,
+              11175,
+              11176,
+              11187,
+              11190,
+              11200,
+              11203,
+              11214,
+              11215,
+              11240,
+              11241,
+              11252,
+              11255,
+              11265,
+              11268,
+              11279,
+              11280,
+              11320,
+              11321,
+              11332,
+              11345,
+              11358,
+              11371,
+              11385,
+              11386
+            ],
+            "selected_blend": 0.7
+          }
+        ]
+      }
+    },
+    "execution_note": "The host wrapper exited with status 143 after the validation and all 36 renders were written. The Blender log showed a clean shutdown, and the source digest, artifacts, and per-view render hashes were verified from disk.",
+    "independent_visual_comparison": {
+      "report": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-lid-turn-retain-rim-blind-review/independent-review.json",
+        "sha256": "8a043fd2b1d20121a436083527e42f10f778d6e4a9b0aa98634ab0ec6eb47410"
+      },
+      "session": "ses_dcc610153ffe4XtuaDXIXIHzq1",
+      "preferred_candidate": null,
+      "visual_tie": true,
+      "portrait_assessment": "No discernible improvement separates A, B, and C in the full portraits. The close-ups make the lid geometry easier to judge, but do not reveal a consistent advantage for any candidate.",
+      "remaining_visual_defects": [
+        "The upper lids still read somewhat thick and uniformly rounded, with limited taper into the corners.",
+        "The lower contact rim is weak at portrait scale; in close-up, the broader under-eye fold competes with it and can suggest a soft double edge.",
+        "The inner and outer corner transitions remain simplified and less clearly defined than the benchmark."
+      ]
+    }
+  },
+  "verified_render_counts": {
+    "atlas": 4,
+    "initial": 12,
+    "replay": 36,
+    "retained_rim_trial": 36
+  },
+  "central_wet_contour_fixed": true,
+  "focused_unit_tests_passed": 44
+}
