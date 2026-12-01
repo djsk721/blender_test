@@ -1,0 +1,127 @@
+{
+  "recorded_utc": "2026-12-01T16:52:53.946268+00:00",
+  "status": "FACE_GATE_FAIL",
+  "production_and_review_model": "openai/gpt-6.2-sol",
+  "working_source": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_temple_uv.blend",
+    "sha256": "bf6f7856d1e104dfc313c218244759ca5cfbc8892c153fddb84208cbb518b208",
+    "localized_uv_reopen_validation": {
+      "file": "diagnostics/c134-face-rebuild/saved-c140-temple-uv-validation.json",
+      "sha256": "3181c44b1eea6ea1ab7d5a72dd997299bb9ea2161420d9e4f82f11e6ddf49127"
+    }
+  },
+  "retained_geometry_source": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_refined_face.blend",
+    "sha256": "a3637eab06b72df6c4229d1d1f45f2a47b19eac3873a65e561f299cd61edf9c1"
+  },
+  "retained_geometry_formal_face_gate": {
+    "file": "diagnostics/c134-face-rebuild/formal-refined-review/face-gate-report.json",
+    "sha256": "6efd8933853f6070c374451ae949a28e10838e2df1114f071fd7165d4b50d263",
+    "scores": [
+      70.0,
+      68.0,
+      68.0
+    ]
+  },
+  "latest_formal_face_gate": {
+    "file": "diagnostics/c134-face-rebuild/formal-lower-orbit-review/face-gate-report.json",
+    "sha256": "0789365be6f156139d53eaa9c7f33e0f11dfa3557820c9dc91c82274d3a1ec44",
+    "scores": [
+      65.0,
+      66.0,
+      69.0
+    ]
+  },
+  "studies": {
+    "upper-orbit": {
+      "validation": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-upper-orbit-validation.json",
+        "sha256": "eeecc98034323eba2cd9849f8599d12c4836fef1c30eaddacde7a53bcd778517"
+      },
+      "independent_review": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-upper-orbit-blind-review/independent-review.json",
+        "sha256": "aa0bc13b10777744c03f4a7bc728be20eae0528fff5ad85772c657c12a3c7f29"
+      },
+      "preferred_variant": null,
+      "visual_tie": {
+        "candidates": [
+          "A",
+          "B",
+          "C"
+        ],
+        "scope": "Ordinary portrait scale. A and C remain effectively tied in the crops; B shows a slightly more shelf-like upper lid there."
+      },
+      "portrait_scale_assessment": false
+    },
+    "lash-detail": {
+      "validation": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-lash-detail-validation.json",
+        "sha256": "472a02b94216cace2df66d093c94cd8c697409d8991fc9308684700e36759414"
+      },
+      "independent_review": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-lash-detail-blind-review/independent-review.json",
+        "sha256": "ed7f4439914a51c7ef401dc4db93f37c3a7f02cd39e0bd4c657acc608fa3d151"
+      },
+      "preferred_variant": "source",
+      "visual_tie": {
+        "at_portrait_scale": [
+          "A",
+          "B",
+          "C"
+        ],
+        "in_closeups": [
+          "A",
+          "C"
+        ]
+      },
+      "portrait_scale_assessment": "No meaningful improvement separates the three. A and C give the upper eye edge slightly more definition, but the brows already separate clearly from the skin in all three, and the eyes look equally seated. B wins narrowly on closeup integration, not on portrait readability."
+    },
+    "outer-orbit-evaluated-donor": {
+      "validation": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-outer-orbit-evaluated-donor-validation.json",
+        "sha256": "858a2955f521ec9c2bf9aff10831dc6ca68914fbbaf922ca458909aae96cadcf"
+      },
+      "independent_review": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-outer-orbit-evaluated-donor-blind-review/independent-review.json",
+        "sha256": "8511ed1739e3d0a4d88076797f99d78b723076081fe0de421d00e0eb69727028"
+      },
+      "preferred_variant": "source",
+      "visual_tie": {
+        "eye_crops": [
+          [
+            "A",
+            "C"
+          ]
+        ],
+        "portrait_scale": [
+          [
+            "A",
+            "B",
+            "C"
+          ]
+        ]
+      },
+      "portrait_scale_assessment": false
+    },
+    "temple-uv": {
+      "validation": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-temple-uv-validation.json",
+        "sha256": "42bac664fd30dfe39edda2bf23a2d9641e196a1ed36d562238595db7fac8b9f7"
+      },
+      "independent_review": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-temple-uv-blind-review/independent-review.json",
+        "sha256": "dc3af03d2e4dcfe70d3b64a967f3a36d5b7bbb0b1aa7401a9063942343435d31"
+      },
+      "preferred_variant": "mapped",
+      "visual_tie": false,
+      "portrait_scale_assessment": "Small but visible in the three-quarter and side views: A removes the distracting dark hook on the exposed temple. The front portraits are nearly identical."
+    }
+  },
+  "geometry_source_unchanged": true,
+  "working_source_visual_findings": [
+    "Independent comparison confirmed the stray brow-pigment hook was removed from faces 257 and 258.",
+    "The corrected shader uses the existing packed image and preserves the original intentional brow and scar.",
+    "Raised upper-lid rims and underspecified corner wrap remain unresolved."
+  ],
+  "approved_release": null
+}

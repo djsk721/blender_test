@@ -1,0 +1,210 @@
+{
+  "source_sha256": "a3637eab06b72df6c4229d1d1f45f2a47b19eac3873a65e561f299cd61edf9c1",
+  "author_receipt_sha256": "0235889be837362b279ef47269144c21138675ab27b22e95b3d90e1eb6f546e2",
+  "model_author_session": "ses_dcd810b14ffeRoag6bLI9wBebW",
+  "operation_sha256": "829fb9e2c642b54c947f58c8f56e266c0b8830692887bb3c9e57cce8fd5df2ae",
+  "study": {
+    "source_restored": true,
+    "altered_faces": [
+      257,
+      258
+    ],
+    "packed_image_sha256": "ad888405b8b7358e7ae3b10c11b9570ab85999e79a6a9d35d8dc37945d090147",
+    "padded_transparent_texels": 247,
+    "native_diagnostics": {
+      "faces": [
+        257,
+        258
+      ],
+      "uv_layer": "AnteriorBrowProjection",
+      "mask": "Tarin_BrowArcs_Scar",
+      "status": "verified",
+      "loop_count": 8,
+      "patch_uv_bounds_xyxy": [
+        0.125,
+        0.125,
+        0.14375,
+        0.140625
+      ],
+      "quad_area_uv": 0.0001464843749999999,
+      "shared_edge_loop_pairs": [
+        [
+          940,
+          943
+        ],
+        [
+          941,
+          942
+        ]
+      ],
+      "shared_edge_source": "face_vertices",
+      "padding_texels": 16,
+      "padded_alpha_verification": [
+        {
+          "resolution": [
+            640,
+            384
+          ],
+          "texel_bounds_xyxy_half_open": [
+            64,
+            32,
+            108,
+            70
+          ],
+          "texels_checked": 1672,
+          "max_alpha": 0.0
+        },
+        {
+          "resolution": [
+            640,
+            385
+          ],
+          "texel_bounds_xyxy_half_open": [
+            64,
+            32,
+            108,
+            71
+          ],
+          "texels_checked": 1716,
+          "max_alpha": 0.0
+        }
+      ]
+    },
+    "secondary_uv_after": {
+      "940": [
+        0.134375,
+        0.125
+      ],
+      "942": [
+        0.134375,
+        0.140625
+      ],
+      "941": [
+        0.134375,
+        0.140625
+      ],
+      "943": [
+        0.134375,
+        0.125
+      ],
+      "938": [
+        0.125,
+        0.140625
+      ],
+      "944": [
+        0.14375,
+        0.125
+      ],
+      "939": [
+        0.125,
+        0.125
+      ],
+      "945": [
+        0.14375,
+        0.140625
+      ]
+    },
+    "variants": [
+      {
+        "label": "source",
+        "technical_pass": true,
+        "renders": [
+          {
+            "view": "face_front",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-temple-uv-renders/source_face_front.png",
+            "bytes": 247946,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "cd14e33f8c66f983efb10ff10a177f9bb65d75ef6a1cdaf85326db7b5631a106"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-temple-uv-renders/source_face_three_quarter.png",
+            "bytes": 252649,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "c750930ba51c9731dde324eea32f2e1416222b78a69db597e5f79f436cb0778d"
+          },
+          {
+            "view": "face_side",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-temple-uv-renders/source_face_side.png",
+            "bytes": 251614,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "32393bf00626f0619535b0dedf33fe2189b52b28b6099b1b3b8b9b778a479493"
+          },
+          {
+            "view": "temple_detail",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-temple-uv-renders/source_temple_detail.png",
+            "bytes": 323619,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "1b4c0a150c45506ecfc71b6aca50bce5d7be336011f8acad4188f1f9df0ba1ba"
+          }
+        ]
+      },
+      {
+        "label": "mapped",
+        "technical_pass": true,
+        "renders": [
+          {
+            "view": "face_front",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-temple-uv-renders/mapped_face_front.png",
+            "bytes": 247937,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "74e452fbcfd47275386d71099f5d7e0af293c6ad3fd2b005b2ee787d3d49dd21"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-temple-uv-renders/mapped_face_three_quarter.png",
+            "bytes": 252667,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "c9eecfe872603b19ce3a2f4ba8eabed0ca486c95e44972c7558122fe5d010fa1"
+          },
+          {
+            "view": "face_side",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-temple-uv-renders/mapped_face_side.png",
+            "bytes": 251471,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "259aaa04585e109e3f4aa7010a38aa0d89ed54b11632791def2a49078cc6ad41"
+          },
+          {
+            "view": "temple_detail",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-temple-uv-renders/mapped_temple_detail.png",
+            "bytes": 323100,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "fbde56667933f1bf734565eafc65a9998a7f4a7730f0f536862b1deac565dcfc"
+          }
+        ]
+      }
+    ]
+  }
+}

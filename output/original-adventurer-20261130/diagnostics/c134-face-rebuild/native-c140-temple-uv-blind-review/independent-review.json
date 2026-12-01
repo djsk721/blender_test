@@ -1,0 +1,69 @@
+{
+  "source_sha256": "a3637eab06b72df6c4229d1d1f45f2a47b19eac3873a65e561f299cd61edf9c1",
+  "validation_sha256": "42bac664fd30dfe39edda2bf23a2d9641e196a1ed36d562238595db7fac8b9f7",
+  "panels": {
+    "A": "mapped",
+    "B": "source"
+  },
+  "views": {
+    "face_front_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-temple-uv-renders/mapped_face_front.png",
+      "B": "diagnostics/c134-face-rebuild/native-temple-uv-renders/source_face_front.png"
+    },
+    "face_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-temple-uv-renders/mapped_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-temple-uv-renders/source_face_three_quarter.png"
+    },
+    "face_side_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-temple-uv-renders/mapped_face_side.png",
+      "B": "diagnostics/c134-face-rebuild/native-temple-uv-renders/source_face_side.png"
+    },
+    "temple_detail_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-temple-uv-renders/mapped_temple_detail.png",
+      "B": "diagnostics/c134-face-rebuild/native-temple-uv-renders/source_temple_detail.png"
+    }
+  },
+  "model": "openai/gpt-6.2-sol",
+  "response": {
+    "session_id": "ses_dcd7d4b6dffeXgzziC7mL5o3qe",
+    "text": "{\n  \"preferred_candidate\": \"A\",\n  \"visual_tie\": false,\n  \"improvement_at_portrait_scale\": \"Small but visible in the three-quarter and side views: A removes the distracting dark hook on the exposed temple. The front portraits are nearly identical.\",\n  \"evidence_by_view\": {\n    \"face_front_lookdev.png\": \"Both candidates retain the same brow contours and intentional brow scar. B has a tiny dark trace near the viewer-right hairline; it is easy to miss at this scale.\",\n    \"face_three_quarter_lookdev.png\": \"B shows a short, dark hooked stroke on the camera-facing temple between the brow tail and hairline. A removes the prominent stroke without a visible replacement color patch or break in the surrounding skin shading. The brow tail keeps its shape.\",\n    \"face_side_lookdev.png\": \"The same hook is visible in B below the hairline and ahead of the ear. It does not stand out in A, and the surrounding skin tones look consistent between candidates.\",\n    \"temple_detail_lookdev.png\": \"B has a dark angular extension projecting across the temple. A removes that extension but retains a thin angular line descending from the hairline and a faint separate sliver closer to the brow tail. The brow taper is unchanged, and no new color patch or shading seam is apparent.\",\n    \"zelda_face_hair.png\": \"Used only as a finish benchmark. A is closer in temple cleanliness, though neither candidate has an equally clean skin-to-hair boundary.\"\n  },\n  \"visible_regressions_by_candidate\": {\n    \"A\": [],\n    \"B\": [\n      \"A conspicuous dark, brush-like hook crosses otherwise clear temple skin. It is distinct from the intentional brow scar.\"\n    ]\n  },\n  \"unresolved_face_defects\": [\n    \"A still shows faint residual temple marks at close range, including a thin line from the hairline and a detached sliver.\",\n    \"Both candidates retain small jagged notches at the temple hairline and a subtle angular shading patch below the outer eye.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 5359,
+      "output": 435,
+      "reasoning": 0,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 15.335,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-temple-uv-blind-review/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-temple-uv-blind-review/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-temple-uv-blind-review/face_side_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-temple-uv-blind-review/temple_detail_lookdev.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "b3ed0d9c481f04a9feb19d300c71e7a006b75bc691c8d86b98e120fa59a67737",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "prompt": "Independently compare the matched Blender portraits of this original adult fantasy warden. The last image is a quality benchmark. The visible brow scar is intentional. In the closeup and the quarter view inspect the skin from the eyebrow tail to the hairline on the side facing the camera. Identify an unintended dark brush-like mark, a new color patch or broken skin shading if present. Check that the intended brows and scar retain their shape and appearance. Judge the face at portrait scale as well as close-up. Ties are allowed. Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.",
+  "failure": null,
+  "submitted_images": {
+    "face_front_lookdev.png": "727e6c5d03c6b5cc59cd24065a69b54f25a439898d3237fee7828f4953eeaeea",
+    "face_three_quarter_lookdev.png": "0c6de4ca4a8a0b3339dd2cf87718e231cfbd9aefb71748616c220c845c88b818",
+    "face_side_lookdev.png": "b68fdac3899865b747c1f21cd4993391e410c2ac46ffeca1f3c7240b9da7ca9f",
+    "temple_detail_lookdev.png": "3e19f0debef836713f02551aa2f75d058468b02a3af6a05e6ce252f02545c389",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}

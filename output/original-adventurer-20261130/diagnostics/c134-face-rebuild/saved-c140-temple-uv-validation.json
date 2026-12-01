@@ -1,0 +1,841 @@
+{
+  "source_sha256": "a3637eab06b72df6c4229d1d1f45f2a47b19eac3873a65e561f299cd61edf9c1",
+  "author_receipt_sha256": "0235889be837362b279ef47269144c21138675ab27b22e95b3d90e1eb6f546e2",
+  "model_author_session": "ses_dcd810b14ffeRoag6bLI9wBebW",
+  "operation_sha256": "829fb9e2c642b54c947f58c8f56e266c0b8830692887bb3c9e57cce8fd5df2ae",
+  "study": {
+    "source_restored": true,
+    "altered_faces": [
+      257,
+      258
+    ],
+    "packed_image_sha256": "ad888405b8b7358e7ae3b10c11b9570ab85999e79a6a9d35d8dc37945d090147",
+    "padded_transparent_texels": 247,
+    "native_diagnostics": {
+      "faces": [
+        257,
+        258
+      ],
+      "uv_layer": "AnteriorBrowProjection",
+      "mask": "Tarin_BrowArcs_Scar",
+      "status": "verified",
+      "loop_count": 8,
+      "patch_uv_bounds_xyxy": [
+        0.125,
+        0.125,
+        0.14375,
+        0.140625
+      ],
+      "quad_area_uv": 0.0001464843749999999,
+      "shared_edge_loop_pairs": [
+        [
+          940,
+          943
+        ],
+        [
+          941,
+          942
+        ]
+      ],
+      "shared_edge_source": "face_vertices",
+      "padding_texels": 16,
+      "padded_alpha_verification": [
+        {
+          "resolution": [
+            640,
+            384
+          ],
+          "texel_bounds_xyxy_half_open": [
+            64,
+            32,
+            108,
+            70
+          ],
+          "texels_checked": 1672,
+          "max_alpha": 0.0
+        },
+        {
+          "resolution": [
+            640,
+            385
+          ],
+          "texel_bounds_xyxy_half_open": [
+            64,
+            32,
+            108,
+            71
+          ],
+          "texels_checked": 1716,
+          "max_alpha": 0.0
+        }
+      ]
+    },
+    "secondary_uv_after": {
+      "940": [
+        0.134375,
+        0.125
+      ],
+      "942": [
+        0.134375,
+        0.140625
+      ],
+      "941": [
+        0.134375,
+        0.140625
+      ],
+      "943": [
+        0.134375,
+        0.125
+      ],
+      "938": [
+        0.125,
+        0.140625
+      ],
+      "944": [
+        0.14375,
+        0.125
+      ],
+      "939": [
+        0.125,
+        0.125
+      ],
+      "945": [
+        0.14375,
+        0.140625
+      ]
+    },
+    "variants": [],
+    "saved_snapshot": {
+      "body_evaluated_geometry": "cc0d49e0ce9965aeffb353b9ae2d2428959ae9725a2f355d7f85268fbf038fd8",
+      "body_shape_keys": [
+        {
+          "name": "Basis",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "2d8f07ef6fe3c2d2b74c789476b82b03ba2439f864a3129c635c5dfbed1ceb13"
+        },
+        {
+          "name": "SK_Stylization",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "b5c7c223c462e3fd35bfc5ff1b5c08219bed96d0295a6ff0f354493418b3e761"
+        },
+        {
+          "name": "Tarin_MandibleMembrane",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "cefb3fd265406caf55807d6df6c1fedce7f48650bf28c9e9444bf5b1f893faef"
+        },
+        {
+          "name": "P2_FacialStructure_LoopRecovery",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "99861a337579c63cbf36af3d6d11e285976999d319ff9b5ae968841bca1c885e"
+        },
+        {
+          "name": "MandibularPlane_09",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "def4329c8da78b1b5d2dff57e032bfd23d419b7fe1ad810cad24497a694899c5"
+        },
+        {
+          "name": "OrbitalBed_09",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "7ac97cf7d5c047ec98a2380fd8dee60b2cc8386c036b4852158efb54bd42f3af"
+        },
+        {
+          "name": "P2_OrbitalAndMidfaceReconstruction",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "5b974a5790d8c4da03ad0d2f75bcd24503bd6d644d462e455bb14058b751ec3c"
+        },
+        {
+          "name": "Tarin native face remodel",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "531f9614307e65f544acc078920f62c35da9fe5f26c1a1d81c9a47bed944765a"
+        },
+        {
+          "name": "P2_C14_NativeOrbitalAndMidface",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "282e8ad5e3c57b0e5ccbb4fdc7bdd36f2efe48e1001710381a3ea3271f1b72a9"
+        },
+        {
+          "name": "P2_30_Sectional_Facial_Skin",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "2ee02172bbb82626fab098636bdbad8dd80d83283d6f05e9ab3eb77b9734c544"
+        },
+        {
+          "name": "P2 \u00b7 Scalp contact and facial planes",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "9a13ceb9af5d6ef1ac0e6c2631d4e95d46321b8244510f0cd768367d939a50e5"
+        },
+        {
+          "name": "P2_52 Malar and mandibular planes",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "42683bcb2ef1d67ce4658568a5572031f53eef26fc8cc726e16a1a9c4d62506b"
+        },
+        {
+          "name": "P2_52 Globe-guided orbital lanes",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "2d51ca337fa9639adec8919b6c27efcb78be24d821aa8bd71312263e9efed06d"
+        },
+        {
+          "name": "P2_R53_ConnectedOrbitalRows_Dorsum",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "3306cc61f8be38cb4b156a1f254ce181d9bfc667dbde0f0a15a23d562ef6aca1"
+        },
+        {
+          "name": "F089_LowerOrbit_MalarPlane",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "4b625673f8c18f8f6ecbe998270cc0c19beaba5d8e6cfb5b49864079c267d917"
+        },
+        {
+          "name": "F089_SupraorbitalTransition",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "0035efefc9a5b0dcc4696ba6982c0c6cd4f25fd35e4499213b20d39515c4acb0"
+        },
+        {
+          "name": "F089_NasalDorsalBreak",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "87cbb02d107ca268d41d6630b101f716929417494b72b3c1a27e546709a1648e"
+        },
+        {
+          "name": "F090_RearMandibularTurn",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "96e4313c74322b72216c0876c250c564bf5301466814f82b7c4e475d8d080271"
+        },
+        {
+          "name": "F090_SeatedGlobe_ContinuousTarsalRoll",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "ffb82a462efd48d3fc6ed672cb56ee42e536c94c95a84848b3ad9e0fba9ec690"
+        },
+        {
+          "name": "F090_OrbitalSupport_IntoMalarPlane",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "6996d1f4db97b15d9261acaac19f6c7da2131d970b68a16c4f0abe1327e9646b"
+        },
+        {
+          "name": "TV_F091_Connected_Orbital_Rim_Fit",
+          "value": 0.699999988079071,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "16561455ce98bef22f8e95838fb457cf2a67f7ae0b134f20aa0892ef2cf229d3"
+        },
+        {
+          "name": "C103_OrbitalAperture",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "3f65a5e365ec28bc0e4f4a428094dd1201fe61b58debad84ade8858a02170a51"
+        },
+        {
+          "name": "C103_SealedMouth",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "e8131f61e0afece20272bd64d2de489a4fdb8909aecace697ae0d1e95dd3d1ee"
+        },
+        {
+          "name": "Tarin_SeatedEarAttachment",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "3c49cc55301fafaaac2dc95df7b180a71ef2602ab89262ef0a5dcbff7299258a"
+        },
+        {
+          "name": "Tarin_MouthBackingContactRelease",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "9fdb0476e765b342fdd0e01452368857c3cd52f1fc41f9c7e60e7d1f123346f4"
+        },
+        {
+          "name": "Tarin_CornealWrapAndDorsalProfile",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "76c1a5167df3089bfb2c1c7f16bbb368047eb07f16628d9a5ca56fe243e9be48"
+        },
+        {
+          "name": "Tarin_JawAndVermilionPlanes",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "216bbd2f1f7fca6612c0249b9a16cd3bd58c4d69407197997e82a16dfb096a12"
+        },
+        {
+          "name": "Tarin_CamberedLidContact",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "87094085070b3effc58308d39275ac53d62af330008df5e79033f83ae451846f"
+        },
+        {
+          "name": "Tarin_RecessedOrbitalTissue",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "84c7dc5222d903730384e736d25b438516a6a744618876d9056a46b94c8095dd"
+        },
+        {
+          "name": "Tarin_LowerLidRollAndCanthus",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "a4e63a1592702a3c4dced030a8f19ac903f4261a82640d2a10a66e8c02cc3021"
+        },
+        {
+          "name": "Tarin_JoinedOuterCanthalTissue",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "3399a7945b5addaed966b7b4285e6c01d280fa857bfc8d0f735230bf79bdd9d9"
+        },
+        {
+          "name": "Tarin_CurveFittedOrbitalLids",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "112620503927405460eae9cb1d942cd2fae1e384398a863566d89deb3364dd2b"
+        },
+        {
+          "name": "Tarin_CupidBowAndCommissurePlanes",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "b248600e454b61b61d9adc5b9c2f6bb608bcccc1a8cbc569ac0275ced8bf1b53"
+        },
+        {
+          "name": "Tarin_ConformalOrbitalTissueAndCheekPlanes",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "d1264d137c56f43b9e93bcaf3d33a049afe0947122b0acb74907822387d7873e"
+        },
+        {
+          "name": "Tarin_SeatedCanthiDorsalBridgeAndChin",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "f716cb1a0b5f7332668ba3888ebf238f79d1f7037e6f82404b90d4ec8d067c74"
+        },
+        {
+          "name": "Tarin_ContinuousCanthalCornerWarps",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "cae060f8976437ee9fcb8662c8f00af92516c76eb3849d5eff4f03515138e507"
+        },
+        {
+          "name": "Tarin_CleanCanthiAndDefinedNasalBridge",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "bfd7d7d09b23426bd700b56f836e1ffe6032ab11eaf87be16f2b6770f2a1f1cf"
+        },
+        {
+          "name": "Tarin_DefinedTarsalRollsAndMeasuredMuzzle",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "cbb0789da5fbe3db4c51dba7e8f5459d85316e2a4ca9303921fa8709535fb088"
+        },
+        {
+          "name": "Tarin_FairedLateralHeadToEar",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "571654743003e164baa6d9c465ea20696302641ad9b0bef577220861dfc3ff22"
+        },
+        {
+          "name": "Tarin Vey neutral lip contact",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "7d216325eb68a50979be19a0746c00bad2d778ad4ec1c2c31dc92dc470d0e18c"
+        },
+        {
+          "name": "Tarin Vey rounded eyelid wrap",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "ce87fb3a9a9a4414adc13d52b6ef326e42a4eafcad1bced921a87b8cc92cb518"
+        },
+        {
+          "name": "Tarin Vey shaped midface and seated canthi",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "e824930a67c3d423f4f592c696edfaa53169885598b6556ba02dbae396e49998"
+        },
+        {
+          "name": "Tarin Vey concha and ear attachment",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "4d7de7298d6fefee19cf4942c15a80c45485d1dcda042471d8cf2ee909526b16"
+        },
+        {
+          "name": "Tarin Vey cheek and muzzle planes",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "68a68d778c4d1ee37af4d4e20577f61c5e5672e43238783996e976d7bf3357f4"
+        }
+      ],
+      "uv_layer_sha256": {
+        "UVMap": "043ceb8a407d661f46bef13bffe2268ea5d2f833b9588583c7d29c0ce02fc1ce",
+        "FaceProjection": "273286d92f3ca8246ea4967f818a0cbea77aa5e047449b02a40568e619d550d0",
+        "AnteriorBrowProjection": "a2471292df4091e2a5a57eb042f1d2efbadb29290cf0372d34712a85e999ff1d"
+      },
+      "packed_image_sha256": "ad888405b8b7358e7ae3b10c11b9570ab85999e79a6a9d35d8dc37945d090147"
+    }
+  },
+  "saved_foundation": {
+    "file": "Tarin_Vey_C140_temple_uv.blend",
+    "sha256": "bf6f7856d1e104dfc313c218244759ca5cfbc8892c153fddb84208cbb518b208",
+    "source_validation_sha256": "42bac664fd30dfe39edda2bf23a2d9641e196a1ed36d562238595db7fac8b9f7",
+    "review_sha256": "dc3af03d2e4dcfe70d3b64a967f3a36d5b7bbb0b1aa7401a9063942343435d31",
+    "reopened": {
+      "body_evaluated_geometry": "cc0d49e0ce9965aeffb353b9ae2d2428959ae9725a2f355d7f85268fbf038fd8",
+      "body_shape_keys": [
+        {
+          "name": "Basis",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "2d8f07ef6fe3c2d2b74c789476b82b03ba2439f864a3129c635c5dfbed1ceb13"
+        },
+        {
+          "name": "SK_Stylization",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "b5c7c223c462e3fd35bfc5ff1b5c08219bed96d0295a6ff0f354493418b3e761"
+        },
+        {
+          "name": "Tarin_MandibleMembrane",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "cefb3fd265406caf55807d6df6c1fedce7f48650bf28c9e9444bf5b1f893faef"
+        },
+        {
+          "name": "P2_FacialStructure_LoopRecovery",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "99861a337579c63cbf36af3d6d11e285976999d319ff9b5ae968841bca1c885e"
+        },
+        {
+          "name": "MandibularPlane_09",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "def4329c8da78b1b5d2dff57e032bfd23d419b7fe1ad810cad24497a694899c5"
+        },
+        {
+          "name": "OrbitalBed_09",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "7ac97cf7d5c047ec98a2380fd8dee60b2cc8386c036b4852158efb54bd42f3af"
+        },
+        {
+          "name": "P2_OrbitalAndMidfaceReconstruction",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "5b974a5790d8c4da03ad0d2f75bcd24503bd6d644d462e455bb14058b751ec3c"
+        },
+        {
+          "name": "Tarin native face remodel",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "531f9614307e65f544acc078920f62c35da9fe5f26c1a1d81c9a47bed944765a"
+        },
+        {
+          "name": "P2_C14_NativeOrbitalAndMidface",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "282e8ad5e3c57b0e5ccbb4fdc7bdd36f2efe48e1001710381a3ea3271f1b72a9"
+        },
+        {
+          "name": "P2_30_Sectional_Facial_Skin",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "2ee02172bbb82626fab098636bdbad8dd80d83283d6f05e9ab3eb77b9734c544"
+        },
+        {
+          "name": "P2 \u00b7 Scalp contact and facial planes",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "9a13ceb9af5d6ef1ac0e6c2631d4e95d46321b8244510f0cd768367d939a50e5"
+        },
+        {
+          "name": "P2_52 Malar and mandibular planes",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "42683bcb2ef1d67ce4658568a5572031f53eef26fc8cc726e16a1a9c4d62506b"
+        },
+        {
+          "name": "P2_52 Globe-guided orbital lanes",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "2d51ca337fa9639adec8919b6c27efcb78be24d821aa8bd71312263e9efed06d"
+        },
+        {
+          "name": "P2_R53_ConnectedOrbitalRows_Dorsum",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "3306cc61f8be38cb4b156a1f254ce181d9bfc667dbde0f0a15a23d562ef6aca1"
+        },
+        {
+          "name": "F089_LowerOrbit_MalarPlane",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "4b625673f8c18f8f6ecbe998270cc0c19beaba5d8e6cfb5b49864079c267d917"
+        },
+        {
+          "name": "F089_SupraorbitalTransition",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "0035efefc9a5b0dcc4696ba6982c0c6cd4f25fd35e4499213b20d39515c4acb0"
+        },
+        {
+          "name": "F089_NasalDorsalBreak",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "87cbb02d107ca268d41d6630b101f716929417494b72b3c1a27e546709a1648e"
+        },
+        {
+          "name": "F090_RearMandibularTurn",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "96e4313c74322b72216c0876c250c564bf5301466814f82b7c4e475d8d080271"
+        },
+        {
+          "name": "F090_SeatedGlobe_ContinuousTarsalRoll",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "ffb82a462efd48d3fc6ed672cb56ee42e536c94c95a84848b3ad9e0fba9ec690"
+        },
+        {
+          "name": "F090_OrbitalSupport_IntoMalarPlane",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "6996d1f4db97b15d9261acaac19f6c7da2131d970b68a16c4f0abe1327e9646b"
+        },
+        {
+          "name": "TV_F091_Connected_Orbital_Rim_Fit",
+          "value": 0.699999988079071,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "16561455ce98bef22f8e95838fb457cf2a67f7ae0b134f20aa0892ef2cf229d3"
+        },
+        {
+          "name": "C103_OrbitalAperture",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "3f65a5e365ec28bc0e4f4a428094dd1201fe61b58debad84ade8858a02170a51"
+        },
+        {
+          "name": "C103_SealedMouth",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "e8131f61e0afece20272bd64d2de489a4fdb8909aecace697ae0d1e95dd3d1ee"
+        },
+        {
+          "name": "Tarin_SeatedEarAttachment",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "3c49cc55301fafaaac2dc95df7b180a71ef2602ab89262ef0a5dcbff7299258a"
+        },
+        {
+          "name": "Tarin_MouthBackingContactRelease",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "9fdb0476e765b342fdd0e01452368857c3cd52f1fc41f9c7e60e7d1f123346f4"
+        },
+        {
+          "name": "Tarin_CornealWrapAndDorsalProfile",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "76c1a5167df3089bfb2c1c7f16bbb368047eb07f16628d9a5ca56fe243e9be48"
+        },
+        {
+          "name": "Tarin_JawAndVermilionPlanes",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "216bbd2f1f7fca6612c0249b9a16cd3bd58c4d69407197997e82a16dfb096a12"
+        },
+        {
+          "name": "Tarin_CamberedLidContact",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "87094085070b3effc58308d39275ac53d62af330008df5e79033f83ae451846f"
+        },
+        {
+          "name": "Tarin_RecessedOrbitalTissue",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "84c7dc5222d903730384e736d25b438516a6a744618876d9056a46b94c8095dd"
+        },
+        {
+          "name": "Tarin_LowerLidRollAndCanthus",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "a4e63a1592702a3c4dced030a8f19ac903f4261a82640d2a10a66e8c02cc3021"
+        },
+        {
+          "name": "Tarin_JoinedOuterCanthalTissue",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "3399a7945b5addaed966b7b4285e6c01d280fa857bfc8d0f735230bf79bdd9d9"
+        },
+        {
+          "name": "Tarin_CurveFittedOrbitalLids",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "112620503927405460eae9cb1d942cd2fae1e384398a863566d89deb3364dd2b"
+        },
+        {
+          "name": "Tarin_CupidBowAndCommissurePlanes",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "b248600e454b61b61d9adc5b9c2f6bb608bcccc1a8cbc569ac0275ced8bf1b53"
+        },
+        {
+          "name": "Tarin_ConformalOrbitalTissueAndCheekPlanes",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "d1264d137c56f43b9e93bcaf3d33a049afe0947122b0acb74907822387d7873e"
+        },
+        {
+          "name": "Tarin_SeatedCanthiDorsalBridgeAndChin",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "f716cb1a0b5f7332668ba3888ebf238f79d1f7037e6f82404b90d4ec8d067c74"
+        },
+        {
+          "name": "Tarin_ContinuousCanthalCornerWarps",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "cae060f8976437ee9fcb8662c8f00af92516c76eb3849d5eff4f03515138e507"
+        },
+        {
+          "name": "Tarin_CleanCanthiAndDefinedNasalBridge",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "bfd7d7d09b23426bd700b56f836e1ffe6032ab11eaf87be16f2b6770f2a1f1cf"
+        },
+        {
+          "name": "Tarin_DefinedTarsalRollsAndMeasuredMuzzle",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "cbb0789da5fbe3db4c51dba7e8f5459d85316e2a4ca9303921fa8709535fb088"
+        },
+        {
+          "name": "Tarin_FairedLateralHeadToEar",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "571654743003e164baa6d9c465ea20696302641ad9b0bef577220861dfc3ff22"
+        },
+        {
+          "name": "Tarin Vey neutral lip contact",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "7d216325eb68a50979be19a0746c00bad2d778ad4ec1c2c31dc92dc470d0e18c"
+        },
+        {
+          "name": "Tarin Vey rounded eyelid wrap",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "ce87fb3a9a9a4414adc13d52b6ef326e42a4eafcad1bced921a87b8cc92cb518"
+        },
+        {
+          "name": "Tarin Vey shaped midface and seated canthi",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "e824930a67c3d423f4f592c696edfaa53169885598b6556ba02dbae396e49998"
+        },
+        {
+          "name": "Tarin Vey concha and ear attachment",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "4d7de7298d6fefee19cf4942c15a80c45485d1dcda042471d8cf2ee909526b16"
+        },
+        {
+          "name": "Tarin Vey cheek and muzzle planes",
+          "value": 1.0,
+          "mute": false,
+          "relative_key": "Basis",
+          "vertex_group": "",
+          "coordinates_sha256": "68a68d778c4d1ee37af4d4e20577f61c5e5672e43238783996e976d7bf3357f4"
+        }
+      ],
+      "uv_layer_sha256": {
+        "UVMap": "043ceb8a407d661f46bef13bffe2268ea5d2f833b9588583c7d29c0ce02fc1ce",
+        "FaceProjection": "273286d92f3ca8246ea4967f818a0cbea77aa5e047449b02a40568e619d550d0",
+        "AnteriorBrowProjection": "a2471292df4091e2a5a57eb042f1d2efbadb29290cf0372d34712a85e999ff1d"
+      },
+      "packed_image_sha256": "ad888405b8b7358e7ae3b10c11b9570ab85999e79a6a9d35d8dc37945d090147"
+    }
+  }
+}
