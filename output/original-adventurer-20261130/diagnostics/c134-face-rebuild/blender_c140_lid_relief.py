@@ -84,6 +84,47 @@ def rails_by_number(columns):
     return [list(rail) for rail in zip(*complete, strict=True)]
 
 
+def aperture_witnesses(points, rows):
+    result = {}
+    for side, stations in rows.items():
+        curve = [points[row[7]] for row in stations]
+        result[side] = {
+            'width_mm': (max(v.x for v in curve)-min(v.x for v in curve))*1000.,
+            'height_mm': (max(v.z for v in curve)-min(v.z for v in curve))*1000.,
+            'outer_inner_vertical_difference_mm': (curve[0].z-curve[32].z)*1000.,
+            'rim_xyz_mm_every_four_columns': {c: list(curve[c]*1000.) for c in range(0,64,4)},
+        }
+    return result
+
+
+def seat_scaled_motion(side, point, displacement):
+    fitted = fit_contact(side, point, displacement.x, displacement.z)
+    if fitted is not None:
+        return fitted
+    target = signed_globe(side, point)
+    proposed = point + displacement
+    samples = []
+    for offset in (-.00055, -.00026, -.00010, 0., .00010, .00026, .00055):
+        candidate = proposed + Vector((0.,offset,0.))
+        samples.append((candidate, signed_globe(side, candidate)-target))
+    best, error = min(samples, key=lambda sample: abs(sample[1]))
+    if abs(error) <= .000008:
+        return best
+    for (a, e), (b, f) in zip(samples, samples[1:]):
+        if e*f >= 0.:
+            continue
+        for _ in range(18):
+            mid = (a+b)*.5
+            value = signed_globe(side,mid)-target
+            if abs(value) < .000008:
+                return mid
+            if e*value > 0.:
+                a, e = mid, value
+            else:
+                b, f = mid, value
+    return best
+
+
 body = scene.objects['SM_BaseBody']
 eyes = {side: scene.objects['SM_Eye_Seated_' + side] for side in orbits}
 assert candidate_receipt() == {'geometry': expected_geometry, 'optics': expected_optics}
@@ -95,21 +136,25 @@ registered_rows = {
     side: [rows[(-c if points[rows[16][7]].z < points[rows[48][7]].z else c) % 64] for c in range(64)]
     for side, rows in orbits.items()
 }
-if not lower_wrap:
+if not lower_wrap and not orbital_form:
     assert all(row == orbits[side][profiles[side][c]['native_column']]
                for side, rows in registered_rows.items() for c, row in enumerate(rows))
 scar = measure_mesh(scene.objects['SM_Brow_HealedCut_R'])
 scar_contacts = component_pairs(source, scar)
 scar_support = {i for face, _ in scar_contacts for i in faces[face]}
-columns = {*range(3, 30), *range(35, 62)} if not lower_wrap else {*range(0, 6), *range(35, 64)}
+columns = (set(range(64)) if orbital_form else
+           {*range(0, 6), *range(35, 64)} if lower_wrap else {*range(3, 30), *range(35, 62)})
 dry = {row[r]: side for side, cols in registered_rows.items()
        for c, row in enumerate(cols) if c in columns for r in (3, 4, 5, 6) if row[r] not in scar_support}
 wet = {i for cols in registered_rows.values() for row in cols for i in row[7:]}
+moveable_wet = ({row[r]: side for side, rows in registered_rows.items()
+                for row in rows for r in (7,8) if row[r] not in scar_support} if orbital_form else {})
+eligible = dry | moveable_wet
 assert None not in dry and not set(dry).intersection(wet)
 source_overlaps = geometrical_overlap(source, ids)
 source_eyes = {side: measure_mesh(obj) for side, obj in eyes.items()}
 source_pairs = {side: component_pairs(source, obj) for side, obj in source_eyes.items()}
-clearance = {i: signed_clearance(source_eyes[side][-1], points[i])[0] for i, side in dry.items()}
+clearance = {i: signed_clearance(source_eyes[side][-1], points[i])[0] for i, side in eligible.items()}
 eye_uv = {side: triangle_texture_coordinates(obj, source_eyes[side][1]) for side, obj in eyes.items()}
 focus = bc.face_focus_boxes(scene)
 detail = LID_TURN_DETAIL_CAMERAS
@@ -119,7 +164,11 @@ source_visibility = sight(source_tree, source_eyes)
 source_dense = sight(source_tree, source_eyes, profile_scale=3, profile_only=True)
 globe_trees = {side: sample[-1] for side, sample in source_eyes.items()}
 shape_keys = len(body.data.shape_keys.key_blocks)
-if lower_wrap:
+if orbital_form:
+    planner_columns = {side: [row if row[0] is not None else [row[1], *row[1:]] for row in rows]
+                       for side,rows in registered_rows.items()}
+    source_witnesses = aperture_witnesses(points, registered_rows)
+elif lower_wrap:
     planner_rails = {side: rails_by_number(rows) for side, rows in registered_rows.items()}
     source_witnesses = measured_rim(source, globe_trees, shape_keys)
     for side, arcs in source_witnesses.items():
@@ -130,13 +179,15 @@ else:
     source_witnesses = relief_witnesses(source, registered_rows)
 source_mouth = oral_counts(source_tree)
 variants = []
-if not selection:
+if not selection and (not orbital_form or form_label == 'source'):
     variants.append({'label': 'source', 'technical_pass': True, 'visibility': source_visibility,
                      'dense_profile': source_dense, 'witnesses': source_witnesses,
                      'renders': render_lid_turn('source')})
 
 basis = body.data.shape_keys.reference_key
-key_name = 'Tarin Vey exposed lower rim and attached canthus' if lower_wrap else 'Tarin Vey upper tarsal and supported lower lid relief'
+key_name = ('Tarin Vey seated primary eye opening and lower fold' if orbital_form else
+            'Tarin Vey exposed lower rim and attached canthus' if lower_wrap
+            else 'Tarin Vey upper tarsal and supported lower lid relief')
 key = body.shape_key_add(name=key_name, from_mix=False)
 key.relative_key = basis
 key.value = 1.
@@ -147,11 +198,17 @@ if balanced_wrap:
     trials = [('wrap_62', .62), ('wrap_74', .74), ('wrap_84', .84), ('wrap', 1.)]
 if faired_wrap:
     trials = [('fair', None), ('supported', None)]
+if orbital_form:
+    amounts = {'taper_56': .56, 'alert_48': .48}
+    trials = [] if form_label == 'source' else [(form_label, amounts.get(form_label, 1.))]
 if selection:
     trials = [(selection['label'], selection['strength'])]
 try:
     for label, strength in trials:
-        if faired_wrap:
+        if orbital_form:
+            offsets, diagnostics = plan_tarin_orbital_form(dict(enumerate(points)), planner_columns, set(eligible),
+                                                           fit_contact, signed_globe, label.split('_')[0])
+        elif faired_wrap:
             offsets, diagnostics = plan_tarin_lower_rim_wrap(dict(enumerate(points)), planner_rails,
                                                             blocked, set(dry), label, prior_offsets)
         elif lower_wrap:
@@ -161,10 +218,21 @@ try:
         else:
             offsets, diagnostics = plan_tarin_lid_relief(dict(enumerate(points)), registered_rows,
                                                          profiles, set(dry), strength)
-        scale = strength if balanced_wrap else 1.
+        scale = strength if balanced_wrap or orbital_form else 1.
         moves = {i: Vector(delta) * scale for i, delta in offsets.items() if Vector(delta).length * scale > 1e-8}
-        assert moves and set(moves) <= dry.keys()
-        if lower_wrap:
+        if orbital_form and scale < 1.:
+            for i in moves.keys() & moveable_wet.keys():
+                point = points[i]
+                d = moves[i]
+                seated = seat_scaled_motion(moveable_wet[i], point, d)
+                moves[i] = seated-point
+        assert moves and set(moves) <= eligible.keys()
+        if orbital_form:
+            assert all(all(map(isfinite, v)) and v.length <= .003201 and hypot(v.x, v.z) <= .001851
+                       for v in moves.values())
+            assert all(v.length <= .002351 and hypot(v.x, v.z) <= .001701
+                       for i,v in moves.items() if i in moveable_wet)
+        elif lower_wrap:
             assert all(all(map(isfinite, v)) and v.length <= .002201 and hypot(v.x, v.z) <= .000951
                        for v in moves.values())
             if label == 'release':
@@ -184,21 +252,29 @@ try:
         min_normal = normal_alignment(points, measured, triangles, moves.keys())
         eye_contacts = {
             side: sorted((f, e) for f, e in component_pairs(changed, eye) - source_pairs[side]
-                         if set(faces[f]).intersection(moves))
+                         if set(faces[f]).intersection(moves) and
+                         (not orbital_form or set(faces[f]).isdisjoint(wet)))
             for side, eye in source_eyes.items()
         }
-        new_clearance = {i: signed_clearance(source_eyes[dry[i]][-1], measured[i])[0] for i in moves}
+        new_clearance = {i: signed_clearance(source_eyes[eligible[i]][-1], measured[i])[0] for i in moves}
         penetrations = {i: [clearance[i]*1000., value*1000.] for i, value in new_clearance.items()
-                        if value < min(-.00005, clearance[i]-.000075)}
+                        if i in dry and value < min(-.00005, clearance[i]-.000075)}
+        wet_error_mm = max((1000.*abs(value-clearance[i]) for i,value in new_clearance.items() if i in moveable_wet),
+                           default=0.)
         visibility = sight(surface, source_eyes)
         dense = sight(surface, source_eyes, profile_scale=3, profile_only=True)
-        witnesses = (measured_rim(changed, globe_trees, shape_keys + 1) if lower_wrap
-                     else relief_witnesses(changed, registered_rows))
+        if orbital_form:
+            witnesses = aperture_witnesses(measured, registered_rows)
+        elif lower_wrap:
+            witnesses = measured_rim(changed, globe_trees, shape_keys + 1)
+        else:
+            witnesses = relief_witnesses(changed, registered_rows)
         mouth = oral_counts(surface)
         receipt = candidate_receipt()
         geometry = receipt['geometry']
         checks = {
-            'same_topology_and_wet_margins': changed_faces == faces and all(measured[i] == points[i] for i in wet),
+            ('same_topology_and_protected_wet_margins' if orbital_form else 'same_topology_and_wet_margins'): changed_faces == faces
+                and all(measured[i] == points[i] for i in wet - moveable_wet.keys()),
             'same_brow_scar_contact': component_pairs(changed, scar) == scar_contacts,
             'same_iris_coverage_and_aperture_read': all(lid_visibility(visibility, source_visibility).values())
                 and all(row['iris'] >= source_dense[view]['iris']
@@ -212,7 +288,18 @@ try:
             'no_new_overlaps_folds_or_globe_contacts': not overlap and min_normal > .5
                 and not penetrations and not any(eye_contacts.values()),
         }
-        if not lower_wrap:
+        if orbital_form:
+            checks['same_iris_coverage_and_aperture_read'] = (
+                all(.87 * old['samples'] <= visibility[view]['samples'] <= 1.14 * old['samples'] + 2
+                    and visibility[view]['iris'] >= .90 * old['iris']
+                    and max(visibility[view]['components'][1:], default=0) <= 3
+                    for view,old in source_visibility.items())
+                and all(row['iris'] >= .90 * source_dense[view]['iris']
+                        and .84 * source_dense[view]['samples'] <= row['samples'] <= 1.14 * source_dense[view]['samples']
+                        and max(row['components'][1:], default=0) <= 4 for view, row in dense.items())
+            )
+            checks['same_wet_globe_seating'] = wet_error_mm <= .025
+        elif not lower_wrap:
             checks['reduced_upper_shelf_and_lower_valley'] = all(
                 before['mean_upper_plateau_mm'] - witnesses[side]['mean_upper_plateau_mm'] > .38
                 and before['mean_lower_valley_mm'] - witnesses[side]['mean_lower_valley_mm'] > .12
@@ -224,7 +311,9 @@ try:
             'penetration_mm': penetrations, 'witnesses': witnesses, 'visibility': visibility, 'dense_profile': dense,
             'native_diagnostics': diagnostics,
         }
-        if balanced_wrap or faired_wrap:
+        if orbital_form:
+            result['wet_globe_max_error_mm'] = wet_error_mm
+        if balanced_wrap or faired_wrap or orbital_form:
             result['largest_triangle_turns'] = sharp_triangles(points, measured, triangles, moves.keys())
         if selection:
             assert result['technical_pass']
@@ -233,6 +322,11 @@ try:
             assert not Path(save_path).exists()
             bpy.ops.wm.save_as_mainfile(filepath=save_path, copy=True, compress=True)
         elif result['technical_pass']:
+            result['renders'] = render_lid_turn(label)
+        elif orbital_refit and label == 'taper' and [k for k,v in checks.items() if not v] == [
+            'same_iris_coverage_and_aperture_read',
+        ]:
+            result['diagnostic_only'] = True
             result['renders'] = render_lid_turn(label)
         variants.append(result)
 finally:

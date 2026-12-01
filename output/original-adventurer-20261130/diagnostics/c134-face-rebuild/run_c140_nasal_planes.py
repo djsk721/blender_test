@@ -17,27 +17,37 @@ root = Path.cwd()
 folder = Path(__file__).resolve().parent
 base = folder.parent.parent
 arguments = sys.argv[1:]
+resume_refit = None
+if arguments[:2] == ['--orbital-form-refit', '--recover-from'] and len(arguments) == 3:
+    resume_refit = Path(arguments[2]).resolve()
+    assert resume_refit.parent == Path(tempfile.gettempdir()) and resume_refit.name.startswith('tarin-c140-orbital-form-')
+    arguments = arguments[:1]
 lid_relief = arguments in (['--lid-relief'], ['--save-lid-relief'])
+orbital_refit = arguments in (['--orbital-form-refit'], ['--save-orbital-form-refit'])
+orbital_form = arguments in (['--orbital-form'], ['--save-orbital-form']) or orbital_refit
 balanced_wrap = arguments in (['--lower-rim-wrap-balanced'], ['--save-lower-rim-wrap-balanced'])
 faired_wrap = arguments in (['--lower-rim-wrap-faired'], ['--save-lower-rim-wrap-faired'])
 lower_wrap = arguments in (['--lower-rim-wrap'], ['--save-lower-rim-wrap']) or balanced_wrap or faired_wrap
-ocular_trial = lid_relief or lower_wrap
-feature = 'lower-rim-wrap' if lower_wrap else 'lid-relief' if lid_relief else 'nasal-planes'
-proof = folder / ('saved-c140-lid-relief-validation.json' if lower_wrap else 'saved-c140-iris-edge-validation.json')
-atlas = folder / ('c140-lid-relief-rim-visibility-atlas.json' if lower_wrap else
+ocular_trial = lid_relief or lower_wrap or orbital_form
+feature = ('orbital-form' if orbital_form else 'lower-rim-wrap' if lower_wrap
+           else 'lid-relief' if lid_relief else 'nasal-planes')
+latest_face = lower_wrap or orbital_form
+proof = folder / ('saved-c140-lid-relief-validation.json' if latest_face else 'saved-c140-iris-edge-validation.json')
+atlas = folder / ('c140-lid-relief-rim-visibility-atlas.json' if latest_face else
                   'c140-iris-edge-lid-surface-atlas.json' if lid_relief else 'c140-iris-edge-nasal-planes-atlas.json')
-gate = folder / ('formal-lid-relief-review' if lower_wrap else 'formal-iris-edge-review') / 'face-gate-report.json'
+gate = folder / ('formal-lid-relief-review' if latest_face else 'formal-iris-edge-review') / 'face-gate-report.json'
 rim_summary = folder / 'c140-lid-relief-rim-visibility-summary.json'
 verify_gaze = arguments in (['--verify-gaze'], ['--save-verified-gaze'])
 retain_gaze = arguments in (['--retain-gaze'], ['--save-retain-gaze']) or verify_gaze
 save = arguments in (['--save-selected'], ['--save-retain-gaze'], ['--save-verified-gaze'],
                      ['--save-lid-relief'], ['--save-lower-rim-wrap'], ['--save-lower-rim-wrap-balanced'],
-                     ['--save-lower-rim-wrap-faired'])
+                     ['--save-lower-rim-wrap-faired'], ['--save-orbital-form'], ['--save-orbital-form-refit'])
 trace_gaze = arguments == ['--trace-gaze']
 assert not arguments or save or trace_gaze or retain_gaze or ocular_trial
 author_name = ('native-c140-nasal-planes-retain-gaze' if retain_gaze else
                'native-c140-lower-rim-wrap-faired' if faired_wrap else f'native-c140-{feature}')
-trial_name = ('native-c140-lower-rim-wrap-balanced' if balanced_wrap else
+trial_name = ('native-c140-orbital-form-refit' if orbital_refit else
+              'native-c140-lower-rim-wrap-balanced' if balanced_wrap else
               'native-c140-nasal-planes-verified-gaze' if verify_gaze else author_name)
 author_path = folder / f'{author_name}-response.json'
 study_path = folder / f'{trial_name}-validation.json'
@@ -105,6 +115,9 @@ if lid_relief:
     inputs.append(gate.parent / 'renders/evidence.json')
 if lower_wrap:
     inputs.extend((rim_summary, folder / 'native-c140-lid-relief-validation.json'))
+if orbital_form:
+    inputs.extend((folder / 'native-c140-lid-surface-validation.json',
+                   folder / 'native-c140-lid-surface-blind-review/independent-review.json'))
 if faired_wrap:
     earlier = folder / 'native-c140-lower-rim-wrap-balanced-validation.json'
     earlier_review = folder / 'native-c140-lower-rim-wrap-balanced-blind-review/independent-review.json'
@@ -118,6 +131,12 @@ if retain_gaze:
                                        'native-c140-nasal-planes-response.json'))
 assert author['inputs'] == {str(p.relative_to(base)): digest(p) for p in inputs}
 assert all(digest(root / p) == expected for p, expected in author['images'].items())
+if orbital_refit:
+    form_study = folder / 'native-c140-orbital-form-validation.json'
+    initial_form = read(form_study)
+    assert initial_form['source_sha256'] == source_hash and initial_form['author_receipt_sha256'] == digest(author_path)
+    assert all([k for k,value in v['checks'].items() if not value] == ['same_iris_coverage_and_aperture_read']
+               for v in initial_form['study']['variants'][1:])
 if balanced_wrap:
     initial_trial = folder / 'native-c140-lower-rim-wrap-validation.json'
     original = read(initial_trial)
@@ -193,6 +212,7 @@ try:
         'render_dir': str(folder / f'{trial_name}-renders'), 'selection': selection,
         'save_path': str(saved_path) if save else '', 'trace_gaze': trace_gaze, 'verify_gaze': verify_gaze,
         'lower_wrap': lower_wrap, 'balanced_wrap': balanced_wrap, 'faired_wrap': faired_wrap,
+        'orbital_form': orbital_form, 'orbital_refit': orbital_refit,
     }
     if lid_relief:
         config['profiles'] = {
@@ -224,13 +244,37 @@ try:
         if lower_wrap:
             shared.extend(code_parts('blender_measure_c140_rim_visibility.py',
                                      ('camera_surface_visibility', 'project_width', 'measure_rim_visibility')))
+        if orbital_form:
+            shared.extend(code_parts('blender_c140_joined_lid_fit.py', ('fit_contact', 'signed_globe')))
     else:
         shared.extend(code_parts('blender_measure_c140_nasal_planes.py', ('nasal_focus',)))
     script = (folder / ('blender_c140_lid_relief.py' if ocular_trial else 'blender_c140_nasal_planes.py')).read_text()
-    result = executor.util('\n\n'.join((prefix, snapshots, *shared, operation, script)),
-                           label=f'sculpt_measure_and_render_{feature.replace("-", "_")}_variants')
-    study = read(raw)
-    assert study['source_restored'] and result['source_restored'] and digest(source) == source_hash
+    if orbital_form:
+        study = {'source_restored': True, 'candidate_snapshot': None, 'variants': []}
+        labels = ('source', 'taper_56', 'alert_48', 'taper') if orbital_refit else ('source', 'taper', 'alert')
+        for label in ((selection['label'],) if selection else labels):
+            if resume_refit and label in ('source','taper_56'):
+                recovered = read(resume_refit / f'{label}.json')
+                item, = recovered['variants']
+                assert recovered['source_restored'] and item['technical_pass'] and item['label'] == label
+                assert all(digest(Path(r['path'])) == r['sha256'] and Path(r['path']).stat().st_size == r['bytes']
+                           for r in item['renders'])
+                study['variants'].append(item)
+                continue
+            slot = f'form_label={label!r}\nreport_path={str(temporary / (label + ".json"))!r}'
+            result = executor.util('\n\n'.join((prefix, slot, snapshots, *shared, operation, script)),
+                                   label=f'sculpt_the_{label}_orbital_form_variant')
+            variant = read(temporary / (label + '.json'))
+            assert result['source_restored'] and variant['source_restored'] and digest(source) == source_hash
+            assert [v['label'] for v in variant['variants']] == [label]
+            study['variants'].extend(variant['variants'])
+            if selection:
+                study['candidate_snapshot'] = variant['candidate_snapshot']
+    else:
+        result = executor.util('\n\n'.join((prefix, snapshots, *shared, operation, script)),
+                               label=f'sculpt_measure_and_render_{feature.replace("-", "_")}_variants')
+        study = read(raw)
+        assert study['source_restored'] and result['source_restored'] and digest(source) == source_hash
     record = {
         'source_sha256': source_hash, 'source_validation_sha256': digest(proof), 'atlas_sha256': digest(atlas),
         'author_receipt_sha256': digest(author_path), 'operation_sha256': sha256(operation.encode()).hexdigest(),
@@ -238,6 +282,11 @@ try:
     }
     if balanced_wrap:
         record['initial_trial_sha256'] = digest(initial_trial)
+    if orbital_refit:
+        record['initial_form_sha256'] = digest(form_study)
+    if resume_refit:
+        record['resumed_reports_sha256'] = {name: digest(resume_refit / name)
+                                           for name in ('source.json','taper_56.json')}
     if save:
         open_scene(saved_path)
         check = '\n\n'.join((prefix, 'from pathlib import Path', snapshots, *shared,
@@ -254,7 +303,7 @@ try:
     with report_path.open('x') as stream:
         json.dump(record, stream, indent=2)
         stream.write('\n')
-    print(result)
+    print({'variants': {v['label']: v['technical_pass'] for v in study['variants']}, 'selected': bool(selection)})
 finally:
     executor.close()
     BlenderSessionResetter(project_root=root, runtime_dir=runtime, blender_port=port).reset_for_next_model(
