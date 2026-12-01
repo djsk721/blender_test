@@ -20,7 +20,7 @@ assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-se
                      ['--outer-orbit-evaluated-donor'], ['--lash-detail'], ['--temple-uv'], ['--orbital-frame'],
                      ['--orbital-frame-stabilized'], ['--mandibular-turn'], ['--lid-junction'], ['--lid-junction-cheek'],
                      ['--tapered-aperture'], ['--tapered-aperture-contact-refit'], ['--tapered-aperture-limited-contact'],
-                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'], ['--facial-reblock'], ['--facial-reblock-faired'], ['--facial-reblock-balanced'], ['--facial-reblock-balanced-faired'], ['--lamella'], ['--eye-shape-warp'], ['--scleral-gradient'], ['--brow-transition'], ['--optic-profile'], ['--canthal-overlap'], ['--surface-fairing'], ['--surface-fairing-expanded'], ['--support-ring'], ['--lower-lid-loft'], ['--malar-nasal-muzzle-refit'], ['--joined-lid-fit-profile'], ['--joined-lid-retune'])
+                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'], ['--facial-reblock'], ['--facial-reblock-faired'], ['--facial-reblock-balanced'], ['--facial-reblock-balanced-faired'], ['--lamella'], ['--eye-shape-warp'], ['--scleral-gradient'], ['--brow-transition'], ['--optic-profile'], ['--canthal-overlap'], ['--surface-fairing'], ['--surface-fairing-expanded'], ['--support-ring'], ['--lower-lid-loft'], ['--malar-nasal-muzzle-refit'], ['--joined-lid-fit-profile'], ['--joined-lid-retune'], ['--orbital-transition'])
 kind = arguments[0][2:] if arguments else 'oral'
 ear_review = kind.startswith('ear-')
 aperture_review = kind.startswith('tapered-aperture')
@@ -34,7 +34,8 @@ surface_fairing_review = kind.startswith('surface-fairing')
 support_ring_review = kind == 'support-ring'
 loft_review = kind == 'lower-lid-loft'
 planes_review = kind == 'malar-nasal-muzzle-refit'
-joined_lid_review = kind in ('joined-lid-fit-profile', 'joined-lid-retune')
+orbital_transition_review = kind == 'orbital-transition'
+joined_lid_review = kind in ('joined-lid-fit-profile', 'joined-lid-retune') or orbital_transition_review
 material_review = kind in ('complexion', 'skin-sheen', 'scleral-gradient')
 reblock_review = kind.startswith('facial-reblock')
 header = 'reconstruction' if kind == 'midface' else 'rebuild'
@@ -85,6 +86,7 @@ elif material_review or support_ring_review or loft_review or planes_review or j
         'malar-nasal-muzzle-refit': ('full', 'source', 'moderate'),
         'joined-lid-fit-profile': ('moderate', 'source', 'full'),
         'joined-lid-retune': ('full', 'source', 'moderate'),
+        'orbital-transition': ('moderate', 'full', 'source'),
     }[kind]
 else:
     if ear_review:
@@ -297,6 +299,18 @@ if joined_lid_review:
         'portrait scale separately from details in the crops. Prefer a candidate only for a visible gain. Ties are '
         'allowed. Return strict JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, '
         'evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
+    )
+if orbital_transition_review:
+    prompt = (
+        'Independently compare matched anonymous Blender portraits of original adult Tarin Vey. The last image '
+        'is a form and finish benchmark. Examine the surface from the upper moving lid through the upper '
+        'crease into the brow, and from the lower lid through the under-eye shelf into the cheek. Judge how '
+        'coherent these forms read in the front and three-quarter portraits, and use the side and eye crops '
+        'to check where the slopes and both corner joins change. Check for a deeper cave, puffiness, a new '
+        'ledge or streak, sunken lower lid, brow scar distortion, loss of far iris and expression drift. Keep '
+        'portrait-scale judgments separate from crop-only improvements. Prefer a candidate only for a visible '
+        'gain. Ties are allowed. Return strict JSON with preferred_candidate, visual_tie, '
+        'improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.'
     )
 if planes_review:
     prompt = (
