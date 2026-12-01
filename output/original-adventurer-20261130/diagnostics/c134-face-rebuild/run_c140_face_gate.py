@@ -25,16 +25,19 @@ lower_orbit = sys.argv[1:] == ['--lower-orbit']
 orbital_frame = sys.argv[1:] == ['--orbital-frame']
 skin_sheen = sys.argv[1:] == ['--skin-sheen']
 facial_reblock = sys.argv[1:] == ['--facial-reblock']
-refined = sys.argv[1:] == ['--refined'] or lower_orbit or orbital_frame or skin_sheen or facial_reblock
+support_ring = sys.argv[1:] == ['--support-ring']
+refined = sys.argv[1:] == ['--refined'] or lower_orbit or orbital_frame or skin_sheen or facial_reblock or support_ring
 assert not sys.argv[1:] or midface or refined
-out = directory / ('formal-facial-reblock-review' if facial_reblock else
+out = directory / ('formal-support-ring-review' if support_ring else
+                   'formal-facial-reblock-review' if facial_reblock else
                    'formal-skin-sheen-review' if skin_sheen else
                    'formal-orbital-frame-review' if orbital_frame else
                    'formal-lower-orbit-review' if lower_orbit else 'formal-refined-review' if refined else
                    'formal-midface-review' if midface else 'formal-face-review')
 saved_name = ('facial-reblock' if facial_reblock else 'orbital-frame' if orbital_frame else 'lower-orbit' if lower_orbit else
               'refined-face' if refined else 'midface' if midface else 'lid')
-saved_file = (directory / 'saved-c140-skin-sheen-validation.json' if skin_sheen
+saved_file = (directory / 'saved-c140-support-ring-validation.json' if support_ring
+              else directory / 'saved-c140-skin-sheen-validation.json' if skin_sheen
               else directory / f'saved-c140-{saved_name}-foundation-validation.json')
 save = json.loads(saved_file.read_text())
 source = save['saved_foundation']
@@ -56,6 +59,20 @@ if skin_sheen:
     assert before['sha256'] == digest(directory / before['file'])
     assert all(source['reopened']['material'][name] == value for name, value in before['reopened'].items())
     assert len(source['reopened']['material']['body_shape_keys']) == 44
+    assert save['study']['variants'][0]['technical_pass']
+elif support_ring:
+    retained_proof = directory / 'saved-c140-facial-reblock-foundation-validation.json'
+    retained = json.loads(retained_proof.read_text())
+    origin = retained['saved_foundation']
+    assert retained['source_sha256'] == checkpoint.sha256
+    assert save['source_sha256'] == origin['sha256'] == digest(directory / origin['file'])
+    proof = source['reopened_geometry']
+    before = origin['reopened_geometry']
+    assert proof['body_vertex_count'] == before['body_vertex_count']-3
+    assert len(proof['shape_keys']) == len(before['shape_keys']) == 45
+    assert proof['skin_finish'] == before['skin_finish']
+    assert proof['mouth_aperture'] == before['mouth_aperture'] and proof['other_meshes'] == before['other_meshes']
+    assert proof['temple_uv']['packed_image_sha256'] == before['temple_uv']['packed_image_sha256']
     assert save['study']['variants'][0]['technical_pass']
 else:
     assert len(source['reopened_geometry']['shape_keys']) == (45 if lower_orbit or orbital_frame or facial_reblock else
@@ -90,6 +107,11 @@ if facial_reblock:
     assert snapshot['skin_finish']['principled'] == skin['reopened']['principled']
     producer_sessions.add(selected_skin['model_author_session'])
     producer_sessions.add(save['initial_reblock_author_session'])
+    assert None not in producer_sessions
+if support_ring:
+    prior_face = json.loads((directory / 'formal-facial-reblock-review/face-gate-report.json').read_text())
+    assert prior_face['candidate_sha256'] == origin['sha256']
+    producer_sessions.update(prior_face['producer_sessions'])
     assert None not in producer_sessions
 out.mkdir(exist_ok=False)
 tmp = Path(tempfile.mkdtemp(prefix='tarin-c140-formal-face-gate-'))
