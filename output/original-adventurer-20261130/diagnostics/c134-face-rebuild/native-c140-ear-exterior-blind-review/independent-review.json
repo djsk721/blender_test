@@ -1,0 +1,81 @@
+{
+  "source_sha256": "7839852067d0e5d19421f962a751f7e1ff8bdf0ce55c0b13af7b289fa3cab59a",
+  "validation_sha256": "0074276ffd3e8540496229c44d3b58e298e4d3b999d78e7e981941f412e08a94",
+  "panels": {
+    "A": "source",
+    "B": "moderate"
+  },
+  "views": {
+    "face_side_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/ear-exterior-renders/source_lookdev_face_side.png",
+      "B": "diagnostics/c134-face-rebuild/ear-exterior-renders/moderate_lookdev_face_side.png"
+    },
+    "face_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/ear-exterior-renders/source_lookdev_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/ear-exterior-renders/moderate_lookdev_face_three_quarter.png"
+    },
+    "ear_profile_L_clay": {
+      "A": "diagnostics/c134-face-rebuild/ear-exterior-renders/source_clay_ear_profile_L.png",
+      "B": "diagnostics/c134-face-rebuild/ear-exterior-renders/moderate_clay_ear_profile_L.png"
+    },
+    "ear_oblique_L_clay": {
+      "A": "diagnostics/c134-face-rebuild/ear-exterior-renders/source_clay_ear_oblique_L.png",
+      "B": "diagnostics/c134-face-rebuild/ear-exterior-renders/moderate_clay_ear_oblique_L.png"
+    },
+    "ear_profile_R_clay": {
+      "A": "diagnostics/c134-face-rebuild/ear-exterior-renders/source_clay_ear_profile_R.png",
+      "B": "diagnostics/c134-face-rebuild/ear-exterior-renders/moderate_clay_ear_profile_R.png"
+    },
+    "ear_oblique_R_clay": {
+      "A": "diagnostics/c134-face-rebuild/ear-exterior-renders/source_clay_ear_oblique_R.png",
+      "B": "diagnostics/c134-face-rebuild/ear-exterior-renders/moderate_clay_ear_oblique_R.png"
+    }
+  },
+  "model": "openai/gpt-6.2-sol",
+  "response": {
+    "session_id": "ses_dcdcf3ca2ffezG76LyZ65sV9tT",
+    "text": "{\n  \"preferred_candidate\": null,\n  \"visual_tie\": true,\n  \"improvement_at_portrait_scale\": false,\n  \"evidence_by_view\": {\n    \"face_side_lookdev.png\": \"Both ears read as a rounded rim around a dark, shallow cup. The outline and clearance below the hairline look unchanged. Neither portrait shows a clearer antihelix or tragus.\",\n    \"face_three_quarter_lookdev.png\": \"Both ears retain the same narrow silhouette and pinched lower attachment. Any difference in the lobe contour is too small to improve the anatomical read at portrait scale.\",\n    \"ear_profile_L_clay.png\": \"Both have a rounded upper helix, but the inner slope fades into a broad, nearly featureless bowl rather than forming a distinct antihelix. The tragus is hard to separate from the front wall, and the lower rim ends in an abrupt notch above the lobe. The ear clears the hair in both.\",\n    \"ear_oblique_L_clay.png\": \"The tilted view makes the lower attachment look wedge-like in both candidates. The lobe does not flow smoothly into the rim and cheek. No clear open gap at the skin attachment or hair overlap is visible.\",\n    \"ear_profile_R_clay.png\": \"In both candidates, the upper rim casts a strong shadow that makes it look laid onto the head. It tapers to a sharp lower tip visually separated from the rounded lobe. This break reads more strongly than on the left; the inner bowl still lacks a clear antihelix or tragus.\",\n    \"ear_oblique_R_clay.png\": \"The pointed rim ending and bulb-like lobe remain visually separate in both. B's lobe looks slightly fuller at the lower tip, but it does not resolve the abrupt transition. Hair clearance remains intact.\",\n    \"zelda_face_hair.png\": \"Used only as a benchmark for clear silhouettes and readable form transitions, not as a requirement to match the reference's ear shape or character design.\"\n  },\n  \"visible_regressions_by_candidate\": {\n    \"A\": [],\n    \"B\": []\n  },\n  \"unresolved_face_defects\": [\n    \"Both candidates still have shallow ear bowls, weak antihelix and tragus definition, and abrupt rim-to-lobe transitions. The right ear reads more like separate pieces than the left, though the renders do not establish an actual mesh gap.\",\n    \"Both portraits retain a jagged temple hairline with small dark seam-like marks beneath it.\",\n    \"Both candidates retain a visible indentation below the ear at the jaw-to-neck transition.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 7218,
+      "output": 540,
+      "reasoning": 0,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 20.161,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-ear-exterior-blind-review/face_side_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-ear-exterior-blind-review/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-ear-exterior-blind-review/ear_profile_L_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-ear-exterior-blind-review/ear_oblique_L_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-ear-exterior-blind-review/ear_profile_R_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-ear-exterior-blind-review/ear_oblique_R_clay.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "ad5b0a431a788500270a36ff8d03d54307c631396e9733bafec00cb542d72e6c",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "prompt": "Independently compare the anonymized, camera-matched actual Blender ears of this original fantasy warden. Inspect both sides in profile and tilted front oblique. Evaluate whether the rounded helix, inner antihelix, tragus and lobe read as connected anatomy instead of a shallow cup. Check the skin attachment, ear silhouette and hair clearance, and look for ridges that appear pasted on, abrupt dents, gaps or asymmetry. In the side and three-quarter portraits decide whether an improvement is visible at ordinary scale. The final image is only a form-quality benchmark. Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects. Ties are allowed.",
+  "failure": null,
+  "submitted_images": {
+    "face_side_lookdev.png": "b4a9aad89f1b0c523bb0e8f9e28a67ce445fc09a8e7109c4c4901c63be2d9a31",
+    "face_three_quarter_lookdev.png": "c3cc3f8346e3e9b59739f17980436fa83bf5422adf0f331653ab142d460e3332",
+    "ear_profile_L_clay.png": "2eb62bf427b43d77f166f5ecdc3e2a66aec72aebe21f314b0a589a0ec433de22",
+    "ear_oblique_L_clay.png": "1a0e334aaaa08bbf58977603734efb82e4969800c3dc47a3759061e40cb3098d",
+    "ear_profile_R_clay.png": "ceb7fde9c49947f7e2f783c61e1b97da32a0a6be1dc58a971aaf03ad09b672b2",
+    "ear_oblique_R_clay.png": "f1f33fcb968989481b196a85faf3e39921235c5130e3fbabbdc1933c4144904c",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}
