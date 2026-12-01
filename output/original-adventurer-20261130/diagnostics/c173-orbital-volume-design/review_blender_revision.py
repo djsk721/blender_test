@@ -18,6 +18,7 @@ directories = {
     'brow_malar_contact': 'c173-brow-malar-contact', 'lid_loft': 'c174-face-structure-audit', 'eye_proportion': 'c174-eye-proportion',
     'connected_rail': 'c174-connected-lid-rail',
     'lower_face': 'c174-lower-face-structure',
+    'integrated_portrait': 'c175-integrated-portrait', 'integrated_portrait_contact': 'c175-integrated-portrait-contact',
 }
 directory = directory.with_name(directories[kind])
 study = json.loads((directory / 'blender-revision-validation.json').read_text())
@@ -29,9 +30,11 @@ output = directory / 'blind-comparison'
 output.mkdir(exist_ok=True)
 attachments = []
 evidence = {}
-detail_views = ('lower_face_three_quarter', 'lower_face_other_quarter') if kind == 'lower_face' else (
-    'eyes_three_quarter', 'eyes_far_quarter',
-)
+detail_views = {
+    'lower_face': ('lower_face_three_quarter', 'lower_face_other_quarter'),
+    'integrated_portrait': ('eyes_three_quarter', 'portrait_muzzle_three_quarter'),
+    'integrated_portrait_contact': ('eyes_three_quarter', 'portrait_muzzle_three_quarter'),
+}.get(kind, ('eyes_three_quarter', 'eyes_far_quarter'))
 views = [('face_front','lookdev'), ('face_three_quarter','lookdev'), ('face_side','clay'), ('face_three_quarter','clay')]
 for view, mode in views + [(view, 'details') for view in detail_views]:
     label = f'{view}_{mode}'
@@ -110,6 +113,16 @@ if kind == 'lower_face':
         'drift, weaker taper, and asymmetry. Treat eye appearance, scar, expression and original identity as landmarks to '
         'retain. Ties are allowed. Return only JSON with preferred_candidate, second_choice, improvement_at_full_head as a '
         'boolean, independent_evidence by view, regression_concerns, and remaining_face_gate_defects.'
+    )
+if kind.startswith('integrated_portrait'):
+    prompt = (
+        'Independently compare anonymized, camera-matched Blender portraits of one original adult fantasy adventurer. The last '
+        'image is a quality benchmark only. Assess at portrait scale whether the eyelid-and-cheek transition, nasal silhouette, '
+        'and distinct lips now read as a coherent face. Check the eye opening, upper-lid wrap, the thin profile of the nasal bridge '
+        'above its tip, mouth closure and lip separation, and muzzle-to-cheek planes. Check close views for pinches, grooves, '
+        'floating globes, asymmetry, or a lost scar. Judge the same expression and identity. Ties are allowed. Return only JSON '
+        'with preferred_candidate, second_choice, improvement_at_full_head as a boolean, independent_evidence by view, '
+        'regression_concerns, and remaining_face_gate_defects.'
     )
 model = 'openai/gpt-6.2-sol'
 reply = invoke_opencode_gpt(model, prompt, files=attachments, timeout_sec=300, title=f'Tarin Vey {kind.replace(chr(95), chr(32))} blind comparison')

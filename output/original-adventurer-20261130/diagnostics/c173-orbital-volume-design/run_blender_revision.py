@@ -27,12 +27,20 @@ settings = {
     'eye_proportion': ('c174-eye-proportion', 'native-eye-proportion-author-response.json', 'plan_proportion_skin'),
     'connected_rail': ('c174-connected-lid-rail', 'native-connected-rail-retry-response.json', 'plan_connected_rail'),
     'lower_face': ('c174-lower-face-structure', 'native-lower-face-author-response.json', 'plan_lower_face_planes'),
+    'integrated_portrait': ('c175-integrated-portrait', 'native-portrait-author-response.json', 'plan_integrated_portrait'),
+    'integrated_portrait_contact': ('c175-integrated-portrait-contact', 'native-portrait-author-response.json',
+                                    'plan_integrated_portrait'),
 }
 assert kind in settings and len(sys.argv) <= 2
 directory_name, receipt_name, entry_point = settings[kind]
 broad_structure = kind.startswith('brow_malar')
+integrated_portrait = kind.startswith('integrated_portrait')
 directory = program_directory.with_name(directory_name)
-author_directory = directory.with_name('c173-brow-malar-refined') if kind == 'brow_malar_contact' else directory
+author_directory = directory
+if kind == 'brow_malar_contact':
+    author_directory = directory.with_name('c173-brow-malar-refined')
+elif kind == 'integrated_portrait_contact':
+    author_directory = directory.with_name('c175-integrated-portrait')
 receipt_path = author_directory / receipt_name
 directory.mkdir(exist_ok=True)
 receipt = json.loads(receipt_path.read_text())
@@ -47,6 +55,8 @@ elif kind == 'connected_rail':
     measurement_path = directory / 'connected-lid-rail-feasibility.json'
 elif kind == 'lower_face':
     measurement_path = directory / 'lower-face-structure-measurements.json'
+elif integrated_portrait:
+    measurement_path = author_directory / 'integrated-portrait-measurements.json'
 else:
     measurement_path = sections_path
 measurements = json.loads(measurement_path.read_text())
@@ -77,6 +87,13 @@ elif kind in {'lid_loft', 'eye_proportion', 'lower_face'}:
             assert sha256(last_review.read_bytes()).hexdigest() == receipt['previous_review_sha256']
     reopened = json.loads((directory.with_name('c173-brow-malar-contact') / 'formal-reopen-validation.json').read_text())
     assert reopened['release_face_geometry'] == 'PASS' and measured_source_sha256 == reopened['formal_sha256']
+elif integrated_portrait:
+    source_path = receipt['source']
+    measured_source_sha256 = measurements['checkpoints']['ckpt_175']['checkpoint_sha256']
+    reopened = json.loads((directory.with_name('c174-lower-face-structure') / 'formal-reopen-validation.json').read_text())
+    assert reopened['release_face_geometry'] == 'PASS' and reopened['formal_sha256'] == measured_source_sha256
+    gate_audit = base / 'production-review-continuation-122.json'
+    assert sha256(gate_audit.read_bytes()).hexdigest() == receipt['gate_audit_sha256']
 else:
     source_path = measurements['source']
     measured_source_sha256 = measurements['source_sha256']
@@ -87,7 +104,7 @@ if topology_base is None:
     assert source_hash == receipt['source_sha256']
 if kind == 'connected_rail':
     receipt_hash_key = 'subdivision_study_sha256'
-elif broad_structure or kind in {'lid_loft', 'eye_proportion', 'lower_face'}:
+elif broad_structure or integrated_portrait or kind in {'lid_loft', 'eye_proportion', 'lower_face'}:
     receipt_hash_key = 'measurements_sha256'
 else:
     receipt_hash_key = 'source_measurements_sha256'
@@ -117,6 +134,20 @@ if kind == 'brow_malar_contact':
         scar_triangles.extend(pair[0] for pair in contact['added_polygon_pairs'])
     scar_triangles = sorted(set(scar_triangles))
     assert scar_triangles
+repair_body_faces = []
+repair_attestation = None
+if kind == 'integrated_portrait_contact':
+    failed_path = author_directory / 'blender-revision-validation.json'
+    failed = json.loads(failed_path.read_text())
+    assert failed['source_sha256'] == source_hash
+    assert failed['author_response_sha256'] == sha256(receipt_path.read_bytes()).hexdigest()
+    for row in failed['form']['variants']:
+        if row['label'] != 'source':
+            assert {key for key, passed in row['gates'].items() if not passed} == {'no_new_nonadjacent_overlaps'}
+            repair_body_faces.extend(i for pair in row['new_nonadjacent_overlaps'] for i in pair)
+    repair_body_faces = sorted(set(repair_body_faces))
+    assert repair_body_faces
+    repair_attestation = sha256(failed_path.read_bytes()).hexdigest()
 skills = {'character-artist', 'stylized-style', 'sculpting', 'retopology'}
 producer = receipt['response']
 assert not receipt['failure'] and producer['effective_model_id'] == 'openai/gpt-6.2-sol#high'
@@ -174,10 +205,14 @@ try:
         'stitch_path': str(base / 'face-native-c173-orbital-stitch-fans-study.json'),
         'prior_path': str(base / 'face-native-c173-tangent-stitch-repair-study.json'),
         'report_path': str(local_report), 'render_directory': str(directory / 'renders'),
-        'revision_kind': 'brow_malar' if broad_structure else kind,
-        'lock_stitch_neighborhood': kind in {'brow_malar_refined', 'brow_malar_contact', 'lid_loft', 'eye_proportion', 'connected_rail', 'lower_face'},
+        'revision_kind': 'brow_malar' if broad_structure else 'integrated_portrait' if integrated_portrait else kind,
+        'repair_body_faces': repair_body_faces,
+        'lock_stitch_neighborhood': integrated_portrait or kind in {
+            'brow_malar_refined', 'brow_malar_contact', 'lid_loft', 'eye_proportion', 'connected_rail', 'lower_face',
+        },
         'scar_contact_faces': scar_triangles, 'sections_path': str(sections_path),
         'connected_base': topology_base,
+        'seal_path': str(base / 'face-native-c169-neutral-mouth-assembly-production-controls.json'),
         'proportion_fit_path': str(measurement_path) if kind == 'eye_proportion' else '',
         'broad_structure_measurement_path': str(measurement_path) if broad_structure else '',
     }
@@ -195,6 +230,7 @@ try:
             'source_measurements_sha256': sha256(measurement_path.read_bytes()).hexdigest(),
             'topology_proof_sha256': sha256(topology_proof_file.read_bytes()).hexdigest() if topology_base else None,
             'scar_contact_faces_pinned': scar_triangles,
+            'local_body_contact_faces': repair_body_faces, 'contact_repair_source_sha256': repair_attestation,
             'source_failed_contact_report_sha256': sha256(failed_contact_path.read_bytes()).hexdigest() if scar_triangles else None,
             'form': info,
         }, transfer, separators=(',', ':'))

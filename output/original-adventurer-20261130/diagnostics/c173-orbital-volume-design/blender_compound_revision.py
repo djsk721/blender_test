@@ -1,6 +1,6 @@
 from collections import deque
 from hashlib import sha256
-from math import atan2, degrees, isfinite
+from math import atan2, degrees, exp, isfinite
 from pathlib import Path
 
 from mathutils import Matrix, Vector
@@ -9,9 +9,9 @@ from mathutils.bvhtree import BVHTree
 
 body = scene.objects['SM_BaseBody']
 assert 'Tarin orbital stitch fan repair' in body.data.shape_keys.key_blocks
-if revision_kind in {'brow_malar', 'lid_loft', 'eye_proportion', 'connected_rail', 'lower_face'}:
+if revision_kind in {'brow_malar', 'lid_loft', 'eye_proportion', 'connected_rail', 'lower_face', 'integrated_portrait'}:
     assert body.data.shape_keys.key_blocks['Tarin dry eyelid and cheek contour'].value == 1.
-if revision_kind in {'lid_loft', 'eye_proportion', 'connected_rail', 'lower_face'}:
+if revision_kind in {'lid_loft', 'eye_proportion', 'connected_rail', 'lower_face', 'integrated_portrait'}:
     assert body.data.shape_keys.key_blocks['Tarin connected brow and cheekbone'].value == 1.
 
 def measure_mesh(obj):
@@ -76,6 +76,7 @@ pinned_rails = {
     'eye_proportion': (0, 12),
     'connected_rail': (0, 1, 2, 3, 4, 7, 8, 9, 10, 11, 12),
     'lower_face': tuple(range(13)),
+    'integrated_portrait': (7, 8, 9, 10, 11, 12),
     'brow_malar': (4, 5, 6, 7, 8, 9, 10, 11, 12),
 }[revision_kind]
 locked.update(row[rail] for rows in orbits.values() for row in rows for rail in pinned_rails)
@@ -137,6 +138,47 @@ if revision_kind == 'lower_face':
             adjacency[b].add(a)
     assert len(visible - locked) > 100
 
+if revision_kind == 'integrated_portrait':
+    assert body.data.shape_keys.key_blocks['Tarin muzzle and mandibular plane sculpt'].value == 1.
+    original_contact = json.loads(Path(seal_path).read_text())['SM_BaseBody']
+    seam_ids = {int(i) for channel in original_contact.values() for i in channel if int(i) not in orbit_index}
+    assert len(seam_ids) == 15
+    locked.update(seam_ids)
+    visible = set()
+    for i, (x, y, z) in enumerate(p):
+        if not (abs(x) <= .064 and -.108 <= y <= -.029 and 1.566 <= z <= 1.686):
+            continue
+        hit = original_tree.ray_cast(Vector((x, -.25, z)), forward, .28)[0]
+        if hit is not None and abs(hit.y - y) <= .0026:
+            visible.add(i)
+        xx = abs(x)
+        mid = 1.5823 + .00033 * exp(-.5*((xx-.0034)/.0034)**2) - .00036 * exp(-.5*((xx-.012)/.0044)**2)
+        touches_lips = (xx < .0195 and abs(z-mid) < .0007) or (.016 < xx < .0235 and abs(z-1.58205) < .0019)
+        is_nose_tip = xx < .012 and 1.613 < z < 1.628 and y < -.082
+        if touches_lips or is_nose_tip:
+            locked.add(i)
+    adjacency = {i: set() for i in range(len(p))}
+    for face in faces:
+        for a, b in zip(face, (*face[1:], face[0])):
+            adjacency[a].add(b)
+            adjacency[b].add(a)
+    assert len(visible - locked) > 300
+
+def integrated_stations(tree):
+    stations = (
+        ('lower_lip', 6., 1578.), ('upper_lip', 7., 1586.), ('philtrum', 3., 1595.),
+        ('nasal_tip', 3., 1628.), ('dorsal_bump', 3., 1647.), ('nasal_root', 3., 1659.),
+        ('muzzle_side', 26., 1589.), ('lower_lid_support', 31., 1649.), ('medial_wall', 17., 1656.),
+        ('below_orbit', 36., 1638.), ('lower_outer_turn', 43., 1644.),
+    )
+    return {
+        side: {
+            label: None if hit is None else {'y_mm': hit.y * 1000., 'normal': list(normal)}
+            for label, x, z in stations
+            for hit, normal, _, _ in [tree.ray_cast(Vector((s*x*.001, -.25, z*.001)), forward, .28)]
+        } for side, s in (('L', 1), ('R', -1))
+    }
+
 def lower_plane_stations(tree):
     side_slices = (
         ('mandibular_turn', -43., 1557.), ('under_jaw', -52., 1549.),
@@ -166,7 +208,7 @@ def measured_portrait_planes(tree):
     }
 
 nearby_component_samples = {}
-if revision_kind in {'brow_malar', 'lid_loft', 'eye_proportion', 'connected_rail', 'lower_face'}:
+if revision_kind in {'brow_malar', 'lid_loft', 'eye_proportion', 'connected_rail', 'lower_face', 'integrated_portrait'}:
     for obj in scene.objects:
         if obj.type == 'MESH' and obj.name.startswith(('SM_Brow_', 'SM_Hair_', 'SM_Ear_')):
             nearby_component_samples[obj.name] = measure_mesh(obj)
@@ -190,7 +232,7 @@ if revision_kind == 'lower_face':
             locked.add(i)
 
 base_contacts = component_contacts(original)
-if revision_kind in {'brow_malar', 'lid_loft', 'eye_proportion', 'connected_rail', 'lower_face'}:
+if revision_kind in {'brow_malar', 'lid_loft', 'eye_proportion', 'connected_rail', 'lower_face', 'integrated_portrait'}:
     # Keep the body triangles that physically seat the existing small scar.
     for name, pairs in base_contacts.items():
         if name.startswith(('SM_Brow_', 'SM_Collar_')):
@@ -207,6 +249,10 @@ if revision_kind == 'lower_face':
     detail_focus = {
         'lower_face_three_quarter': {'target': [0., -.058, 1.576], 'offset': [.169, -.259, .013], 'lens': 77.},
         'lower_face_other_quarter': {'target': [0., -.058, 1.576], 'offset': [-.186, -.245, .005], 'lens': 77.},
+    }
+if revision_kind == 'integrated_portrait':
+    detail_focus['portrait_muzzle_three_quarter'] = {
+        'target': [0., -.069, 1.605], 'offset': [.159, -.267, .012], 'lens': 77.,
     }
 prior_sight = orbital_sight(original_tree, globes)
 prior_overlaps = independent_overlaps(original)
@@ -281,6 +327,7 @@ base_apertures = {side: aperture(p, side) for side in orbits}
 base_stitches = repaired_stitches(p)
 base_planes = measured_portrait_planes(original_tree) if revision_kind == 'brow_malar' else {}
 initial_lower = lower_plane_stations(original_tree) if revision_kind == 'lower_face' else {}
+initial_integrated = integrated_stations(original_tree) if revision_kind == 'integrated_portrait' else {}
 base_signed = {i: signed_clearance(globes[side], p[i])[0] for i, (side, _, rail) in orbit_index.items() if 1 <= rail <= 10}
 key_name = 'Temporary compound orbital trial'
 basis = body.data.shape_keys.reference_key
@@ -313,7 +360,7 @@ def dry_globe_contact(body_sample, eye_sample):
     return {(owners[i], eye_sample[2][j]) for i, j in tree.overlap(eye_sample[-1])
             if face_sets[owners[i]].isdisjoint(wet_return_ids)}
 
-if proportion_fits or inserted:
+if proportion_fits or inserted or initial_integrated:
     baseline_dry_contacts = {side: dry_globe_contact(original, sample) for side, sample in globe_samples.items()}
 
 def set_trial_globes(style):
@@ -354,6 +401,8 @@ def measure_variant(label, strength):
         authored, diagnostics = plan_connected_rail(dict(enumerate(p)), orbits, inserted, locked, strength)
     elif revision_kind == 'lower_face':
         authored, diagnostics = plan_lower_face_planes(dict(enumerate(p)), adjacency, visible, locked, strength)
+    elif revision_kind == 'integrated_portrait':
+        authored, diagnostics = plan_integrated_portrait(dict(enumerate(p)), adjacency, visible, orbit_index, locked, strength)
     elif revision_kind == 'eye_proportion':
         authored, diagnostics = plan_proportion_skin(dict(enumerate(p)), orbits, locked, fitted, style)
         assert all(i in authored and (Vector(authored[i]) - delta).length < 1e-9 for i, delta in fitted.items())
@@ -361,9 +410,17 @@ def measure_variant(label, strength):
         authored, diagnostics = plan_brow_malar_form(dict(enumerate(p)), adjacency, visible, orbit_index, locked, strength)
     assert isinstance(authored, dict) and isinstance(diagnostics, dict)
     assert set(authored) <= visible and not set(authored) & locked
+    if repair_body_faces and strength:
+        inner = {i for face in repair_body_faces for i in faces[face]}
+        neighbors = {i for j in inner for i in adjacency[j]} - inner
+        diagnostics = {**diagnostics, 'contact_constraint': {
+            'exact_participant_vertices_held': sorted(inner & authored.keys()),
+            'one_ring_vertex_weights': {i: .60 for i in sorted(neighbors & authored.keys())},
+        }}
+        authored = {i: Vector(v) * (.60 if i in neighbors else 1.) for i, v in authored.items() if i not in inner}
     moves = {i: Vector(round(v * 1e6) * 1e-6 for v in delta)
              for i, delta in authored.items() if Vector(delta).length > 5e-7}
-    maximum_offset = {'aperture': .003102, 'contour': .002502, 'brow_malar': .004502, 'lid_loft': .003502, 'eye_proportion': .003002, 'connected_rail': .001202, 'lower_face': .004202}[revision_kind]
+    maximum_offset = {'aperture': .003102, 'contour': .002502, 'brow_malar': .004502, 'lid_loft': .003502, 'eye_proportion': .003002, 'connected_rail': .001202, 'lower_face': .004202, 'integrated_portrait': .004002}[revision_kind]
     assert all(v.length <= maximum_offset and all(isfinite(value) for value in v) for v in moves.values())
     candidate_transforms = set_trial_globes(style) if proportion_fits else eye_transforms
     evaluated = apply_field(moves)
@@ -448,8 +505,13 @@ def measure_variant(label, strength):
     extra_globe_contacts = {
         side: sorted(dry_globe_contact(evaluated, sample) - baseline_dry_contacts[side])
         for side, sample in live_eyes.items()
-    } if style is not None or inserted else {}
+    } if style is not None or inserted or initial_integrated else {}
     planes = measured_portrait_planes(tree) if revision_kind == 'brow_malar' else {}
+    sculpted_portrait = integrated_stations(tree) if initial_integrated else {}
+    integrated_deltas = {side: {
+        label: reading['y_mm'] - initial_integrated[side][label]['y_mm']
+        for label, reading in rows.items() if reading and initial_integrated[side][label]
+    } for side, rows in sculpted_portrait.items()}
     lower_planes = lower_plane_stations(tree) if revision_kind == 'lower_face' else {}
     lower_deltas = {side: {
         name: row['position_mm'] - initial_lower[side][name]['position_mm']
@@ -484,6 +546,7 @@ def measure_variant(label, strength):
         'aperture': aperture_now, 'stitches': stitches, 'oral_aperture': mouth,
         'portrait_plane_samples': planes, 'portrait_plane_delta_y_mm': delta_planes,
         'lower_face_planes': lower_planes, 'lower_face_plane_deltas_mm': lower_deltas,
+        'integrated_portrait_stations': sculpted_portrait, 'integrated_y_deltas_mm': integrated_deltas,
         'max_outside_drift_m': max_unscoped, 'max_contact_drift_mm': contact,
         'new_dry_penetrations': new_dry_penetrations, 'new_nonadjacent_overlaps': overlaps,
         'nearby_component_contacts': component_contact_changes,
