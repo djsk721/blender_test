@@ -1,0 +1,32 @@
+{
+  "ok": false,
+  "error": "'<' not supported between instances of 'float' and 'complex'",
+  "traceback": "Traceback (most recent call last):\n  File \"<string>\", line 42, in <module>\n  File \"producer_script.py\", line 294, in <module>\n  File \"producer_script.py\", line 252, in clamp\nTypeError: '<' not supported between instances of 'float' and 'complex'\n",
+  "rolled_back": false,
+  "scene_unchanged": false,
+  "needs_recovery": false,
+  "rollback_fingerprint": {
+    "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "restored": null
+  },
+  "world_health": null,
+  "base_mesh_attempt": null,
+  "validation_warnings": [],
+  "provenance": {
+    "record_id": "prov_0001_74c4a5cd74",
+    "role": "producer",
+    "model_id": "openai/gpt-6.2-sol",
+    "session_id": "ses_dd0fde7c3ffe7v2dC6Y3zIR6CZ",
+    "work_order_id": "sword-attempt_01",
+    "prompt_sha256": "cbe94125a6d0eb027007da430f5067b37cf93e2cb6288b06434e6e87e5cc663a",
+    "response_sha256": "41dc442d1a5cdde3d681752bd03c38725e34df94d6074df99764339076cdcdfc",
+    "code_sha256": "74c4a5cd7420e97c280996590a42ee25a931f60fb2ec2ac36efd46cbd4f14393",
+    "created_utc": "2026-12-01T00:36:41.103880+00:00"
+  },
+  "native_skills_loaded": [
+    "hard-surface",
+    "materials",
+    "prop-artist",
+    "uv-workflow"
+  ]
+}
