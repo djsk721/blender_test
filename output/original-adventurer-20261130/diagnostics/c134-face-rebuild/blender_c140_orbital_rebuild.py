@@ -69,7 +69,7 @@ if contacting_lids or tapered_aperture:
     locked.difference_update(mobile_contact.keys() - rim_support)
     visible.update(mobile_contact)
 if (midface or moving_optics or muzzle or contacting_lids or bridge_flanks or lower_orbit_flow or
-        upper_orbit_form or outer_orbit_fan or lid_junction_form or tapered_aperture):
+        upper_orbit_form or outer_orbit_fan or lid_junction_form or tapered_aperture or lacrimal_transition):
     for name, (_, _, _, _, tree) in secondary.items():
         if not name.startswith('SM_Brow_'):
             continue
@@ -110,12 +110,16 @@ if lower_orbit_flow or upper_orbit_form:
             if (q.z > level) != upper_orbit_form or q.z == level:
                 locked.update(row[:7])
     visible.clear()
+if lacrimal_transition:
+    visible.clear()
 if muzzle or bridge_flanks:
     locked.update(dry)
     visible.clear()
 for i, pos in enumerate(p):
     x, y, z = pos
-    if mandibular_turn:
+    if lacrimal_transition:
+        in_scope = .009 < abs(x) < .032 and -.091 < y < -.037 and 1.638 < z < 1.676
+    elif mandibular_turn:
         in_scope = .026 < abs(x) < .073 and -.058 < y < .025 and 1.544 < z < 1.612
     elif structural_orbital_frame or lid_junction_form:
         in_scope = .015 < abs(x) < .066 and -.104 < y < -.022 and 1.613 < z < 1.698
@@ -145,8 +149,11 @@ for i, pos in enumerate(p):
     if tapered_aperture or not in_scope:
         continue
     if not (midface or muzzle or bridge_flanks or lower_orbit_flow or upper_orbit_form or outer_orbit_fan or
-            structural_orbital_frame or lid_junction_form) and abs(x) < .016 and y < -.071:
+            structural_orbital_frame or lid_junction_form or lacrimal_transition) and abs(x) < .016 and y < -.071:
         locked.add(i)
+        continue
+    if lacrimal_transition and i in dry:
+        visible.add(i)
         continue
     for ray in view_directions:
         hit, _, _, _ = original_tree.ray_cast(pos - ray*.197, ray, .285)
@@ -165,6 +172,10 @@ if muzzle:
 elif bridge_flanks:
     scope_measurements = {'bridge_flank_vertices': len(visible-locked)}
     assert visible-locked
+elif lacrimal_transition:
+    scope_measurements = {'registered_dry': len((visible-locked) & dry),
+                          'visible_support': len((visible-locked) - dry)}
+    assert all(scope_measurements.values()), scope_measurements
 elif mandibular_turn:
     scope_measurements = {'mandibular_skin_vertices': len(visible-locked)}
     assert visible-locked
@@ -200,9 +211,10 @@ frame = {'min': [-.537, -.2685, 0.], 'max': [.537, .2685, 1.79],
          'center': [0., 0., .895], 'size': [1.074, .537, 1.79]}
 baseline_sight = orbital_sight(original_tree, eye_trees)
 baseline_skin_crossings = independent_overlaps(original)
-if bridge_flanks:
+if bridge_flanks or lacrimal_transition:
     metrics, fixed_globe_samples = trace_canthus_occlusion(scene, original, orbits)
-    assert json.loads(json.dumps(metrics)) == expected_occlusion
+    if bridge_flanks:
+        assert json.loads(json.dumps(metrics)) == expected_occlusion
 if lower_orbit_flow:
     lower_metrics = lower_orbit_sections(scene, original, orbits)
     assert json.loads(json.dumps(lower_metrics)) == expected_lower_orbit_sections
@@ -473,6 +485,10 @@ def trial(label, amount):
             authored, diagnostics = plan_c140_lid_junction(
                 dict(enumerate(p)), orbits, adjacency, visible-locked, locked, globe_signed, amount,
             )
+        elif lacrimal_transition:
+            authored, diagnostics = plan_c140_lacrimal_transition(
+                dict(enumerate(p)), orbits, adjacency, visible-locked, locked, globe_signed, amount,
+            )
         elif mandibular_turn:
             authored, diagnostics = plan_c140_mandibular_turn(dict(enumerate(p)), adjacency, visible-locked, locked, amount)
         elif structural_orbital_frame:
@@ -523,13 +539,16 @@ def trial(label, amount):
         else:
             authored, diagnostics = plan_c140_lid_form(dict(enumerate(p)), orbits, visible, locked, adjacency, amount)
         assert isinstance(authored, dict) and isinstance(diagnostics, dict)
-        assert authored or outer_orbit_fan or structural_orbital_frame or mandibular_turn or lid_junction_form or tapered_aperture, diagnostics
+        assert (authored or outer_orbit_fan or structural_orbital_frame or mandibular_turn or lid_junction_form
+                or tapered_aperture or lacrimal_transition), diagnostics
         assert set(authored) <= visible-locked
         bound = (.003601 if lid_junction_form else .004201 if mandibular_turn else .007001 if structural_orbital_frame else
                  .002101 if outer_orbit_fan else .002801 if bridge_flanks else
                  .004801 if contacting_lids or lower_orbit_flow or upper_orbit_form else
                  .005501 if reseat else .005001 if midface or muzzle else .004201)
         assert all(Vector(v).length <= bound and all(map(isfinite, v)) for v in authored.values())
+        if lacrimal_transition:
+            assert all(Vector(v).length <= .002901 and hypot(v[0], v[2]) <= .001001 for v in authored.values())
         if bridge_flanks:
             assert all(hypot(v[0], v[2]) <= .000351 for v in authored.values())
         if lower_orbit_flow:
@@ -722,14 +741,23 @@ def trial(label, amount):
         result['aperture_deltas_mm'] = aperture_changes
         result['inner_to_outer_arc_heights_mm'] = corner_height
         result['central_arc_deltas_mm'] = lid_profile_deltas(moved)
-    if bridge_flanks:
+    if lacrimal_transition:
+        side_deltas = {side: [delta.y*1000. for i, delta in moves.items() if sign*p[i].x > 0.]
+                       for side, sign in (('L', 1), ('R', -1))}
+        result['lacrimal_transition'] = {
+            side: {'crest_depth_mm': min(values, default=0.), 'basin_depth_mm': max(values, default=0.),
+                   'moved_points': len(values)}
+            for side, values in side_deltas.items()
+        }
+    if bridge_flanks or lacrimal_transition:
         occlusion, _ = trace_canthus_occlusion(scene, sample, orbits, fixed_globe_samples)
         result['medial_globe_visibility_delta_samples'] = {
             side: {angle: (r['samples_by_zone']['medial']['visible'] -
                            metrics[side]['profiles'][angle]['samples_by_zone']['medial']['visible'])
                    for angle, r in eye['profiles'].items()} for side, eye in occlusion.items()
         }
-        result['bridge_occlusion'] = occlusion
+        if bridge_flanks:
+            result['bridge_occlusion'] = occlusion
     if lower_orbit_flow:
         sections = lower_orbit_sections(scene, sample, orbits)
         result['lower_orbit_sections'] = sections

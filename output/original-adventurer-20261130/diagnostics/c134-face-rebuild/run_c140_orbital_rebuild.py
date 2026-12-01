@@ -35,7 +35,8 @@ assess_taper = sys.argv[1:] == ['--tapered-aperture-assess-taper']
 limited_contact = sys.argv[1:] == ['--tapered-aperture-limited-contact'] or assess_taper
 seated_contact_refit = sys.argv[1:] == ['--tapered-aperture-contact-refit'] or limited_contact
 tapered_aperture = sys.argv[1:] == ['--tapered-aperture'] or seated_contact_refit
-temple_source_trial = orbital_frame or mandibular_turn or tapered_aperture
+lacrimal_transition = sys.argv[1:] == ['--lacrimal-transition']
+temple_source_trial = orbital_frame or mandibular_turn or tapered_aperture or lacrimal_transition
 outer_evaluated_donor = sys.argv[1:] == ['--outer-orbit-evaluated-donor']
 outer_mirror = sys.argv[1:] == ['--outer-orbit-mirror-guide'] or outer_evaluated_donor
 outer_orbit = sys.argv[1:] == ['--outer-orbit'] or outer_mirror
@@ -50,6 +51,7 @@ refined_source = contacting_lids or bridge or lower_orbit or upper_orbit or oute
 assert not sys.argv[1:] or save_trial or midface or reseat or muzzle or refined_source
 region = ('lid-junction-cheek' if reprofile_frame_cheek else 'lid-junction' if lid_junction else
           'mandibular-turn' if mandibular_turn else
+          'lacrimal-transition' if lacrimal_transition else
           'tapered-aperture-assess-taper' if assess_taper else
           'tapered-aperture-limited-contact' if limited_contact else
           'tapered-aperture-contact-refit' if seated_contact_refit else
@@ -146,7 +148,13 @@ elif temple_source_trial:
     temple_uv = current['reopened']
     assert temple_uv['body_evaluated_geometry'] == reopened['reopened_geometry']['body_evaluated_geometry']
     assert temple_uv['body_shape_keys'] == reopened['reopened_geometry']['shape_keys']
-    if tapered_aperture:
+    if lacrimal_transition:
+        paths = (uv_path, proof_file, measurement_file, directory / 'c140-refined-eye-profile.json',
+                 directory / 'formal-refined-review/face-gate-report.json',
+                 directory / 'native-c140-tapered-aperture-assess-taper-validation.json',
+                 directory / 'native-c140-tapered-aperture-assess-taper-blind-review/independent-review.json',
+                 directory / 'native-c140-temple-uv-validation.json')
+    elif tapered_aperture:
         paths = (uv_path, proof_file, measurement_file, directory / 'c140-refined-eye-profile.json',
                  directory / 'formal-refined-review/face-gate-report.json',
                  base / 'diagnostics/c174-eye-proportion/blind-comparison/independent-comparison.json',
@@ -378,7 +386,9 @@ if save_trial:
         saved_inputs['scalp_review_sha256'] = sha256(scalp_review.read_bytes()).hexdigest()
         saved_inputs['scalp_validation_sha256'] = sha256(scalp_proof.read_bytes()).hexdigest()
 reply = author['response']
-if tapered_aperture and author.get('previous_timeout_sha256'):
+if lacrimal_transition:
+    assert reply['effective_model_id'] == 'openai/gpt-6.2-sol#medium'
+elif tapered_aperture and author.get('previous_timeout_sha256'):
     prior = directory / 'native-c140-tapered-aperture-high-timeout.json'
     assert sha256(prior.read_bytes()).hexdigest() == author['previous_timeout_sha256']
     assert json.loads(prior.read_text())['response']['timed_out']
@@ -486,6 +496,8 @@ if profile_support:
 parsed = ast.parse(operation)
 if lid_junction:
     entry_point = 'plan_c140_lid_junction'
+elif lacrimal_transition:
+    entry_point = 'plan_c140_lacrimal_transition'
 elif tapered_aperture:
     entry_point = 'plan_c140_tapered_aperture'
 elif mandibular_turn:
@@ -510,6 +522,8 @@ else:
     entry_point = 'plan_c140_midface' if midface else 'plan_c140_lid_form'
 assert any(isinstance(n, ast.FunctionDef) and n.name == entry_point for n in parsed.body)
 allowed_modules = {'math', 'mathutils', 'collections', 'collections.abc', 'statistics', 'bisect', 'heapq', 'itertools'}
+if lacrimal_transition:
+    allowed_modules.add('mathutils.bvhtree')
 for node in ast.walk(parsed):
     if isinstance(node, ast.Import):
         assert all(item.name in allowed_modules for item in node.names)
@@ -564,6 +578,7 @@ try:
             'midface': midface,
             'contacting_lids': contacting_lids,
             'tapered_aperture': tapered_aperture,
+            'lacrimal_transition': lacrimal_transition,
             'seated_contact_refit': seated_contact_refit,
             'assess_taper': assess_taper,
             'bridge_flanks': bridge,
@@ -597,7 +612,7 @@ try:
         uv_function = next(ast.get_source_segment(meter, n) for n in ast.parse(meter).body
                            if isinstance(n, ast.FunctionDef) and n.name == 'temple_uv_snapshot')
         snapshot += '\n\n' + uv_function
-    if bridge:
+    if bridge or lacrimal_transition:
         trace_source = (directory / 'blender_measure_c140_canthus.py').read_text()
         trace_function = next(ast.get_source_segment(trace_source, node) for node in ast.parse(trace_source).body
                               if isinstance(node, ast.FunctionDef) and node.name == 'trace_canthus_occlusion')

@@ -1,0 +1,3321 @@
+{
+  "source_checkpoint": "ckpt_140",
+  "source_sha256": "15707ed743e455e6380f4d2c14909953ba29c4514298d78ba87f5441a848137f",
+  "editable_neutral_foundation_sha256": "bf6f7856d1e104dfc313c218244759ca5cfbc8892c153fddb84208cbb518b208",
+  "author_receipt_sha256": "63d2bad34cd455d18ea94bd3a77178f483326d06cccd4ed6a048cdec9b6b78ef",
+  "operation_sha256": "51c2fbc7f2fe43db972435adba180f6bf3de8f8d607a928d1eaa1a8995b8339b",
+  "model_author_session": "ses_dcd4b0f00ffe1c6M3b0XkUfLys",
+  "measurements": {
+    "source_restored": true,
+    "variants": [
+      {
+        "label": "source",
+        "strength": 0.0,
+        "technical_pass": true,
+        "checks": {
+          "wet_aperture_and_globes_preserved": true,
+          "no_new_detached_or_obscured_globe": true,
+          "preserved_neutral_mouth": true,
+          "no_new_exterior_overlap": true,
+          "no_new_dry_lid_penetration": true,
+          "no_reversed_or_collapsed_triangles": true,
+          "temple_projection_and_packed_brow_preserved": true,
+          "native_sculpt_produced_offsets": true
+        },
+        "aperture": {
+          "L": {
+            "width_mm": 25.74016898870468,
+            "height_mm": 9.59103093519209,
+            "inner_world_mm": [
+              19.061119079589844,
+              -46.90361785888672,
+              1654.1480712890625
+            ],
+            "outer_world_mm": [
+              44.80128860473633,
+              -46.3903923034668,
+              1655.735595703125
+            ],
+            "tilt_degrees": 3.529214026447454
+          },
+          "R": {
+            "width_mm": 25.739852339029312,
+            "height_mm": 9.590820050138893,
+            "inner_world_mm": [
+              -19.061283111572266,
+              -46.90974044799805,
+              1654.1514892578125
+            ],
+            "outer_world_mm": [
+              -44.8011360168457,
+              -46.390228271484375,
+              1655.7327880859375
+            ],
+            "tilt_degrees": 3.515510976579933
+          }
+        },
+        "oral_aperture": {
+          "front": {
+            "gap_samples": 176,
+            "area_mm2": 0.88,
+            "sample_signature": "27feb4cf91ba989f2d30ab4eaf717611d62200fbc64dc5460bb2ef7e74c21f67"
+          },
+          "right": {
+            "gap_samples": 177,
+            "area_mm2": 0.885,
+            "sample_signature": "2df0906d40e9e1a21935982d034b597fa9a7bc5c76b7d05c0cf1d137a9e316d8"
+          },
+          "left": {
+            "gap_samples": 175,
+            "area_mm2": 0.875,
+            "sample_signature": "28be97e2a006cd961757543eaa9522b102506029a80d740edb93688a631ea667"
+          }
+        },
+        "globe_visibility": {
+          "L/front": {
+            "visible_samples": 1524,
+            "components": [
+              1524
+            ]
+          },
+          "L/quarter": {
+            "visible_samples": 1113,
+            "components": [
+              1113
+            ]
+          },
+          "L/other_quarter": {
+            "visible_samples": 613,
+            "components": [
+              613
+            ]
+          },
+          "R/front": {
+            "visible_samples": 1524,
+            "components": [
+              1524
+            ]
+          },
+          "R/quarter": {
+            "visible_samples": 597,
+            "components": [
+              597
+            ]
+          },
+          "R/other_quarter": {
+            "visible_samples": 1114,
+            "components": [
+              1114
+            ]
+          }
+        },
+        "skin_crossings": [],
+        "component_crossings": {},
+        "new_dry_penetrations": {
+          "L": [],
+          "R": []
+        },
+        "triangle_integrity": {
+          "sample_count": 0,
+          "minimum_area_ratio": 1.0,
+          "collapsed": [],
+          "reversed": []
+        },
+        "offsets_world_um": {},
+        "native_diagnostics": {},
+        "lacrimal_transition": {
+          "L": {
+            "crest_depth_mm": 0.0,
+            "basin_depth_mm": 0.0,
+            "moved_points": 0
+          },
+          "R": {
+            "crest_depth_mm": 0.0,
+            "basin_depth_mm": 0.0,
+            "moved_points": 0
+          }
+        },
+        "medial_globe_visibility_delta_samples": {
+          "L": {
+            "portrait_near": 0,
+            "portrait_far": 0,
+            "steep_far": 0
+          },
+          "R": {
+            "portrait_near": 0,
+            "portrait_far": 0,
+            "steep_far": 0
+          }
+        },
+        "renders": [
+          {
+            "view": "face_front",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/source_clay_face_front.png",
+            "bytes": 227354,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "cdb80fab638dd06030625c32b1fd0bf5bf4a879c582b657bcc0988c03bc670cf"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/source_clay_face_three_quarter.png",
+            "bytes": 230740,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "15c2b09978b106c933f848eda5ed7a0f1cd34d3d8f788930a5d50f5267712057"
+          },
+          {
+            "view": "face_side",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/source_clay_face_side.png",
+            "bytes": 231981,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "2d4013ea17888f33b08c25a8f9b670d2398a8fd9f2cf68c5289bafdb031e9e19"
+          },
+          {
+            "view": "face_front",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/source_lookdev_face_front.png",
+            "bytes": 247934,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "76b11aa863b5cb22875739e004d6c0f8249606209d4549fe56f0ec34949c82fb"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/source_lookdev_face_three_quarter.png",
+            "bytes": 252664,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "e4aa35193a99662c59f26eb4464990e0ae9b49030c18949a4cb128e1298ced66"
+          },
+          {
+            "view": "face_side",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/source_lookdev_face_side.png",
+            "bytes": 251468,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "0745d237474d71eeee5526a00c419e0ecf9fee4e8f67a7e2e3d1ab803e053311"
+          },
+          {
+            "view": "eyes_three_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/source_detail_eyes_three_quarter.png",
+            "bytes": 391856,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "dc623c6527645adaa92f63bb2e44c6b5726c2a4416a4153a2b86fdd9303716b3"
+          },
+          {
+            "view": "eyes_far_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/source_detail_eyes_far_quarter.png",
+            "bytes": 386874,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "7131c68b7e2d5cf9e2812554e317e30f62e794849e073635951ff1bbd90d7d7e"
+          }
+        ]
+      },
+      {
+        "label": "moderate",
+        "strength": 0.7,
+        "technical_pass": true,
+        "checks": {
+          "wet_aperture_and_globes_preserved": true,
+          "no_new_detached_or_obscured_globe": true,
+          "preserved_neutral_mouth": true,
+          "no_new_exterior_overlap": true,
+          "no_new_dry_lid_penetration": true,
+          "no_reversed_or_collapsed_triangles": true,
+          "temple_projection_and_packed_brow_preserved": true,
+          "native_sculpt_produced_offsets": true
+        },
+        "aperture": {
+          "L": {
+            "width_mm": 25.74016898870468,
+            "height_mm": 9.59103093519209,
+            "inner_world_mm": [
+              19.061119079589844,
+              -46.90361785888672,
+              1654.1480712890625
+            ],
+            "outer_world_mm": [
+              44.80128860473633,
+              -46.3903923034668,
+              1655.735595703125
+            ],
+            "tilt_degrees": 3.529214026447454
+          },
+          "R": {
+            "width_mm": 25.739852339029312,
+            "height_mm": 9.590820050138893,
+            "inner_world_mm": [
+              -19.061283111572266,
+              -46.90974044799805,
+              1654.1514892578125
+            ],
+            "outer_world_mm": [
+              -44.8011360168457,
+              -46.390228271484375,
+              1655.7327880859375
+            ],
+            "tilt_degrees": 3.515510976579933
+          }
+        },
+        "oral_aperture": {
+          "front": {
+            "gap_samples": 176,
+            "area_mm2": 0.88,
+            "sample_signature": "27feb4cf91ba989f2d30ab4eaf717611d62200fbc64dc5460bb2ef7e74c21f67"
+          },
+          "right": {
+            "gap_samples": 177,
+            "area_mm2": 0.885,
+            "sample_signature": "2df0906d40e9e1a21935982d034b597fa9a7bc5c76b7d05c0cf1d137a9e316d8"
+          },
+          "left": {
+            "gap_samples": 175,
+            "area_mm2": 0.875,
+            "sample_signature": "28be97e2a006cd961757543eaa9522b102506029a80d740edb93688a631ea667"
+          }
+        },
+        "globe_visibility": {
+          "L/front": {
+            "visible_samples": 1524,
+            "components": [
+              1524
+            ]
+          },
+          "L/quarter": {
+            "visible_samples": 1113,
+            "components": [
+              1113
+            ]
+          },
+          "L/other_quarter": {
+            "visible_samples": 613,
+            "components": [
+              613
+            ]
+          },
+          "R/front": {
+            "visible_samples": 1524,
+            "components": [
+              1524
+            ]
+          },
+          "R/quarter": {
+            "visible_samples": 597,
+            "components": [
+              597
+            ]
+          },
+          "R/other_quarter": {
+            "visible_samples": 1114,
+            "components": [
+              1114
+            ]
+          }
+        },
+        "skin_crossings": [],
+        "component_crossings": {},
+        "new_dry_penetrations": {
+          "L": [],
+          "R": []
+        },
+        "triangle_integrity": {
+          "sample_count": 639,
+          "minimum_area_ratio": 0.610187483173817,
+          "collapsed": [],
+          "reversed": []
+        },
+        "offsets_world_um": {
+          "10632": [
+            0,
+            20,
+            0
+          ],
+          "10633": [
+            0,
+            6,
+            0
+          ],
+          "10644": [
+            0,
+            4,
+            0
+          ],
+          "10645": [
+            0,
+            86,
+            0
+          ],
+          "10646": [
+            0,
+            132,
+            0
+          ],
+          "10657": [
+            0,
+            46,
+            0
+          ],
+          "10658": [
+            0,
+            218,
+            0
+          ],
+          "10659": [
+            0,
+            181,
+            0
+          ],
+          "10669": [
+            0,
+            9,
+            0
+          ],
+          "10670": [
+            0,
+            105,
+            0
+          ],
+          "10671": [
+            0,
+            360,
+            0
+          ],
+          "10672": [
+            0,
+            164,
+            0
+          ],
+          "10682": [
+            0,
+            19,
+            0
+          ],
+          "10683": [
+            0,
+            122,
+            0
+          ],
+          "10684": [
+            0,
+            421,
+            0
+          ],
+          "10685": [
+            0,
+            144,
+            0
+          ],
+          "10695": [
+            0,
+            11,
+            0
+          ],
+          "10696": [
+            0,
+            108,
+            0
+          ],
+          "10697": [
+            0,
+            623,
+            0
+          ],
+          "10698": [
+            0,
+            100,
+            0
+          ],
+          "10708": [
+            0,
+            3,
+            0
+          ],
+          "10709": [
+            0,
+            234,
+            0
+          ],
+          "10710": [
+            0,
+            708,
+            0
+          ],
+          "10711": [
+            0,
+            22,
+            0
+          ],
+          "10721": [
+            0,
+            106,
+            0
+          ],
+          "10722": [
+            0,
+            645,
+            0
+          ],
+          "10723": [
+            0,
+            664,
+            0
+          ],
+          "10724": [
+            0,
+            -62,
+            0
+          ],
+          "10733": [
+            0,
+            58,
+            0
+          ],
+          "10734": [
+            0,
+            495,
+            0
+          ],
+          "10735": [
+            0,
+            919,
+            0
+          ],
+          "10736": [
+            0,
+            479,
+            0
+          ],
+          "10737": [
+            0,
+            -101,
+            0
+          ],
+          "10746": [
+            0,
+            319,
+            0
+          ],
+          "10747": [
+            0,
+            873,
+            0
+          ],
+          "10748": [
+            0,
+            957,
+            0
+          ],
+          "10749": [
+            0,
+            141,
+            0
+          ],
+          "10750": [
+            0,
+            -98,
+            0
+          ],
+          "10759": [
+            0,
+            605,
+            0
+          ],
+          "10760": [
+            0,
+            1054,
+            0
+          ],
+          "10761": [
+            0,
+            822,
+            0
+          ],
+          "10762": [
+            0,
+            -222,
+            0
+          ],
+          "10763": [
+            0,
+            -75,
+            0
+          ],
+          "10771": [
+            0,
+            24,
+            0
+          ],
+          "10772": [
+            0,
+            812,
+            0
+          ],
+          "10773": [
+            0,
+            1057,
+            0
+          ],
+          "10774": [
+            0,
+            568,
+            0
+          ],
+          "10775": [
+            0,
+            -484,
+            0
+          ],
+          "10776": [
+            0,
+            -46,
+            0
+          ],
+          "10784": [
+            0,
+            67,
+            0
+          ],
+          "10785": [
+            0,
+            922,
+            0
+          ],
+          "10786": [
+            0,
+            1004,
+            0
+          ],
+          "10787": [
+            0,
+            333,
+            0
+          ],
+          "10788": [
+            0,
+            -592,
+            0
+          ],
+          "10789": [
+            0,
+            -24,
+            0
+          ],
+          "10797": [
+            0,
+            99,
+            0
+          ],
+          "10798": [
+            0,
+            976,
+            0
+          ],
+          "10799": [
+            0,
+            967,
+            0
+          ],
+          "10800": [
+            0,
+            252,
+            0
+          ],
+          "10801": [
+            0,
+            -568,
+            0
+          ],
+          "10802": [
+            0,
+            -22,
+            0
+          ],
+          "10810": [
+            0,
+            88,
+            0
+          ],
+          "10811": [
+            0,
+            931,
+            0
+          ],
+          "10812": [
+            0,
+            1007,
+            0
+          ],
+          "10813": [
+            0,
+            407,
+            0
+          ],
+          "10814": [
+            0,
+            -444,
+            0
+          ],
+          "10815": [
+            0,
+            -32,
+            0
+          ],
+          "10823": [
+            0,
+            39,
+            0
+          ],
+          "10824": [
+            0,
+            788,
+            0
+          ],
+          "10825": [
+            0,
+            1060,
+            0
+          ],
+          "10826": [
+            0,
+            651,
+            0
+          ],
+          "10827": [
+            0,
+            -234,
+            0
+          ],
+          "10828": [
+            0,
+            -39,
+            0
+          ],
+          "10837": [
+            0,
+            495,
+            0
+          ],
+          "10838": [
+            0,
+            1046,
+            0
+          ],
+          "10839": [
+            0,
+            889,
+            0
+          ],
+          "10840": [
+            0,
+            41,
+            0
+          ],
+          "10841": [
+            0,
+            -35,
+            0
+          ],
+          "10850": [
+            0,
+            97,
+            0
+          ],
+          "10851": [
+            0,
+            794,
+            0
+          ],
+          "10852": [
+            0,
+            1056,
+            0
+          ],
+          "10853": [
+            0,
+            372,
+            0
+          ],
+          "10854": [
+            0,
+            -22,
+            0
+          ],
+          "10864": [
+            0,
+            163,
+            0
+          ],
+          "10865": [
+            0,
+            956,
+            0
+          ],
+          "10866": [
+            0,
+            726,
+            0
+          ],
+          "10867": [
+            0,
+            6,
+            0
+          ],
+          "10877": [
+            0,
+            120,
+            0
+          ],
+          "10878": [
+            0,
+            233,
+            0
+          ],
+          "10879": [
+            0,
+            992,
+            0
+          ],
+          "10880": [
+            0,
+            55,
+            0
+          ],
+          "10889": [
+            0,
+            11,
+            0
+          ],
+          "10890": [
+            0,
+            296,
+            0
+          ],
+          "10891": [
+            0,
+            597,
+            0
+          ],
+          "10892": [
+            0,
+            1018,
+            0
+          ],
+          "10893": [
+            0,
+            130,
+            0
+          ],
+          "10901": [
+            0,
+            3,
+            0
+          ],
+          "10902": [
+            0,
+            213,
+            0
+          ],
+          "10903": [
+            0,
+            585,
+            0
+          ],
+          "10904": [
+            0,
+            917,
+            0
+          ],
+          "10905": [
+            0,
+            1059,
+            0
+          ],
+          "10906": [
+            0,
+            237,
+            0
+          ],
+          "10914": [
+            0,
+            30,
+            0
+          ],
+          "10915": [
+            0,
+            337,
+            0
+          ],
+          "10916": [
+            0,
+            740,
+            0
+          ],
+          "10917": [
+            0,
+            965,
+            0
+          ],
+          "10918": [
+            0,
+            945,
+            0
+          ],
+          "10919": [
+            0,
+            343,
+            0
+          ],
+          "10926": [
+            0,
+            1,
+            0
+          ],
+          "10927": [
+            0,
+            76,
+            0
+          ],
+          "10928": [
+            0,
+            399,
+            0
+          ],
+          "10929": [
+            0,
+            765,
+            0
+          ],
+          "10930": [
+            0,
+            868,
+            0
+          ],
+          "10931": [
+            0,
+            716,
+            0
+          ],
+          "10932": [
+            0,
+            408,
+            0
+          ],
+          "10940": [
+            0,
+            60,
+            0
+          ],
+          "10941": [
+            0,
+            366,
+            0
+          ],
+          "10942": [
+            0,
+            636,
+            0
+          ],
+          "10943": [
+            0,
+            638,
+            0
+          ],
+          "10944": [
+            0,
+            446,
+            0
+          ],
+          "10945": [
+            0,
+            2,
+            0
+          ],
+          "10953": [
+            0,
+            9,
+            0
+          ],
+          "10954": [
+            0,
+            236,
+            0
+          ],
+          "10955": [
+            0,
+            416,
+            0
+          ],
+          "10956": [
+            0,
+            366,
+            0
+          ],
+          "10967": [
+            0,
+            84,
+            0
+          ],
+          "10968": [
+            0,
+            2,
+            0
+          ],
+          "11487": [
+            0,
+            88,
+            0
+          ],
+          "11488": [
+            0,
+            5,
+            0
+          ],
+          "11499": [
+            0,
+            13,
+            0
+          ],
+          "11500": [
+            0,
+            240,
+            0
+          ],
+          "11501": [
+            0,
+            419,
+            0
+          ],
+          "11502": [
+            0,
+            372,
+            0
+          ],
+          "11512": [
+            0,
+            64,
+            0
+          ],
+          "11513": [
+            0,
+            366,
+            0
+          ],
+          "11514": [
+            0,
+            638,
+            0
+          ],
+          "11515": [
+            0,
+            640,
+            0
+          ],
+          "11516": [
+            0,
+            447,
+            0
+          ],
+          "11517": [
+            0,
+            2,
+            0
+          ],
+          "11524": [
+            0,
+            2,
+            0
+          ],
+          "11525": [
+            0,
+            77,
+            0
+          ],
+          "11526": [
+            0,
+            396,
+            0
+          ],
+          "11527": [
+            0,
+            764,
+            0
+          ],
+          "11528": [
+            0,
+            869,
+            0
+          ],
+          "11529": [
+            0,
+            718,
+            0
+          ],
+          "11530": [
+            0,
+            409,
+            0
+          ],
+          "11538": [
+            0,
+            32,
+            0
+          ],
+          "11539": [
+            0,
+            331,
+            0
+          ],
+          "11540": [
+            0,
+            737,
+            0
+          ],
+          "11541": [
+            0,
+            964,
+            0
+          ],
+          "11542": [
+            0,
+            946,
+            0
+          ],
+          "11543": [
+            0,
+            343,
+            0
+          ],
+          "11551": [
+            0,
+            3,
+            0
+          ],
+          "11552": [
+            0,
+            206,
+            0
+          ],
+          "11553": [
+            0,
+            581,
+            0
+          ],
+          "11554": [
+            0,
+            915,
+            0
+          ],
+          "11555": [
+            0,
+            1059,
+            0
+          ],
+          "11556": [
+            0,
+            237,
+            0
+          ],
+          "11565": [
+            0,
+            11,
+            0
+          ],
+          "11566": [
+            0,
+            293,
+            0
+          ],
+          "11567": [
+            0,
+            595,
+            0
+          ],
+          "11568": [
+            0,
+            1020,
+            0
+          ],
+          "11569": [
+            0,
+            130,
+            0
+          ],
+          "11579": [
+            0,
+            118,
+            0
+          ],
+          "11580": [
+            0,
+            230,
+            0
+          ],
+          "11581": [
+            0,
+            991,
+            0
+          ],
+          "11582": [
+            0,
+            55,
+            0
+          ],
+          "11592": [
+            0,
+            165,
+            0
+          ],
+          "11593": [
+            0,
+            955,
+            0
+          ],
+          "11594": [
+            0,
+            726,
+            0
+          ],
+          "11595": [
+            0,
+            6,
+            0
+          ],
+          "11604": [
+            0,
+            82,
+            0
+          ],
+          "11605": [
+            0,
+            791,
+            0
+          ],
+          "11606": [
+            0,
+            1056,
+            0
+          ],
+          "11607": [
+            0,
+            374,
+            0
+          ],
+          "11608": [
+            0,
+            -22,
+            0
+          ],
+          "11617": [
+            0,
+            477,
+            0
+          ],
+          "11618": [
+            0,
+            1045,
+            0
+          ],
+          "11619": [
+            0,
+            892,
+            0
+          ],
+          "11620": [
+            0,
+            44,
+            0
+          ],
+          "11621": [
+            0,
+            -35,
+            0
+          ],
+          "11629": [
+            0,
+            23,
+            0
+          ],
+          "11630": [
+            0,
+            770,
+            0
+          ],
+          "11631": [
+            0,
+            1061,
+            0
+          ],
+          "11632": [
+            0,
+            656,
+            0
+          ],
+          "11633": [
+            0,
+            -232,
+            0
+          ],
+          "11634": [
+            0,
+            -39,
+            0
+          ],
+          "11642": [
+            0,
+            71,
+            0
+          ],
+          "11643": [
+            0,
+            919,
+            0
+          ],
+          "11644": [
+            0,
+            1010,
+            0
+          ],
+          "11645": [
+            0,
+            414,
+            0
+          ],
+          "11646": [
+            0,
+            -443,
+            0
+          ],
+          "11647": [
+            0,
+            -32,
+            0
+          ],
+          "11655": [
+            0,
+            91,
+            0
+          ],
+          "11656": [
+            0,
+            969,
+            0
+          ],
+          "11657": [
+            0,
+            972,
+            0
+          ],
+          "11658": [
+            0,
+            261,
+            0
+          ],
+          "11659": [
+            0,
+            -567,
+            0
+          ],
+          "11660": [
+            0,
+            -22,
+            0
+          ],
+          "11668": [
+            0,
+            70,
+            0
+          ],
+          "11669": [
+            0,
+            917,
+            0
+          ],
+          "11670": [
+            0,
+            1008,
+            0
+          ],
+          "11671": [
+            0,
+            343,
+            0
+          ],
+          "11672": [
+            0,
+            -590,
+            0
+          ],
+          "11673": [
+            0,
+            -24,
+            0
+          ],
+          "11681": [
+            0,
+            33,
+            0
+          ],
+          "11682": [
+            0,
+            808,
+            0
+          ],
+          "11683": [
+            0,
+            1059,
+            0
+          ],
+          "11684": [
+            0,
+            577,
+            0
+          ],
+          "11685": [
+            0,
+            -480,
+            0
+          ],
+          "11686": [
+            0,
+            -46,
+            0
+          ],
+          "11694": [
+            0,
+            4,
+            0
+          ],
+          "11695": [
+            0,
+            604,
+            0
+          ],
+          "11696": [
+            0,
+            1053,
+            0
+          ],
+          "11697": [
+            0,
+            828,
+            0
+          ],
+          "11698": [
+            0,
+            -216,
+            0
+          ],
+          "11699": [
+            0,
+            -75,
+            0
+          ],
+          "11708": [
+            0,
+            319,
+            0
+          ],
+          "11709": [
+            0,
+            866,
+            0
+          ],
+          "11710": [
+            0,
+            960,
+            0
+          ],
+          "11711": [
+            0,
+            147,
+            0
+          ],
+          "11712": [
+            0,
+            -98,
+            0
+          ],
+          "11721": [
+            0,
+            60,
+            0
+          ],
+          "11722": [
+            0,
+            486,
+            0
+          ],
+          "11723": [
+            0,
+            918,
+            0
+          ],
+          "11724": [
+            0,
+            484,
+            0
+          ],
+          "11725": [
+            0,
+            -101,
+            0
+          ],
+          "11735": [
+            0,
+            100,
+            0
+          ],
+          "11736": [
+            0,
+            639,
+            0
+          ],
+          "11737": [
+            0,
+            667,
+            0
+          ],
+          "11738": [
+            0,
+            -63,
+            0
+          ],
+          "11748": [
+            0,
+            3,
+            0
+          ],
+          "11749": [
+            0,
+            227,
+            0
+          ],
+          "11750": [
+            0,
+            710,
+            0
+          ],
+          "11751": [
+            0,
+            22,
+            0
+          ],
+          "11761": [
+            0,
+            10,
+            0
+          ],
+          "11762": [
+            0,
+            107,
+            0
+          ],
+          "11763": [
+            0,
+            621,
+            0
+          ],
+          "11764": [
+            0,
+            101,
+            0
+          ],
+          "11774": [
+            0,
+            18,
+            0
+          ],
+          "11775": [
+            0,
+            121,
+            0
+          ],
+          "11776": [
+            0,
+            420,
+            0
+          ],
+          "11777": [
+            0,
+            144,
+            0
+          ],
+          "11787": [
+            0,
+            9,
+            0
+          ],
+          "11788": [
+            0,
+            104,
+            0
+          ],
+          "11789": [
+            0,
+            359,
+            0
+          ],
+          "11790": [
+            0,
+            165,
+            0
+          ],
+          "11801": [
+            0,
+            45,
+            0
+          ],
+          "11802": [
+            0,
+            218,
+            0
+          ],
+          "11803": [
+            0,
+            181,
+            0
+          ],
+          "11814": [
+            0,
+            3,
+            0
+          ],
+          "11815": [
+            0,
+            86,
+            0
+          ],
+          "11816": [
+            0,
+            132,
+            0
+          ],
+          "11828": [
+            0,
+            20,
+            0
+          ],
+          "11829": [
+            0,
+            6,
+            0
+          ]
+        },
+        "native_diagnostics": {
+          "L": {
+            "anchor_id": 10790,
+            "anchor_row": 30,
+            "moved": 131,
+            "scale": 1.0,
+            "crest_mm": 0.5920050898566842,
+            "recess_mm": 1.060123206116259
+          },
+          "R": {
+            "anchor_id": 11674,
+            "anchor_row": 34,
+            "moved": 130,
+            "scale": 1.0,
+            "crest_mm": 0.5903746350668371,
+            "recess_mm": 1.06116384267807
+          },
+          "max_displacement_mm": 1.061163840350205,
+          "max_xz_mm": 0.0
+        },
+        "lacrimal_transition": {
+          "L": {
+            "crest_depth_mm": -0.5920000257901847,
+            "basin_depth_mm": 1.0600000387057662,
+            "moved_points": 127
+          },
+          "R": {
+            "crest_depth_mm": -0.590000010561198,
+            "basin_depth_mm": 1.0610000463202596,
+            "moved_points": 128
+          }
+        },
+        "medial_globe_visibility_delta_samples": {
+          "L": {
+            "portrait_near": 0,
+            "portrait_far": 0,
+            "steep_far": 1
+          },
+          "R": {
+            "portrait_near": 0,
+            "portrait_far": 0,
+            "steep_far": 1
+          }
+        },
+        "renders": [
+          {
+            "view": "face_front",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/moderate_clay_face_front.png",
+            "bytes": 227477,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "dfc746c2e2dacaf70c59f1b6ab39bd97a2a984a46fde3974f4996f969fd69d9c"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/moderate_clay_face_three_quarter.png",
+            "bytes": 230629,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "7ee61860bc24546a18d7f0f116a59c3cbf5f8ed6922ea076bb145faba7722b4d"
+          },
+          {
+            "view": "face_side",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/moderate_clay_face_side.png",
+            "bytes": 231960,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "56014c9110b3471d716920791f33ab6c3f619b451c2a96220edef2fea93ee16d"
+          },
+          {
+            "view": "face_front",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/moderate_lookdev_face_front.png",
+            "bytes": 248024,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "4dd817e0e4ac927c2973e0e64dd2e4abfd5c23ed641f8a24a263a75fd645a692"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/moderate_lookdev_face_three_quarter.png",
+            "bytes": 252619,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "5c1b95bdb72e55497b2aa514164c021dd7379f67de3691c992d9f90638d14017"
+          },
+          {
+            "view": "face_side",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/moderate_lookdev_face_side.png",
+            "bytes": 251588,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "a072d2a96670d00de02a87413bbb6c12f7d2a1b115d72698ffc1288525acd245"
+          },
+          {
+            "view": "eyes_three_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/moderate_detail_eyes_three_quarter.png",
+            "bytes": 391596,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "fa0862726250fd9c18354f5ad63f29ee1e254193a4cf58b83e6b173f0cef3a7d"
+          },
+          {
+            "view": "eyes_far_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/moderate_detail_eyes_far_quarter.png",
+            "bytes": 386937,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "eddc37182cb7ea38a5724dbe8e6eebd57371639cefefd3638e73bce3e86e889b"
+          }
+        ]
+      },
+      {
+        "label": "full",
+        "strength": 1.0,
+        "technical_pass": true,
+        "checks": {
+          "wet_aperture_and_globes_preserved": true,
+          "no_new_detached_or_obscured_globe": true,
+          "preserved_neutral_mouth": true,
+          "no_new_exterior_overlap": true,
+          "no_new_dry_lid_penetration": true,
+          "no_reversed_or_collapsed_triangles": true,
+          "temple_projection_and_packed_brow_preserved": true,
+          "native_sculpt_produced_offsets": true
+        },
+        "aperture": {
+          "L": {
+            "width_mm": 25.74016898870468,
+            "height_mm": 9.59103093519209,
+            "inner_world_mm": [
+              19.061119079589844,
+              -46.90361785888672,
+              1654.1480712890625
+            ],
+            "outer_world_mm": [
+              44.80128860473633,
+              -46.3903923034668,
+              1655.735595703125
+            ],
+            "tilt_degrees": 3.529214026447454
+          },
+          "R": {
+            "width_mm": 25.739852339029312,
+            "height_mm": 9.590820050138893,
+            "inner_world_mm": [
+              -19.061283111572266,
+              -46.90974044799805,
+              1654.1514892578125
+            ],
+            "outer_world_mm": [
+              -44.8011360168457,
+              -46.390228271484375,
+              1655.7327880859375
+            ],
+            "tilt_degrees": 3.515510976579933
+          }
+        },
+        "oral_aperture": {
+          "front": {
+            "gap_samples": 176,
+            "area_mm2": 0.88,
+            "sample_signature": "27feb4cf91ba989f2d30ab4eaf717611d62200fbc64dc5460bb2ef7e74c21f67"
+          },
+          "right": {
+            "gap_samples": 177,
+            "area_mm2": 0.885,
+            "sample_signature": "2df0906d40e9e1a21935982d034b597fa9a7bc5c76b7d05c0cf1d137a9e316d8"
+          },
+          "left": {
+            "gap_samples": 175,
+            "area_mm2": 0.875,
+            "sample_signature": "28be97e2a006cd961757543eaa9522b102506029a80d740edb93688a631ea667"
+          }
+        },
+        "globe_visibility": {
+          "L/front": {
+            "visible_samples": 1524,
+            "components": [
+              1524
+            ]
+          },
+          "L/quarter": {
+            "visible_samples": 1113,
+            "components": [
+              1113
+            ]
+          },
+          "L/other_quarter": {
+            "visible_samples": 613,
+            "components": [
+              613
+            ]
+          },
+          "R/front": {
+            "visible_samples": 1524,
+            "components": [
+              1524
+            ]
+          },
+          "R/quarter": {
+            "visible_samples": 597,
+            "components": [
+              597
+            ]
+          },
+          "R/other_quarter": {
+            "visible_samples": 1114,
+            "components": [
+              1114
+            ]
+          }
+        },
+        "skin_crossings": [],
+        "component_crossings": {},
+        "new_dry_penetrations": {
+          "L": [],
+          "R": []
+        },
+        "triangle_integrity": {
+          "sample_count": 641,
+          "minimum_area_ratio": 0.5121523301418552,
+          "collapsed": [],
+          "reversed": []
+        },
+        "offsets_world_um": {
+          "10632": [
+            0,
+            28,
+            0
+          ],
+          "10633": [
+            0,
+            8,
+            0
+          ],
+          "10644": [
+            0,
+            5,
+            0
+          ],
+          "10645": [
+            0,
+            123,
+            0
+          ],
+          "10646": [
+            0,
+            189,
+            0
+          ],
+          "10657": [
+            0,
+            65,
+            0
+          ],
+          "10658": [
+            0,
+            311,
+            0
+          ],
+          "10659": [
+            0,
+            258,
+            0
+          ],
+          "10669": [
+            0,
+            13,
+            0
+          ],
+          "10670": [
+            0,
+            150,
+            0
+          ],
+          "10671": [
+            0,
+            514,
+            0
+          ],
+          "10672": [
+            0,
+            235,
+            0
+          ],
+          "10682": [
+            0,
+            27,
+            0
+          ],
+          "10683": [
+            0,
+            174,
+            0
+          ],
+          "10684": [
+            0,
+            601,
+            0
+          ],
+          "10685": [
+            0,
+            206,
+            0
+          ],
+          "10695": [
+            0,
+            15,
+            0
+          ],
+          "10696": [
+            0,
+            154,
+            0
+          ],
+          "10697": [
+            0,
+            889,
+            0
+          ],
+          "10698": [
+            0,
+            143,
+            0
+          ],
+          "10708": [
+            0,
+            5,
+            0
+          ],
+          "10709": [
+            0,
+            334,
+            0
+          ],
+          "10710": [
+            0,
+            1012,
+            0
+          ],
+          "10711": [
+            0,
+            31,
+            0
+          ],
+          "10721": [
+            0,
+            152,
+            0
+          ],
+          "10722": [
+            0,
+            921,
+            0
+          ],
+          "10723": [
+            0,
+            949,
+            0
+          ],
+          "10724": [
+            0,
+            -89,
+            0
+          ],
+          "10733": [
+            0,
+            83,
+            0
+          ],
+          "10734": [
+            0,
+            707,
+            0
+          ],
+          "10735": [
+            0,
+            1313,
+            0
+          ],
+          "10736": [
+            0,
+            684,
+            0
+          ],
+          "10737": [
+            0,
+            -144,
+            0
+          ],
+          "10746": [
+            0,
+            455,
+            0
+          ],
+          "10747": [
+            0,
+            1247,
+            0
+          ],
+          "10748": [
+            0,
+            1368,
+            0
+          ],
+          "10749": [
+            0,
+            201,
+            0
+          ],
+          "10750": [
+            0,
+            -140,
+            0
+          ],
+          "10758": [
+            0,
+            1,
+            0
+          ],
+          "10759": [
+            0,
+            864,
+            0
+          ],
+          "10760": [
+            0,
+            1506,
+            0
+          ],
+          "10761": [
+            0,
+            1174,
+            0
+          ],
+          "10762": [
+            0,
+            -317,
+            0
+          ],
+          "10763": [
+            0,
+            -107,
+            0
+          ],
+          "10771": [
+            0,
+            35,
+            0
+          ],
+          "10772": [
+            0,
+            1160,
+            0
+          ],
+          "10773": [
+            0,
+            1510,
+            0
+          ],
+          "10774": [
+            0,
+            811,
+            0
+          ],
+          "10775": [
+            0,
+            -691,
+            0
+          ],
+          "10776": [
+            0,
+            -66,
+            0
+          ],
+          "10784": [
+            0,
+            96,
+            0
+          ],
+          "10785": [
+            0,
+            1317,
+            0
+          ],
+          "10786": [
+            0,
+            1434,
+            0
+          ],
+          "10787": [
+            0,
+            476,
+            0
+          ],
+          "10788": [
+            0,
+            -846,
+            0
+          ],
+          "10789": [
+            0,
+            -35,
+            0
+          ],
+          "10797": [
+            0,
+            141,
+            0
+          ],
+          "10798": [
+            0,
+            1394,
+            0
+          ],
+          "10799": [
+            0,
+            1382,
+            0
+          ],
+          "10800": [
+            0,
+            360,
+            0
+          ],
+          "10801": [
+            0,
+            -811,
+            0
+          ],
+          "10802": [
+            0,
+            -32,
+            0
+          ],
+          "10810": [
+            0,
+            125,
+            0
+          ],
+          "10811": [
+            0,
+            1330,
+            0
+          ],
+          "10812": [
+            0,
+            1438,
+            0
+          ],
+          "10813": [
+            0,
+            581,
+            0
+          ],
+          "10814": [
+            0,
+            -635,
+            0
+          ],
+          "10815": [
+            0,
+            -46,
+            0
+          ],
+          "10823": [
+            0,
+            56,
+            0
+          ],
+          "10824": [
+            0,
+            1125,
+            0
+          ],
+          "10825": [
+            0,
+            1514,
+            0
+          ],
+          "10826": [
+            0,
+            929,
+            0
+          ],
+          "10827": [
+            0,
+            -334,
+            0
+          ],
+          "10828": [
+            0,
+            -55,
+            0
+          ],
+          "10837": [
+            0,
+            708,
+            0
+          ],
+          "10838": [
+            0,
+            1494,
+            0
+          ],
+          "10839": [
+            0,
+            1270,
+            0
+          ],
+          "10840": [
+            0,
+            59,
+            0
+          ],
+          "10841": [
+            0,
+            -50,
+            0
+          ],
+          "10850": [
+            0,
+            138,
+            0
+          ],
+          "10851": [
+            0,
+            1134,
+            0
+          ],
+          "10852": [
+            0,
+            1508,
+            0
+          ],
+          "10853": [
+            0,
+            532,
+            0
+          ],
+          "10854": [
+            0,
+            -32,
+            0
+          ],
+          "10864": [
+            0,
+            232,
+            0
+          ],
+          "10865": [
+            0,
+            1365,
+            0
+          ],
+          "10866": [
+            0,
+            1037,
+            0
+          ],
+          "10867": [
+            0,
+            8,
+            0
+          ],
+          "10877": [
+            0,
+            171,
+            0
+          ],
+          "10878": [
+            0,
+            332,
+            0
+          ],
+          "10879": [
+            0,
+            1417,
+            0
+          ],
+          "10880": [
+            0,
+            79,
+            0
+          ],
+          "10889": [
+            0,
+            16,
+            0
+          ],
+          "10890": [
+            0,
+            422,
+            0
+          ],
+          "10891": [
+            0,
+            853,
+            0
+          ],
+          "10892": [
+            0,
+            1454,
+            0
+          ],
+          "10893": [
+            0,
+            186,
+            0
+          ],
+          "10901": [
+            0,
+            4,
+            0
+          ],
+          "10902": [
+            0,
+            304,
+            0
+          ],
+          "10903": [
+            0,
+            836,
+            0
+          ],
+          "10904": [
+            0,
+            1310,
+            0
+          ],
+          "10905": [
+            0,
+            1513,
+            0
+          ],
+          "10906": [
+            0,
+            338,
+            0
+          ],
+          "10914": [
+            0,
+            43,
+            0
+          ],
+          "10915": [
+            0,
+            481,
+            0
+          ],
+          "10916": [
+            0,
+            1058,
+            0
+          ],
+          "10917": [
+            0,
+            1378,
+            0
+          ],
+          "10918": [
+            0,
+            1350,
+            0
+          ],
+          "10919": [
+            0,
+            490,
+            0
+          ],
+          "10926": [
+            0,
+            2,
+            0
+          ],
+          "10927": [
+            0,
+            109,
+            0
+          ],
+          "10928": [
+            0,
+            570,
+            0
+          ],
+          "10929": [
+            0,
+            1093,
+            0
+          ],
+          "10930": [
+            0,
+            1239,
+            0
+          ],
+          "10931": [
+            0,
+            1023,
+            0
+          ],
+          "10932": [
+            0,
+            583,
+            0
+          ],
+          "10940": [
+            0,
+            86,
+            0
+          ],
+          "10941": [
+            0,
+            523,
+            0
+          ],
+          "10942": [
+            0,
+            908,
+            0
+          ],
+          "10943": [
+            0,
+            911,
+            0
+          ],
+          "10944": [
+            0,
+            637,
+            0
+          ],
+          "10945": [
+            0,
+            3,
+            0
+          ],
+          "10953": [
+            0,
+            13,
+            0
+          ],
+          "10954": [
+            0,
+            337,
+            0
+          ],
+          "10955": [
+            0,
+            594,
+            0
+          ],
+          "10956": [
+            0,
+            522,
+            0
+          ],
+          "10967": [
+            0,
+            120,
+            0
+          ],
+          "10968": [
+            0,
+            3,
+            0
+          ],
+          "11487": [
+            0,
+            125,
+            0
+          ],
+          "11488": [
+            0,
+            7,
+            0
+          ],
+          "11499": [
+            0,
+            19,
+            0
+          ],
+          "11500": [
+            0,
+            343,
+            0
+          ],
+          "11501": [
+            0,
+            598,
+            0
+          ],
+          "11502": [
+            0,
+            531,
+            0
+          ],
+          "11512": [
+            0,
+            91,
+            0
+          ],
+          "11513": [
+            0,
+            523,
+            0
+          ],
+          "11514": [
+            0,
+            911,
+            0
+          ],
+          "11515": [
+            0,
+            915,
+            0
+          ],
+          "11516": [
+            0,
+            638,
+            0
+          ],
+          "11517": [
+            0,
+            3,
+            0
+          ],
+          "11524": [
+            0,
+            3,
+            0
+          ],
+          "11525": [
+            0,
+            110,
+            0
+          ],
+          "11526": [
+            0,
+            565,
+            0
+          ],
+          "11527": [
+            0,
+            1092,
+            0
+          ],
+          "11528": [
+            0,
+            1241,
+            0
+          ],
+          "11529": [
+            0,
+            1025,
+            0
+          ],
+          "11530": [
+            0,
+            584,
+            0
+          ],
+          "11538": [
+            0,
+            45,
+            0
+          ],
+          "11539": [
+            0,
+            473,
+            0
+          ],
+          "11540": [
+            0,
+            1053,
+            0
+          ],
+          "11541": [
+            0,
+            1377,
+            0
+          ],
+          "11542": [
+            0,
+            1351,
+            0
+          ],
+          "11543": [
+            0,
+            489,
+            0
+          ],
+          "11551": [
+            0,
+            4,
+            0
+          ],
+          "11552": [
+            0,
+            295,
+            0
+          ],
+          "11553": [
+            0,
+            830,
+            0
+          ],
+          "11554": [
+            0,
+            1307,
+            0
+          ],
+          "11555": [
+            0,
+            1513,
+            0
+          ],
+          "11556": [
+            0,
+            338,
+            0
+          ],
+          "11565": [
+            0,
+            16,
+            0
+          ],
+          "11566": [
+            0,
+            418,
+            0
+          ],
+          "11567": [
+            0,
+            851,
+            0
+          ],
+          "11568": [
+            0,
+            1457,
+            0
+          ],
+          "11569": [
+            0,
+            186,
+            0
+          ],
+          "11579": [
+            0,
+            168,
+            0
+          ],
+          "11580": [
+            0,
+            329,
+            0
+          ],
+          "11581": [
+            0,
+            1415,
+            0
+          ],
+          "11582": [
+            0,
+            79,
+            0
+          ],
+          "11592": [
+            0,
+            236,
+            0
+          ],
+          "11593": [
+            0,
+            1365,
+            0
+          ],
+          "11594": [
+            0,
+            1038,
+            0
+          ],
+          "11595": [
+            0,
+            8,
+            0
+          ],
+          "11604": [
+            0,
+            118,
+            0
+          ],
+          "11605": [
+            0,
+            1130,
+            0
+          ],
+          "11606": [
+            0,
+            1509,
+            0
+          ],
+          "11607": [
+            0,
+            535,
+            0
+          ],
+          "11608": [
+            0,
+            -31,
+            0
+          ],
+          "11617": [
+            0,
+            682,
+            0
+          ],
+          "11618": [
+            0,
+            1492,
+            0
+          ],
+          "11619": [
+            0,
+            1275,
+            0
+          ],
+          "11620": [
+            0,
+            63,
+            0
+          ],
+          "11621": [
+            0,
+            -50,
+            0
+          ],
+          "11629": [
+            0,
+            33,
+            0
+          ],
+          "11630": [
+            0,
+            1100,
+            0
+          ],
+          "11631": [
+            0,
+            1516,
+            0
+          ],
+          "11632": [
+            0,
+            937,
+            0
+          ],
+          "11633": [
+            0,
+            -331,
+            0
+          ],
+          "11634": [
+            0,
+            -55,
+            0
+          ],
+          "11642": [
+            0,
+            102,
+            0
+          ],
+          "11643": [
+            0,
+            1313,
+            0
+          ],
+          "11644": [
+            0,
+            1443,
+            0
+          ],
+          "11645": [
+            0,
+            592,
+            0
+          ],
+          "11646": [
+            0,
+            -633,
+            0
+          ],
+          "11647": [
+            0,
+            -46,
+            0
+          ],
+          "11655": [
+            0,
+            131,
+            0
+          ],
+          "11656": [
+            0,
+            1384,
+            0
+          ],
+          "11657": [
+            0,
+            1388,
+            0
+          ],
+          "11658": [
+            0,
+            373,
+            0
+          ],
+          "11659": [
+            0,
+            -809,
+            0
+          ],
+          "11660": [
+            0,
+            -32,
+            0
+          ],
+          "11668": [
+            0,
+            100,
+            0
+          ],
+          "11669": [
+            0,
+            1310,
+            0
+          ],
+          "11670": [
+            0,
+            1440,
+            0
+          ],
+          "11671": [
+            0,
+            490,
+            0
+          ],
+          "11672": [
+            0,
+            -843,
+            0
+          ],
+          "11673": [
+            0,
+            -35,
+            0
+          ],
+          "11681": [
+            0,
+            48,
+            0
+          ],
+          "11682": [
+            0,
+            1155,
+            0
+          ],
+          "11683": [
+            0,
+            1512,
+            0
+          ],
+          "11684": [
+            0,
+            824,
+            0
+          ],
+          "11685": [
+            0,
+            -686,
+            0
+          ],
+          "11686": [
+            0,
+            -66,
+            0
+          ],
+          "11694": [
+            0,
+            5,
+            0
+          ],
+          "11695": [
+            0,
+            862,
+            0
+          ],
+          "11696": [
+            0,
+            1504,
+            0
+          ],
+          "11697": [
+            0,
+            1183,
+            0
+          ],
+          "11698": [
+            0,
+            -309,
+            0
+          ],
+          "11699": [
+            0,
+            -107,
+            0
+          ],
+          "11708": [
+            0,
+            456,
+            0
+          ],
+          "11709": [
+            0,
+            1237,
+            0
+          ],
+          "11710": [
+            0,
+            1371,
+            0
+          ],
+          "11711": [
+            0,
+            211,
+            0
+          ],
+          "11712": [
+            0,
+            -140,
+            0
+          ],
+          "11721": [
+            0,
+            85,
+            0
+          ],
+          "11722": [
+            0,
+            694,
+            0
+          ],
+          "11723": [
+            0,
+            1312,
+            0
+          ],
+          "11724": [
+            0,
+            691,
+            0
+          ],
+          "11725": [
+            0,
+            -145,
+            0
+          ],
+          "11735": [
+            0,
+            143,
+            0
+          ],
+          "11736": [
+            0,
+            913,
+            0
+          ],
+          "11737": [
+            0,
+            953,
+            0
+          ],
+          "11738": [
+            0,
+            -89,
+            0
+          ],
+          "11748": [
+            0,
+            5,
+            0
+          ],
+          "11749": [
+            0,
+            325,
+            0
+          ],
+          "11750": [
+            0,
+            1014,
+            0
+          ],
+          "11751": [
+            0,
+            31,
+            0
+          ],
+          "11761": [
+            0,
+            15,
+            0
+          ],
+          "11762": [
+            0,
+            152,
+            0
+          ],
+          "11763": [
+            0,
+            888,
+            0
+          ],
+          "11764": [
+            0,
+            144,
+            0
+          ],
+          "11774": [
+            0,
+            26,
+            0
+          ],
+          "11775": [
+            0,
+            173,
+            0
+          ],
+          "11776": [
+            0,
+            600,
+            0
+          ],
+          "11777": [
+            0,
+            206,
+            0
+          ],
+          "11787": [
+            0,
+            13,
+            0
+          ],
+          "11788": [
+            0,
+            149,
+            0
+          ],
+          "11789": [
+            0,
+            512,
+            0
+          ],
+          "11790": [
+            0,
+            235,
+            0
+          ],
+          "11801": [
+            0,
+            64,
+            0
+          ],
+          "11802": [
+            0,
+            311,
+            0
+          ],
+          "11803": [
+            0,
+            259,
+            0
+          ],
+          "11814": [
+            0,
+            5,
+            0
+          ],
+          "11815": [
+            0,
+            122,
+            0
+          ],
+          "11816": [
+            0,
+            189,
+            0
+          ],
+          "11828": [
+            0,
+            28,
+            0
+          ],
+          "11829": [
+            0,
+            8,
+            0
+          ]
+        },
+        "native_diagnostics": {
+          "L": {
+            "anchor_id": 10790,
+            "anchor_row": 30,
+            "moved": 131,
+            "scale": 1.0,
+            "crest_mm": 0.8457215153612196,
+            "recess_mm": 1.514461706392467
+          },
+          "R": {
+            "anchor_id": 11674,
+            "anchor_row": 34,
+            "moved": 130,
+            "scale": 1.0,
+            "crest_mm": 0.8433923358097672,
+            "recess_mm": 1.515948330052197
+          },
+          "max_displacement_mm": 1.51594834641841,
+          "max_xz_mm": 0.0
+        },
+        "lacrimal_transition": {
+          "L": {
+            "crest_depth_mm": -0.8459999808110297,
+            "basin_depth_mm": 1.5140000032261014,
+            "moved_points": 128
+          },
+          "R": {
+            "crest_depth_mm": -0.8430000161752105,
+            "basin_depth_mm": 1.5160000184550881,
+            "moved_points": 128
+          }
+        },
+        "medial_globe_visibility_delta_samples": {
+          "L": {
+            "portrait_near": 0,
+            "portrait_far": 0,
+            "steep_far": 1
+          },
+          "R": {
+            "portrait_near": 0,
+            "portrait_far": 0,
+            "steep_far": 1
+          }
+        },
+        "renders": [
+          {
+            "view": "face_front",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/full_clay_face_front.png",
+            "bytes": 227449,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "f0dcfc495e75ea13fa479cf1c46addbaa3b81ced65c2b08cde72a91a612a972a"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/full_clay_face_three_quarter.png",
+            "bytes": 230567,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "ad43dbe0f87d246100b796d131f8454fbcfc7ff01b62ba4eb69ccc642855a917"
+          },
+          {
+            "view": "face_side",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/full_clay_face_side.png",
+            "bytes": 231765,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "7fb86fae63cba469365e3d3990da35abd167a7bae32b48b2c182ba2ec0767fa0"
+          },
+          {
+            "view": "face_front",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/full_lookdev_face_front.png",
+            "bytes": 247947,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "9c61cf1424abafde6adfa1ca8e5d37c56b15956aaa83b5002beed1ea6523cdfd"
+          },
+          {
+            "view": "face_three_quarter",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/full_lookdev_face_three_quarter.png",
+            "bytes": 252629,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "44c5cec620adf712eeb319bde4628405395928a136f7f59d2b4ac025d194a538"
+          },
+          {
+            "view": "face_side",
+            "mode": "lookdev",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/full_lookdev_face_side.png",
+            "bytes": 251646,
+            "resolution": [
+              480,
+              600
+            ],
+            "sha256": "804483a245594a022b2f55c204dabb1e7d2faf77a68e8daa935df1c1ca7b9182"
+          },
+          {
+            "view": "eyes_three_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/full_detail_eyes_three_quarter.png",
+            "bytes": 391471,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "d2606931d64301205b609862ad3d9ba8ea1edc13d6aa313c168c73693c56581a"
+          },
+          {
+            "view": "eyes_far_quarter",
+            "mode": "clay",
+            "path": "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-lacrimal-transition-renders/full_detail_eyes_far_quarter.png",
+            "bytes": 386808,
+            "resolution": [
+              672,
+              624
+            ],
+            "sha256": "0f3a23c008d55d7f73edf59ac0490550d967170be0ff05ebc0b15adf30066e24"
+          }
+        ]
+      }
+    ],
+    "visible_vertices": 564,
+    "scar_support_vertices": [
+      8716,
+      8813
+    ],
+    "locked_vertices": 770,
+    "candidate_snapshot": null,
+    "scalp_combination": {},
+    "muzzle_scope": {
+      "registered_dry": 419,
+      "visible_support": 17
+    },
+    "far_eye_projected_area_evaluated_visually": false
+  },
+  "saved_foundation": null,
+  "previous_reseat_review_sha256": null,
+  "previous_muzzle_review_sha256": null,
+  "cheek_review_sha256": null,
+  "previous_donor_validation_sha256": null,
+  "frame_recovery_validation_sha256": null,
+  "cheek_witness_validation_sha256": null,
+  "contact_witness_validation_sha256": null,
+  "taper_witness_validation_sha256": null,
+  "previous_visibility_validation_sha256": null
+}
