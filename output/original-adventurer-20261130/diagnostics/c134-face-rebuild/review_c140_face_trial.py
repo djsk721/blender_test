@@ -20,7 +20,7 @@ assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-se
                      ['--outer-orbit-evaluated-donor'], ['--lash-detail'], ['--temple-uv'], ['--orbital-frame'],
                      ['--orbital-frame-stabilized'], ['--mandibular-turn'], ['--lid-junction'], ['--lid-junction-cheek'],
                      ['--tapered-aperture'], ['--tapered-aperture-contact-refit'], ['--tapered-aperture-limited-contact'],
-                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'], ['--facial-reblock'], ['--facial-reblock-faired'], ['--facial-reblock-balanced'], ['--facial-reblock-balanced-faired'], ['--lamella'], ['--eye-shape-warp'], ['--scleral-gradient'], ['--brow-transition'], ['--optic-profile'], ['--canthal-overlap'], ['--surface-fairing'], ['--surface-fairing-expanded'], ['--support-ring'], ['--lower-lid-loft'], ['--malar-nasal-muzzle-refit'], ['--joined-lid-fit-profile'], ['--joined-lid-retune'], ['--orbital-transition'], ['--dorsal-lower-planes'], ['--lid-shell'], ['--lid-shell-profile-fit'], ['--lid-finish'], ['--medial-canthus'])
+                     ['--tapered-aperture-assess-taper'], ['--lacrimal-transition'], ['--complexion'], ['--skin-sheen'], ['--facial-reblock'], ['--facial-reblock-faired'], ['--facial-reblock-balanced'], ['--facial-reblock-balanced-faired'], ['--lamella'], ['--eye-shape-warp'], ['--scleral-gradient'], ['--brow-transition'], ['--optic-profile'], ['--canthal-overlap'], ['--surface-fairing'], ['--surface-fairing-expanded'], ['--support-ring'], ['--lower-lid-loft'], ['--malar-nasal-muzzle-refit'], ['--joined-lid-fit-profile'], ['--joined-lid-retune'], ['--orbital-transition'], ['--dorsal-lower-planes'], ['--lid-shell'], ['--lid-shell-profile-fit'], ['--lid-finish'], ['--medial-canthus'], ['--medial-rounding'])
 kind = arguments[0][2:] if arguments else 'oral'
 ear_review = kind.startswith('ear-')
 aperture_review = kind.startswith('tapered-aperture')
@@ -37,7 +37,8 @@ dorsal_review = kind == 'dorsal-lower-planes'
 planes_review = kind == 'malar-nasal-muzzle-refit' or dorsal_review
 orbital_transition_review = kind == 'orbital-transition'
 lid_finish_review = kind == 'lid-finish'
-medial_review = kind == 'medial-canthus'
+rounded_medial_review = kind == 'medial-rounding'
+medial_review = kind == 'medial-canthus' or rounded_medial_review
 lid_shell_review = kind in ('lid-shell','lid-shell-profile-fit') or lid_finish_review or medial_review
 joined_lid_review = kind in ('joined-lid-fit-profile', 'joined-lid-retune') or orbital_transition_review or lid_shell_review
 material_review = kind in ('complexion', 'skin-sheen', 'scleral-gradient')
@@ -97,6 +98,7 @@ elif material_review or support_ring_review or loft_review or planes_review or j
         'lid-shell-profile-fit': ('moderate', 'full', 'source'),
         'lid-finish': ('full', 'source', 'moderate'),
         'medial-canthus': ('source', 'moderate', 'full'),
+        'medial-rounding': ('full', 'source', 'angular_witness', 'moderate'),
     }[kind]
 else:
     if ear_review:
@@ -143,9 +145,15 @@ else:
         names = ('moderate', 'full', 'source')
     if kind.startswith('lid-junction'):
         names = ('moderate', 'source', 'full')
+if rounded_medial_review:
+    earlier = json.loads((directory/'native-c140-medial-canthus-validation.json').read_text())
+    assert earlier['source_sha256'] == validation['source_sha256']
+    witness = next(v for v in earlier['study']['variants'] if v['label']=='full')
+    assert witness['technical_pass']
+    approved['angular_witness'] = witness['renders']
 assert 'source' in approved and len(approved) > 1
 mapping = {
-    panel: label for panel, label in zip('ABC', (label for label in names if label in approved))
+    panel: label for panel, label in zip('ABCD', (label for label in names if label in approved))
 }
 output = directory / f'native-c140-{kind}-blind-review'
 output.mkdir(exist_ok=True)

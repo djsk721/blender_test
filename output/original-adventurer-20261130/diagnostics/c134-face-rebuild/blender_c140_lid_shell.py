@@ -133,6 +133,18 @@ def lower_roll_witness(positions, controls=None):
     return metrics
 
 
+def render_study(label):
+    images = render_views(label)
+    if medial:
+        views = ('eye_corners','eyes_three_quarter')
+        added = bt.render_standard_views(
+            scene,render_dir,label+'_medial_lookdev',views=list(views),res=(672,624),samples=12,
+            mode='lookdev',focus_boxes={v:detail[v] for v in views},
+            use_gpu=True,verify_framing=True,comparison_bounds=frame)['renders']
+        images.extend(r | {'sha256':sha256(Path(r['path']).read_bytes()).hexdigest()} for r in added)
+    return images
+
+
 body = scene.objects['SM_BaseBody']
 original = body.data
 baseline = ear_foundation_snapshot(scene)
@@ -182,6 +194,14 @@ detail = {
 source_sight = sight(tree,source_eyes)
 source_aperture = {side:aperture(points,side) for side in orbits}
 source_profile = orbital_profile(points)
+medial_scope = set()
+if medial:
+    for side,rows in orbits.items():
+        center = min(range(64),key=lambda c:abs(points[rows[c][7]].x))
+        for d in range(-14,15):
+            column = (center+d)%64
+            medial_scope.update(rows[column][2:10])
+            medial_scope.update(loops[side][column].values())
 clone,ids = update_mesh_with_support(original,affected,parents,old_polys,old_tris,key_state)
 clone.name = 'Tarin body with fitted eyelid shell'
 target_index = {src:i for i,src in enumerate(ids)}
@@ -222,6 +242,8 @@ try:
         offsets,diagnostics = plan_tarin_lid_shell(dict(source_positions),planner_orbits,loops,fit_contact,signed_globe,strength)
         moves = {i:Vector(d) for i,d in offsets.items()}
         assert moves.keys() <= allowed
+        if medial:
+            assert all(i in medial_scope or d.length < 1e-7 for i,d in moves.items())
         assert all(all(map(isfinite,d)) and d.length <= (.002151 if i in wet else .003801)
                    for i,d in moves.items())
         changed = apply_moves(body,key,basis,inverse,ids,moves)
@@ -264,7 +286,13 @@ try:
         visibility_checks = compare_shell_visibility(visibility,source_sight)
         normal_alignment_min = normal_alignment(neutral,now,neutral_tris,{target_index[i] for i in moves}) if moves else 1.
         live_uv = temple_uv_snapshot(scene)
-        if refit:
+        if medial:
+            extension = {s:abs(r['inner_world_mm'][0])-abs(aperture_now[s]['inner_world_mm'][0])
+                         for s,r in source_aperture.items()}
+            aperture_fits = all(.30 <= extension[s] <= 1.21 and
+                                .97*r['height_mm'] <= aperture_now[s]['height_mm'] <= 1.04*r['height_mm']
+                                for s,r in source_aperture.items())
+        elif refit:
             aperture_fits = all(aperture_now[s]['width_mm']>=.98*r['width_mm']
                                 and 9.20 <= aperture_now[s]['height_mm'] <= 1.04*r['height_mm']
                                 for s,r in source_aperture.items())
@@ -293,12 +321,14 @@ try:
                   'visibility_checks':visibility_checks,'visibility':visibility,'aperture':aperture_now,
                   'aperture_profile':profile,'minimum_alignment':normal_alignment_min,
                   'diagnostics':diagnostics,'offsets_mm':{i:list(v*1000.) for i,v in moves.items()}}
+        if medial:
+            result['medial_extension_mm'] = extension
         if refit:
             result['lower_roll_witness'] = lower_roll_witness(stable_now,loops)
         if profile_fit:
             result['profile_local_adjustments'] = adjustment
         if result['technical_pass']:
-            result['renders'] = render_views(label)
+            result['renders'] = render_study(label)
         results.append(result)
 finally:
     body.data = original
@@ -306,7 +336,7 @@ finally:
     bpy.data.meshes.remove(clone)
 assert shape_key_fingerprint(body)==source_keys and measure_mesh(body)[0]==points
 results.insert(0,{'label':'source','technical_pass':True,'visibility':source_sight,'aperture':source_aperture,
-                  'aperture_profile':source_profile,'renders':render_views('source')})
+                  'aperture_profile':source_profile,'renders':render_study('source')})
 if refit:
     results[0]['lower_roll_witness'] = lower_roll_witness(source_positions)
 with open(report_path,'x') as stream:

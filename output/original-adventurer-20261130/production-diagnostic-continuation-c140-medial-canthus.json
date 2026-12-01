@@ -1,0 +1,101 @@
+{
+  "status": "FACE_GATE_PENDING",
+  "working_editable_candidate": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_dorsal_lower_planes.blend",
+    "sha256": "5fd9e76af501331721f41ed445f67085549a908b70fc24635ac69447f217a3a1"
+  },
+  "saved_candidate_validation": {
+    "file": "diagnostics/c134-face-rebuild/saved-c140-dorsal-lower-planes-validation.json",
+    "sha256": "9c68a0a84d256e41e62c23510dc23415a16372bb870c42b5ba2a8d8062f8bc3b"
+  },
+  "formal_face_gate": {
+    "file": "diagnostics/c134-face-rebuild/formal-dorsal-lower-planes-review/face-gate-report.json",
+    "sha256": "de3bff2ca68e3c24a6a5d1910a098acff19f944b12fda50efd8c45f3141e71bc"
+  },
+  "native_author": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-medial-canthus-response.json",
+    "sha256": "444edde9afd686a8454a7a3f39b986ece845a355385e954901944925697b33bf"
+  },
+  "blender_mcp_validation": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-medial-canthus-validation.json",
+    "sha256": "84e94bd55b57e6d9efe537e5351b9e3f87469ec9e1543a6946306df7e3a4f6d7"
+  },
+  "independent_comparison": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-medial-canthus-blind-review/independent-review.json",
+    "sha256": "d0d11cd20d6cb56d48594044e01a766811af2efb471742ed908be102831bd1ba"
+  },
+  "witnesses": {
+    "moderate": {
+      "medial_extension_mm": {
+        "L": 0.43338584899902344,
+        "R": 0.7344017028808594
+      },
+      "central_height_mm": {
+        "L": 9.590925824047192,
+        "R": 9.58577282428319
+      },
+      "protected_far_and_side_visibility_exact": true,
+      "wet_contact_error_mm": 0.00139791734454775
+    },
+    "full": {
+      "medial_extension_mm": {
+        "L": 0.5999965667724609,
+        "R": 0.7610511779785156
+      },
+      "central_height_mm": {
+        "L": 9.588038864430937,
+        "R": 9.585296060360182
+      },
+      "protected_far_and_side_visibility_exact": true,
+      "wet_contact_error_mm": 0.00044931479692422727
+    }
+  },
+  "matched_renders": 36,
+  "decision": "Both aperture fits held the amber iris visibility and globe clearance in Blender. The blind reviewer described the stronger lower return in close-up and found a small pinched crease at the inner junction. Full portraits tied.",
+  "remaining_visual_defects": [
+    "A's lower return remains comparatively flat; B and C improve the wrap but still look slightly pinched rather than softly joined at the nose-side corners.",
+    "Across all three, the upper lids read as heavy ridges and the lower rims as separate bands rather than smooth transitions into the cheeks.",
+    "The angular cheek and jaw transitions and the thin, straight mouth seam remain unchanged."
+  ],
+  "focused_unit_tests_passed": 44,
+  "next_trial": "Resolve the eyelid-to-cheek plane and three-dimensional corner integration as a larger connected form. The localized color, aperture taper, and apex-rounding tests did not improve the full portrait.",
+  "rounded_medial_author": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-medial-rounding-response.json",
+    "sha256": "f315fc4c9214a6a7d261506183fdb78f7ff35f9f6f422d1e28de677f2b648739"
+  },
+  "rounded_blender_mcp_validation": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-medial-rounding-validation.json",
+    "sha256": "37204cebe25024133c08b689b57cfcace78dd9a1e77a3f9713e8d53c7aaa5d3e"
+  },
+  "rounded_independent_comparison": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-medial-rounding-blind-review/independent-review.json",
+    "sha256": "be5cd019f7b634c80ebe16885148f4f082d62e04983fefb1faeb29f4a37e14e4"
+  },
+  "rounded_witnesses": {
+    "moderate": {
+      "medial_extension_mm": {
+        "L": 0.5999603271484375,
+        "R": 0.6585216522216797
+      },
+      "maximum_central_height_change_mm": 0.0036898081918756986,
+      "wet_contact_error_mm": 0.0012638183690683036,
+      "protected_far_and_side_visibility_exact": true
+    },
+    "full": {
+      "medial_extension_mm": {
+        "L": 0.43335533142089844,
+        "R": 0.9146137237548828
+      },
+      "maximum_central_height_change_mm": 0.008271113632885019,
+      "wet_contact_error_mm": 0.00045788783609168604,
+      "protected_far_and_side_visibility_exact": true
+    }
+  },
+  "rounded_review_decision": "Both rounded geometries passed Blender validation. The blind reviewer preferred the previous source in close-up and saw no meaningful change in the portraits. The existing Blender checkpoint stays.",
+  "rounded_outstanding": [
+    "The inner corners still lack a clearly modeled transition from the upper and lower lids into the nose-side tissue. A, C and D retain sharper tips and darker seams, but those seams do not clearly read as open black notches.",
+    "The lower edges retain relatively flat stretches, and the lower return still reads shallow in profile. B improves the local turn without resolving the full wrap.",
+    "The under-eye ridge and angular cheek transition remain more pronounced than in the benchmark.",
+    "No convincing new purse-like dimple, isolated white sliver, lopsided expression or gaze shift is visible in any candidate."
+  ]
+}

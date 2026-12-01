@@ -19,12 +19,17 @@ base = folder.parent.parent
 proof_path = folder / 'saved-c140-dorsal-lower-planes-validation.json'
 profile_fit = sys.argv[1:] == ['--profile-fit']
 refit = sys.argv[1:] == ['--refit'] or profile_fit
-assert not sys.argv[1:] or refit
+round_medial = sys.argv[1:] == ['--rounded-medial']
+medial = sys.argv[1:] == ['--medial-canthus'] or round_medial
+assert not sys.argv[1:] or refit or medial
 initial_author = folder / 'native-c140-lid-shell-response.json'
 initial_study = folder / 'native-c140-lid-shell-validation.json'
 initial_review = folder / 'native-c140-lid-shell-blind-review/independent-review.json'
-kind = 'lid-shell-profile-fit' if profile_fit else 'lid-shell-refit' if refit else 'lid-shell'
-author_path = (folder / 'native-c140-lid-shell-refit-response.json') if refit else initial_author
+kind = ('medial-rounding' if round_medial else 'medial-canthus' if medial else
+        'lid-shell-profile-fit' if profile_fit else 'lid-shell-refit' if refit else 'lid-shell')
+medial_author = folder / 'native-c140-medial-canthus-response.json'
+author_path = (folder / 'native-c140-medial-rounding-response.json' if round_medial else medial_author if medial else
+               folder / 'native-c140-lid-shell-refit-response.json' if refit else initial_author)
 unfitted_profile = folder / 'native-c140-lid-shell-refit-validation.json'
 study_path = folder / f'native-c140-{kind}-validation.json'
 assert not study_path.exists()
@@ -46,6 +51,15 @@ inputs = (
 )
 if refit:
     inputs = (proof_path, initial_author, initial_study, initial_review)
+if medial:
+    inputs = (
+        proof_path, folder / 'saved-c140-support-ring-validation.json', folder / 'c140-facial-reblock-orbital-sections.json',
+        folder / 'native-c140-lid-finish-validation.json', folder / 'native-c140-lid-finish-blind-review/independent-review.json',
+        folder / 'native-c140-lid-shell-profile-fit-validation.json',
+    )
+if round_medial:
+    inputs = (proof_path, medial_author, folder / 'native-c140-medial-canthus-validation.json',
+              folder / 'native-c140-medial-canthus-blind-review/independent-review.json')
 assert not author['failure'] and {str(p.relative_to(base)):digest(p) for p in inputs} == author['inputs']
 if profile_fit:
     previous_refit = json.loads(unfitted_profile.read_text())
@@ -59,7 +73,23 @@ model = 'openai/gpt-6.2-sol'
 response = author['response']
 assert response['effective_model_id'] == model + '#medium'
 assert set(response['native_skills_loaded']) == {'character-artist', 'stylized-style', 'sculpting', 'retopology'}
-operation = _extract_json(response['text'])['operation_code']
+recipe = _extract_json(response['text'])
+if round_medial:
+    original_medial = json.loads(medial_author.read_text())
+    assert original_medial['source_sha256']==proof['sha256'] and not original_medial['failure']
+    lines = _extract_json(original_medial['response']['text'])['operation_code'].splitlines()
+    replacements = recipe['replacements']
+    assert 1 <= len(replacements) <= 6
+    for patch in replacements:
+        before, after = patch['old'].strip(), patch['new'].strip()
+        assert '\n' not in before and '\n' not in after and '\r' not in after
+        index, = (i for i, line in enumerate(lines) if line.strip()==before)
+        indentation = lines[index][:-len(before)]
+        assert indentation and before and after
+        lines[index] = indentation+after
+    operation = '\n'.join(lines)
+else:
+    operation = recipe['operation_code']
 tree = ast.parse(operation)
 assert any(isinstance(node, ast.FunctionDef) and node.name == 'plan_tarin_lid_shell' for node in tree.body)
 modules = {'math', 'mathutils'}
@@ -75,7 +105,7 @@ for node in ast.walk(tree):
     if isinstance(node, ast.Attribute):
         assert not node.attr.startswith('__')
 
-tmp = Path(tempfile.mkdtemp(prefix='tarin-c140-lid-shell-'))
+tmp = Path(tempfile.mkdtemp(prefix=f'tarin-c140-{kind}-'))
 with socket.socket() as listener:
     listener.bind(('127.0.0.1', 0))
     port = listener.getsockname()[1]
@@ -100,7 +130,7 @@ try:
     expected_skin = expected.pop('skin_finish')
     prefix = executor._scene_expr() + '\n'.join(f'{key}={value!r}' for key, value in {
         'expected_geometry': expected, 'expected_uv': expected_uv, 'expected_skin': expected_skin,
-        'orbits': proof['orbital_rows_after_patch'], 'refit': refit, 'profile_fit': profile_fit,
+        'orbits': proof['orbital_rows_after_patch'], 'refit': refit, 'profile_fit': profile_fit, 'medial': medial,
         'report_path': str(raw), 'render_dir': str(folder / f'native-c140-{kind}-renders'),
     }.items()) + '\n'
 
