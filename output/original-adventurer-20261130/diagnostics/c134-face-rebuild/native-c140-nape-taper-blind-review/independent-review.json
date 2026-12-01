@@ -1,0 +1,74 @@
+{
+  "source_sha256": "a3637eab06b72df6c4229d1d1f45f2a47b19eac3873a65e561f299cd61edf9c1",
+  "validation_sha256": "e49920e08d49f69c84581918b0acf6d35d6ad24f7d0d8b19476abfd5638f8c9c",
+  "panels": {
+    "A": "full",
+    "B": "source",
+    "C": "moderate"
+  },
+  "views": {
+    "face_rear_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/nape-taper-renders/full_face_rear.png",
+      "B": "diagnostics/c134-face-rebuild/nape-taper-renders/source_face_rear.png",
+      "C": "diagnostics/c134-face-rebuild/nape-taper-renders/moderate_face_rear.png"
+    },
+    "face_rear_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/nape-taper-renders/full_face_rear_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/nape-taper-renders/source_face_rear_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/nape-taper-renders/moderate_face_rear_quarter.png"
+    },
+    "face_side_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/nape-taper-renders/full_face_side.png",
+      "B": "diagnostics/c134-face-rebuild/nape-taper-renders/source_face_side.png",
+      "C": "diagnostics/c134-face-rebuild/nape-taper-renders/moderate_face_side.png"
+    },
+    "face_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/nape-taper-renders/full_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/nape-taper-renders/source_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/nape-taper-renders/moderate_face_three_quarter.png"
+    }
+  },
+  "model": "openai/gpt-6.2-sol",
+  "response": {
+    "session_id": "ses_dcdaa15c3ffeKGdW6dlFYrFHEC",
+    "text": "{\n  \"preferred_candidate\": \"B\",\n  \"visual_tie\": false,\n  \"improvement_at_portrait_scale\": \"Modest and mostly visible from the rear. B gives the nape fuller coverage and the smoothest continuous outline. C is a close second if a shorter cut is preferred. The front-quarter silhouettes are effectively tied.\",\n  \"evidence_by_view\": {\n    \"face_rear_lookdev.png\": \"A has the shallowest nape, with a slight wave and flatter shoulders along the lower edge. B extends lowest and rises toward both ears in one smooth arc. C is fuller than A but retains a flatter lower contour than B. All three leave the ears clear, with no obvious skin gap beneath the broad curl. The dark seam and broad, smooth patch under the curl still make the short hair look like a separate insert.\",\n    \"face_rear_quarter_lookdev.png\": \"A's descending edge flattens abruptly into a shelf. C softens that transition, but B carries the curve downward most continuously. A tiny step near the upper-left edge is visible in all three at this magnification; there is no clear open gap or pronounced jagged run. The crop does not show the full ear boundary.\",\n    \"face_side_lookdev.png\": \"The crown and front curl silhouettes are essentially unchanged. A has the shortest rear drop, C is intermediate, and B extends lowest. B's extra coverage comes at the cost of a more noticeable pointed tip behind the ear. The boundary clears the ear in all three, but the hairline above it remains slightly wavy.\",\n    \"face_three_quarter_lookdev.png\": \"No meaningful silhouette winner at portrait scale. The swept front curl reads clearly in all three, while the glossy side mass and uneven temple edge are unchanged.\",\n    \"zelda_face_hair.png\": \"The benchmark separates major locks through clear contours and distinct value shapes. The warden's broad curl is readable, but the short nape reads as a single dark panel rather than a tapered hair mass flowing into it.\"\n  },\n  \"visible_regressions_by_candidate\": {\n    \"A\": [\"Least nape coverage; the shelf-like lower edge makes the short section look more like a separate insert.\"],\n    \"B\": [\"The deeper rear drop ends in the most noticeable point in profile; the fuller shape does not resolve the seam under the curl.\"],\n    \"C\": [\"The shorter profile avoids B's longer point, but the rear edge still flattens more than B's and retains some of the insert effect.\"]\n  },\n  \"unresolved_face_defects\": [\n    \"Small dark, scratch-like marks remain on the temple just below the hairline.\",\n    \"The lower ear attachment looks pinched and angular, with a small surface dimple below it.\",\n    \"No face changes are apparent between candidates.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 7180,
+      "output": 597,
+      "reasoning": 55,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 21.592,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-nape-taper-blind-review/face_rear_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-nape-taper-blind-review/face_rear_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-nape-taper-blind-review/face_side_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-nape-taper-blind-review/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "4e45f2a4a34bd42d052f360c6ad2bbd7ccc97c17c6ae98efa64b290376a5af7c",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "prompt": "Independently compare these matching Blender portraits of an original fantasy warden. The last image is a quality benchmark for readable hair form. Judge the short hair at the nape in both rear views. Look for natural taper, full coverage, a clean boundary around the ears, and convincing attachment under the broad curl. Identify gaps, pinches, jagged outlines or an exposed insert effect. Compare the side and front-quarter silhouettes and choose which panel reads best at portrait scale. Ties are allowed. Return JSON with preferred_candidate, visual_tie, improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate, and unresolved_face_defects.",
+  "failure": null,
+  "submitted_images": {
+    "face_rear_lookdev.png": "5313b6ab40a156bd4b65492683cdf1457ee817980a891a9adfa2f5cd96539c8e",
+    "face_rear_quarter_lookdev.png": "9b07505e4bbb66150057d2361ed26679c420103d645be54a434ca9aacd07ea8f",
+    "face_side_lookdev.png": "681ef4875bd220123753991fba448d1a57b20e489f0e2f4591ad0c5be14eec20",
+    "face_three_quarter_lookdev.png": "5d18b4dd91f233a5317806c1b8c1ab0654d0bfa79656a7ced22041dbf7bce49d",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}
