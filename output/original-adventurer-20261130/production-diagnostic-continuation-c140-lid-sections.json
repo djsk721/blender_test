@@ -1,0 +1,144 @@
+{
+  "status": "FACE_GATE_PENDING",
+  "working_editable_checkpoint": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_collar_rim.blend",
+    "sha256": "c3204feeaab5c4fb5104cd4b7ea83e825f9fd9da3310013eddb73119c94a8b32"
+  },
+  "working_reopen_proof": {
+    "file": "diagnostics/c134-face-rebuild/saved-c140-collar-rim-validation.json",
+    "sha256": "1a849f55c33b26eb456cca98278eb4cf7c03fa20480f998c6facf3c9652b1421"
+  },
+  "previous_working_checkpoint": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_collar_rim.blend",
+    "sha256": "c3204feeaab5c4fb5104cd4b7ea83e825f9fd9da3310013eddb73119c94a8b32"
+  },
+  "prior_bridge_iteration": {
+    "file": "production-diagnostic-continuation-c140-bridge-strip.json",
+    "sha256": "e6b46cb8c1fc17138bea7444e5bda5f578fc519ea1a29663cc44c512fc2fda14"
+  },
+  "native_author_receipt": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-lid-sections-response.json",
+    "sha256": "b8e29f9a81569d1b6e6940b24c149bdc2fb0e486fab183dc394bad09c41e10b0"
+  },
+  "blender_validation": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-lid-sections-validation.json",
+    "sha256": "cb16cf8c92fcb119906f3f639d434c2181e070900f678dffcfbf024425a7b0b3"
+  },
+  "verified_matched_view_count": 36,
+  "independent_visual_comparison": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-lid-sections-blind-review/independent-review.json",
+    "sha256": "903685b72369fae477429870b74a74376f294100734727e69c45ec63db74e9f3",
+    "reviewer_session": "ses_dcb8780e1ffec8ERplZYxOMWOS",
+    "preferred_candidate": null,
+    "visual_tie": true,
+    "portrait_assessment": false,
+    "unresolved_face_defects": [
+      "The lower lid still blends into the cheek in places, and the inner-corner overlap remains too softly defined to read cleanly at portrait scale.",
+      "The shared under-eye band can compete with the true lower-lid edge in close-up, but it does not read as a new bag, crease, or doubled rim in any panel."
+    ]
+  },
+  "candidate_measurements": {
+    "source": {
+      "technical_pass": true,
+      "failed_checks": [],
+      "changed_dry_eyelid_vertices": 0,
+      "maximum_anterior_adjustment_mm": 0,
+      "near_quarter_lower_lid_visible_samples": {
+        "L": 134,
+        "R": 129
+      },
+      "near_quarter_outer_corner_visible_samples": {
+        "L": 15,
+        "R": 11
+      },
+      "fixed_camera_iris_visibility": {
+        "L/front": 944,
+        "L/quarter": 677,
+        "L/other_quarter": 574,
+        "L/side": 55,
+        "R/front": 944,
+        "R/quarter": 561,
+        "R/other_quarter": 677,
+        "R/side": 53
+      },
+      "dense_profile_iris_visibility": {
+        "L/side": 493,
+        "R/side": 488
+      }
+    },
+    "broad": {
+      "technical_pass": true,
+      "failed_checks": [],
+      "changed_dry_eyelid_vertices": 750,
+      "maximum_anterior_adjustment_mm": 3.5,
+      "near_quarter_lower_lid_visible_samples": {
+        "L": 140,
+        "R": 135
+      },
+      "near_quarter_outer_corner_visible_samples": {
+        "L": 15,
+        "R": 11
+      },
+      "fixed_camera_iris_visibility": {
+        "L/front": 944,
+        "L/quarter": 677,
+        "L/other_quarter": 574,
+        "L/side": 55,
+        "R/front": 944,
+        "R/quarter": 561,
+        "R/other_quarter": 677,
+        "R/side": 53
+      },
+      "dense_profile_iris_visibility": {
+        "L/side": 494,
+        "R/side": 489
+      }
+    },
+    "crease": {
+      "technical_pass": true,
+      "failed_checks": [],
+      "changed_dry_eyelid_vertices": 762,
+      "maximum_anterior_adjustment_mm": 3.5,
+      "near_quarter_lower_lid_visible_samples": {
+        "L": 148,
+        "R": 150
+      },
+      "near_quarter_outer_corner_visible_samples": {
+        "L": 15,
+        "R": 12
+      },
+      "fixed_camera_iris_visibility": {
+        "L/front": 944,
+        "L/quarter": 677,
+        "L/other_quarter": 574,
+        "L/side": 56,
+        "R/front": 944,
+        "R/quarter": 561,
+        "R/other_quarter": 677,
+        "R/side": 54
+      },
+      "dense_profile_iris_visibility": {
+        "L/side": 498,
+        "R/side": 493
+      }
+    }
+  },
+  "editable_lid_sections_study": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_lid_sections_study.blend",
+    "sha256": "148ae1cf5aa5d01126b74ee88000aa8122076a813858a4c4d99ebcd4467e249f"
+  },
+  "study_reopen_proof": {
+    "file": "diagnostics/c134-face-rebuild/study-c140-lid-sections-validation.json",
+    "sha256": "a09ba243378c7f95ac7e1315f664811ff61ef76bcdd84420c694cee8e23b0958"
+  },
+  "formal_face_gate": {
+    "file": "diagnostics/c134-face-rebuild/formal-collar-rim-review/face-gate-report.json",
+    "sha256": "73014303aa59e9be5eb84be93ec59b46343e4a0bb03843a7b39a8884275c6938"
+  },
+  "formal_face_gate_scores": [
+    70.0,
+    69.0,
+    68.0
+  ],
+  "approved_glb": null
+}
