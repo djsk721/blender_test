@@ -60,3 +60,15 @@ warps or whole-object scaling. Companion eye names are in loaded['companion_eyes
 Blender objects before passing target_objects to bmo.reproportion_character_assembly. Verify the eyes
 remain near the sockets. Do not add anything unrelated in this substep.
 """
+
+GPT_BASE_FACE_EDIT = """
+Refine the continuous approved skin using its existing orbital rims, cheek, nose, lips and jaw loops.
+Read evaluated world-space vertices and current landmarks. Compare the eye aperture and lower face
+in the original front and profile views. Make localized changes while preserving mesh connectivity.
+Use bt.deform_mesh_sculpt with a measured z_falloff when a smooth facial displacement fits the edit.
+Keep the current body proportion and pose keys active. Re-running whole-body semantic stylization
+with only facial controls replaces the prior stylization and can undo the approved figure.
+Seat the visible companion eyes behind the actual eyelid rims and check both corners in depth.
+Keep the skull, jaw and neck in the same skin surface. Verify eye exposure, the ear profile, and the
+jaw transition from three views before adding small features. Keep the fitted clothes and hair shell.
+"""

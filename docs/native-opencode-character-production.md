@@ -4,20 +4,27 @@ The V3 `gpt-first` harness accepts a frozen original design and a manifest of vi
 
 ## Run an original design
 
-Prepare a UTF-8 design specification and a reference manifest with SHA-256 hashes and a purpose for each benchmark. Use an unused local Blender port and a new output directory. Select an authenticated OpenCode GPT model from `opencode models --standalone`.
+Prepare a UTF-8 design specification and a reference manifest with SHA-256 hashes and a purpose for each benchmark. Use an unused local Blender port and a fresh directory under `output/`. Select an authenticated OpenAI model from `opencode models --standalone`. The example uses GPT‑6.2 Sol for both production and independent review.
 
 ```sh
 python scripts/run_harness_v3.py \
   --production-profile gpt-first \
-  --producer-model-id openai/gpt-6.2-astra \
-  --asset-name Original_Adventurer \
+  --producer-model-id openai/gpt-6.2-sol \
+  --reviewer-model-id openai/gpt-6.2-sol \
+  --asset-name Tarin_Vey \
   --prompt 'Produce the frozen original action RPG character design' \
   --design-spec /absolute/path/to/design-spec.md \
   --reference-manifest /absolute/path/to/reference-manifest.json \
-  --run-dir /absolute/path/to/new-production-run \
-  --blender-port 9887 \
+  --run-dir output/20261202_120000_GPT62SOL_TARIN \
+  --geometry-strategy BASE_MESH \
+  --base-mesh-manifest assets/approved_base_meshes/blender_human_base_meshes/provenance.json \
+  --base-mesh-name GEO-body_male_stylized \
+  --blender-port 19987 \
+  --render-device CPU \
   --animation-mode animated
 ```
+
+For Tarin Vey, record the four images under `references/zelda/` as benchmarks for anatomy, silhouette, costume construction, material definition, and presentation. The frozen Tarin Vey design supplies the character's identity and costume. The approved Blender base mesh is a generic anatomical starting surface. Record the current Git revision and any working-tree harness edits alongside the run inputs so the execution can be traced to the exact code.
 
 The harness loads all 18 required skills through OpenCode and saves receipts under `native_skill_preflight/`. It produces a reference analysis and plan before starting Blender, then loads the relevant specialist workflows for each modeling step. Failed provider calls, missing skill receipts, technical errors, and insufficient visual evidence stop the dependent stage.
 

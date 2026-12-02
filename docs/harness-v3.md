@@ -1,8 +1,10 @@
 # V3: reference-guided character production
 
+This page documents the V3 Qwen profile. For an original character produced and reviewed through native OpenCode GPT, use the [current production guide](native-opencode-character-production.md).
+
 V3 supports two geometry strategies in the same reference-guided character pipeline: `FROM_SCRATCH` (default, no base inputs) and `BASE_MESH` (verified anatomical starting mesh). Legacy workflows remain available. The producer is locked to `strata/sc117-qwen38-abliterated-iq3_s`. Select a reviewer with `--reviewer-model-id` or `BLENDER_V3_REVIEWER_MODEL_ID` and independently verify vision support before launch. The example uses `openai/gpt-6.2-sol`. No automatic fallback is used. Reviewers cannot submit executable asset code. The execution path records the producer session and hashes the exact source before dispatch. Static Python checks are diagnostics and policy guardrails, **not** a sandbox for arbitrary untrusted Python.
 
-The original Cordelia Vasko benchmark provides an approved [reference manifest](../references/cordelia_vasko/manifest.json) and [production brief](../references/cordelia_vasko/production-brief.md). Inside a dedicated tmux session, from the project root:
+The following historical Cordelia Vasko example expects a reference manifest and production brief in `references/cordelia_vasko/`. Restore those benchmark inputs from their original source before running this example in a dedicated tmux session from the project root.
 
 ```bash
 goal=$(cat references/cordelia_vasko/goal.txt; printf x)

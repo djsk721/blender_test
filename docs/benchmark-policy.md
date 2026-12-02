@@ -1,6 +1,6 @@
 # Blender Benchmark Execution & Reference Policy
 
-This document summarizes the resolved policy in [.opencode/AGENTS.md](../../.opencode/AGENTS.md) and the preflight/gate validator in [scripts/benchmark_preflight.py](../../scripts/benchmark_preflight.py).
+This document summarizes the resolved policy in [.opencode/AGENTS.md](../.opencode/AGENTS.md) and the preflight/gate validator in [scripts/benchmark_preflight.py](../scripts/benchmark_preflight.py). The [native OpenCode GPT guide](native-opencode-character-production.md) describes the current original-character workflow.
 
 ## Why This Policy Exists
 
@@ -18,7 +18,7 @@ All LLMs follow the same 4-tier resolution order:
 
 1. **Explicit user benchmark requirements** determine whether reference images are permitted or required (`TEXT_ONLY` vs. `REFERENCE_GUIDED`).
 2. **Project instructions** (`.opencode/AGENTS.md`) define how the selected mode is executed.
-3. **Installed Blender Skills** provide stage-specific workflows in the fixed 17-step production order.
+3. **Installed Blender Skills** provide stage-specific workflows selected for the asset and the current stage.
 4. **Quality Gates (Gate A, Gate B, Gate C, Final Technical Validation)** remain mandatory in both modes.
 
 No model or provider receives custom routing or policy exemptions.
@@ -35,9 +35,11 @@ No model or provider receives custom routing or policy exemptions.
 | Exact original-character likeness | Verified via independent reference-vs-render comparison | Reported separately as `NOT_VERIFIED` if unverifiable; never auto-`PASS` |
 | Gate A -> Gate B -> Gate C | Both modeling quality & reference identity QA must `PASS` | Gate A modeling quality `PASS` unlocks Gate B even though exact original likeness is `NOT_VERIFIED` |
 
+For a `REFERENCE_GUIDED` original-character run with a frozen design, reviewers evaluate character identity against that design. The supplied reference images calibrate execution quality, including form, silhouette readability, construction, materials, and lighting.
+
 ## Dynamic Preflight Validation
 
-Before modeling begins, [scripts/benchmark_preflight.py](../../scripts/benchmark_preflight.py) dynamically inspects `.opencode/AGENTS.md` and the benchmark prompt to produce the preflight JSON stored in run metadata:
+Before modeling begins, [scripts/benchmark_preflight.py](../scripts/benchmark_preflight.py) inspects `.opencode/AGENTS.md` and the benchmark prompt to produce the preflight JSON stored in run metadata.
 
 ```bash
 python3 scripts/benchmark_preflight.py \

@@ -11,6 +11,7 @@ import hashlib
 import math
 import re
 import struct
+from statistics import median
 from typing import Any
 
 from ..blender_toolkit import evaluated_world_vertices as _world_verts
@@ -424,6 +425,38 @@ def face_focus_boxes(scene: Any) -> dict[str, dict[str, Any]]:
     }
 
 
+def _orbital_probe(head_tree, eye, eye_bounds, head_front_y, head_mid_y):
+    """Measure anterior eye occlusion and sample the skin around the projected globe."""
+    mn, mx = eye_bounds
+    x, z = (mn[0] + mx[0]) / 2, (mn[2] + mx[2]) / 2
+    rx, rz = (mx[0] - mn[0]) / 2, (mx[2] - mn[2]) / 2
+    y = min(mn[1], head_front_y) - .02
+    front = Vector((0, 1, 0))
+    eye_tree = _bvh(eye)
+    if head_tree is None or eye_tree is None:
+        return {'head_surface_y': None, 'rim_surface_y': None, 'eye_samples': 0, 'occluded_samples': 0}
+
+    def anterior(px, pz):
+        hit, *_ = head_tree.ray_cast(Vector((px, y, pz)), front, head_mid_y - y)
+        return hit.y if hit is not None else None
+
+    total = occluded = 0
+    for dx in (-.4, 0.0, .4):
+        for dz in (-.4, 0.0, .4):
+            px, pz = x + rx * dx, z + rz * dz
+            eye_hit, *_ = eye_tree.ray_cast(Vector((px, y, pz)), front)
+            if eye_hit is None:
+                continue
+            total += 1
+            surface = anterior(px, pz)
+            occluded += surface is not None and eye_hit.y > surface + .004
+    angles = [math.tau * i / 12 for i in range(12)]
+    rim = [anterior(x + 1.1 * rx * math.cos(a), z + 1.1 * rz * math.sin(a)) for a in angles]
+    rim = [surface for surface in rim if surface is not None]
+    return {'head_surface_y': anterior(x, z), 'rim_surface_y': median(rim) if len(rim) >= 6 else None,
+            'eye_samples': total, 'occluded_samples': occluded}
+
+
 def face_report(scene: Any) -> dict[str, Any]:
     """Automated facial-placement findings: reversed face, embedded/protruding/floating parts."""
     meshes = [obj for obj in _export_meshes(scene) if not obj.hide_render]
@@ -447,24 +480,23 @@ def face_report(scene: Any) -> dict[str, Any]:
             continue
         mn, mx = _bbox(ev)
         ctr = [(mn[i] + mx[i]) / 2 for i in range(3)]
-        hit = tree.ray_cast(Vector((ctr[0], hmn[1] - 0.3, ctr[2])), Vector((0, 1, 0)), 1.0) if tree else (None,)
-        # An open socket can expose the rear skull to the centre ray.
-        surface_y = hit[0].y if hit[0] is not None and hit[0].y < hc[1] else None
+        probe = _orbital_probe(tree, e, (mn, mx), hmn[1], hc[1])
+        rim_y = probe['rim_surface_y']
         eye_info.append({"name": e.name, "center": [round(x, 4) for x in ctr], "front_y": round(mn[1], 4),
-                         "head_surface_y": round(surface_y, 4) if surface_y is not None else None})
+                         **{key: round(value, 4) if isinstance(value, float) else value for key, value in probe.items()}})
         if ctr[1] > hc[1]:
             findings.append({"code": "REVERSED_FACE", "object": e.name, "severity": "CRITICAL",
                              "detail": f"eye centre y={ctr[1]:.3f} is behind head centre y={hc[1]:.3f}; front is -Y"})
         if ctr[2] < hmn[2] - 0.02 or ctr[2] > hmx[2] + 0.02:
             findings.append({"code": "EMBEDDED_EYE", "object": e.name, "severity": "CRITICAL",
                              "detail": f"eye centre z={ctr[2]:.3f} lies outside head z=[{hmn[2]:.3f}, {hmx[2]:.3f}]"})
-        if surface_y is not None:
-            if mn[1] > surface_y + 0.004:
-                findings.append({"code": "EMBEDDED_EYE", "object": e.name, "severity": "MAJOR",
-                                 "detail": f"eye front y={mn[1]:.3f} lies {mn[1] - surface_y:.3f} m behind the head surface"})
-            elif mn[1] < surface_y - 0.015:
-                findings.append({"code": "PROTRUDING_EYE", "object": e.name, "severity": "MAJOR",
-                                 "detail": f"eye pokes {surface_y - mn[1]:.3f} m out of the head surface"})
+        samples = probe['eye_samples']
+        if samples and probe['occluded_samples'] == samples:
+            findings.append({"code": "EMBEDDED_EYE", "object": e.name, "severity": "MAJOR",
+                             "detail": f"anterior skin occludes all {samples} sampled eye points"})
+        elif rim_y is not None and mn[1] < rim_y - .015:
+            findings.append({"code": "PROTRUDING_EYE", "object": e.name, "severity": "MAJOR",
+                             "detail": f"eye front lies {rim_y - mn[1]:.3f} m ahead of the estimated orbital rim"})
     if len(eye_info) >= 2:
         xs = sorted(eye_info, key=lambda i: i["center"][0])
         l, r = xs[0]["center"], xs[-1]["center"]

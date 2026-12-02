@@ -201,6 +201,7 @@ class BlenderExecutor:
         if rollback_checkpoint_id:
             ckpt_path = self.checkpoints.verify(rollback_checkpoint_id).path
         source = self.ledger.geometry.get('base_mesh')
+        base_height = target_height if target_height and self.ledger.roles.profile == GPT_FIRST_PROFILE else 1.65
         base_setup = (
             'from blender_orchestration import base_mesh_ops as bmo\n'
             f'_source = {source!r}\n'
@@ -212,8 +213,9 @@ class BlenderExecutor:
             '    if _base or PHASE not in ("silhouette", "silhouette_body") or _CKPT:\n'
             '        raise RuntimeError("Approved body can only be loaded once in the initial silhouette edit")\n'
             '    loaded = bmo.verify_and_load_base_mesh(scene, _source["manifest_path"], _source["object_name"],\n'
-            '        collection=col_export, expected_source=_source)\n'
-            '    _base.update(object=loaded["object"], before=bmo.body_structure(loaded["object"]), loaded=True)\n'
+            f'        collection=col_export, expected_source=_source, target_height_m={base_height!r})\n'
+            '    _base.update(object=loaded["object"], before=bmo.body_structure(loaded["object"]), loaded=True,\n'
+            '                 source_height_m=loaded["target_height_m"])\n'
             '    return loaded\n'
             '_ns.update(bmo=bmo, load_approved_body=load_approved_body)\n'
         ) if source else ''
@@ -232,6 +234,8 @@ class BlenderExecutor:
             '        raise RuntimeError("Base body topology regressed: " + str({"before": _old, "after": _new}))\n'
             '    _base_evidence = {"source": _source, "object": _body.name, "loaded": bool(_base.get("loaded")),\n'
             '                      "changed": _changed, "before": _old, "after": _new}\n'
+            '    if _base.get("loaded"):\n'
+            '        _base_evidence["source_height_m"] = _base["source_height_m"]\n'
             '    if "evaluated_before" in _base:\n'
             '        _eval_before = _base["evaluated_before"]\n'
             '        _eval_after = bc.evaluated_mesh_fingerprint(_body)\n'

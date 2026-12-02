@@ -17,7 +17,7 @@ from ..rubric_evaluator import BlindRubricEvaluator, FROZEN_MIN_TOTAL_SCORE
 from .checkpoints import CheckpointManager, sha256_file, validate_state_against_registry, write_json_atomic
 from .agents import response_failure
 from .correction import CorrectionController
-from .geometry import BASE_BRIEF, BASE_BODY_EDIT, resolve_geometry
+from .geometry import BASE_BRIEF, BASE_BODY_EDIT, GPT_BASE_FACE_EDIT, resolve_geometry
 from .opencode_gpt import REQUIRED_SKILLS, STAGE_SKILLS
 from .provenance import GPT_FIRST_PROFILE, ProvenanceLedger, is_opencode_gpt_model, sha256_text
 from .reviewer import IndependentReviewer, _extract_json, aggregate_blind_reviews, verify_render_evidence
@@ -866,6 +866,8 @@ class Production:
                                 and not native)
             if decision or (edit and (native or stage != 'modeling_gate') and not (seeded and index == 0)):
                 prompt += self.base_context
+                if stage == 'face' and self.gpt_first and self.base_source:
+                    prompt += GPT_BASE_FACE_EDIT
                 if face_contact_meshes:
                     prompt += ('\nThe measured work order defines the scope for this attempt. '
                                'Edit only ' + ', '.join(face_contact_meshes) + ' within the requested region. '

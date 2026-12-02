@@ -954,6 +954,29 @@ print('__ORCH_JSON__:' + json.dumps(bc.face_report(scene)))
         assert [(f['code'], f['object']) for f in open_socket['findings']] == [
             ('FLOATING_FACIAL_PART', 'SM_Eye_OpenSocket'),
         ]
+        assert open_socket['eyes'][0]['eye_samples'] == 9
+        assert open_socket['eyes'][0]['occluded_samples'] == 0
+        fit = ex.util(ex._scene_expr() + '''
+head = scene.objects['SM_Head_OpenSocket']
+eye = scene.objects['SM_Eye_OpenSocket']
+bm = bmesh.new()
+bm.from_mesh(head.data)
+bmesh.ops.holes_fill(bm, edges=[edge for edge in bm.edges if edge.is_boundary])
+bm.to_mesh(head.data)
+bm.free()
+head.data.update()
+eye.location.y = -.095
+bpy.context.view_layer.update()
+buried = bc.face_report(scene)
+eye.location.y = -.133
+bpy.context.view_layer.update()
+bulging = bc.face_report(scene)
+print('__ORCH_JSON__:' + json.dumps({'buried': buried, 'bulging': bulging}))
+''', label='orbital_placement_fixture')
+        assert fit['buried']['eyes'][0]['occluded_samples'] == 9
+        assert 'EMBEDDED_EYE' in [finding['code'] for finding in fit['buried']['findings']]
+        assert fit['bulging']['eyes'][0]['occluded_samples'] == 0
+        assert 'PROTRUDING_EYE' in [finding['code'] for finding in fit['bulging']['findings']]
     finally:
         ex.close()
         BlenderSessionResetter(project_root=ROOT, runtime_dir=runtime, blender_port=port).reset_for_next_model(
