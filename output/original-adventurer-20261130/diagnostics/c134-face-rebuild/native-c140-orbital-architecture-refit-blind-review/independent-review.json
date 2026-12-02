@@ -1,0 +1,109 @@
+{
+  "source_sha256": "c3204feeaab5c4fb5104cd4b7ea83e825f9fd9da3310013eddb73119c94a8b32",
+  "validation_sha256": "c524b1b4cd3cce407402dfed29810885b2f3aa000037a74bc145c8884185a795",
+  "panels": {
+    "A": "cradle",
+    "B": "canthus",
+    "C": "source"
+  },
+  "views": {
+    "face_front_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-renders/cradle_lookdev_face_front.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-renders/canthus_lookdev_face_front.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-renders/source_lookdev_face_front.png"
+    },
+    "face_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-renders/cradle_lookdev_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-renders/canthus_lookdev_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-renders/source_lookdev_face_three_quarter.png"
+    },
+    "face_side_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-renders/cradle_clay_face_side.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-renders/canthus_clay_face_side.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-renders/source_clay_face_side.png"
+    },
+    "eyes_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-renders/cradle_detail_eyes_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-renders/canthus_detail_eyes_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-renders/source_detail_eyes_three_quarter.png"
+    },
+    "eyes_far_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-renders/cradle_detail_eyes_far_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-renders/canthus_detail_eyes_far_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-renders/source_detail_eyes_far_quarter.png"
+    },
+    "eye_corners_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-renders/cradle_detail_eye_corners.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-renders/canthus_detail_eye_corners.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-renders/source_detail_eye_corners.png"
+    },
+    "orbital_profile_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-renders/cradle_detail_orbital_profile.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-renders/canthus_detail_orbital_profile.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-renders/source_detail_orbital_profile.png"
+    },
+    "eyes_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-renders/cradle_lookdev_detail_eyes_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-renders/canthus_lookdev_detail_eyes_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-renders/source_lookdev_detail_eyes_three_quarter.png"
+    },
+    "eye_corners_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-renders/cradle_lookdev_detail_eye_corners.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-renders/canthus_lookdev_detail_eye_corners.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-renders/source_lookdev_detail_eye_corners.png"
+    }
+  },
+  "model": "openai/gpt-6.2-sol",
+  "response": {
+    "session_id": "ses_dcbce558affe0E0ntaKJOAmI0h",
+    "text": "{\n  \"preferred_candidate\": null,\n  \"visual_tie\": true,\n  \"improvement_at_portrait_scale\": false,\n  \"evidence_by_view\": {\n    \"face_front_lookdev.png\": \"A and B read alike at portrait size: neither makes either lower lid or its corners distinctly clearer. C opens both eyes slightly more, but the visible gain is in scleral exposure, not in the definition of the lid or its overlap with the globe.\",\n    \"face_three_quarter_lookdev.png\": \"A and B preserve the same near-eye shape and expression. The far eye is foreshortened in all three. C shows slightly more of the near globe without making either corner easier to read.\",\n    \"face_side_clay.png\": \"No useful difference in the overall orbital silhouette. The small visible wedge of globe is shared across panels and reads as the eye seen edge-on, not a detached fragment.\",\n    \"eyes_three_quarter_clay.png\": \"B has a marginally more traceable near lower-lid edge in places, but the difference from A is confined to the closeup. C lowers and rounds the opening without making the lower skin read more distinctly as a lid over the globe.\",\n    \"eyes_far_quarter_clay.png\": \"The reverse angle does not confirm a consistent A-to-B gain. C rounds the near opening here as well; the far corners remain harder to judge because of foreshortening.\",\n    \"eye_corners_clay.png\": \"A and B retain similar corner tapers. C makes the apertures rounder and the corners less tapered, especially at the outer ends. No panel shows an unequivocally crushed canthus.\",\n    \"orbital_profile_clay.png\": \"The globe appears seated in all three. A and B have a similar small lower-lid lip against it; C exposes more globe without a clearer skin overlap. No separate globe sliver is visible.\",\n    \"eyes_three_quarter_lookdev.png\": \"Both irises remain visible, with no convincing change in gaze. Material contrast makes the contact edge legible in A and B, but B's subtle clay difference is not a clear gain here. C reads a little more open.\",\n    \"eye_corners_lookdev.png\": \"A and B keep essentially the same aperture and expression. C adds a little lower scleral exposure and reads slightly more wide-eyed, not narrowed. The brow shapes, brow notch, and iris positions appear unchanged.\",\n    \"zelda_face_hair.png\": \"As a form benchmark, the reference shows clearer lid taper and a more deliberate upper-to-lower lid meeting. None of the panels closes that gap; a larger opening alone does not improve the form.\"\n  },\n  \"visible_regressions_by_candidate\": {\n    \"A\": [],\n    \"B\": [],\n    \"C\": [\n      \"Slightly taller, rounder openings expose more lower sclera and produce a mildly wide-eyed read.\",\n      \"The corners look less tapered in the frontal closeups, without a compensating gain in lower-lid definition.\"\n    ]\n  },\n  \"unresolved_face_defects\": [\n    \"The lower lid still blends into the cheek in places, and the inner-corner overlap is not consistently legible across angles.\",\n    \"The soft under-eye contour, upper-lid fold, and notched brow are shared features, not new bags, creases, or brow changes. No new doubled edge or unilateral distortion is clearly visible.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 14136,
+      "output": 723,
+      "reasoning": 216,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 27.207,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-blind-review/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-blind-review/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-blind-review/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-blind-review/eyes_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-blind-review/eyes_far_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-blind-review/eye_corners_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-blind-review/orbital_profile_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-blind-review/eyes_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-blind-review/eye_corners_lookdev.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "2f8c08e29b52db666b23e8d1d04731c42a002cb085e95dcafd3ade5cec400a3b",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "prompt": "Independently compare the anonymized camera-matched Blender views of original adult Tarin Vey. The last attachment is a form-quality benchmark. First use the normal-sized full portraits to decide whether any near or far eye has clearer continuous lower eyelid, legible inner and outer corners, and a natural overlap of upper and lower skin against the globe. Then assess clay and material closeups, opposite quarters and profile. Identify any new doubled edge, lower bag, crease, crushed canthus, missing iris, detached globe sliver, changed gaze, surprised or narrowed expression, brow change, or asymmetry. State where a benign existing feature differs from a new regression. Choose only a variant with a clear visually useful gain. If improvement appears only in detail, say so. A tie is allowed. Return strict JSON with preferred_candidate (letter or null), visual_tie (boolean), improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate (array per panel), and unresolved_face_defects.",
+  "failure": null,
+  "submitted_images": {
+    "face_front_lookdev.png": "eef51de0660fdb0a81b91fb79c1a7486eca5471779c8f6b328535b727ad69dff",
+    "face_three_quarter_lookdev.png": "541300c2042962d04c8bc50c2e2217580299ee86ea7a7753d4ed340aa44c3241",
+    "face_side_clay.png": "b1b3b2d34806c8bfa3677a8f89c3562c97e1f026ff91931d0571717046c3c935",
+    "eyes_three_quarter_clay.png": "40e49b4782beb7f4346c3673a42a1b47d92a1cf1be96a84689f443a2040fd091",
+    "eyes_far_quarter_clay.png": "dc0afaa6989720816da7fbeb513154c171059aa1722c70d744ae901c5a919e61",
+    "eye_corners_clay.png": "f78173cbc04be8b5d377af2d20e91095d3fac956f7ac122b28d0562b19c381d0",
+    "orbital_profile_clay.png": "72bad6e3c75cda68b2a220d60337c1df0587185e9cf296f79e165ab1310205b3",
+    "eyes_three_quarter_lookdev.png": "8da755047c687bdfc83b01efadeaa04019432b52da4a7b8f1cec6cda4acbea18",
+    "eye_corners_lookdev.png": "d8b4d1ae4bee55a31491ca70012829f3e63c9f53ac47ecfb6ed414c89cd36b5e",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "status": "FACE_GATE_PENDING",
+  "working_editable_checkpoint": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_collar_rim.blend",
+    "sha256": "c3204feeaab5c4fb5104cd4b7ea83e825f9fd9da3310013eddb73119c94a8b32"
+  },
+  "working_checkpoint_reopen_proof": {
+    "file": "diagnostics/c134-face-rebuild/saved-c140-collar-rim-validation.json",
+    "sha256": "1a849f55c33b26eb456cca98278eb4cf7c03fa20480f998c6facf3c9652b1421"
+  },
+  "formal_face_gate": {
+    "file": "diagnostics/c134-face-rebuild/formal-collar-rim-review/face-gate-report.json",
+    "sha256": "73014303aa59e9be5eb84be93ec59b46343e4a0bb03843a7b39a8884275c6938"
+  },
+  "formal_face_gate_scores": [
+    70.0,
+    69.0,
+    68.0
+  ],
+  "trials": {
+    "initial": {
+      "native_author": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-response.json",
+        "sha256": "ea4da5910f45d8fb1fadbf0c109e6748edd403e7ba2c01b4cfbd40756564ea68",
+        "session_id": "ses_dcbd6fcfeffe79lGPHrrlP5d7P"
+      },
+      "blender_validation": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-validation.json",
+        "sha256": "220b67584720f933bd8d56856b147f9e5be2fe306d2ac5796245512c87de5048"
+      },
+      "variants": {
+        "source": {
+          "technical_pass": true,
+          "failed_checks": [],
+          "render_count": 12,
+          "minimum_triangle_normal_dot": null,
+          "near_quarter_globe_samples": {
+            "L": 1340,
+            "R": 1341
+          },
+          "near_quarter_iris_samples": {
+            "L": 677,
+            "R": 677
+          },
+          "near_quarter_lower_dry_band_visible_samples": {
+            "L": 134,
+            "R": 129
+          },
+          "near_quarter_outer_dry_band_visible_samples": {
+            "L": 15,
+            "R": 11
+          }
+        },
+        "cradle": {
+          "technical_pass": false,
+          "failed_checks": [
+            "same_iris_coverage_and_aperture_read",
+            "no_new_overlaps_folds_or_globe_contacts"
+          ],
+          "render_count": 0,
+          "minimum_triangle_normal_dot": 0.45817020535469055,
+          "near_quarter_globe_samples": {
+            "L": 947,
+            "R": 947
+          },
+          "near_quarter_iris_samples": {
+            "L": 575,
+            "R": 575
+          },
+          "near_quarter_lower_dry_band_visible_samples": {
+            "L": 113,
+            "R": 117
+          },
+          "near_quarter_outer_dry_band_visible_samples": {
+            "L": 29,
+            "R": 30
+          }
+        },
+        "canthus": {
+          "technical_pass": false,
+          "failed_checks": [
+            "same_iris_coverage_and_aperture_read",
+            "no_new_overlaps_folds_or_globe_contacts"
+          ],
+          "render_count": 0,
+          "minimum_triangle_normal_dot": 0.49448806047439575,
+          "near_quarter_globe_samples": {
+            "L": 997,
+            "R": 997
+          },
+          "near_quarter_iris_samples": {
+            "L": 595,
+            "R": 595
+          },
+          "near_quarter_lower_dry_band_visible_samples": {
+            "L": 143,
+            "R": 137
+          },
+          "near_quarter_outer_dry_band_visible_samples": {
+            "L": 16,
+            "R": 15
+          }
+        }
+      }
+    },
+    "refit": {
+      "native_author": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-response.json",
+        "sha256": "ed60214c6aa22864cb5cef44c619592f279fca656e9e4e998611ca4296d4cb79",
+        "session_id": "ses_dcbd2f0a4ffeRS0L7xGx2sgHJ6"
+      },
+      "blender_validation": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-validation.json",
+        "sha256": "c524b1b4cd3cce407402dfed29810885b2f3aa000037a74bc145c8884185a795"
+      },
+      "variants": {
+        "source": {
+          "technical_pass": true,
+          "failed_checks": [],
+          "render_count": 12,
+          "minimum_triangle_normal_dot": null,
+          "near_quarter_globe_samples": {
+            "L": 1340,
+            "R": 1341
+          },
+          "near_quarter_iris_samples": {
+            "L": 677,
+            "R": 677
+          },
+          "near_quarter_lower_dry_band_visible_samples": {
+            "L": 134,
+            "R": 129
+          },
+          "near_quarter_outer_dry_band_visible_samples": {
+            "L": 15,
+            "R": 11
+          }
+        },
+        "cradle": {
+          "technical_pass": true,
+          "failed_checks": [],
+          "render_count": 12,
+          "minimum_triangle_normal_dot": 0.6466063638217747,
+          "near_quarter_globe_samples": {
+            "L": 1088,
+            "R": 1088
+          },
+          "near_quarter_iris_samples": {
+            "L": 654,
+            "R": 654
+          },
+          "near_quarter_lower_dry_band_visible_samples": {
+            "L": 94,
+            "R": 92
+          },
+          "near_quarter_outer_dry_band_visible_samples": {
+            "L": 13,
+            "R": 9
+          }
+        },
+        "canthus": {
+          "technical_pass": true,
+          "failed_checks": [],
+          "render_count": 12,
+          "minimum_triangle_normal_dot": 0.6634853901341558,
+          "near_quarter_globe_samples": {
+            "L": 1117,
+            "R": 1117
+          },
+          "near_quarter_iris_samples": {
+            "L": 656,
+            "R": 656
+          },
+          "near_quarter_lower_dry_band_visible_samples": {
+            "L": 88,
+            "R": 88
+          },
+          "near_quarter_outer_dry_band_visible_samples": {
+            "L": 12,
+            "R": 8
+          }
+        }
+      }
+    }
+  },
+  "verified_unique_renders": 36,
+  "independent_comparison": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-orbital-architecture-refit-blind-review/independent-review.json",
+    "sha256": "3579ee34292f1049fd8a66a1cb05fc60775d108baac8b6d032a245032f6ff29b",
+    "reviewer_session_id": "ses_dcbce558affe0E0ntaKJOAmI0h",
+    "visual_tie": true,
+    "preferred_candidate": null,
+    "improvement_at_portrait_scale": false
+  },
+  "blender_execution_recovery": "The native refit planner initially addressed three absent R0 vertex IDs. Only existing IDs and triangles were used on retry. Raw and executed operation hashes are recorded in the refit validation.",
+  "decision": "Retain the collar checkpoint. The refits recovered aperture and cleared the technical checks. Both decreased visibility of the lower dry band in near-quarter rays and the blind review found no consistent improvement in lid wrap or corner definition at portrait scale.",
+  "reviewer_remaining_defects": [
+    "The lower lid still blends into the cheek in places, and the inner-corner overlap is not consistently legible across angles.",
+    "The soft under-eye contour, upper-lid fold, and notched brow are shared features, not new bags, creases, or brow changes. No new doubled edge or unilateral distortion is clearly visible."
+  ],
+  "tests": {
+    "focused_unit_passed": 37,
+    "isolated_live_blender_mcp_passed": 1
+  },
+  "approved_glb": null
+}

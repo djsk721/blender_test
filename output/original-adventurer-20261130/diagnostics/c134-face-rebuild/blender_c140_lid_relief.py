@@ -142,10 +142,18 @@ if not lower_wrap and not orbital_form:
 scar = measure_mesh(scene.objects['SM_Brow_HealedCut_R'])
 scar_contacts = component_pairs(source, scar)
 scar_support = {i for face, _ in scar_contacts for i in faces[face]}
+brows = {}
+if orbital_architecture:
+    brows = {obj.name: measure_mesh(obj) for obj in scene.objects
+             if obj.type == 'MESH' and obj.name.startswith('SM_Brow_') and obj.name != 'SM_Brow_HealedCut_R'}
+    for brow in brows.values():
+        scar_support.update(i for face, _ in component_pairs(source, brow) for i in faces[face])
 columns = (set(range(64)) if orbital_form else
            {*range(0, 6), *range(35, 64)} if lower_wrap else {*range(3, 30), *range(35, 62)})
+dry_rails = range(7) if orbital_architecture else (3, 4, 5, 6)
 dry = {row[r]: side for side, cols in registered_rows.items()
-       for c, row in enumerate(cols) if c in columns for r in (3, 4, 5, 6) if row[r] not in scar_support}
+       for c, row in enumerate(cols) if c in columns for r in dry_rails
+       if row[r] is not None and row[r] not in scar_support}
 wet = {i for cols in registered_rows.values() for row in cols for i in row[7:]}
 moveable_wet = ({row[r]: side for side, rows in registered_rows.items()
                 for row in rows for r in (7,8) if row[r] not in scar_support} if orbital_form else {})
@@ -165,9 +173,13 @@ source_dense = sight(source_tree, source_eyes, profile_scale=3, profile_only=Tru
 globe_trees = {side: sample[-1] for side, sample in source_eyes.items()}
 shape_keys = len(body.data.shape_keys.key_blocks)
 if orbital_form:
-    planner_columns = {side: [row if row[0] is not None else [row[1], *row[1:]] for row in rows]
-                       for side,rows in registered_rows.items()}
+    planner_columns = registered_rows if orbital_architecture else {
+        side: [row if row[0] is not None else [row[1], *row[1:]] for row in rows]
+        for side, rows in registered_rows.items()
+    }
     source_witnesses = aperture_witnesses(points, registered_rows)
+    if orbital_architecture:
+        source_witnesses['dry_band_visibility'] = measured_rim(source, globe_trees, shape_keys)
 elif lower_wrap:
     planner_rails = {side: rails_by_number(rows) for side, rows in registered_rows.items()}
     source_witnesses = measured_rim(source, globe_trees, shape_keys)
@@ -185,7 +197,8 @@ if not selection and (not orbital_form or form_label == 'source'):
                      'renders': render_lid_turn('source')})
 
 basis = body.data.shape_keys.reference_key
-key_name = ('Tarin Vey seated primary eye opening and lower fold' if orbital_form else
+key_name = ('Tarin Vey integrated orbital skin turns and canthi' if orbital_architecture else
+            'Tarin Vey seated primary eye opening and lower fold' if orbital_form else
             'Tarin Vey exposed lower rim and attached canthus' if lower_wrap
             else 'Tarin Vey upper tarsal and supported lower lid relief')
 key = body.shape_key_add(name=key_name, from_mix=False)
@@ -205,7 +218,15 @@ if selection:
     trials = [(selection['label'], selection['strength'])]
 try:
     for label, strength in trials:
-        if orbital_form:
+        if architecture_refit:
+            previous_offsets = {i: Vector(move) for i, move in prior_architecture_offsets[label].items()}
+            offsets, diagnostics = refit_tarin_orbital_architecture(
+                dict(enumerate(points)), planner_columns, set(eligible), fit_contact, signed_globe, label, previous_offsets,
+            )
+        elif orbital_architecture:
+            offsets, diagnostics = plan_tarin_orbital_architecture(dict(enumerate(points)), planner_columns,
+                                                                   set(eligible), fit_contact, signed_globe, label)
+        elif orbital_form:
             offsets, diagnostics = plan_tarin_orbital_form(dict(enumerate(points)), planner_columns, set(eligible),
                                                            fit_contact, signed_globe, label.split('_')[0])
         elif faired_wrap:
@@ -227,7 +248,12 @@ try:
                 seated = seat_scaled_motion(moveable_wet[i], point, d)
                 moves[i] = seated-point
         assert moves and set(moves) <= eligible.keys()
-        if orbital_form:
+        if orbital_architecture:
+            assert all(all(map(isfinite, v)) and v.length <= .004201 and hypot(v.x, v.z) <= .002801
+                       for v in moves.values())
+            assert all(v.length <= .002301 and hypot(v.x, v.z) <= .001851
+                       for i, v in moves.items() if i in moveable_wet)
+        elif orbital_form:
             assert all(all(map(isfinite, v)) and v.length <= .003201 and hypot(v.x, v.z) <= .001851
                        for v in moves.values())
             assert all(v.length <= .002351 and hypot(v.x, v.z) <= .001701
@@ -265,6 +291,8 @@ try:
         dense = sight(surface, source_eyes, profile_scale=3, profile_only=True)
         if orbital_form:
             witnesses = aperture_witnesses(measured, registered_rows)
+            if orbital_architecture:
+                witnesses['dry_band_visibility'] = measured_rim(changed, globe_trees, shape_keys + 1)
         elif lower_wrap:
             witnesses = measured_rim(changed, globe_trees, shape_keys + 1)
         else:
@@ -299,6 +327,21 @@ try:
                         and max(row['components'][1:], default=0) <= 4 for view, row in dense.items())
             )
             checks['same_wet_globe_seating'] = wet_error_mm <= .025
+            if orbital_architecture:
+                checks['same_brow_scar_contact'] &= all(
+                    component_pairs(changed, brow) == component_pairs(source, brow) for brow in brows.values()
+                )
+                checks['same_iris_coverage_and_aperture_read'] = all(
+                    .80 * old['samples'] <= visibility[view]['samples'] <= 1.20 * old['samples'] + 3
+                    and visibility[view]['iris'] >= .83 * old['iris']
+                    and max(visibility[view]['components'][1:], default=0) <= 3
+                    for view, old in source_visibility.items() if not view.endswith('/side')
+                )
+                checks['no_detached_profile_globe'] = all(
+                    0 < row['iris'] and row['samples'] <= 1.15 * source_dense[view]['samples'] + 6
+                    and max(row['components'][1:], default=0) <= 4
+                    for view, row in dense.items()
+                )
         elif not lower_wrap:
             checks['reduced_upper_shelf_and_lower_valley'] = all(
                 before['mean_upper_plateau_mm'] - witnesses[side]['mean_upper_plateau_mm'] > .38
