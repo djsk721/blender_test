@@ -1,0 +1,109 @@
+{
+  "source_sha256": "c3204feeaab5c4fb5104cd4b7ea83e825f9fd9da3310013eddb73119c94a8b32",
+  "validation_sha256": "e092c4a7b7194d0b932404872f6f89ce72bea9672aa8256d676bcafd3b291760",
+  "panels": {
+    "A": "source",
+    "B": "balanced",
+    "C": "return"
+  },
+  "views": {
+    "face_front_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-collar-rim-renders/fair_lookdev_face_front.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-renders/balanced_lookdev_face_front.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-renders/return_lookdev_face_front.png"
+    },
+    "face_three_quarter_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-collar-rim-renders/fair_lookdev_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-renders/balanced_lookdev_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-renders/return_lookdev_face_three_quarter.png"
+    },
+    "face_side_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-collar-rim-renders/fair_clay_face_side.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-renders/balanced_clay_face_side.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-renders/return_clay_face_side.png"
+    },
+    "face_three_quarter_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-collar-rim-renders/fair_clay_face_three_quarter.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-renders/balanced_clay_face_three_quarter.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-renders/return_clay_face_three_quarter.png"
+    },
+    "muzzle_frontal_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-collar-rim-renders/fair_detail_clay_muzzle_frontal.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-renders/balanced_detail_clay_muzzle_frontal.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-renders/return_detail_clay_muzzle_frontal.png"
+    },
+    "muzzle_profile_clay": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-collar-rim-renders/fair_detail_clay_muzzle_profile.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-renders/balanced_detail_clay_muzzle_profile.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-renders/return_detail_clay_muzzle_profile.png"
+    },
+    "muzzle_profile_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-collar-rim-renders/fair_detail_lookdev_muzzle_profile.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-renders/balanced_detail_lookdev_muzzle_profile.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-renders/return_detail_lookdev_muzzle_profile.png"
+    },
+    "muzzle_frontal_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-collar-rim-renders/fair_detail_lookdev_muzzle_frontal.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-renders/balanced_detail_lookdev_muzzle_frontal.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-renders/return_detail_lookdev_muzzle_frontal.png"
+    },
+    "face_side_lookdev": {
+      "A": "diagnostics/c134-face-rebuild/native-c140-collar-rim-renders/fair_lookdev_face_side.png",
+      "B": "diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-renders/balanced_lookdev_face_side.png",
+      "C": "diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-renders/return_lookdev_face_side.png"
+    }
+  },
+  "model": "openai/gpt-6.2-sol",
+  "response": {
+    "session_id": "ses_dcbc0f0f9ffetkzR0i0G6iaPZy",
+    "text": "{\n  \"preferred_candidate\": null,\n  \"visual_tie\": true,\n  \"improvement_at_portrait_scale\": \"No repeatable improvement is visible across the full views. The differences are limited to closeups, where A's lower-lip edge looks slightly squarer in profile than B's or C's. That difference is too small to establish a winner.\",\n  \"evidence_by_view\": {\n    \"face_front_lookdev.png\": \"At ordinary portrait size, all three mouths read as relaxed and closed. The upper lip has modest volume and a soft paired contour, and the lower lip reads as one continuous roll. No convincing change in mouth width, chin, or expression.\",\n    \"face_three_quarter_lookdev.png\": \"Lip projection, the corner taper, and the balance between lower lip and chin read nearly the same in all three panels.\",\n    \"face_side_clay.png\": \"All three show a similar lip projection and a distinct inward turn beneath the lower lip before the chin. No candidate clearly softens that turn.\",\n    \"face_three_quarter_clay.png\": \"The lower-lip roll remains continuous and the mouth stays closed. The clay view does not reveal a repeatable volume gain or loss.\",\n    \"muzzle_frontal_clay.png\": \"The paired upper-lip contours are easier to see here. All three retain a small irregular dark notch toward image-left along the closure line; it does not clearly resolve into a pinhole or a second seam.\",\n    \"muzzle_profile_clay.png\": \"A's leading lower-lip edge looks slightly more squared off; B and C look marginally rounder there. The under-lip recess and chin silhouette are otherwise very similar.\",\n    \"muzzle_profile_lookdev.png\": \"The material view repeats the slight profile difference and shows a tight corner termination in all three. None shows an exaggerated pout or a clearly diminished lip.\",\n    \"muzzle_frontal_lookdev.png\": \"The lower lip still reads as a single roll beneath the shallow paired upper contour. The image-left seam irregularity and the broad shadow under the lower lip are shared.\",\n    \"face_side_lookdev.png\": \"The closeup difference does not translate into a clear improvement in full profile. The mouth remains closed and the chin reads unchanged.\",\n    \"zelda_face_hair.png\": \"Used as a benchmark for clean contours and smooth form transitions, not as a target for Tarin's proportions or expression.\"\n  },\n  \"visible_regressions_by_candidate\": {\n    \"A\": [],\n    \"B\": [],\n    \"C\": []\n  },\n  \"unresolved_face_defects\": [\n    \"Shared small notch along the image-left portion of the mouth seam and a slightly pinched corner termination in profile. No definite pinhole or double seam is visible.\",\n    \"Shared broad under-lip trough and slightly abrupt turn into the chin, clearest in the profile closeups.\"\n  ]\n}",
+    "errors": [],
+    "compactions": 0,
+    "tokens": {
+      "input": 14131,
+      "output": 610,
+      "reasoning": 94,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "returncode": 0,
+    "duration_sec": 19.871,
+    "quota_blocked": null,
+    "stderr": "",
+    "timed_out": false,
+    "attached_files": [
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-blind-review/face_front_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-blind-review/face_three_quarter_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-blind-review/face_side_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-blind-review/face_three_quarter_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-blind-review/muzzle_frontal_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-blind-review/muzzle_profile_clay.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-blind-review/muzzle_profile_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-blind-review/muzzle_frontal_lookdev.png",
+      "/home/jhkim/tools/blender_test/output/original-adventurer-20261130/diagnostics/c134-face-rebuild/native-c140-lip-chin-refit-blind-review/face_side_lookdev.png",
+      "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png"
+    ],
+    "model_id": "openai/gpt-6.2-sol",
+    "effective_model_id": "openai/gpt-6.2-sol",
+    "effective_prompt_sha256": "1ab38092f3c4a2929e4f3bc2f91b7da0854b78a443d41b90002e01cbec71670d",
+    "native_skills_required": [],
+    "native_skills_loaded": [],
+    "native_skill_reads": []
+  },
+  "prompt": "Independently compare the anonymous, camera-matched Blender views of the original adult Tarin Vey. The final image is a form-quality benchmark. Start with the full portrait at ordinary size. Compare visible upper lip volume and its soft paired contour in front, the lower lip as a continuous roll, and the lip-to-chin transition in profile. Inspect clay and material detail for double seams, a corner pinch, pinhole, exaggerated pout, diminished lip volume, long trough, widened mouth, or altered chin or expression. The mouth should remain relaxed and closed. Decide whether any improvement is evident in more than one full view, or only in closeups. Keep new regressions distinct from defects shared across candidates. Allow a tie. Return strict JSON with preferred_candidate (letter or null), visual_tie (boolean), improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate (object mapping panel letter to an array of problems), and unresolved_face_defects.",
+  "failure": null,
+  "submitted_images": {
+    "face_front_lookdev.png": "05a5d1c429778fc7453283d78a6acdaeb76e8309592cb2f6ecc49caaf4c5afb9",
+    "face_three_quarter_lookdev.png": "13782bc7a26e359674bbc393b874db7769fa63b5e339df9a9b1834289f8e3605",
+    "face_side_clay.png": "4ebea45518c84e5f769495b27b97a20fb274704e9272ee701d9b85ad7b0f165b",
+    "face_three_quarter_clay.png": "c296a6f701d83e5d1a371773f2c51ba65458f74b68960e27c6281824fd9cfa71",
+    "muzzle_frontal_clay.png": "8444c19193b93bca516fb5b8f07632ee018b395c942aeb92aefc4497c5cc6684",
+    "muzzle_profile_clay.png": "c09c805400a8c3c7f652d0468e127d4c0be920d4c60bba4186fae571e22f0154",
+    "muzzle_profile_lookdev.png": "8ab2223c610adb423b0d02377097649e9090c2fe5a1e40fd536661f622f320b8",
+    "muzzle_frontal_lookdev.png": "31972292a85b2f07bae9eb0fea86688c38145851106689adc2abd98a056c94cb",
+    "face_side_lookdev.png": "1cf68aa985599403e14062d55f5d26d01fb2f7973d9bd60448243ea1ce011ea3",
+    "zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+  }
+}
