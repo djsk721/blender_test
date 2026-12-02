@@ -23,7 +23,8 @@ if arguments[:2] == ['--orbital-form-refit', '--recover-from'] and len(arguments
     assert resume_refit.parent == Path(tempfile.gettempdir()) and resume_refit.name.startswith('tarin-c140-orbital-form-')
     arguments = arguments[:1]
 lid_relief = arguments in (['--lid-relief'], ['--save-lid-relief'])
-chin_collar = arguments in (['--chin-collar'], ['--save-chin-collar'])
+chin_study = arguments == ['--save-chin-collar-study']
+chin_collar = arguments in (['--chin-collar'], ['--save-chin-collar']) or chin_study
 portrait_profile = arguments in (['--portrait-planes-profile'], ['--save-portrait-planes-profile'])
 portrait = arguments in (['--portrait-planes'], ['--save-portrait-planes']) or portrait_profile
 orbital_refit = arguments in (['--orbital-form-refit'], ['--save-orbital-form-refit'])
@@ -48,7 +49,8 @@ retain_gaze = arguments in (['--retain-gaze'], ['--save-retain-gaze']) or verify
 save = arguments in (['--save-selected'], ['--save-retain-gaze'], ['--save-verified-gaze'],
                      ['--save-lid-relief'], ['--save-lower-rim-wrap'], ['--save-lower-rim-wrap-balanced'],
                      ['--save-lower-rim-wrap-faired'], ['--save-orbital-form'], ['--save-orbital-form-refit'],
-                     ['--save-portrait-planes'], ['--save-portrait-planes-profile'], ['--save-chin-collar'])
+                     ['--save-portrait-planes'], ['--save-portrait-planes-profile'],
+                     ['--save-chin-collar'], ['--save-chin-collar-study'])
 trace_gaze = arguments == ['--trace-gaze']
 assert not arguments or save or trace_gaze or retain_gaze or ocular_trial or portrait or chin_collar
 author_name = ('native-c140-nasal-planes-retain-gaze' if retain_gaze else
@@ -60,8 +62,10 @@ trial_name = ('native-c140-portrait-planes-profile' if portrait_profile else
 author_path = folder / f'{author_name}-response.json'
 study_path = folder / f'{trial_name}-validation.json'
 review_path = folder / f'{trial_name}-blind-review/independent-review.json'
-saved_path = folder / f'Tarin_Vey_C140_{feature.replace("-", "_")}.blend'
-report_path = (folder / f'saved-c140-{feature}-validation.json' if save else
+suffix = '_study' if chin_study else ''
+saved_path = folder / f'Tarin_Vey_C140_{feature.replace("-", "_")}{suffix}.blend'
+report_path = (folder / 'study-c140-chin-collar-validation.json' if chin_study else
+               folder / f'saved-c140-{feature}-validation.json' if save else
                folder / 'c140-nasal-far-gaze-ray-attribution.json' if trace_gaze else study_path)
 assert not report_path.exists()
 
@@ -199,7 +203,8 @@ if save:
     panel = verdict['preferred_candidate']
     chosen = compared['panels'][panel]
     assert verdict['visual_tie'] is False and chosen != 'source'
-    assert verdict['visible_regressions_by_candidate'][panel] == []
+    if not chin_study:
+        assert verdict['visible_regressions_by_candidate'][panel] == []
     selection = next(row for row in study['study']['variants'] if row['label'] == chosen)
     assert selection['technical_pass'] and not saved_path.exists()
 
@@ -340,9 +345,14 @@ try:
                                            for name in ('source.json','taper_56.json')}
     if save:
         open_scene(saved_path)
+        reopened_script = ["eyes = {s: scene.objects['SM_Eye_Seated_' + s] for s in orbits}",
+                           "receipt = candidate_receipt()"]
+        if chin_collar:
+            reopened_script += code_parts('blender_c140_chin_collar.py', ('collar_receipt',))
+            reopened_script.append("receipt['collar_editability'] = collar_receipt(scene.objects['SM_Collar_Stand'])")
+        reopened_script.append("print('__ORCH_JSON__:' + json.dumps(receipt))")
         check = '\n\n'.join((prefix, 'from pathlib import Path', snapshots, *shared,
-                            "eyes = {s: scene.objects['SM_Eye_Seated_' + s] for s in orbits}\n"
-                            "print('__ORCH_JSON__:' + json.dumps(candidate_receipt()))"))
+                             *reopened_script))
         reopened = executor.util(check, label=f'verify_reopened_{feature.replace("-", "_")}_and_preserved_optics')
         assert reopened == study['candidate_snapshot']
         record['saved_foundation'] = {
@@ -351,6 +361,10 @@ try:
             'comparison_validation_sha256': digest(study_path), 'review_sha256': digest(review_path),
             'orbital_rows_after_patch': before['orbital_rows_after_patch'],
         }
+        if chin_collar:
+            record['saved_foundation']['collar_editability'] = reopened['collar_editability']
+            record['saved_foundation']['diagnostic_only'] = chin_study
+            record['saved_foundation']['visible_regressions'] = verdict['visible_regressions_by_candidate'][panel]
     with report_path.open('x') as stream:
         json.dump(record, stream, indent=2)
         stream.write('\n')

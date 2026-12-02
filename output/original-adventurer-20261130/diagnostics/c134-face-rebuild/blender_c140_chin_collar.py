@@ -52,6 +52,15 @@ def collar_controls(obj):
         bpy.context.view_layer.update()
 
 
+def collar_receipt(obj):
+    return {
+        'shape_keys':shape_key_fingerprint(obj),
+        'solidify': [{'name':m.name,'enabled':m.show_viewport,'thickness':m.thickness,'offset':m.offset}
+                     for m in obj.modifiers if m.type=='SOLIDIFY'],
+        'native_vertex_count':len(obj.data.vertices),
+    }
+
+
 def show_lower_face(body_mesh, collar_mesh, sides):
     chin, region = chin_world_samples(body_mesh)
     edge = [p for p in collar_mesh[0] if p.y<-.027 and abs(p.x)<.086 and p.z>1.493]
@@ -165,7 +174,7 @@ else:
         if selection:
             assert outcome['technical_pass'] and all(selection[k]==v for k,v in json.loads(json.dumps(outcome)).items())
             assert not Path(save_path).exists()
-            snapshot = receipt
+            snapshot = receipt | {'collar_editability':collar_receipt(stand)}
             bpy.ops.wm.save_as_mainfile(filepath=save_path,copy=True,compress=True)
         elif outcome['technical_pass']:
             outcome['renders'] = render_finish(form_label)
