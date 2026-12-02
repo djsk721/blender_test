@@ -49,7 +49,8 @@ bpy.ops.mesh.primitive_cube_add(size=.4, location=(0, 0, .2))
 mesh = bpy.context.object
 mesh.name = 'SM_ExportValidation'
 bt.link_to_collection(mesh, bpy.data.collections['COL_Export'])
-bt.assign_material(mesh, bt.make_pbr_material('MAT_ExportValidation', '#AD583E'))
+texture = bt.create_painted_image_texture('IMG_ExportValidation', 16, 16, [], base_color=(.5, .2, .1, 1.0))
+bt.assign_material(mesh, bt.make_pbr_material('MAT_ExportValidation', '#AD583E', image_texture=texture))
 rig_info = bt.create_rig_and_bind(scene, [{'name': 'Root', 'head': (0, 0, 0), 'tail': (0, 0, .4), 'parent': None}])
 rig = scene.objects[rig_info['armature_name']]
 for index, name in enumerate(('ACT_Idle', 'ACT_Run', 'ACT_Walk')):
@@ -95,6 +96,7 @@ print('__ORCH_JSON__:' + json.dumps(result))
         for key in ('source', 'reimported'):
             inventory = result['reimport_checks'][key]
             assert inventory['rig_count'] == 1 and inventory['skins'] == 1
+            assert inventory['texture_count'] == 1 and inventory['missing_images'] == []
             assert {name.split('.')[0] for name in inventory['actions']} == set(CLIPS)
         pose = ex.util(ex._scene_expr() + '''
 rig = next(obj for obj in scene.objects if obj.type == 'ARMATURE')

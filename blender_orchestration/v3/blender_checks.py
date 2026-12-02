@@ -548,6 +548,8 @@ def character_export_inventory(objects: Any) -> dict[str, Any]:
     materials = {m for o in meshes for m in o.data.materials if m}
     textures = {n.image for m in materials if m.use_nodes and m.node_tree for n in m.node_tree.nodes
                 if n.type == 'TEX_IMAGE' and n.image}
+    # Imported GLB images may have a packed payload but no decoded buffer until Blender reads the size.
+    missing_images = sorted(image.name for image in textures if not all(image.size) or not image.has_data)
     rigs = [o for o in objects if o.type == 'ARMATURE' and len(o.data.bones)]
     actions = set()
     for rig in rigs:
@@ -558,7 +560,7 @@ def character_export_inventory(objects: Any) -> dict[str, Any]:
             actions.update(s.action.name for t in anim.nla_tracks for s in t.strips if s.action)
     return {'mesh_count': len(meshes), 'height_m': height, 'material_count': len(materials),
             'unmaterialed_meshes': [o.name for o in meshes if not any(o.data.materials)],
-            'texture_count': len(textures), 'missing_images': sorted(i.name for i in textures if not i.has_data),
+            'texture_count': len(textures), 'missing_images': missing_images,
             'rig_count': len(rigs), 'skins': sum(any(m.type == 'ARMATURE' and m.object in rigs for m in o.modifiers)
                                                 for o in meshes), 'actions': sorted(actions)}
 
