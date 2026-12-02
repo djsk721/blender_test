@@ -54,6 +54,7 @@ python3 - "$TARGET_DIR" "$YES" "$DRY_RUN" "$PURGE_RUNTIME" <<'PYEOF'
 from __future__ import annotations
 
 import datetime
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -105,6 +106,9 @@ files_to_remove = [dst_dir / fname for fname in managed_files if (dst_dir / fnam
 for opt_rel in (manifest.get("optional_managed_files") or []):
     opt_path = target_root / opt_rel
     if opt_path.is_file():
+        expected_skill_hash = manifest.get("skill_hashes", {}).get(opt_rel)
+        if expected_skill_hash and hashlib.sha256(opt_path.read_bytes()).hexdigest() != expected_skill_hash:
+            continue
         files_to_remove.append(opt_path)
 files_to_remove.append(manifest_path)
 

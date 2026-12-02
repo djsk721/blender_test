@@ -1,4 +1,4 @@
-"""Fresh native OpenCode sessions for GPT Blender production and blind review."""
+"""Fresh native OpenCode sessions for Blender production and blind review."""
 
 from __future__ import annotations
 
@@ -13,8 +13,7 @@ import time
 
 from ..multimodal_qa import parse_opencode_json_events
 from ..rubric_evaluator import detect_quota_error
-from .provenance import is_opencode_gpt_model
-from .provenance import sha256_text
+from .provenance import is_opencode_gpt_model, is_opencode_model, sha256_text
 
 
 STAGE_SKILLS = {
@@ -32,12 +31,21 @@ STAGE_SKILLS = {
 REQUIRED_SKILLS = tuple(dict.fromkeys(skill for skills in STAGE_SKILLS.values() for skill in skills))
 
 
-def _session_environment(workspace: Path, model_id: str, skills: tuple[str, ...]) -> dict[str, str]:
+def _session_environment(workspace: Path, model_ids: tuple[str, ...], skills: tuple[str, ...],
+                         project_root: Path | None = None) -> dict[str, str]:
     env = os.environ.copy()
-    source = Path(env.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'opencode' / 'opencode.json'
-    source_config = json.loads(source.read_text(encoding='utf-8')) if source.is_file() else {}
-    provider = model_id.split('/', 1)[0]
-    provider_config = source_config.get('providers', {}).get(provider)
+    sources = [Path(env.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'opencode' / 'opencode.json']
+    if project_root is not None:
+        sources.append(project_root / 'opencode.json')
+    selected = {model.split('/', 1)[0] for model in model_ids}
+    providers = {}
+    for source in sources:
+        if source.is_file():
+            config = json.loads(source.read_text(encoding='utf-8'))
+            for provider, settings in config.get('providers', {}).items():
+                if provider in selected:
+                    previous = providers.get(provider, {})
+                    providers[provider] = _merge_provider_settings(previous, settings)
     for key in ('OPENCODE_CONFIG', 'OPENCODE_CONFIG_CONTENT', 'OPENCODE_CONFIG_DIR', 'OPENCODE_PERMISSION'):
         env.pop(key, None)
     # OpenCode resolves its session location from PWD before consulting the process cwd.
@@ -46,6 +54,7 @@ def _session_environment(workspace: Path, model_id: str, skills: tuple[str, ...]
     env['OPENCODE_DISABLE_CLAUDE_CODE'] = '1'
     config_dir = Path(env['XDG_CONFIG_HOME']) / 'opencode'
     config_dir.mkdir(parents=True)
+    model_id = model_ids[0]
     config = {
         'model': model_id,
         'agents': {agent: {'model': model_id} for agent in ('title', 'compaction')},
@@ -54,8 +63,8 @@ def _session_environment(workspace: Path, model_id: str, skills: tuple[str, ...]
         'mcp': {'servers': {}},
         'permissions': [{'action': '*', 'resource': '*', 'effect': 'deny'}],
     }
-    if provider_config is not None:
-        config['providers'] = {provider: provider_config}
+    if providers:
+        config['providers'] = providers
     if skills:
         for skill in skills:
             config['permissions'].append({'action': 'skill', 'resource': skill, 'effect': 'allow'})
@@ -64,6 +73,26 @@ def _session_environment(workspace: Path, model_id: str, skills: tuple[str, ...]
                                       'effect': 'allow'})
     (config_dir / 'opencode.json').write_text(json.dumps(config), encoding='utf-8')
     return env
+
+
+def _merge_provider_settings(base: dict, override: dict) -> dict:
+    merged = dict(base)
+    for key, value in override.items():
+        previous = merged.get(key)
+        merged[key] = _merge_provider_settings(previous, value) if isinstance(previous, dict) and isinstance(value, dict) else value
+    return merged
+
+
+def verify_opencode_models(model_ids: tuple[str, ...], project_root: Path) -> None:
+    with tempfile.TemporaryDirectory(prefix='blender_opencode_models_') as directory:
+        workspace = Path(directory)
+        env = _session_environment(workspace, model_ids, (), project_root)
+        result = subprocess.run(['opencode', 'models', '--standalone'], cwd=workspace, env=env,
+                                capture_output=True, text=True, timeout=30, check=True)
+    available = {line.strip() for line in result.stdout.splitlines()}
+    missing = sorted({model for model in model_ids if model.partition('#')[0] not in available})
+    if missing:
+        raise ValueError('OpenCode model IDs unavailable: ' + ', '.join(missing))
 
 
 def _stage_skills(source: Path, target: Path, skills: tuple[str, ...]) -> None:
@@ -86,11 +115,12 @@ def native_skill_calls(tool_uses: list[dict]) -> list[str]:
     return sorted(set(loaded))
 
 
-def invoke_opencode_gpt(model_id: str, prompt: str, *, files: list[Path] | None = None, timeout_sec: int = 600,
-                        title: str = 'Blender production', skill_root: Path | None = None,
-                        skill_ids: tuple[str, ...] = (), producer_variant: str | None = None) -> dict:
-    if not is_opencode_gpt_model(model_id):
-        raise ValueError('An explicit OpenCode GPT model is required')
+def invoke_opencode(model_id: str, prompt: str, *, files: list[Path] | None = None, timeout_sec: int = 600,
+                    title: str = 'Blender production', skill_root: Path | None = None,
+                    skill_ids: tuple[str, ...] = (), producer_variant: str | None = None,
+                    project_root: Path | None = None) -> dict:
+    if not is_opencode_model(model_id):
+        raise ValueError('An explicit OpenCode provider/model ID is required')
     if skill_ids and skill_root is None:
         raise ValueError('Producer skill root is missing')
     effective_model = model_id
@@ -100,7 +130,7 @@ def invoke_opencode_gpt(model_id: str, prompt: str, *, files: list[Path] | None 
         effective_model = f'{model_id}#{producer_variant}'
     started = time.monotonic()
     attached = [Path(path).resolve(strict=True) for path in files or []]
-    with tempfile.TemporaryDirectory(prefix='blender_opencode_gpt_') as directory:
+    with tempfile.TemporaryDirectory(prefix='blender_opencode_') as directory:
         workspace = Path(directory)
         if skill_ids:
             _stage_skills(skill_root, workspace / '.opencode' / 'skills', skill_ids)
@@ -108,7 +138,7 @@ def invoke_opencode_gpt(model_id: str, prompt: str, *, files: list[Path] | None 
                       + '. Use their complete procedures and the relevant staged reference files. '
                       'The skills and their reference files are the only tools needed in this session. '
                       'The Blender MCP harness executes the resulting producer script.\n\n' + prompt)
-        env = _session_environment(workspace, model_id, skill_ids)
+        env = _session_environment(workspace, (model_id,), skill_ids, project_root)
         cmd = ['opencode', 'run', '--standalone', '--archived', '--format', 'json', '-m', effective_model, '--title', title]
         for index, path in enumerate(attached, start=1):
             staged = workspace / 'images' / f'{index:02d}' / path.name
@@ -151,3 +181,10 @@ def invoke_opencode_gpt(model_id: str, prompt: str, *, files: list[Path] | None 
         'native_skills_required': list(skill_ids), 'native_skills_loaded': loaded,
         'native_skill_reads': sorted(skill_reads),
     }
+
+
+def invoke_opencode_gpt(model_id: str, prompt: str, **kwargs) -> dict:
+    """Compatibility entry point for the legacy GPT benchmark."""
+    if not is_opencode_gpt_model(model_id):
+        raise ValueError('An explicit OpenCode GPT model is required')
+    return invoke_opencode(model_id, prompt, **kwargs)

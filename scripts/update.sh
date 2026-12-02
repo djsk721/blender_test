@@ -82,6 +82,18 @@ if not manifest_path.is_file():
     )
 
 manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+if manifest.get("with_production"):
+    command = [str(repo_root / "scripts" / "install.sh"), "--with-production"]
+    if dry_run:
+        command.append("--dry-run")
+    if reset_config:
+        command.append("--reset-config")
+    if not validate:
+        command.append("--no-validate")
+    if skills_source := manifest.get("production_skills_source"):
+        command.extend(["--skills-source", skills_source])
+    os.execv(command[0], [*command, str(target_root)])
+
 prev_version = str(manifest.get("version") or (dst_dir / "VERSION").read_text(encoding="utf-8").strip() if (dst_dir / "VERSION").is_file() else "unknown")
 new_version = (src_dir / "VERSION").read_text(encoding="utf-8").strip()
 

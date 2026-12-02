@@ -20,6 +20,7 @@ DEFAULT_REVIEWER_MODEL_ID = "agy/gemini-4-neon-medium"
 DEFAULT_GPT_MODEL_ID = "codex/gpt-6.2-sol"
 QWEN_PROFILE = "legacy-qwen"
 GPT_FIRST_PROFILE = "gpt-first"
+OPENCODE_PROFILE = "opencode"
 
 PRODUCER = "producer"
 REVIEWER = "reviewer"
@@ -51,19 +52,37 @@ def is_opencode_gpt_model(model_id: str) -> bool:
     return bool(re.fullmatch(r"(?:openai|factchat-openai)/gpt-[A-Za-z0-9._-]+(?:#[A-Za-z0-9._-]+)?", model_id))
 
 
+def is_opencode_model(model_id: str | None) -> bool:
+    return isinstance(model_id, str) and bool(re.fullmatch(r"[^/\s#]+(?:/[^/\s#]+)+(?:#[^/\s#]+)?", model_id))
+
+
 @dataclass(frozen=True)
 class ModelRoles:
     producer: str
-    reviewer: str
+    reviewer: str | None
     profile: str = QWEN_PROFILE
 
-    def to_dict(self) -> dict[str, str]:
+    @property
+    def uses_native_opencode(self) -> bool:
+        return self.profile == OPENCODE_PROFILE or (
+            self.profile == GPT_FIRST_PROFILE and is_opencode_gpt_model(self.producer)
+        )
+
+    def to_dict(self) -> dict[str, str | None]:
         return {"producer": self.producer, "reviewer": self.reviewer}
 
 
-def validate_model_roles(producer: str, reviewer: str, *, required_producer: str = REQUIRED_PRODUCER_MODEL_ID,
+def validate_model_roles(producer: str, reviewer: str | None, *, required_producer: str = REQUIRED_PRODUCER_MODEL_ID,
                          profile: str = QWEN_PROFILE) -> ModelRoles:
     """Validate the explicit production profile before granting any executable role."""
+    if profile == OPENCODE_PROFILE:
+        if not is_opencode_model(producer):
+            raise RoleViolationError("An explicit OpenCode provider/model ID is required for the producer.")
+        if reviewer is not None and not is_opencode_model(reviewer):
+            raise RoleViolationError("The OpenCode reviewer must use a provider/model ID.")
+        return ModelRoles(producer, reviewer, profile)
+    if reviewer is None:
+        raise RoleViolationError("This benchmark profile requires a reviewer.")
     if profile == GPT_FIRST_PROFILE:
         if any(is_opencode_gpt_model(model) for model in (producer, reviewer)):
             if producer != reviewer:

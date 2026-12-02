@@ -15,6 +15,7 @@ Options:
   --reset-config          Replace existing .opencode/mcp/blender/config.json with defaults
   --no-validate           Skip post-install validation
   --with-orchestration    Also install blender_orchestration/ and benchmark_preflight.py into .opencode/orchestration/
+  --with-production       Install the OpenCode asset runner and bundled skills into the target project
   --with-policy           Install .opencode/AGENTS.md if missing (writes AGENTS.blender-skills.md if already present)
   --merge-policy          Safely merge managed policy block into an existing .opencode/AGENTS.md (creates backup)
   --skills-source <dir>   Copy OpenCode skills + shared references/ into .opencode/skills/
@@ -26,6 +27,7 @@ DRY_RUN=0
 RESET_CONFIG=0
 VALIDATE=1
 WITH_ORCHESTRATION=0
+WITH_PRODUCTION=0
 WITH_POLICY=0
 MERGE_POLICY=0
 SKILLS_SOURCE=""
@@ -38,6 +40,7 @@ while [[ $# -gt 0 ]]; do
     --reset-config) RESET_CONFIG=1; shift ;;
     --no-validate) VALIDATE=0; shift ;;
     --with-orchestration) WITH_ORCHESTRATION=1; shift ;;
+    --with-production) WITH_ORCHESTRATION=1; WITH_PRODUCTION=1; shift ;;
     --with-policy) WITH_POLICY=1; shift ;;
     --merge-policy) WITH_POLICY=1; MERGE_POLICY=1; shift ;;
     --skills-source)
@@ -86,10 +89,11 @@ if [[ ! -d "$TARGET_DIR" ]]; then
   exit 1
 fi
 
-python3 - "$REPO_ROOT" "$TARGET_DIR" "$FORCE" "$DRY_RUN" "$RESET_CONFIG" "$VALIDATE" "$WITH_ORCHESTRATION" "$WITH_POLICY" "$MERGE_POLICY" "$SKILLS_SOURCE" <<'PYEOF'
+python3 - "$REPO_ROOT" "$TARGET_DIR" "$FORCE" "$DRY_RUN" "$RESET_CONFIG" "$VALIDATE" "$WITH_ORCHESTRATION" "$WITH_POLICY" "$MERGE_POLICY" "$SKILLS_SOURCE" "$WITH_PRODUCTION" <<'PYEOF'
 from __future__ import annotations
 
 import datetime
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -109,6 +113,7 @@ with_orchestration = sys.argv[7] == "1"
 with_policy = sys.argv[8] == "1"
 merge_policy = sys.argv[9] == "1"
 skills_source_arg = sys.argv[10].strip()
+with_production = sys.argv[11] == "1"
 
 src_dir = repo_root / ".opencode" / "mcp" / "blender"
 dst_dir = target_root / ".opencode" / "mcp" / "blender"
@@ -148,6 +153,12 @@ ORCHESTRATION_REL_FILES = [
     "blender_orchestration/sequential_benchmark.py",
     "scripts/benchmark_preflight.py",
 ]
+if with_production:
+    ORCHESTRATION_REL_FILES = [
+        str(path.relative_to(repo_root))
+        for path in sorted((repo_root / "blender_orchestration").rglob("*.py"))
+        if "__pycache__" not in path.parts
+    ] + ["scripts/benchmark_preflight.py", "scripts/run_autonomous_harness.py", "scripts/run_harness_v3.py"]
 
 MANAGED_SERVER_ENTRY = {
     "type": "local",
@@ -217,6 +228,15 @@ def copy_atomic(src: Path, dst: Path, executable: bool = False) -> None:
         tmp.chmod(mode)
     os.replace(tmp, dst)
 
+def merge_missing_settings(existing: dict, defaults: dict) -> dict:
+    merged = dict(existing)
+    for key, value in defaults.items():
+        if key not in merged:
+            merged[key] = value
+        elif isinstance(merged[key], dict) and isinstance(value, dict):
+            merged[key] = merge_missing_settings(merged[key], value)
+    return merged
+
 
 # 1. Validate source repository contents
 for fname in MANAGED_FILES:
@@ -233,8 +253,8 @@ if with_policy and not src_policy_path.is_file():
     raise SystemExit(f"Error: Source policy file not found: {src_policy_path}")
 
 src_skills_dir: Path | None = None
-if skills_source_arg:
-    src_skills_dir = Path(skills_source_arg).resolve()
+if skills_source_arg or with_production:
+    src_skills_dir = Path(skills_source_arg).resolve() if skills_source_arg else repo_root / ".opencode" / "skills"
     if not src_skills_dir.is_dir():
         raise SystemExit(f"Error: Skills source directory not found: {src_skills_dir}")
     if not (src_skills_dir / "blender-director" / "SKILL.md").is_file():
@@ -249,6 +269,7 @@ if not os.access(target_root, os.W_OK):
     raise SystemExit(f"Error: Target project directory is not writable: {target_root}")
 
 has_manifest = manifest_path.is_file()
+previous_manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if has_manifest else {}
 existing_dir_nonempty = dst_dir.is_dir() and any(dst_dir.iterdir())
 if existing_dir_nonempty and not has_manifest and not force:
     raise SystemExit(
@@ -257,11 +278,37 @@ if existing_dir_nonempty and not has_manifest and not force:
     )
 
 target_skills_dir = target_root / ".opencode" / "skills"
-if src_skills_dir is not None and target_skills_dir.is_dir() and any(target_skills_dir.iterdir()) and not force:
-    raise SystemExit(
-        f"Error: Existing skills directory already populated at {target_skills_dir}. "
-        "Refusing to overwrite without --force."
-    )
+managed_skill_hashes = dict(previous_manifest.get("skill_hashes", {}))
+skill_copies = []
+if src_skills_dir is not None:
+    if with_production:
+        sys.path.insert(0, str(repo_root))
+        from blender_orchestration.v3.opencode_gpt import REQUIRED_SKILLS
+
+        for skill in REQUIRED_SKILLS:
+            if not (src_skills_dir / skill / "SKILL.md").is_file():
+                raise SystemExit(f"Error: Required production skill missing: {skill}")
+        skill_sources = [path for name in (*REQUIRED_SKILLS, "references")
+                         for path in (src_skills_dir / name).rglob("*")]
+        skill_sources.extend(src_skills_dir / name for name in ("LICENSE", "UPSTREAM.json"))
+    else:
+        skill_sources = src_skills_dir.rglob("*")
+    for source in sorted(skill_sources):
+        if not source.is_file():
+            continue
+        dest = target_skills_dir / source.relative_to(src_skills_dir)
+        relative = str(dest.relative_to(target_root))
+        if not dest.resolve().is_relative_to(target_root):
+            raise SystemExit(f"Error: Skill path points outside the project: {dest}")
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        if dest.is_file():
+            installed_digest = hashlib.sha256(dest.read_bytes()).hexdigest()
+            if installed_digest == digest:
+                continue
+            if managed_skill_hashes.get(relative) != installed_digest and not force:
+                raise SystemExit(f"Error: Skill conflicts with an existing project file: {dest}. Use --force to replace it.")
+        skill_copies.append((source, dest))
+        managed_skill_hashes[relative] = digest
 
 existing_opencode: dict = {}
 had_opencode_json = opencode_json_path.is_file()
@@ -283,11 +330,11 @@ existing_blender_cfg = (
     else None
 )
 
+same_managed = (
+    isinstance(existing_blender_cfg, dict)
+    and existing_blender_cfg.get("command") == MANAGED_SERVER_ENTRY["command"]
+)
 if existing_blender_cfg is not None:
-    same_managed = (
-        isinstance(existing_blender_cfg, dict)
-        and existing_blender_cfg.get("command") == MANAGED_SERVER_ENTRY["command"]
-    )
     if not same_managed and not has_manifest and not force:
         raise SystemExit(
             f"Error: Conflicting 'mcp.servers.blender' entry already exists in {opencode_json_path}. "
@@ -302,12 +349,13 @@ if dry_run:
     print(f"  OpenCode config   : {opencode_json_path} ({'merge' if had_opencode_json else 'create'})")
     print(f"  Managed files     : {len(MANAGED_FILES)}")
     print(f"  With orchestration: {with_orchestration}")
+    print(f"  With production   : {with_production}")
     print(f"  With policy       : {with_policy} (merge={merge_policy})")
     print(f"  Skills source     : {src_skills_dir if src_skills_dir else 'none'}")
     raise SystemExit(0)
 
 # 3. Create backups before modification
-ts = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+ts = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
 backup_root = target_root / ".opencode" / "mcp" / ".backups" / f"blender-install-{ts}"
 had_dst_dir = dst_dir.exists()
 target_agents_md = target_root / ".opencode" / "AGENTS.md"
@@ -316,7 +364,9 @@ orch_dir = target_root / ".opencode" / "orchestration"
 had_orch_dir = orch_dir.exists()
 backup_created = False
 
-if had_dst_dir or had_opencode_json or (with_policy and had_agents_md) or (with_orchestration and had_orch_dir):
+if had_dst_dir or had_opencode_json or (with_policy and had_agents_md) or (with_orchestration and had_orch_dir) or any(
+    dest.is_file() for _, dest in skill_copies
+):
     backup_root.mkdir(parents=True, exist_ok=True)
     backup_created = True
     if had_dst_dir:
@@ -327,6 +377,11 @@ if had_dst_dir or had_opencode_json or (with_policy and had_agents_md) or (with_
         shutil.copy2(target_agents_md, backup_root / "AGENTS.md")
     if with_orchestration and had_orch_dir:
         shutil.copytree(orch_dir, backup_root / "orchestration_dir", symlinks=True)
+    for _, dest in skill_copies:
+        if dest.is_file():
+            backup = backup_root / dest.relative_to(target_root)
+            backup.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(dest, backup)
 
 
 def rollback() -> None:
@@ -347,8 +402,18 @@ def rollback() -> None:
     elif with_policy and not had_agents_md and target_agents_md.exists():
         target_agents_md.unlink()
 
+    if with_orchestration and orch_dir.exists():
+        shutil.rmtree(orch_dir)
+        if had_orch_dir:
+            shutil.copytree(backup_root / "orchestration_dir", orch_dir, symlinks=True)
+    for _, dest in skill_copies:
+        backup = backup_root / dest.relative_to(target_root)
+        if backup.is_file():
+            shutil.copy2(backup, dest)
+        elif dest.is_file():
+            dest.unlink()
 
-optional_managed_files: list[str] = []
+optional_managed_files = set(previous_manifest.get("optional_managed_files", []))
 policy_action = "none"
 skills_action = "unchanged"
 
@@ -358,21 +423,27 @@ try:
 
     for fname in MANAGED_FILES:
         if fname == "config.json" and preserved_config:
+            if with_production:
+                existing = json.loads((dst_dir / fname).read_text(encoding="utf-8"))
+                defaults = json.loads((src_dir / fname).read_text(encoding="utf-8"))
+                merged_config = merge_missing_settings(existing, defaults)
+                if merged_config != existing:
+                    atomic_write_json(dst_dir / fname, merged_config)
             continue
         copy_atomic(src_dir / fname, dst_dir / fname, executable=(fname in EXECUTABLE_FILES))
 
     # Optional: install orchestration + preflight package into .opencode/orchestration/
     if with_orchestration:
         for rel in ORCHESTRATION_REL_FILES:
-            copy_atomic(repo_root / rel, orch_dir / rel, executable=rel.endswith("benchmark_preflight.py"))
-            optional_managed_files.append(f".opencode/orchestration/{rel}")
+            copy_atomic(repo_root / rel, orch_dir / rel, executable=rel.startswith("scripts/"))
+            optional_managed_files.add(f".opencode/orchestration/{rel}")
 
     # Optional: safe AGENTS.md policy installation / opt-in merge
     if with_policy:
         src_policy_text = src_policy_path.read_text(encoding="utf-8")
         if not had_agents_md:
             atomic_write_text(target_agents_md, src_policy_text)
-            optional_managed_files.append(".opencode/AGENTS.md")
+            optional_managed_files.add(".opencode/AGENTS.md")
             policy_action = f"installed {target_agents_md}"
         elif merge_policy:
             begin_marker = "<!-- BEGIN BLENDER-SKILLS MANAGED POLICY -->"
@@ -394,14 +465,15 @@ try:
         else:
             sidecar_policy = target_root / ".opencode" / "AGENTS.blender-skills.md"
             atomic_write_text(sidecar_policy, src_policy_text)
-            optional_managed_files.append(".opencode/AGENTS.blender-skills.md")
+            optional_managed_files.add(".opencode/AGENTS.blender-skills.md")
             policy_action = f"preserved existing AGENTS.md; wrote sidecar {sidecar_policy}"
 
     # Optional: copy OpenCode skills tree including shared references/
     if src_skills_dir is not None:
-        if target_skills_dir.exists() and force:
-            shutil.rmtree(target_skills_dir)
-        shutil.copytree(src_skills_dir, target_skills_dir, symlinks=False)
+        for source, dest in skill_copies:
+            copy_atomic(source, dest)
+            if with_production:
+                optional_managed_files.add(str(dest.relative_to(target_root)))
         skills_action = f"installed from {src_skills_dir} -> {target_skills_dir}"
 
     # Merge opencode.json preserving all unrelated settings
@@ -414,7 +486,8 @@ try:
     servers_block = mcp_block.get("servers")
     if not isinstance(servers_block, dict):
         servers_block = {}
-    servers_block["blender"] = MANAGED_SERVER_ENTRY
+    if not (with_production and same_managed):
+        servers_block["blender"] = MANAGED_SERVER_ENTRY
     mcp_block["servers"] = servers_block
     merged["mcp"] = mcp_block
     atomic_write_json(opencode_json_path, merged)
@@ -425,8 +498,11 @@ try:
         "installed_at": ts,
         "source_commit": read_source_commit(),
         "managed_files": MANAGED_FILES,
-        "optional_managed_files": optional_managed_files,
-        "with_orchestration": with_orchestration,
+        "optional_managed_files": sorted(optional_managed_files),
+        "skill_hashes": managed_skill_hashes,
+        "with_orchestration": with_orchestration or previous_manifest.get("with_orchestration", False),
+        "with_production": with_production or previous_manifest.get("with_production", False),
+        "production_skills_source": (str(src_skills_dir) if skills_source_arg else None) if with_production else previous_manifest.get("production_skills_source"),
         "opencode_server_key": "blender",
         "opencode_command": MANAGED_SERVER_ENTRY["command"],
     }
@@ -479,6 +555,12 @@ try:
         if with_orchestration:
             for rel in ORCHESTRATION_REL_FILES:
                 py_compile.compile(str(orch_dir / rel), doraise=True)
+        if with_production:
+            entrypoint = orch_dir / "scripts" / "run_harness_v3.py"
+            probe = subprocess.run([sys.executable, "-I", str(entrypoint), "--help"], cwd=target_root,
+                                   capture_output=True, text=True, timeout=15, check=False)
+            if probe.returncode != 0:
+                raise RuntimeError(f"Production entry point failed: {probe.stderr or probe.stdout}")
 except Exception as exc:
     rollback()
     raise SystemExit(f"Installation failed and was rolled back cleanly: {exc}")

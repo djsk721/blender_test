@@ -15,7 +15,7 @@ from typing import Any
 
 from ..mcp_adapter import MCPAdapter, MCPAdapterError, StdioMCPTransport
 from .checkpoints import CheckpointManager, is_blend_file
-from .provenance import GPT_FIRST_PROFILE, ProvenanceLedger, ProvenanceRecord
+from .provenance import GPT_FIRST_PROFILE, OPENCODE_PROFILE, ProvenanceLedger, ProvenanceRecord
 from .script_validator import validate_blender_script
 
 
@@ -94,8 +94,11 @@ _PRELUDE = (
 class BlenderExecutor:
     def __init__(self, *, project_root: Path, scene_name: str, run_dir: Path, mcp_env: dict[str, str],
                  ledger: ProvenanceLedger, checkpoints: CheckpointManager, rpc_timeout_sec: float = 900.0,
-                 adapter: MCPAdapter | None = None, approved_face_guide: dict[str, Any] | None = None) -> None:
+                 adapter: MCPAdapter | None = None, approved_face_guide: dict[str, Any] | None = None,
+                 package_root: Path | None = None, reference_mode: str = "REFERENCE_GUIDED") -> None:
         self.project_root = Path(project_root)
+        self.package_root = Path(package_root) if package_root is not None else self.project_root
+        self.reference_mode = reference_mode
         self.scene_name = scene_name
         self.run_dir = Path(run_dir)
         self.mcp_env = dict(mcp_env)
@@ -105,7 +108,7 @@ class BlenderExecutor:
             from ..base_mesh_ops import APPROVED_FACE_GUIDE
 
             body_source = ledger.geometry.get('base_mesh')
-            if (ledger.roles.profile != GPT_FIRST_PROFILE or not body_source
+            if (ledger.roles.profile not in {GPT_FIRST_PROFILE, OPENCODE_PROFILE} or not body_source
                     or body_source | {'object_name': APPROVED_FACE_GUIDE} != approved_face_guide):
                 raise ValueError('The face guide must be pinned to the verified body library in GPT-first production')
         self.approved_face_guide = approved_face_guide
@@ -114,9 +117,12 @@ class BlenderExecutor:
         self.calls: list[dict[str, Any]] = []
 
     def _new_adapter(self) -> MCPAdapter:
-        transport = TimeoutStdioMCPTransport(cwd=self.project_root, env_overrides=self.mcp_env,
+        wrapper = self.project_root / ".opencode" / "mcp" / "blender" / "mcp_wrapper.py"
+        env = {"BLENDER_MCP_CONFIG": str(wrapper.with_name("config.json")),
+               "BLENDER_MCP_PROJECT_ROOT": str(self.project_root)} | self.mcp_env
+        transport = TimeoutStdioMCPTransport(cwd=self.project_root, wrapper_path=wrapper, env_overrides=env,
                                             rpc_timeout_sec=self.rpc_timeout_sec)
-        return MCPAdapter(transport, reference_mode="REFERENCE_GUIDED", allow_external_assets=False)
+        return MCPAdapter(transport, reference_mode=self.reference_mode, allow_external_assets=False)
 
     def close(self) -> None:
         try:
@@ -131,7 +137,7 @@ class BlenderExecutor:
 
     # -- harness utilities ------------------------------------------------
     def util(self, body: str, *, label: str) -> dict[str, Any]:
-        code = _PRELUDE.format(root=str(self.project_root)) + body
+        code = _PRELUDE.format(root=str(self.package_root)) + body
         res = self.adapter.execute_blender_json(code, user_prompt=f"harness:{label}", stage=label)["parsed"]
         self.calls.append({"label": label, "role": "harness"})
         return res
@@ -201,7 +207,7 @@ class BlenderExecutor:
         if rollback_checkpoint_id:
             ckpt_path = self.checkpoints.verify(rollback_checkpoint_id).path
         source = self.ledger.geometry.get('base_mesh')
-        base_height = target_height if target_height and self.ledger.roles.profile == GPT_FIRST_PROFILE else 1.65
+        base_height = target_height if target_height and self.ledger.roles.profile in {GPT_FIRST_PROFILE, OPENCODE_PROFILE} else 1.65
         base_setup = (
             'from blender_orchestration import base_mesh_ops as bmo\n'
             f'_source = {source!r}\n'
@@ -264,7 +270,7 @@ class BlenderExecutor:
             '    _base_evidence["face_guide"] = _guide_evidence\n'
         ) if face_guide else ''
         wrapper = (
-            _PRELUDE.format(root=str(self.project_root))
+            _PRELUDE.format(root=str(self.package_root))
             + self._scene_expr()
             + "col_export = bt.get_or_create_collection(scene, 'COL_Export')\n"
             "col_rig = bt.get_or_create_collection(scene, 'COL_Rig')\n"

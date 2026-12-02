@@ -1,45 +1,46 @@
-# Original character production with OpenCode GPT
+# Character asset production with OpenCode
 
-The V3 `gpt-first` harness accepts a frozen original design and a manifest of visual benchmarks. It verifies that the configured model is registered in OpenCode and uses the same GPT ID for both roles. OpenCode launches a temporary producer session with the required native skills and their supporting files. The harness validates and records the exact Blender script from each producer response before sending it through Blender MCP.
+The default V3 profile uses the OpenCode model selected with `--model`. It runs Blender scripts through the target project's Blender MCP and records the producer session, native skill calls, script hashes, and Blender evidence. `--reviewer-model` optionally selects a vision-capable OpenCode model for independent visual review. The producer and reviewer can use different providers or the same model in separate sessions.
 
-## Run an original design
+## Install and run in another project
 
-Prepare a UTF-8 design specification and a reference manifest with SHA-256 hashes and a purpose for each benchmark. Use an unused local Blender port and a fresh directory under `output/`. Select an authenticated OpenAI model from `opencode models --standalone`. The example uses GPT‑6.2 Sol for both production and independent review.
+From this repository, install the lifecycle wrapper, runner, and bundled production skills into a target OpenCode project. The target needs OpenCode with access to the selected model, Python 3.10+ with Pillow, and the Blender/MCP dependencies in the [installation guide](installation.md).
 
 ```sh
-python scripts/run_harness_v3.py \
-  --production-profile gpt-first \
-  --producer-model-id openai/gpt-6.2-sol \
-  --reviewer-model-id openai/gpt-6.2-sol \
-  --asset-name Tarin_Vey \
-  --prompt 'Produce the frozen original action RPG character design' \
-  --design-spec /absolute/path/to/design-spec.md \
-  --reference-manifest /absolute/path/to/reference-manifest.json \
-  --run-dir output/20261202_120000_GPT62SOL_TARIN \
-  --geometry-strategy BASE_MESH \
-  --base-mesh-manifest assets/approved_base_meshes/blender_human_base_meshes/provenance.json \
-  --base-mesh-name GEO-body_male_stylized \
-  --blender-port 19987 \
-  --render-device CPU \
-  --animation-mode animated
+./scripts/install.sh --with-production /path/to/target/project
+cd /path/to/target/project
+opencode models --standalone
 ```
 
-For Tarin Vey, record the four images under `references/zelda/` as benchmarks for anatomy, silhouette, costume construction, material definition, and presentation. The frozen Tarin Vey design supplies the character's identity and costume. The approved Blender base mesh is a generic anatomical starting surface. Record the current Git revision and any working-tree harness edits alongside the run inputs so the execution can be traced to the exact code.
+Set `PRODUCER_MODEL` to an ID listed by OpenCode, in `provider/model` form. To add independent review, set `REVIEWER_MODEL` to a vision-capable ID and pass `--reviewer-model "$REVIEWER_MODEL"`. The runner also accepts provider-defined variants in model IDs such as `provider/model#variant`.
 
-The harness loads all 18 required skills through OpenCode and saves receipts under `native_skill_preflight/`. It produces a reference analysis and plan before starting Blender, then loads the relevant specialist workflows for each modeling step. Failed provider calls, missing skill receipts, technical errors, and insufficient visual evidence stop the dependent stage.
+```sh
+python3 .opencode/orchestration/scripts/run_harness_v3.py \
+  --model "$PRODUCER_MODEL" \
+  --asset-name Marsh_Courier \
+  --prompt 'Create an original stylized marsh courier with a rust-red rain cape and reed satchel' \
+  --run-dir output/marsh-courier
+```
 
-## Evidence and release
+The OpenCode profile defaults to a static character. Specify `--animation-mode rigged` or `--animation-mode animated` for motion deliverables. Choose a free local port with `--blender-port` when the default port, 9878, is in use. Use the same command at the source checkout with `python3 scripts/run_harness_v3.py`; add `--project-root /path/to/target/project` to use the target's MCP, skills, and provider settings directly.
 
-Each candidate uses fixed comparison framing and retains the rendered views, a Blender checkpoint, scene measurements, and separate technical validation. Three fresh OpenCode reviewer sessions receive the blind candidate ID, the frozen design, the render images, and the benchmark images. Reviewer sessions have tools disabled. Each independent result and its attachment hashes are stored with the candidate. A candidate must receive at least two passing judgments with no critical or major defect. The aggregate records the median, score spread, and verdict disagreements.
+## Design inputs
 
-| Gate | Score floor |
-| --- | ---: |
-| Silhouette | 75 |
-| Modeling | 80 |
-| Materials | 86 |
-| Rigging and animation | 65 each |
-| Final release | 85 |
+- A written `--prompt` works on its own. A `--design-spec` file can freeze a longer original design.
+- Supply `--reference-manifest` to use approved images as the asset design. The manifest records each image's role, purpose, and SHA-256 digest. See the [manifest format and reference workflow](harness-v3.md).
+- With both `--design-spec` and `--reference-manifest`, the written design establishes the asset identity and the images establish visual quality benchmarks.
+- `FROM_SCRATCH` is the default geometry strategy. `BASE_MESH` requires a verified [anatomical source manifest and exact mesh name](base-mesh-architecture.md).
 
-The final diagnostics directory contains the fixed views, facial close-ups, benchmark sheet, export validation, and three final reviews. The release directory is created after the final visual gate, clean GLB reimport, and checkpoint reopen. Source, permissions, model, session, image, script, and checkpoint evidence remains in the run directory.
+## Artifacts and review
 
-The required workflows and their references are under [`.opencode/skills`](../.opencode/skills). The pack includes its [MIT license](../.opencode/skills/LICENSE) and [upstream release and revision](../.opencode/skills/UPSTREAM.json).
+Each run records its inputs, stage evidence, measured scene checks, render views, and checkpoints. Successful exports are reopened in Blender and the GLB is reimported into a clean scene for validation.
+
+| Model selection | Output | Run report |
+| --- | --- | --- |
+| Producer only | `generated/<asset>.blend` and `generated/<asset>.glb` | `visual_review: SKIPPED`, `export_approved: false` |
+| Producer and independent reviewer | `final/<asset>.blend` and `final/<asset>.glb` after approval | `export_approved: true` |
+| A required technical or configured visual check fails | Diagnostic checkpoints and evidence | `status: BLOCKED` |
+
+With independent review configured, each candidate receives three blind judgments from fresh OpenCode sessions. At least two judgments must pass and any critical or major reported defect prevents approval. Configured reviewer errors block approval and preserve the candidate evidence for diagnosis.
+
+The explicit `gpt-first` and `legacy-qwen` profiles preserve the model policies of historical benchmark runs. Use `scripts/update.sh /path/to/target/project` from a newer checkout to refresh a production installation.

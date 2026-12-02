@@ -23,7 +23,10 @@ import time
 from typing import Any, Callable
 import zlib
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PACKAGE_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = PACKAGE_ROOT
+if PACKAGE_ROOT.name == "orchestration" and PACKAGE_ROOT.parent.name == ".opencode":
+    PROJECT_ROOT = PACKAGE_ROOT.parent.parent
 OPENCODE_MCP_DIR = PROJECT_ROOT / ".opencode" / "mcp"
 if str(OPENCODE_MCP_DIR) not in sys.path:
     sys.path.insert(0, str(OPENCODE_MCP_DIR))

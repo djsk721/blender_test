@@ -269,18 +269,17 @@ PLAN_SCHEMA = """\
 
 
 def plan_work_order(goal: str, reference_lines: list[str], reference_notes: str, revision_feedback: str | None = None,
-                    *, benchmarks: bool = False) -> str:
+                    *, benchmarks: bool = False, native_skills: bool = False) -> str:
     parts = [
         "You are the 3D production artist for this asset. You alone make every modeling decision and later write every Blender script.",
-        ('Write your production plan as one JSON object after loading the required skills. Study the attached images.'
-         if benchmarks else
-         'Task now: write your production plan as ONE JSON object (no code, no tools). Study the attached reference images yourself.'),
+        ('Write your production plan as one JSON object after loading the required skills.'
+         if benchmarks or native_skills else 'Write your production plan as one JSON object without code or tools.'),
         "PRODUCTION GOAL:\n" + goal.strip(),
-        "Attached references:\n" + "\n".join(reference_lines),
-        "Your earlier reference-analysis handoff (cross-check with the attached pixels):\n" + reference_notes.strip()[:5000],
-        ("Plan schema (derive concrete values from the original design specification):\n" if benchmarks else
-         "Plan schema (fill every field with concrete values derived from the references):\n") + PLAN_SCHEMA,
     ]
+    if reference_lines:
+        parts.extend(["Attached references:\n" + "\n".join(reference_lines),
+                      "Earlier reference analysis to cross-check against the attached images:\n" + reference_notes.strip()[:5000]])
+    parts.append("Plan schema (derive concrete values from the supplied design inputs):\n" + PLAN_SCHEMA)
     if revision_feedback:
         parts.append("Revise your previous plan to fix these omissions/inconsistencies found by the reviewer:\n" + revision_feedback[:3000])
     return "\n\n".join(parts)

@@ -24,6 +24,37 @@ def _run(cmd: list[str], cwd: Path | None = None, env_extra: dict[str, str] | No
 
 
 class TestInstallerScripts(unittest.TestCase):
+    def test_production_install_and_update_in_another_project(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "portable project"
+            skills = target / ".opencode" / "skills"
+            custom_skill = skills / "local" / "SKILL.md"
+            custom_skill.parent.mkdir(parents=True)
+            custom_skill.write_text("# Project workflow", encoding="utf-8")
+            config = target / "opencode.json"
+            config.write_text('{"model": "local/project-default"}', encoding="utf-8")
+
+            install = _run([str(INSTALL_SH), "--with-production", str(target)])
+            self.assertEqual(install.returncode, 0, install.stderr + install.stdout)
+            entrypoint = target / ".opencode" / "orchestration" / "scripts" / "run_harness_v3.py"
+            self.assertTrue((skills / "blender-director" / "SKILL.md").is_file())
+            self.assertTrue((skills / "references" / "mcp-integration.md").is_file())
+            help_result = _run([sys.executable, "-I", str(entrypoint), "--help"], cwd=target)
+            self.assertEqual(help_result.returncode, 0, help_result.stderr)
+            self.assertIn("--reviewer-model", help_result.stdout)
+            missing_model = _run([sys.executable, "-I", str(entrypoint), "--prompt", "original asset",
+                                  "--run-dir", "output/asset"], cwd=target)
+            self.assertEqual(missing_model.returncode, 2)
+            self.assertIn("required: --producer-model-id/--model", missing_model.stderr)
+            self.assertFalse((target / "output").exists())
+
+            entrypoint.unlink()
+            update = _run([str(UPDATE_SH), str(target)])
+            self.assertEqual(update.returncode, 0, update.stderr + update.stdout)
+            self.assertTrue(entrypoint.is_file())
+            self.assertEqual(custom_skill.read_text(encoding="utf-8"), "# Project workflow")
+            self.assertEqual(json.loads(config.read_text(encoding="utf-8"))["model"], "local/project-default")
+
     def test_01_clean_target_install_and_validate(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "fresh_project"

@@ -19,7 +19,7 @@ from .agents import response_failure
 from .correction import CorrectionController
 from .geometry import BASE_BRIEF, BASE_BODY_EDIT, GPT_BASE_FACE_EDIT, resolve_geometry
 from .opencode_gpt import REQUIRED_SKILLS, STAGE_SKILLS
-from .provenance import GPT_FIRST_PROFILE, ProvenanceLedger, is_opencode_gpt_model, sha256_text
+from .provenance import GPT_FIRST_PROFILE, OPENCODE_PROFILE, ProvenanceLedger, sha256_text
 from .reviewer import IndependentReviewer, _extract_json, aggregate_blind_reviews, verify_render_evidence
 from .regional_review import REGIONS, region_sheet, review_region
 from .reviewer import compose_sheet
@@ -89,10 +89,12 @@ class Production:
                  preserve_silhouette_meshes=(), silhouette_attachments=None, extend_stage=None, benchmark_spec='',
                  repair_analysis='', repair_checkpoint=None, face_repair_meshes=()):
         self.run, self.root, self.goal, self.roles = run, root, goal, roles
-        self.gpt_first = roles.profile == GPT_FIRST_PROFILE
-        self.native_gpt = self.gpt_first and is_opencode_gpt_model(roles.producer)
+        self.opencode = roles.profile == OPENCODE_PROFILE
+        self.gpt_first = roles.profile in {GPT_FIRST_PROFILE, OPENCODE_PROFILE}
+        self.native_gpt = roles.uses_native_opencode
+        self.technical_only = roles.reviewer is None
         self.benchmark_spec = benchmark_spec.strip()
-        if self.native_gpt != bool(self.benchmark_spec):
+        if not self.opencode and self.native_gpt != bool(self.benchmark_spec):
             raise ValueError('Native OpenCode GPT production requires a frozen original design specification')
         if self.native_gpt and (silhouette_guide or silhouette_repair_region):
             raise ValueError('Original character production uses its own design landmarks and correction work orders')
@@ -135,15 +137,17 @@ class Production:
             raise ValueError('Preserved silhouette meshes require integrated visual guidance')
         self.preserve_silhouette_meshes = tuple(sorted(set(preserve_silhouette_meshes)))
         self.identity = {'goal_sha256': sha256_text(goal), 'models': roles.to_dict(),
-                         'references': manifest.to_dict(), 'animation_mode': mode, 'asset': asset,
-                         **self.geometry, 'reference_mode': 'REFERENCE_GUIDED',
+                         'references': manifest.to_dict() if manifest else None, 'animation_mode': mode, 'asset': asset,
+                         **self.geometry, 'reference_mode': 'REFERENCE_GUIDED' if manifest else 'TEXT_ONLY',
                          'correction_budget': budget, 'blender_port': port}
         if self.gpt_first:
             self.identity['production_profile'] = roles.profile
             if self.native_gpt:
                 skill_root = self.root / '.opencode' / 'skills'
-                self.identity['reference_mode'] = 'QUALITY_BENCHMARKS'
-                self.identity['benchmark_spec_sha256'] = sha256_text(self.benchmark_spec)
+                if self.benchmark_spec:
+                    if manifest:
+                        self.identity['reference_mode'] = 'QUALITY_BENCHMARKS'
+                    self.identity['benchmark_spec_sha256'] = sha256_text(self.benchmark_spec)
                 self.identity['native_skill_sha256'] = {skill: sha256_file(skill_root / skill / 'SKILL.md')
                                                         for skill in REQUIRED_SKILLS}
             else:
@@ -202,8 +206,8 @@ class Production:
                 raise ValueError('Invalid stage ledger')
             if state['plan_sha256'] != sha256_file(self.plan_path):
                 raise ValueError('Resume plan hash mismatch')
-            snapshot = load_reference_manifest(self.refs_path)
-            if [e.to_dict() | {'path': ''} for e in snapshot.entries] != [e.to_dict() | {'path': ''} for e in manifest.entries]:
+            snapshot = load_reference_manifest(self.refs_path) if manifest else None
+            if snapshot and [e.to_dict() | {'path': ''} for e in snapshot.entries] != [e.to_dict() | {'path': ''} for e in manifest.entries]:
                 raise ValueError('Reference snapshot differs from source manifest')
             self.attempts = state['attempts']
             self.stage_correction_budgets = state.get('stage_correction_budgets', {})
@@ -219,25 +223,28 @@ class Production:
             self.diagnostic_seed = state.get('diagnostic_silhouette_seed', False)
         else:
             (run / 'goal.txt').write_text(goal, encoding='utf-8')
-            if len({e.path.name for e in manifest.entries}) != len(manifest.entries):
-                raise ValueError('Reference filenames must be unique')
-            _, snapshot = snapshot_references(manifest, self.refs_path.parent)
-        for entry in snapshot.entries:
+            snapshot = None
+            if manifest:
+                if len({e.path.name for e in manifest.entries}) != len(manifest.entries):
+                    raise ValueError('Reference filenames must be unique')
+                _, snapshot = snapshot_references(manifest, self.refs_path.parent)
+        entries = snapshot.entries if snapshot else ()
+        for entry in entries:
             verify_image_integrity(entry.path)
         if self.gpt_first:
             # Preserve the original image bytes for both independent roles.
             copies = [{'source': str(e.path), 'source_sha256': e.sha256, 'role': e.role, 'purpose': e.purpose,
                        'review_copy': str(e.path), 'copy_sha256': e.sha256, 'copy_size': e.path.stat().st_size}
-                      for e in snapshot.entries]
+                      for e in entries]
         else:
             copies = make_review_copies(snapshot, run / 'references' / 'bounded')
         self.copies = copies
         self.files = [Path(c['review_copy']) for c in copies]
-        self.lines = [f"{Path(c['review_copy']).name}: {'quality benchmark' if self.native_gpt else c['role']} — {c['purpose']}"
+        self.lines = [f"{Path(c['review_copy']).name}: {'quality benchmark' if self.benchmark_spec else c['role']} — {c['purpose']}"
                       for c in copies]
         write_json_atomic(run / 'references' / 'delivery.json', copies)
-        self.overlaps = detect_reference_overlaps(snapshot.entries)
-        self.reviewer = IndependentReviewer(roles.reviewer, invoke, timeout_sec=timeout)
+        self.overlaps = detect_reference_overlaps(entries)
+        self.reviewer = IndependentReviewer(roles.reviewer, invoke, timeout_sec=timeout) if roles.reviewer else None
         if resume is not None and self.gpt_first:
             self.archive_resume(extend_stage)
         self.persist()
@@ -524,14 +531,20 @@ class Production:
                 chunks.append(f'\n{skill} (local guidance excerpt):\n' + self._skill_text[skill][:1700])
         return '\n'.join(chunks)
 
-    def call(self, role, prompt, files, directory):
+    def call(self, role, prompt, files, directory, *, skill_ids=None):
         directory.mkdir(parents=True, exist_ok=False)
         model = getattr(self.roles, role)
         native = getattr(self, 'native_gpt', False)
         options = {}
         if native:
-            prompt = f'{BENCHMARK_POLICY}\n\nFROZEN ORIGINAL DESIGN SPECIFICATION\n{self.benchmark_spec}\n\n{prompt}'
-            options = {'skill_root': self.root / '.opencode' / 'skills', 'skill_ids': STAGE_SKILLS[self.phase]}
+            if self.benchmark_spec:
+                policy = BENCHMARK_POLICY if self.files else 'Use the frozen original design as the asset specification.'
+                prompt = f'{policy}\n\nFROZEN ORIGINAL DESIGN SPECIFICATION\n{self.benchmark_spec}\n\n{prompt}'
+            elif not self.files:
+                prompt = ('This is text-only production. Derive the design from the written goal and the recorded plan. '
+                          'Any attached candidate renders show work in progress.\n\n' + prompt)
+            options = {'skill_root': self.root / '.opencode' / 'skills',
+                       'skill_ids': skill_ids if skill_ids is not None else STAGE_SKILLS[self.phase]}
         elif self.gpt_first:
             options = {'codex_reasoning_effort': self.identity['reasoning_effort'][role]}
         (directory / 'prompt.txt').write_text(prompt, encoding='utf-8')
@@ -599,21 +612,25 @@ class Production:
 
     def plan(self):
         d = self.run / 'handoffs'
-        native = getattr(self, 'native_gpt', False)
-        prompt = reference_analysis_prompt(self.goal, self.lines, self.overlaps, benchmarks=native)
-        expected = sorted(p.name for p in self.files)
-        for attempt in ('reference_analysis', 'reference_analysis_retry'):
-            raw = self.call('producer', prompt, self.files, d / attempt)
-            analysis = _extract_json(raw['text']) or {}
-            entries = analysis.get('per_reference')
-            names = sorted(str(e.get('file', '')) for e in entries if isinstance(e, dict)) if isinstance(entries, list) else []
-            if names == expected:
-                break
-            prompt += '\nYour previous response was invalid JSON or omitted required filenames. Produce compact valid JSON and list each exact filename once.'
-        else:
-            raise Blocked('Reference analysis was invalid JSON or did not account for the complete image set after retry')
+        benchmarks = bool(self.benchmark_spec and self.files)
+        analysis = {'per_reference': []}
+        if self.files:
+            prompt = reference_analysis_prompt(self.goal, self.lines, self.overlaps, benchmarks=benchmarks)
+            expected = sorted(p.name for p in self.files)
+            for attempt in ('reference_analysis', 'reference_analysis_retry'):
+                raw = self.call('producer', prompt, self.files, d / attempt)
+                analysis = _extract_json(raw['text']) or {}
+                entries = analysis.get('per_reference')
+                names = sorted(str(e.get('file', '')) for e in entries if isinstance(e, dict)) if isinstance(entries, list) else []
+                if names == expected:
+                    break
+                prompt += '\nYour previous response was invalid JSON or omitted required filenames. Produce compact valid JSON and list each exact filename once.'
+            else:
+                raise Blocked('Reference analysis was invalid JSON or did not account for the complete image set after retry')
+        d.mkdir(exist_ok=True)
         write_json_atomic(d / 'reference_analysis.json', analysis)
-        prompt = (plan_work_order(self.goal, self.lines, json.dumps(analysis), benchmarks=native)
+        prompt = (plan_work_order(self.goal, self.lines, json.dumps(analysis), benchmarks=benchmarks,
+                                  native_skills=getattr(self, 'native_gpt', False))
                   + self.skills('plan') + self.base_context)
         raw = self.call('producer', prompt, self.files, d / 'producer_plan')
         plan = _extract_json(raw['text'])
@@ -646,10 +663,18 @@ class Production:
         failures = []
         retried_timeout = False
         attempts = GPT_TECHNICAL_ATTEMPTS if self.gpt_first else MAX_TECHNICAL_ATTEMPTS
+        step_skills = {
+            'body': ('character-artist', 'stylized-style'),
+            'head': STAGE_SKILLS['face'],
+            'pose': ('character-artist',),
+            'hair': STAGE_SKILLS['hair'],
+            'clothing': STAGE_SKILLS['costume'],
+        }
+        options = {'skill_ids': step_skills[step]} if getattr(self, 'opencode', False) and step in step_skills else {}
         for retry in range(1, attempts + 1):
             directory = parent / f'producer_{retry}'
             try:
-                r = self.call('producer', prompt, files, directory)
+                r = self.call('producer', prompt, files, directory, **options)
             except _ProducerTimeout:
                 if retried_timeout or retry == attempts:
                     raise
@@ -673,7 +698,8 @@ class Production:
                 write_json_atomic(directory / 'mcp.json', result | {'provenance': record.to_dict()})
                 if result.get('ok') and (result.get('audit') or {}).get('mesh_count'):
                     write_json_atomic(directory / 'skill_evidence.json', {
-                        'selected_skills': SKILLS.get(stage, []), 'operation': 'execute_blender_code',
+                        'selected_skills': r.get('native_skills_required', SKILLS.get(stage, [])),
+                        'native_skills_loaded': r.get('native_skills_loaded', []), 'operation': 'execute_blender_code',
                         'producer_record': record.record_id, 'mcp_evidence': 'mcp.json',
                         'applied_skill_status': 'NOT_VERIFIED',
                     })
@@ -740,6 +766,7 @@ class Production:
         seeded = stage == 'silhouette' and bool(self.seed_checkpoint)
         budget = self.stage_correction_budgets.get(stage, self.budget)
         native = getattr(self, 'native_gpt', False)
+        technical_only = getattr(self, 'technical_only', False)
         max_defects = 4 if seeded or (stage == 'silhouette' and self.base_source) else 3
         gate = CorrectionController(stage, max_attempts=budget, max_defects_per_order=max_defects,
                                     max_regions_per_order=max_defects if native else 2, distinct_regions=native)
@@ -750,6 +777,21 @@ class Production:
         consecutive_unpromoted = 0
         self._last_retained_regions = 0
         used = self.attempts.get(stage, 0)
+
+        def accept_technical_candidate(directory, candidate):
+            self.verify_candidate_renders(stage, directory)
+            defects = self.candidate_technical_defects(stage)
+            path = directory / 'technical_validation.json'
+            write_json_atomic(path, {
+                'passed': not defects, 'defects': defects,
+                'inventory': self.pending.get('technical_inventory', {}),
+                'visual_review': 'SKIPPED', 'checkpoint_sha256': candidate.sha256,
+                'renders': self.pending['renders'],
+            })
+            if not defects:
+                self.ledger.record_execution(stage, str(path))
+            return defects
+
         if seeded and not self.pending and used == 0:
             checkpoint_id = self.seed_checkpoint
             work_checkpoint_id = self.seed_checkpoint
@@ -766,33 +808,44 @@ class Production:
             candidate = self.manager.verify(checkpoint_id)
             d = Path(candidate.path).parent.parent / 'candidates' / stage / f"{pending['index']:02d}"
             review_dir = d / ('resume_review_' + str(len(list(d.glob('resume_review_*'))) + 1))
-            review = self.review_candidate(stage, plan, pending['renders'], review_dir, None, candidate)
-            promotion = self.consider_pending_promotion(stage)
-            if review['passed'] and promotion['promoted'] and not pending.get('diagnostic_seed'):
+            if technical_only:
+                defects = accept_technical_candidate(review_dir, candidate)
                 self.pending = None
-                return checkpoint_id, review['score']
-            old = self.manager.best_reviewed_entry(stage)
-            checkpoint_id = old.checkpoint_id
-            work_checkpoint_id = checkpoint_id
-            best = json.loads(Path(old.review_path).read_text())
-            work_review = best
-            ex.load_checkpoint(checkpoint_id)
-            self.pending = None
-            gate.attempts = max(0, used - 1)
-            gate.observe_review(score=review['score'], passed=False, defects=review['defects'],
-                                accepted=promotion['promoted'])
-            decision = gate.decide(passed=False, defects=best['defects'])
-            correction = d / 'correction.json'
-            if correction.exists():
-                correction = review_dir / 'correction.json'
-            write_json_atomic(correction, gate.to_dict() | {'promotion': promotion, 'resumed_review': str(review_dir)})
-            print(f"{stage} {pending['index']} resumed review: {review['score']}/100 "
-                  f"{review['verdict']}; {decision.action}", flush=True)
-            if decision.action == 'EXHAUSTED':
-                self.ledger.finish(stage, StageStatus.FAIL, reason='Review gate did not pass within the correction budget',
-                                   score=best['score'])
-            if decision.action != 'CORRECT':
-                raise Blocked(decision.reason)
+                if not defects:
+                    return checkpoint_id, None
+                work_checkpoint_id = checkpoint_id
+                gate.attempts = max(0, used - 1)
+                decision = gate.decide(passed=False, defects=defects)
+                if decision.action != 'CORRECT':
+                    raise Blocked(f'{stage}: technical validation failed: {decision.reason}')
+            else:
+                review = self.review_candidate(stage, plan, pending['renders'], review_dir, None, candidate)
+                promotion = self.consider_pending_promotion(stage)
+                if review['passed'] and promotion['promoted'] and not pending.get('diagnostic_seed'):
+                    self.pending = None
+                    return checkpoint_id, review['score']
+                old = self.manager.best_reviewed_entry(stage)
+                checkpoint_id = old.checkpoint_id
+                work_checkpoint_id = checkpoint_id
+                best = json.loads(Path(old.review_path).read_text())
+                work_review = best
+                ex.load_checkpoint(checkpoint_id)
+                self.pending = None
+                gate.attempts = max(0, used - 1)
+                gate.observe_review(score=review['score'], passed=False, defects=review['defects'],
+                                    accepted=promotion['promoted'])
+                decision = gate.decide(passed=False, defects=best['defects'])
+                correction = d / 'correction.json'
+                if correction.exists():
+                    correction = review_dir / 'correction.json'
+                write_json_atomic(correction, gate.to_dict() | {'promotion': promotion, 'resumed_review': str(review_dir)})
+                print(f"{stage} {pending['index']} resumed review: {review['score']}/100 "
+                      f"{review['verdict']}; {decision.action}", flush=True)
+                if decision.action == 'EXHAUSTED':
+                    self.ledger.finish(stage, StageStatus.FAIL, reason='Review gate did not pass within the correction budget',
+                                       score=best['score'])
+                if decision.action != 'CORRECT':
+                    raise Blocked(decision.reason)
         elif used and stage in self.stage_correction_budgets and used <= budget:
             entry = self.manager.best_reviewed_entry(stage)
             best = work_review = self.failed_stage_review(stage, entry)
@@ -938,6 +991,18 @@ class Production:
             if segmented_repair:
                 self.pending['retained_regions'] = retained_n
             self.persist()
+            if technical_only:
+                defects = accept_technical_candidate(d, candidate)
+                if not defects:
+                    self.pending = None
+                    return candidate.checkpoint_id, None
+                decision = gate.decide(passed=False, defects=defects)
+                write_json_atomic(d / 'correction.json', gate.to_dict())
+                if decision.action != 'CORRECT':
+                    self.ledger.finish(stage, StageStatus.FAIL, reason=decision.reason)
+                    raise Blocked(f'{stage}: technical validation failed: {decision.reason}')
+                work_checkpoint_id, last_code = candidate.checkpoint_id, new_code
+                continue
             review = self.review_candidate(stage, plan, renders, d, work_review or best, candidate)
             promotion = self.consider_pending_promotion(stage)
             self.pending = None
@@ -1315,9 +1380,10 @@ class Production:
                 return self.invoke_blind_review(out, model, prompt, **kwargs)
 
             reviewer = IndependentReviewer(self.roles.reviewer, invoke, timeout_sec=self.timeout, blind=True)
-            review = reviewer.review(phase=stage, renders=renders, reference_copies=self.copies, goal_excerpt='',
+            review = reviewer.review(phase=stage, renders=renders, reference_copies=self.copies, goal_excerpt=self.goal,
                                      plan_excerpt='', out_dir=out, producer_session_ids=self.sessions,
-                                     benchmark_spec=self.benchmark_spec, candidate_id=candidate_id)
+                                     benchmark_spec=self.benchmark_spec, candidate_id=candidate_id,
+                                     share_goal=getattr(self, 'opencode', False))
             write_json_atomic(out / 'review.json', review)
             return review
 
@@ -1325,12 +1391,16 @@ class Production:
             reviews = list(pool.map(run_review, range(1, 4)))
         return aggregate_blind_reviews(reviews, candidate_id)
 
-    def review_candidate(self, stage, plan, renders, directory, best, candidate):
+    def verify_candidate_renders(self, stage, directory):
         try:
             verify_render_evidence(self.pending['renders'], full_body=stage not in {'rigging', 'animation'})
         except (ValueError, OSError) as exc:
             write_json_atomic(directory / 'render_failure.json', {'reason': str(exc), 'score': None})
             raise Blocked(f'Technical render failure (unscored): {exc}') from exc
+
+    def review_candidate(self, stage, plan, renders, directory, best, candidate):
+        self.verify_candidate_renders(stage, directory)
+
         def run_review(out):
             reviewer = self.reviewer
             if self.gpt_first:
@@ -1357,36 +1427,10 @@ class Production:
                     'absolute_delta': abs(review['score'] - repeat['score']),
                     'same_image_digests': True, 'release_uses_primary': True,
                 })
-        audit = self.pending.get('measurement', {}).get('audit', {}) if self.pending else {}
-        face = self.pending.get('measurement', {}).get('face', {}) if self.pending else {}
-        defects = []
-        if stage in {'face', 'modeling_gate'}:
-            for finding in face.get('findings', []):
-                if finding['code'] in {'REVERSED_FACE', 'EMBEDDED_EYE'}:
-                    defects.append({'defect_id': finding['code'], 'category': finding['code'].lower(), 'region': 'eyes',
-                        'object': finding['object'], 'observed': finding['detail'], 'severity': 'CRITICAL', 'structural': True,
-                        'expected_correction': 'Rebuild the eye and socket relationship in the forward-facing head',
-                        'verification_criterion': 'Eyes visible in front and profile; automated placement flag cleared'})
-        if stage == 'materials' and audit and (audit.get('uv_missing_objects') or any(not m['materials'] for m in audit['meshes'])):
-            defects.append({'defect_id': 'UV_MATERIAL', 'region': 'materials', 'severity': 'CRITICAL',
-                'observed': 'Export meshes lack UVs or assigned materials', 'expected_correction': 'Unwrap and assign materials',
-                'verification_criterion': 'Every export mesh has UVs and a material'})
+        defects = self.candidate_technical_defects(stage)
         if native:
-            inventory = self.pending.get('technical_inventory') or {}
-            invalid_topology = {name: metrics for name, metrics in inventory.get('topology', {}).items()
-                                if any(metrics.values())}
-            if invalid_topology:
-                defects.append({'defect_id': 'TOPOLOGY', 'region': 'technical', 'severity': 'CRITICAL', 'structural': True,
-                    'observed': json.dumps(invalid_topology), 'expected_correction': 'Repair the affected topology in Blender',
-                    'verification_criterion': 'No nonmanifold branches, inconsistent winding or zero-area faces'})
-            export = inventory.get('export', {})
-            if stage == 'materials' and (not export.get('texture_count') or export.get('missing_images')):
-                defects.append({'defect_id': 'IMAGE_TEXTURE', 'region': 'materials', 'severity': 'CRITICAL',
-                    'observed': 'No image texture in the export materials or missing image data',
-                    'expected_correction': 'Create and bind valid image textures to the applicable material nodes',
-                    'verification_criterion': 'Export material inventory contains an image texture and no missing images'})
             write_json_atomic(directory / 'technical_validation.json', {
-                'passed': not defects, 'defects': defects, 'inventory': inventory,
+                'passed': not defects, 'defects': defects, 'inventory': self.pending.get('technical_inventory', {}),
             })
             review['visual_verdict'] = review['verdict']
             review['technical_passed'] = not defects
@@ -1401,6 +1445,38 @@ class Production:
         self.manager.attach_review(candidate.checkpoint_id, score=review['score'],
             critical_defects=review['critical_defects'], review_path=str(path))
         return review
+
+    def candidate_technical_defects(self, stage):
+        pending = self.pending or {}
+        audit = pending.get('measurement', {}).get('audit', {})
+        face = pending.get('measurement', {}).get('face', {})
+        defects = []
+        if stage in {'face', 'modeling_gate'}:
+            for finding in face.get('findings', []):
+                if finding['code'] in {'REVERSED_FACE', 'EMBEDDED_EYE'}:
+                    defects.append({'defect_id': finding['code'], 'category': finding['code'].lower(), 'region': 'eyes',
+                        'object': finding['object'], 'observed': finding['detail'], 'severity': 'CRITICAL', 'structural': True,
+                        'expected_correction': 'Rebuild the eye and socket relationship in the forward-facing head',
+                        'verification_criterion': 'Eyes visible in front and profile; automated placement flag cleared'})
+        if stage == 'materials' and audit and (audit.get('uv_missing_objects') or any(not m['materials'] for m in audit['meshes'])):
+            defects.append({'defect_id': 'UV_MATERIAL', 'region': 'materials', 'severity': 'CRITICAL',
+                'observed': 'Export meshes lack UVs or assigned materials', 'expected_correction': 'Unwrap and assign materials',
+                'verification_criterion': 'Every export mesh has UVs and a material'})
+        if getattr(self, 'native_gpt', False):
+            inventory = pending.get('technical_inventory', {})
+            invalid_topology = {name: metrics for name, metrics in inventory.get('topology', {}).items()
+                                if any(metrics.values())}
+            if invalid_topology:
+                defects.append({'defect_id': 'TOPOLOGY', 'region': 'technical', 'severity': 'CRITICAL', 'structural': True,
+                    'observed': json.dumps(invalid_topology), 'expected_correction': 'Repair the affected topology in Blender',
+                    'verification_criterion': 'No nonmanifold branches, inconsistent winding or zero-area faces'})
+            export = inventory.get('export', {})
+            if stage == 'materials' and (not export.get('texture_count') or export.get('missing_images')):
+                defects.append({'defect_id': 'IMAGE_TEXTURE', 'region': 'materials', 'severity': 'CRITICAL',
+                    'observed': 'No image texture in the export materials or missing image data',
+                    'expected_correction': 'Create and bind valid image textures to the applicable material nodes',
+                    'verification_criterion': 'Export material inventory contains an image texture and no missing images'})
+        return defects
 
     def release(self, ex, plan):
         if any(self.ledger.status(s) not in {StageStatus.PASS, StageStatus.NOT_APPLICABLE} for s in STAGES[:-1]):
@@ -1425,32 +1501,38 @@ class Production:
             failure = response_failure(response, self.roles.reviewer)
             return response | {'returncode': 1, 'errors': [failure]} if failure else response
 
+        technical_only = getattr(self, 'technical_only', False)
         if getattr(self, 'native_gpt', False):
             write_json_atomic(directory / 'geometry_material_validation.json',
                               {'measurement': ex.measure(), 'inventory': ex.production_inventory()})
             if technical.get('valid') is not True or not pending.is_file():
-                raise Blocked('Final export technical gate failed before blind visual review')
-            compose_sheet([(f'Blender {r["view"]}', Path(r['path'])) for r in renders]
-                          + [(f'Benchmark {p.name}', p) for p in self.files], directory / 'benchmark_comparison.png')
-            review = self.review_original_design('final', renders, directory)
-            review['total_score'] = review['score']
+                raise Blocked('Final export failed technical validation')
+            if self.files:
+                label = 'Benchmark' if self.benchmark_spec else 'Reference'
+                compose_sheet([(f'Blender {r["view"]}', Path(r['path'])) for r in renders]
+                              + [(f'{label} {p.name}', p) for p in self.files],
+                              directory / f'{label.lower()}_comparison.png')
+            review = None if technical_only else self.review_original_design('final', renders, directory)
+            if review is not None:
+                review['total_score'] = review['score']
         else:
             evaluator = BlindRubricEvaluator(model_id=self.roles.reviewer, timeout_sec=self.timeout, invoke_fn=invoke_review)
             review = evaluator.evaluate(renders=renders, producer_session_ids=self.sessions, reference_mode='REFERENCE_GUIDED',
                 approved_reference_path=self.files[0], additional_references=self.files[1:],
                 frozen_design_spec='' if self.gpt_first else json.dumps(plan),
                 technical_gates_passed=technical.get('valid') is True)
-        write_json_atomic(directory / 'final_review.json', review)
-        if not (review.get('passed') is True and review.get('total_score', 0) >= FROZEN_MIN_TOTAL_SCORE
-                and technical.get('valid') is True and pending.is_file()):
-            raise Blocked('Final technical or independent rubric gate failed')
+        if review is not None:
+            write_json_atomic(directory / 'final_review.json', review)
+            if not (review.get('passed') is True and review.get('total_score', 0) >= FROZEN_MIN_TOTAL_SCORE
+                    and technical.get('valid') is True and pending.is_file()):
+                raise Blocked('Final technical or independent rubric gate failed')
         checkpoint = self.manager.verify(self.approved)
         if self.gpt_first:
             reopened = ex.load_checkpoint(self.approved)
             write_json_atomic(directory / 'blend_reopen.json', {
                 'checkpoint': checkpoint.to_dict(), 'audit': reopened['audit'],
             })
-        final = self.run / 'final'
+        final = self.run / ('generated' if technical_only else 'final')
         release_files = directory / 'release' if self.gpt_first else final
         release_files.mkdir(exist_ok=False)
         blend = release_files / f'{self.asset}.blend'
@@ -1460,8 +1542,9 @@ class Production:
         pending.replace(release_files / pending.name)
         if self.gpt_first:
             release_files.rename(final)
-        self.ledger.record_execution('final', str(directory / 'final_review.json'))
-        return review['total_score']
+        evidence = directory / ('export_validation.json' if technical_only else 'final_review.json')
+        self.ledger.record_execution('final', str(evidence))
+        return review['total_score'] if review is not None else None
 
     def execute(self, ex):
         native = getattr(self, 'native_gpt', False)
@@ -1498,7 +1581,7 @@ class Production:
                 self.persist()
                 score = None
                 if stage == 'plan':
-                    if native:
+                    if native and not getattr(self, 'opencode', False):
                         self.preflight_native_skills()
                     plan = self.plan()
                     if native:
@@ -1528,10 +1611,17 @@ class Production:
             self.persist()
             write_json_atomic(self.run / 'mcp_calls.json', ex.adapter.call_trace)
             ex.close()
+        technical_only = getattr(self, 'technical_only', False)
+        exported = not reason and self.ledger.status('final') == StageStatus.PASS
         write_json_atomic(self.run / 'iteration_report.json', {'status': 'BLOCKED' if reason else 'PASS',
             'identity': self.identity,
             'reason': reason, 'ledger': self.ledger.to_dict(), 'checkpoint_registry': self.manager.summary(),
-            'export_approved': not reason and self.ledger.status('final') == StageStatus.PASS})
+            'visual_review': 'SKIPPED' if technical_only else self.ledger.status('final').value,
+            'artifact_dir': str(self.run / ('generated' if technical_only else 'final')) if exported else None,
+            'export_approved': exported and not technical_only})
+        if exported:
+            output = self.run / ('generated' if technical_only else 'final')
+            print(f'Assets saved to {output}', flush=True)
         return 1 if reason else 0
 
 

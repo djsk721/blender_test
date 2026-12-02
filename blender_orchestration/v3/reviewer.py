@@ -113,6 +113,7 @@ def build_review_prompt(*, phase: str, goal_excerpt: str, plan_excerpt: str, ren
     regions = ", ".join(PHASE_REGIONS.get(phase, list(REGION_PRIORITY)))
     cats = ", ".join(f'"{k}": <0-{v}>' for k, v in MODELING_CATEGORIES.items())
     focus = PHASE_FOCUS.get(phase, PHASE_FOCUS["modeling_gate"])
+    target = 'the design specification' if benchmark_spec or not reference_lines else 'the reference'
     if benchmark_spec:
         focus = {
             'face': ('Check orbital and lid integration, profile, facial planes, and the original facial landmarks. '
@@ -126,26 +127,26 @@ def build_review_prompt(*, phase: str, goal_excerpt: str, plan_excerpt: str, ren
             'final': 'Judge polished modeling, material separation, presentation, and original character design across all views.',
         }.get(phase, focus)
     return "\n".join([
-        f"You are the INDEPENDENT visual QA reviewer for phase `{phase}` of a reference-guided Blender character.",
+        f"You are the INDEPENDENT visual QA reviewer for phase `{phase}` of a Blender character.",
         "You review; you never write Blender code. Do not call tools. Inspect ONLY the attached images.",
         f"Blind candidate ID {candidate_id}." if candidate_id else "",
         focus,
-        (f"Score the silhouette on a full 0–100 scale {'against the design specification' if benchmark_spec else 'against the reference'}, "
+        (f"Score the silhouette on a full 0–100 scale against {target}, "
          "using only visible silhouette criteria. "
          "It is not the sum of category_scores. Omit unassessed detail categories rather than scoring them zero. "
          "Assess outer costume volumes (sleeve breaks, torso-to-hip transition, boot shafts) even in clay." if phase == 'silhouette' else ''),
         "Attached renders (actual Blender output): " + ", ".join(render_names),
-        ("The neutral clay views reveal geometry. Use the material close-ups to inspect iris and skin details, "
-         "including the right-brow scar in the front material view when provided."
+        ("The neutral clay views reveal geometry. Use the material close-ups to inspect iris and skin details."
          if phase == 'face' and any(n.startswith('face_three_quarter_material ') for n in render_names) else ''),
-        "Attached visual quality benchmarks:" if benchmark_spec else "Attached references (approved):",
+        ("Attached visual quality benchmarks:" if benchmark_spec else "Attached references (approved):") if reference_lines else "",
         *reference_lines,
         f"Frozen original design specification:\n{benchmark_spec}" if benchmark_spec else f"Production goal (excerpt): {goal_excerpt}",
         f"Producer's own plan (excerpt): {plan_excerpt}" if plan_excerpt else "",
         f"Previous candidate for comparison: {prior_summary}" if prior_summary else "",
         ("Judge design adherence against the original specification. Use the benchmark images for execution quality only. "
-         "Do not reward visual resemblance to the depicted reference character. Address every render view using its name."
-         if benchmark_spec else "Score honestly against the references; a technically clean but generic model is not a likeness."),
+         "Do not reward visual resemblance to the depicted reference character."
+         if benchmark_spec and reference_lines else f"Score design adherence against {target}."),
+        "Address every render view using its name.",
         ("Check whether the anatomical starting mesh has been sufficiently transformed to hit the target "
          "proportions, silhouette and character identity. Apply the same reference rubric and thresholds." if base_mesh else ""),
         f"Use region values from: {regions}. Use severity CRITICAL (identity- or structure-breaking), MAJOR, MINOR.",
@@ -258,7 +259,7 @@ class IndependentReviewer:
     def review(self, *, phase: str, renders: list[dict[str, Any]], reference_copies: list[dict[str, Any]],
                goal_excerpt: str, plan_excerpt: str, out_dir: Path, producer_session_ids: set[str],
                prior: dict[str, Any] | None = None, base_mesh: bool = False, benchmark_spec: str = "",
-               candidate_id: str = "") -> dict[str, Any]:
+               candidate_id: str = "", share_goal: bool = False) -> dict[str, Any]:
         render_items = [(str(r["view"]), Path(r["path"])) for r in renders if Path(str(r.get("path") or "")).is_file()]
         if not render_items or len(render_items) != len(renders):
             return {"verdict": "NOT_VERIFIED", "passed": False, "score": 0.0, "defects": [], "reason": "missing renders on disk"}
@@ -280,9 +281,9 @@ class IndependentReviewer:
         ref_lines = [f"- {Path(r['review_copy']).name}: role={r['role']}, purpose={r.get('purpose','')}" for r in reference_copies]
         images = [path for _, path in render_items] if self.blind else sheets
         prompt = build_review_prompt(
-            phase=phase, goal_excerpt='' if self.blind else goal_excerpt[:1400],
+            phase=phase, goal_excerpt=goal_excerpt[:1400] if share_goal or not self.blind else '',
             plan_excerpt='' if self.blind else plan_excerpt[:1400],
-            render_names=[f'{view} ({p.name})' for view, p in render_items] if benchmark_spec else [p.name for p in images],
+            render_names=[f'{view} ({p.name})' for view, p in render_items] if self.blind else [p.name for p in images],
             reference_lines=ref_lines, benchmark_spec=benchmark_spec, candidate_id=candidate_id,
             base_mesh=base_mesh and not self.blind,
             prior_summary=(f"score {prior.get('score')} - {prior.get('summary','')[:300]} (its sheet is the last attachment)"
@@ -304,7 +305,7 @@ class IndependentReviewer:
                       "reason": "reviewer session is not independent of the producer"}
         else:
             result = parse_review(str(raw.get("text") or ""), phase=phase, render_views=[v for v, _ in render_items])
-            if benchmark_spec and result['verdict'] != 'NOT_VERIFIED':
+            if (benchmark_spec or share_goal) and result['verdict'] != 'NOT_VERIFIED':
                 missing_views = [view for view, _ in render_items
                                  if not isinstance(notes := result['observations_by_view'].get(view), list)
                                  or not any(isinstance(note, str) and note.strip() for note in notes)]

@@ -105,6 +105,20 @@ OpenCode loads `~/.config/opencode/opencode.json` first and overrides it with th
 
 Unrelated MCP servers (such as `photocraft`, `effectcraft`, `vectorcraft`, `soundcraft`, `aseprite`) and custom `agents`/`permissions` remain untouched.
 
+### Generate character assets in an OpenCode project
+
+```bash
+./scripts/install.sh --with-production /path/to/target/project
+cd /path/to/target/project
+opencode models --standalone
+python3 .opencode/orchestration/scripts/run_harness_v3.py \
+  --model "$PRODUCER_MODEL" --asset-name Marsh_Courier \
+  --prompt 'Create an original marsh courier character with a red rain cape' \
+  --run-dir output/marsh-courier
+```
+
+Set `PRODUCER_MODEL` to an ID listed by OpenCode. Add `--reviewer-model "$REVIEWER_MODEL"` for independent visual review. With only a producer, the run writes technically validated Blender and GLB assets under `generated/`. Read the [OpenCode production guide](docs/native-opencode-character-production.md) for design inputs, review results, and deployment details.
+
 ## 6. Configuration Options
 
 Default settings live in `.opencode/mcp/blender/config.json` and can be overridden via environment variables (`BLENDER_MCP_IDLE_TIMEOUT`, `BLENDER_MCP_STARTUP_TIMEOUT`, `BLENDER_RENDER_DEVICE`, `BLENDER_GPU_UNHEALTHY_POLICY`, `BLENDER_VRAM_LOW_POLICY`, etc.).

@@ -1,6 +1,6 @@
 # V3: reference-guided character production
 
-This page documents the V3 Qwen profile. For an original character produced and reviewed through native OpenCode GPT, use the [current production guide](native-opencode-character-production.md).
+This page documents the V3 Qwen profile. For the default model-selectable OpenCode profile, use the [current production guide](native-opencode-character-production.md).
 
 V3 supports two geometry strategies in the same reference-guided character pipeline: `FROM_SCRATCH` (default, no base inputs) and `BASE_MESH` (verified anatomical starting mesh). Legacy workflows remain available. The producer is locked to `strata/sc117-qwen38-abliterated-iq3_s`. Select a reviewer with `--reviewer-model-id` or `BLENDER_V3_REVIEWER_MODEL_ID` and independently verify vision support before launch. The example uses `openai/gpt-6.2-sol`. No automatic fallback is used. Reviewers cannot submit executable asset code. The execution path records the producer session and hashes the exact source before dispatch. Static Python checks are diagnostics and policy guardrails, **not** a sandbox for arbitrary untrusted Python.
 
@@ -8,7 +8,8 @@ The following historical Cordelia Vasko example expects a reference manifest and
 
 ```bash
 goal=$(cat references/cordelia_vasko/goal.txt; printf x)
-python3 -u scripts/run_harness_v3.py --prompt "${goal%x}" \
+python3 -u scripts/run_harness_v3.py --production-profile legacy-qwen \
+  --model strata/sc117-qwen38-abliterated-iq3_s --prompt "${goal%x}" \
   --run-dir output/cordelia-v3-new-run --asset-name Cordelia_Vasko \
   --reference-manifest references/cordelia_vasko/manifest.json --animation-mode animated \
   --geometry-strategy BASE_MESH \
