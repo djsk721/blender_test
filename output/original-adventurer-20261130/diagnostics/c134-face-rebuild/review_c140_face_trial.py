@@ -21,7 +21,8 @@ lip_review_name = arguments[0][2:] if lip_chin_review else None
 orbital_architecture_review = arguments in (['--orbital-architecture'], ['--orbital-architecture-refit'],
                                            ['--lid-sections'])
 architecture_review_name = arguments[0][2:] if orbital_architecture_review else None
-midface_surface_review = arguments in (['--midface-surface'], ['--midface-surface-refit'])
+cheek_sections_review = arguments == ['--cheek-sections']
+midface_surface_review = arguments in (['--midface-surface'], ['--midface-surface-refit']) or cheek_sections_review
 midface_review_name = arguments[0][2:] if midface_surface_review else None
 bridge_strip_review = arguments in (['--bridge-strip'], ['--bridge-strip-normal-fit'])
 bridge_review_name = arguments[0][2:] if bridge_strip_review else None
@@ -159,6 +160,7 @@ elif material_review or support_ring_review or loft_review or planes_review or j
         'nasal-planes-verified-gaze': ('moderate', 'source', 'full'),
         'midface-surface': ('sculpted', 'sweep', 'source'),
         'midface-surface-refit': ('balanced_profile', 'source', 'low_sweep'),
+        'cheek-sections': ('loft', 'plane', 'source'),
         'bridge-strip': ('formed', 'source', 'neutral', 'soft'),
         'bridge-strip-normal-fit': ('source', 'soft', 'formed', 'neutral'),
         'lip-structure-contact-corrected': ('moderate', 'full', 'source'),
@@ -766,6 +768,21 @@ if bridge_strip_review:
         'Return strict JSON with preferred_candidate (letter or null), visual_tie (boolean), '
         'improvement_at_portrait_scale, evidence_by_view keyed by submitted image, '
         'visible_regressions_by_candidate mapping each panel to an array, and unresolved_face_defects.'
+    )
+elif cheek_sections_review:
+    prompt = (
+        'Independently compare anonymized fixed-camera Blender views of original adult Tarin Vey. '
+        'The final attachment is a form-quality benchmark. Compare the full portrait scale first, then both '
+        'oblique clay and material close-ups. Evaluate whether either cheek has a broader continuous turn from '
+        'the lower orbit through the cheekbone into the lateral cheek. Look at the breadth and continuity of '
+        'the bright plane and whether the cheek retains an identifiable but softened slope toward the jaw. '
+        'Flag a puffy slab, a round mound, a sharp shelf, a new groove, a patch like a second highlight, a deep '
+        'hollow, washed-out cheekbone, left-right inconsistency, eye crowding or a shifted facial silhouette. '
+        'Check amber gaze, eyelid read, brow scar, nasal proportions and expression for regressions. '
+        'Choose only a visible gain with no tradeoff. A tie is allowed. Return strict JSON with '
+        'preferred_candidate (letter or null), visual_tie (boolean), improvement_at_portrait_scale, '
+        'evidence_by_view keyed by file, visible_regressions_by_candidate mapping each panel to an array, '
+        'and unresolved_face_defects.'
     )
 elif midface_surface_review:
     prompt = (

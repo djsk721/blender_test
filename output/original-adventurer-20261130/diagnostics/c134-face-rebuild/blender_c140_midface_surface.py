@@ -1,7 +1,8 @@
 from collections import deque
 from hashlib import sha256
-from math import hypot, isfinite
+from math import degrees, hypot, isfinite
 from pathlib import Path
+from statistics import mean
 
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
@@ -27,6 +28,45 @@ def form_witnesses(mesh, profile):
         'maximum_adjacent_dorsal_slope_change': max(abs(b - a) for a, b in zip(slopes, slopes[1:])),
         'frontal_cheek_stations': sites,
     }
+
+
+def cheek_witnesses(obj, surface):
+    points, triangles, _, _, tree = surface
+    evaluated = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    mesh = evaluated.to_mesh()
+    try:
+        mesh.calc_loop_triangles()
+        assert triangles == [tuple(triangle.vertices) for triangle in mesh.loop_triangles]
+        normal_transform = evaluated.matrix_world.to_3x3().inverted().transposed()
+        corner_normals = [normal_transform @ corner.vector for corner in mesh.corner_normals]
+        triangle_normals = [tuple(corner_normals[i] for i in triangle.loops) for triangle in mesh.loop_triangles]
+    finally:
+        evaluated.to_mesh_clear()
+    evidence = {}
+    direction = Vector((0., 1., 0.))
+    for side, sign in (('L', 1), ('R', -1)):
+        sections = {}
+        steps = []
+        for z in range(1610, 1643, 2):
+            normals = []
+            stations = {}
+            for x in range(30, 59, 2):
+                origin = Vector((sign * x * .001, -.24, z * .001))
+                point, geometric, lookup, _ = tree.ray_cast(origin, direction, .32)
+                assert point is not None and geometric.y < 0.
+                coordinates = tuple(points[i] for i in triangles[lookup])
+                normal = barycentric_transform(point, *coordinates, *triangle_normals[lookup]).normalized()
+                normals.append(normal)
+                stations[x] = [round(point.y * 1000., 5), [round(value, 6) for value in normal]]
+            angular_steps = [degrees(first.angle(second)) for first, second in zip(normals, normals[1:])]
+            steps.extend(angular_steps)
+            sections[z] = {'frontal_stations': stations, 'largest_two_mm_normal_turn': max(angular_steps)}
+        evidence[side] = {
+            'sections': sections, 'maximum_normal_turn_degrees': max(steps),
+            'mean_normal_turn_degrees': mean(steps),
+            'upper_decile_normal_turn_degrees': sorted(steps)[9 * len(steps) // 10],
+        }
+    return evidence
 
 
 def trace_far_eye_losses(source, revised, globes):
@@ -99,6 +139,8 @@ tip = {i for z, row in profile.items() if z <= 1630 for i in row['edge']}
 alar = {i for i in patch if abs(points[i].x) <= .028 and points[i].y <= -.063 and points[i].z <= 1.630}
 lips = {i for i in patch if abs(points[i].x) <= .033 and points[i].z <= 1.603}
 pinned = attached | eye_margins | tip | alar | lips
+if cheek_sections:
+    pinned.update(i for i in patch if abs(points[i].x) <= .024 or not 1.603 < points[i].z < 1.645)
 allowed = patch - pinned
 assert allowed, 'Pinned supports consume the complete midface patch'
 source_eyes = {side: measure_mesh(obj) for side, obj in eyes.items()}
@@ -112,26 +154,35 @@ frame = {'min': [-.537, -.2685, 0.], 'max': [.537, .2685, 1.79], 'center': [0., 
 visibility = sight(surface, source_eyes)
 dense = sight(surface, source_eyes, profile_scale=3, profile_only=True)
 source_witnesses = form_witnesses(source, profile)
+if cheek_sections:
+    source_witnesses['cheek_shading_normal_sections'] = cheek_witnesses(body, source)
 snapshot = None
 
 if form_label == 'source':
     outcome = {'label': 'source', 'technical_pass': True, 'editable_vertex_count': len(allowed),
                'witnesses': source_witnesses, 'visibility': visibility,
-               'dense_profile': dense, 'renders': render_finish('source')}
+               'dense_profile': dense, 'renders': verified_source_renders if cheek_sections else render_finish('source')}
 else:
     planner_arguments = (dict(enumerate(points)), adjacency, allowed, pinned, profile, form_label)
-    if midface_refit:
+    if cheek_sections:
+        offsets, diagnostics = plan_tarin_cheek_sections(*planner_arguments)
+    elif midface_refit:
         previous = {i: Vector(move) for i, move in previous_midface_offsets[form_label].items()}
         offsets, diagnostics = refit_tarin_midface_surface(*planner_arguments, previous)
     else:
         offsets, diagnostics = plan_tarin_midface_surface(*planner_arguments)
     moves = {i: Vector(v) for i, v in offsets.items() if Vector(v).length > 1e-8}
     assert moves and moves.keys() <= allowed
-    assert all(all(map(isfinite, v)) and v.length <= .004001 and hypot(v.x, v.z) <= .001701
-               for v in moves.values())
+    if cheek_sections:
+        assert all(v.x == v.z == 0. and isfinite(v.y) and abs(v.y) <= .004801 for v in moves.values())
+    else:
+        assert all(all(map(isfinite, v)) and v.length <= .004001 and hypot(v.x, v.z) <= .001701
+                   for v in moves.values())
     assert all(hypot(v.x, v.z) <= .000451 for i, v in moves.items()
                if abs(points[i].x) < .025 and points[i].y < -.058)
-    key = build_shape(body, 'Tarin Vey continuous nasal bridge and diagonal cheek planes', moves)
+    key_name = ('Tarin Vey lofted malar surface' if cheek_sections else
+                'Tarin Vey continuous nasal bridge and diagonal cheek planes')
+    key = build_shape(body, key_name, moves)
     try:
         bpy.context.view_layer.update()
         changed = measure_mesh(body)
@@ -172,9 +223,13 @@ else:
                 and geometry['skin_finish'] == expected_skin
                 and all(geometry['temple_uv'][n] == expected_uv[n] for n in ('uv_layer_sha256', 'packed_image_sha256')),
         }
+        witnesses = form_witnesses(changed, profile_after)
+        if cheek_sections:
+            checks['unchanged_entire_nasal_silhouette'] = profile_after == profile
+            witnesses['cheek_shading_normal_sections'] = cheek_witnesses(body, changed)
         outcome = {
             'label': form_label, 'technical_pass': all(checks.values()), 'checks': checks,
-            'witnesses': form_witnesses(changed, profile_after), 'visibility': new_visibility,
+            'witnesses': witnesses, 'visibility': new_visibility,
             'dense_profile': new_dense, 'minimum_normal_dot': minimum, 'new_overlap': intersections,
             'component_contact_changes': contacts, 'new_eye_contacts': new_eye_contacts,
             'moves_mm': {i: list(v * 1000) for i, v in moves.items()}, 'native_diagnostics': diagnostics,

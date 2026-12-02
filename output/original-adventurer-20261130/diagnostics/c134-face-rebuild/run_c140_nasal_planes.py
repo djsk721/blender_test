@@ -34,7 +34,9 @@ seam_contact = arguments in (['--seam-contact'], ['--save-seam-contact']) or sea
 lower_mouth = lip_chin or seam_contact
 midface_trace = arguments == ['--midface-surface-occlusion']
 midface_refit = arguments in (['--midface-surface-refit'], ['--save-midface-surface-refit'])
-midface_surface = arguments in (['--midface-surface'], ['--save-midface-surface']) or midface_trace or midface_refit
+cheek_sections = arguments in (['--cheek-sections'], ['--save-cheek-sections'])
+midface_surface = (arguments in (['--midface-surface'], ['--save-midface-surface'])
+                   or midface_trace or midface_refit or cheek_sections)
 portrait_profile = arguments in (['--portrait-planes-profile'], ['--save-portrait-planes-profile'])
 portrait = arguments in (['--portrait-planes'], ['--save-portrait-planes']) or portrait_profile
 orbital_refit = arguments in (['--orbital-form-refit'], ['--save-orbital-form-refit'])
@@ -48,7 +50,8 @@ balanced_wrap = arguments in (['--lower-rim-wrap-balanced'], ['--save-lower-rim-
 faired_wrap = arguments in (['--lower-rim-wrap-faired'], ['--save-lower-rim-wrap-faired'])
 lower_wrap = arguments in (['--lower-rim-wrap'], ['--save-lower-rim-wrap']) or balanced_wrap or faired_wrap
 ocular_trial = lid_relief or lower_wrap or orbital_form
-feature = ('midface-surface' if midface_surface else 'seam-contact' if seam_contact else 'lip-chin' if lip_chin else
+feature = ('cheek-sections' if cheek_sections else 'midface-surface' if midface_surface else
+           'seam-contact' if seam_contact else 'lip-chin' if lip_chin else
            'collar-rim' if collar_rim else 'chin-collar' if chin_collar else 'portrait-planes' if portrait else
            'lid-sections' if lid_sections else 'orbital-architecture' if orbital_architecture else
            'orbital-form' if orbital_form else 'lower-rim-wrap' if lower_wrap
@@ -80,7 +83,8 @@ save = arguments in (['--save-selected'], ['--save-retain-gaze'], ['--save-verif
                      ['--save-orbital-architecture'], ['--save-orbital-architecture-refit'],
                      ['--save-lid-sections'], ['--save-lid-sections-study'], ['--save-lip-chin'],
                      ['--save-lip-chin-refit'], ['--save-seam-contact'], ['--save-seam-contact-outer'],
-                     ['--save-seam-contact-study'], ['--save-midface-surface'], ['--save-midface-surface-refit'])
+                     ['--save-seam-contact-study'], ['--save-midface-surface'], ['--save-midface-surface-refit'],
+                     ['--save-cheek-sections'])
 trace_gaze = arguments == ['--trace-gaze']
 assert not arguments or save or trace_gaze or retain_gaze or ocular_trial or portrait or chin_collar or collar_rim or lower_mouth or midface_surface
 author_name = ('native-c140-nasal-planes-retain-gaze' if retain_gaze else
@@ -164,9 +168,17 @@ inputs = [proof, atlas, gate, base / 'design-spec.md']
 if midface_surface:
     assert source_hash == read(gate)['candidate_sha256'] and not read(gate)['face_gate_passed']
     assert measurements['source_reopen_sha256'] == digest(proof) and measurements['review_sha256'] == digest(gate)
-    inputs.extend((gate.parent / 'renders/evidence.json',
-                   folder / 'native-c140-nasal-planes-verified-gaze-blind-review/independent-review.json',
-                   folder / 'native-c140-portrait-planes-profile-blind-review/independent-review.json'))
+    if cheek_sections:
+        earlier_cheek_trial = folder / 'native-c140-midface-surface-refit-validation.json'
+        earlier_cheek_review = folder / 'native-c140-midface-surface-refit-blind-review/independent-review.json'
+        prior_cheek = read(earlier_cheek_trial)
+        assert prior_cheek['source_sha256'] == source_hash
+        assert read(earlier_cheek_review)['validation_sha256'] == digest(earlier_cheek_trial)
+        inputs.extend((earlier_cheek_trial, earlier_cheek_review))
+    else:
+        inputs.extend((gate.parent / 'renders/evidence.json',
+                       folder / 'native-c140-nasal-planes-verified-gaze-blind-review/independent-review.json',
+                       folder / 'native-c140-portrait-planes-profile-blind-review/independent-review.json'))
     if midface_trace:
         initial_midface = read(study_path)
         assert initial_midface['source_sha256'] == source_hash
@@ -328,6 +340,8 @@ assert any(isinstance(n, ast.FunctionDef) and n.name == planner for n in tree.bo
 planner_modules = {'math', 'mathutils'}
 if faired_wrap or seam_outer:
     planner_modules.add('mathutils.bvhtree')
+if cheek_sections:
+    planner_modules.add('mathutils.kdtree')
 for node in ast.walk(tree):
     if isinstance(node, ast.Import):
         assert all(k.name in planner_modules for k in node.names)
@@ -506,6 +520,12 @@ try:
         config['measured_nasal_profile'] = surface_atlas['nasal_sagittal_profile_by_z_mm']
         config['midface_trace'] = midface_trace
         config['midface_refit'] = midface_refit
+        config['cheek_sections'] = cheek_sections
+        if cheek_sections:
+            source_row, = (row for row in prior_cheek['study']['variants'] if row['label'] == 'source')
+            assert source_row['technical_pass']
+            assert all(digest(Path(row['path'])) == row['sha256'] for row in source_row['renders'])
+            config['verified_source_renders'] = source_row['renders']
         if midface_refit:
             prior = {row['label']: row for row in initial_midface['study']['variants']}
             config['previous_midface_offsets'] = {
@@ -585,7 +605,9 @@ try:
         if seam_contact:
             labels = ('source', 'soft_wall', 'rounded_wall') if seam_outer else ('source', 'focal', 'paired')
         if midface_surface:
-            if midface_refit:
+            if cheek_sections:
+                labels = ('source', 'loft', 'plane')
+            elif midface_refit:
                 labels = ('source', 'low_sweep', 'balanced_profile')
             else:
                 labels = ('sweep', 'sculpted') if midface_trace else ('source', 'sweep', 'sculpted')
