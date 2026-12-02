@@ -97,6 +97,26 @@ def aperture_witnesses(points, rows):
     return result
 
 
+def dry_sections(points, registered):
+    sections = {}
+    for side, rows in registered.items():
+        sections[side] = {}
+        for column in range(0, 64, 4):
+            row = rows[column]
+            contact = points[row[7]]
+            section = {}
+            for rail, index in enumerate(row[:7]):
+                if index is None:
+                    continue
+                point = points[index]
+                section[rail] = {
+                    'distance_to_contact_in_xz_mm': 1000. * hypot(point.x - contact.x, point.z - contact.z),
+                    'anterior_depth_from_contact_mm': 1000. * (contact.y - point.y),
+                }
+            sections[side][column] = section
+    return sections
+
+
 def seat_scaled_motion(side, point, displacement):
     fitted = fit_contact(side, point, displacement.x, displacement.z)
     if fitted is not None:
@@ -156,7 +176,8 @@ dry = {row[r]: side for side, cols in registered_rows.items()
        if row[r] is not None and row[r] not in scar_support}
 wet = {i for cols in registered_rows.values() for row in cols for i in row[7:]}
 moveable_wet = ({row[r]: side for side, rows in registered_rows.items()
-                for row in rows for r in (7,8) if row[r] not in scar_support} if orbital_form else {})
+                for row in rows for r in (7,8) if row[r] not in scar_support}
+                if orbital_form and not lid_sections else {})
 eligible = dry | moveable_wet
 assert None not in dry and not set(dry).intersection(wet)
 source_overlaps = geometrical_overlap(source, ids)
@@ -180,6 +201,8 @@ if orbital_form:
     source_witnesses = aperture_witnesses(points, registered_rows)
     if orbital_architecture:
         source_witnesses['dry_band_visibility'] = measured_rim(source, globe_trees, shape_keys)
+    if lid_sections:
+        source_witnesses['dry_sections'] = dry_sections(points, registered_rows)
 elif lower_wrap:
     planner_rails = {side: rails_by_number(rows) for side, rows in registered_rows.items()}
     source_witnesses = measured_rim(source, globe_trees, shape_keys)
@@ -194,10 +217,11 @@ variants = []
 if not selection and (not orbital_form or form_label == 'source'):
     variants.append({'label': 'source', 'technical_pass': True, 'visibility': source_visibility,
                      'dense_profile': source_dense, 'witnesses': source_witnesses,
-                     'renders': render_lid_turn('source')})
+                     'renders': verified_source_renders if lid_sections else render_lid_turn('source')})
 
 basis = body.data.shape_keys.reference_key
-key_name = ('Tarin Vey integrated orbital skin turns and canthi' if orbital_architecture else
+key_name = ('Tarin Vey dry eyelid section and cheek support' if lid_sections else
+            'Tarin Vey integrated orbital skin turns and canthi' if orbital_architecture else
             'Tarin Vey seated primary eye opening and lower fold' if orbital_form else
             'Tarin Vey exposed lower rim and attached canthus' if lower_wrap
             else 'Tarin Vey upper tarsal and supported lower lid relief')
@@ -218,7 +242,11 @@ if selection:
     trials = [(selection['label'], selection['strength'])]
 try:
     for label, strength in trials:
-        if architecture_refit:
+        if lid_sections:
+            offsets, diagnostics = plan_tarin_lid_sections(
+                dict(enumerate(points)), planner_columns, set(eligible), signed_globe, label,
+            )
+        elif architecture_refit:
             previous_offsets = {i: Vector(move) for i, move in prior_architecture_offsets[label].items()}
             offsets, diagnostics = refit_tarin_orbital_architecture(
                 dict(enumerate(points)), planner_columns, set(eligible), fit_contact, signed_globe, label, previous_offsets,
@@ -248,7 +276,9 @@ try:
                 seated = seat_scaled_motion(moveable_wet[i], point, d)
                 moves[i] = seated-point
         assert moves and set(moves) <= eligible.keys()
-        if orbital_architecture:
+        if lid_sections:
+            assert all(v.x == v.z == 0. and isfinite(v.y) and abs(v.y) <= .003501 for v in moves.values())
+        elif orbital_architecture:
             assert all(all(map(isfinite, v)) and v.length <= .004201 and hypot(v.x, v.z) <= .002801
                        for v in moves.values())
             assert all(v.length <= .002301 and hypot(v.x, v.z) <= .001851
@@ -279,7 +309,7 @@ try:
         eye_contacts = {
             side: sorted((f, e) for f, e in component_pairs(changed, eye) - source_pairs[side]
                          if set(faces[f]).intersection(moves) and
-                         (not orbital_form or set(faces[f]).isdisjoint(wet)))
+                         (not orbital_form or lid_sections or set(faces[f]).isdisjoint(wet)))
             for side, eye in source_eyes.items()
         }
         new_clearance = {i: signed_clearance(source_eyes[eligible[i]][-1], measured[i])[0] for i in moves}
@@ -293,6 +323,8 @@ try:
             witnesses = aperture_witnesses(measured, registered_rows)
             if orbital_architecture:
                 witnesses['dry_band_visibility'] = measured_rim(changed, globe_trees, shape_keys + 1)
+            if lid_sections:
+                witnesses['dry_sections'] = dry_sections(measured, registered_rows)
         elif lower_wrap:
             witnesses = measured_rim(changed, globe_trees, shape_keys + 1)
         else:
@@ -342,7 +374,20 @@ try:
                     and max(row['components'][1:], default=0) <= 4
                     for view, row in dense.items()
                 )
-        elif not lower_wrap:
+        if lid_sections:
+            checks['same_iris_coverage_and_aperture_read'] = (
+                all(.92 * old['samples'] <= visibility[view]['samples'] <= 1.08 * old['samples'] + 3
+                    and visibility[view]['iris'] >= .95 * old['iris']
+                    and max(visibility[view]['components'][1:], default=0) <= 3
+                    for view, old in source_visibility.items() if not view.endswith('/side'))
+                and all(row['iris'] >= .98 * source_dense[view]['iris']
+                        and row['samples'] <= 1.07 * source_dense[view]['samples'] + 6
+                        and max(row['components'][1:], default=0) <= 4 for view, row in dense.items())
+            )
+            checks['unchanged_aperture_projection'] = all(
+                witnesses[side] == source_witnesses[side] for side in ('L', 'R')
+            )
+        elif not orbital_form and not lower_wrap:
             checks['reduced_upper_shelf_and_lower_valley'] = all(
                 before['mean_upper_plateau_mm'] - witnesses[side]['mean_upper_plateau_mm'] > .38
                 and before['mean_lower_valley_mm'] - witnesses[side]['mean_lower_valley_mm'] > .12

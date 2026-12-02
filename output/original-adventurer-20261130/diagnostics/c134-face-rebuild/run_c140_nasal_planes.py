@@ -39,7 +39,10 @@ portrait_profile = arguments in (['--portrait-planes-profile'], ['--save-portrai
 portrait = arguments in (['--portrait-planes'], ['--save-portrait-planes']) or portrait_profile
 orbital_refit = arguments in (['--orbital-form-refit'], ['--save-orbital-form-refit'])
 architecture_refit = arguments in (['--orbital-architecture-refit'], ['--save-orbital-architecture-refit'])
-orbital_architecture = arguments in (['--orbital-architecture'], ['--save-orbital-architecture']) or architecture_refit
+lid_sections_study = arguments == ['--save-lid-sections-study']
+lid_sections = arguments in (['--lid-sections'], ['--save-lid-sections']) or lid_sections_study
+orbital_architecture = (arguments in (['--orbital-architecture'], ['--save-orbital-architecture'])
+                        or architecture_refit or lid_sections)
 orbital_form = arguments in (['--orbital-form'], ['--save-orbital-form']) or orbital_refit or orbital_architecture
 balanced_wrap = arguments in (['--lower-rim-wrap-balanced'], ['--save-lower-rim-wrap-balanced'])
 faired_wrap = arguments in (['--lower-rim-wrap-faired'], ['--save-lower-rim-wrap-faired'])
@@ -47,7 +50,8 @@ lower_wrap = arguments in (['--lower-rim-wrap'], ['--save-lower-rim-wrap']) or b
 ocular_trial = lid_relief or lower_wrap or orbital_form
 feature = ('midface-surface' if midface_surface else 'seam-contact' if seam_contact else 'lip-chin' if lip_chin else
            'collar-rim' if collar_rim else 'chin-collar' if chin_collar else 'portrait-planes' if portrait else
-           'orbital-architecture' if orbital_architecture else 'orbital-form' if orbital_form else 'lower-rim-wrap' if lower_wrap
+           'lid-sections' if lid_sections else 'orbital-architecture' if orbital_architecture else
+           'orbital-form' if orbital_form else 'lower-rim-wrap' if lower_wrap
            else 'lid-relief' if lid_relief else 'nasal-planes')
 latest_face = lower_wrap or orbital_form or portrait or chin_collar or collar_rim
 newer_checkpoint = orbital_architecture or lower_mouth or midface_surface
@@ -73,7 +77,8 @@ save = arguments in (['--save-selected'], ['--save-retain-gaze'], ['--save-verif
                      ['--save-lower-rim-wrap-faired'], ['--save-orbital-form'], ['--save-orbital-form-refit'],
                      ['--save-portrait-planes'], ['--save-portrait-planes-profile'],
                      ['--save-chin-collar'], ['--save-chin-collar-study'], ['--save-collar-rim'],
-                     ['--save-orbital-architecture'], ['--save-orbital-architecture-refit'], ['--save-lip-chin'],
+                     ['--save-orbital-architecture'], ['--save-orbital-architecture-refit'],
+                     ['--save-lid-sections'], ['--save-lid-sections-study'], ['--save-lip-chin'],
                      ['--save-lip-chin-refit'], ['--save-seam-contact'], ['--save-seam-contact-outer'],
                      ['--save-seam-contact-study'], ['--save-midface-surface'], ['--save-midface-surface-refit'])
 trace_gaze = arguments == ['--trace-gaze']
@@ -92,9 +97,10 @@ author_path = folder / f'{author_name}-response.json'
 study_path = folder / f'{trial_name}-validation.json'
 review_name = 'native-c140-collar-rim-confirmation' if collar_rim else trial_name
 review_path = folder / f'{review_name}-blind-review/independent-review.json'
-suffix = '_study' if chin_study or seam_study else ''
+suffix = '_study' if chin_study or seam_study or lid_sections_study else ''
 saved_path = folder / f'Tarin_Vey_C140_{feature.replace("-", "_")}{suffix}.blend'
-report_path = (folder / 'study-c140-chin-collar-validation.json' if chin_study else
+report_path = (folder / 'study-c140-lid-sections-validation.json' if lid_sections_study else
+               folder / 'study-c140-chin-collar-validation.json' if chin_study else
                folder / 'study-c140-seam-contact-validation.json' if seam_study else
                folder / 'c140-midface-surface-occlusion-atlas.json' if midface_trace else
                folder / f'saved-c140-{feature}-validation.json' if save else
@@ -226,8 +232,16 @@ if lower_wrap:
 if orbital_architecture:
     assert source_hash == read(gate)['candidate_sha256'] and not read(gate)['face_gate_passed']
     assert digest(gate) == measurements['formal_face_gate_sha256']
-    inputs.extend((gate.parent / 'renders/evidence.json',
-                   folder / 'native-c140-lower-rim-wrap-faired-blind-review/independent-review.json'))
+    if lid_sections:
+        prior_sections_file = folder / 'native-c140-orbital-architecture-refit-validation.json'
+        prior_sections_review = folder / 'native-c140-orbital-architecture-refit-blind-review/independent-review.json'
+        prior_sections = read(prior_sections_file)
+        assert prior_sections['source_sha256'] == source_hash
+        assert read(prior_sections_review)['validation_sha256'] == digest(prior_sections_file)
+        inputs.extend((prior_sections_file, prior_sections_review))
+    else:
+        inputs.extend((gate.parent / 'renders/evidence.json',
+                       folder / 'native-c140-lower-rim-wrap-faired-blind-review/independent-review.json'))
     if architecture_refit:
         original_author = folder / 'native-c140-orbital-architecture-response.json'
         original_trial = folder / 'native-c140-orbital-architecture-validation.json'
@@ -346,6 +360,10 @@ if save:
         assert verdict['visual_tie'] is True and verdict['preferred_candidate'] is None
         chosen = 'paired'
         panel, = (p for p, label in compared['panels'].items() if label == chosen)
+    elif lid_sections_study:
+        assert verdict['visual_tie'] is True and verdict['preferred_candidate'] is None
+        chosen = 'crease'
+        panel, = (p for p, label in compared['panels'].items() if label == chosen)
     else:
         panel = verdict['preferred_candidate']
         chosen = compared['panels'][panel]
@@ -377,6 +395,14 @@ if save:
         original, = (row for row in study['study']['variants'] if row['label'] == 'source')
         assert all(measure['gap_samples'] <= .55 * original['seam'][view]['gap_samples']
                    for view, measure in selection['seam'].items())
+    if lid_sections_study:
+        reference, = (row for row in study['study']['variants'] if row['label'] == 'source')
+        assert selection['checks']['unchanged_aperture_projection']
+        assert selection['checks']['same_topology_and_protected_wet_margins']
+        for side in ('L', 'R'):
+            prior_rim = reference['witnesses']['dry_band_visibility'][side]['lower']['near_quarter']
+            study_rim = selection['witnesses']['dry_band_visibility'][side]['lower']['near_quarter']
+            assert study_rim['visible_samples'] > prior_rim['visible_samples']
 
 temporary = Path(tempfile.mkdtemp(prefix=f'tarin-c140-{feature}-'))
 with socket.socket() as listener:
@@ -411,13 +437,18 @@ try:
         'save_path': str(saved_path) if save else '', 'trace_gaze': trace_gaze, 'verify_gaze': verify_gaze,
         'lower_wrap': lower_wrap, 'balanced_wrap': balanced_wrap, 'faired_wrap': faired_wrap,
         'orbital_form': orbital_form, 'orbital_refit': orbital_refit, 'orbital_architecture': orbital_architecture,
-        'architecture_refit': architecture_refit,
+        'architecture_refit': architecture_refit, 'lid_sections': lid_sections,
     }
     if architecture_refit:
         config['prior_architecture_offsets'] = {
             row['label']: {int(i): [value * .001 for value in move] for i, move in row['offsets_mm'].items()}
             for row in initial_architecture['study']['variants'] if row['label'] != 'source'
         }
+    if lid_sections:
+        source_row, = (row for row in prior_sections['study']['variants'] if row['label'] == 'source')
+        assert source_row['technical_pass']
+        assert all(digest(Path(row['path'])) == row['sha256'] for row in source_row['renders'])
+        config['verified_source_renders'] = source_row['renders']
     if lid_relief:
         config['profiles'] = {
             side: {int(c): lid_profile(row) for c, row in cols.items()}
@@ -547,6 +578,8 @@ try:
         labels = ('source', 'taper_56', 'alert_48', 'taper') if orbital_refit else ('source', 'taper', 'alert')
         if orbital_architecture:
             labels = ('source', 'cradle', 'canthus')
+        if lid_sections:
+            labels = ('source', 'broad', 'crease')
         if lip_chin:
             labels = ('source', 'return', 'balanced') if lip_refit else ('source', 'flow', 'sculpted')
         if seam_contact:
@@ -696,6 +729,8 @@ try:
             record['saved_foundation']['collar_editability'] = collar_after
         if seam_contact:
             record['saved_foundation']['diagnostic_only'] = seam_study
+        if lid_sections:
+            record['saved_foundation']['diagnostic_only'] = lid_sections_study
     with report_path.open('x') as stream:
         json.dump(record, stream, indent=2)
         stream.write('\n')

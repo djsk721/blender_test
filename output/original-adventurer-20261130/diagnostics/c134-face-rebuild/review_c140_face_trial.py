@@ -18,7 +18,8 @@ collar_attribution = arguments == ['--attribute-collar-rim']
 seam_contact_review = arguments in (['--seam-contact'], ['--seam-contact-outer'])
 lip_chin_review = arguments in (['--lip-chin'], ['--lip-chin-refit']) or seam_contact_review
 lip_review_name = arguments[0][2:] if lip_chin_review else None
-orbital_architecture_review = arguments in (['--orbital-architecture'], ['--orbital-architecture-refit'])
+orbital_architecture_review = arguments in (['--orbital-architecture'], ['--orbital-architecture-refit'],
+                                           ['--lid-sections'])
 architecture_review_name = arguments[0][2:] if orbital_architecture_review else None
 midface_surface_review = arguments in (['--midface-surface'], ['--midface-surface-refit'])
 midface_review_name = arguments[0][2:] if midface_surface_review else None
@@ -181,6 +182,7 @@ elif material_review or support_ring_review or loft_review or planes_review or j
         'orbital-form-refit': ('taper', 'alert_48', 'source', 'taper_56'),
         'orbital-architecture': ('canthus', 'source', 'cradle'),
         'orbital-architecture-refit': ('cradle', 'canthus', 'source'),
+        'lid-sections': ('crease', 'source', 'broad'),
         'lower-rim-wrap': ('wrap', 'release', 'source'),
         'lower-rim-wrap-balanced': ('wrap_74', 'source', 'wrap_62', 'wrap_84', 'wrap'),
         'lower-rim-wrap-faired': ('supported', 'source', 'fair'),
