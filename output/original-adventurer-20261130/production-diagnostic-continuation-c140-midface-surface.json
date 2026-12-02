@@ -1,0 +1,170 @@
+{
+  "status": "FACE_GATE_PENDING",
+  "previous_working_checkpoint": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_collar_rim.blend",
+    "sha256": "c3204feeaab5c4fb5104cd4b7ea83e825f9fd9da3310013eddb73119c94a8b32"
+  },
+  "editable_working_checkpoint": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_collar_rim.blend",
+    "sha256": "c3204feeaab5c4fb5104cd4b7ea83e825f9fd9da3310013eddb73119c94a8b32"
+  },
+  "working_reopen_proof": {
+    "file": "diagnostics/c134-face-rebuild/saved-c140-collar-rim-validation.json",
+    "sha256": "1a849f55c33b26eb456cca98278eb4cf7c03fa20480f998c6facf3c9652b1421"
+  },
+  "source_surface_atlas": {
+    "file": "diagnostics/c134-face-rebuild/c140-collar-rim-midface-surface.json",
+    "sha256": "072bd8448c7f165aa569e1b671183e1f858b818c362205a78a6f2cf19f3c259e"
+  },
+  "far_iris_ray_atlas": {
+    "file": "diagnostics/c134-face-rebuild/c140-midface-surface-occlusion-atlas.json",
+    "sha256": "145e8b16d1993fbaa815afa7a8e64729ed72ec90cb8cd04ee75618a12c87cc27"
+  },
+  "trials": {
+    "initial": {
+      "author": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-midface-surface-response.json",
+        "sha256": "7f4372f8d7de267f12874f6a2780e1ccdd17373105e6b0708a40cda1b0709c2d"
+      },
+      "validation": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-midface-surface-validation.json",
+        "sha256": "8e5c0e9714401b47b5c4b219874d502129af7e195156ac91e232fce5ae3c0d7f"
+      },
+      "variants": {
+        "source": {
+          "technical_pass": true,
+          "failed_checks": [],
+          "steepest_bridge_slope_mm_per_mm": 0.8610800000000154,
+          "max_dorsal_slope_change": 0.2575999999999965,
+          "maximum_forward_shift_in_bridge_mm": 0.0,
+          "far_iris_visible_samples": {
+            "L": 574,
+            "R": 561
+          },
+          "far_iris_samples_lost": {
+            "L": 0,
+            "R": 0
+          },
+          "shape_control_count": 0
+        },
+        "sweep": {
+          "technical_pass": false,
+          "failed_checks": [
+            "retained_visible_iris_and_neutral_gaze"
+          ],
+          "steepest_bridge_slope_mm_per_mm": 0.6793400000000247,
+          "max_dorsal_slope_change": 0.2138400000000047,
+          "maximum_forward_shift_in_bridge_mm": 1.3888099999999923,
+          "far_iris_visible_samples": {
+            "L": 512,
+            "R": 492
+          },
+          "far_iris_samples_lost": {
+            "L": 62,
+            "R": 69
+          },
+          "shape_control_count": 285
+        },
+        "sculpted": {
+          "technical_pass": false,
+          "failed_checks": [
+            "retained_visible_iris_and_neutral_gaze"
+          ],
+          "steepest_bridge_slope_mm_per_mm": 0.7192200000000071,
+          "max_dorsal_slope_change": 0.2128799999999842,
+          "maximum_forward_shift_in_bridge_mm": 1.7676099999999906,
+          "far_iris_visible_samples": {
+            "L": 501,
+            "R": 481
+          },
+          "far_iris_samples_lost": {
+            "L": 73,
+            "R": 80
+          },
+          "shape_control_count": 285
+        }
+      }
+    },
+    "refit": {
+      "author": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-midface-surface-refit-response.json",
+        "sha256": "7db956f6d0f993f8f096aae5ebd9853c13e9c5720df52cccbc6a8373a6575366"
+      },
+      "validation": {
+        "file": "diagnostics/c134-face-rebuild/native-c140-midface-surface-refit-validation.json",
+        "sha256": "b0232ebfb2927b499f02acd780a81c82c57d2c710952b9882102392947eb25d4"
+      },
+      "variants": {
+        "source": {
+          "technical_pass": true,
+          "failed_checks": [],
+          "steepest_bridge_slope_mm_per_mm": 0.8610800000000154,
+          "max_dorsal_slope_change": 0.2575999999999965,
+          "maximum_forward_shift_in_bridge_mm": 0.0,
+          "far_iris_visible_samples": {
+            "L": 574,
+            "R": 561
+          },
+          "far_iris_samples_lost": {
+            "L": 0,
+            "R": 0
+          },
+          "shape_control_count": 0
+        },
+        "low_sweep": {
+          "technical_pass": true,
+          "failed_checks": [],
+          "steepest_bridge_slope_mm_per_mm": 1.003280000000018,
+          "max_dorsal_slope_change": 0.30999999999997385,
+          "maximum_forward_shift_in_bridge_mm": 0.9947899999999947,
+          "far_iris_visible_samples": {
+            "L": 574,
+            "R": 561
+          },
+          "far_iris_samples_lost": {
+            "L": 0,
+            "R": 0
+          },
+          "shape_control_count": 198
+        },
+        "balanced_profile": {
+          "technical_pass": true,
+          "failed_checks": [],
+          "steepest_bridge_slope_mm_per_mm": 1.073500000000024,
+          "max_dorsal_slope_change": 0.39786000000003696,
+          "maximum_forward_shift_in_bridge_mm": 1.1659499999999952,
+          "far_iris_visible_samples": {
+            "L": 574,
+            "R": 561
+          },
+          "far_iris_samples_lost": {
+            "L": 0,
+            "R": 0
+          },
+          "shape_control_count": 200
+        }
+      }
+    }
+  },
+  "independent_comparison": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-midface-surface-refit-blind-review/independent-review.json",
+    "sha256": "036fb6b025bba6b772811b04c8ec82f36947fd0cfd041da269153c497dcb494c",
+    "session_id": "ses_dcba107bcffeXabiyE433zpoee",
+    "preferred_candidate": "source",
+    "visual_tie": false,
+    "portrait_assessment": true
+  },
+  "formal_face_gate": {
+    "file": "diagnostics/c134-face-rebuild/formal-collar-rim-review/face-gate-report.json",
+    "sha256": "73014303aa59e9be5eb84be93ec59b46343e4a0bb03843a7b39a8884275c6938"
+  },
+  "formal_face_gate_scores": [
+    70.0,
+    69.0,
+    68.0
+  ],
+  "verified_unique_renders": 46,
+  "focused_unit_tests_passed": 37,
+  "decision": "Retain the collar checkpoint after the midface trials and independent comparison.",
+  "approved_glb": null
+}
