@@ -16,7 +16,7 @@ def ray_witness(hit, triangles, owners):
     }
 
 
-def trace_mouth_seam(mesh, direction, expected):
+def trace_mouth_seam(mesh, direction, expected=None):
     _, triangles, owners, _, surface = mesh
     heights = tuple(range(158090, 158410, 5))
     groups = []
@@ -49,9 +49,10 @@ def trace_mouth_seam(mesh, direction, expected):
                 'missed_within_ray_length': missed,
             })
     signature = sha256(repr(openings).encode()).hexdigest()
-    assert expected['sample_signature'] == signature and expected['gap_samples'] == len(openings)
+    if expected is not None:
+        assert expected['sample_signature'] == signature and expected['gap_samples'] == len(openings)
     return {
-        'gap_samples': len(openings), 'gap_area_mm2': len(openings) * .005,
+        'gap_samples': len(openings), 'gap_area_mm2': len(openings) * .005, 'sample_signature': signature,
         'misses_within_240mm_ray_length': passed_through_locally,
         'scan_direction': list(direction), 'opening_columns': groups,
     }

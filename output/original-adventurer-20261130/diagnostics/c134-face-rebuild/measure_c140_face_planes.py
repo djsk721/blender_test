@@ -27,8 +27,9 @@ chin_collar = sys.argv[1:] == ['--chin-collar']
 collar_rim = sys.argv[1:] == ['--collar-rim-study']
 mouth_topology = sys.argv[1:] == ['--collar-rim-mouth-topology']
 mouth_seam = sys.argv[1:] == ['--collar-rim-mouth-seam']
-assert not sys.argv[1:] or temple_source or support_ring or primary_planes or collar_clearance or lip_structure or malar_jaw or jaw_fold or nasal_planes or portrait or chin_collar or collar_rim or mouth_topology or mouth_seam
-measured = folder / ('saved-c140-collar-rim-validation.json' if mouth_topology or mouth_seam else
+seam_render = sys.argv[1:] == ['--collar-rim-seam-render']
+assert not sys.argv[1:] or temple_source or support_ring or primary_planes or collar_clearance or lip_structure or malar_jaw or jaw_fold or nasal_planes or portrait or chin_collar or collar_rim or mouth_topology or mouth_seam or seam_render
+measured = folder / ('saved-c140-collar-rim-validation.json' if mouth_topology or mouth_seam or seam_render else
                      'study-c140-chin-collar-validation.json' if collar_rim else
                      'saved-c140-lid-relief-validation.json' if portrait or chin_collar else
                      'saved-c140-iris-edge-validation.json' if nasal_planes else
@@ -55,6 +56,14 @@ elif mouth_seam:
     trial = folder / 'native-c140-lip-chin-refit-validation.json'
     assert not review['failure'] and review['source_sha256'] == proof['sha256']
     assert review['validation_sha256'] == sha256(trial.read_bytes()).hexdigest()
+elif seam_render:
+    gate = folder / 'formal-collar-rim-review/face-gate-report.json'
+    trial = folder / 'native-c140-seam-contact-validation.json'
+    tested = json.loads(trial.read_text())
+    assert tested['source_sha256'] == proof['sha256'] == json.loads(gate.read_text())['candidate_sha256']
+    baseline, = (row for row in tested['study']['variants'] if row['label'] == 'source')
+    macro, = (r for r in baseline['renders'] if (r['view'], r['mode']) == ('mouth_seam', 'lookdev'))
+    assert sha256(Path(macro['path']).read_bytes()).hexdigest() == macro['sha256']
 else:
     assert (record['source_sha256'] if temple_source or collar_rim else proof['sha256']) == json.loads(gate.read_text())['candidate_sha256']
 reopened = proof['reopened'] if temple_source else proof['reopened_geometry']
@@ -87,6 +96,11 @@ try:
     prefix += f'expected_head={reopened["body_evaluated_geometry"]!r}\n'
     if mouth_seam:
         prefix += f'expected_aperture={reopened["mouth_aperture"]!r}\n'
+    if seam_render:
+        producer = ast.parse((folder / 'blender_c140_seam_contact.py').read_text())
+        camera = next(node for node in producer.body if isinstance(node, ast.Assign)
+                      and any(isinstance(target, ast.Name) and target.id == 'SEAM_MACRO_FOCUS' for target in node.targets))
+        prefix += f'seam_camera={ast.literal_eval(camera.value)!r}\nseam_render_record={macro!r}\n'
     render_dir = folder / ('nasal-planes-source-renders' if nasal_planes else
                            'malar-jaw-source-renders' if malar_jaw else
                            'lip-structure-source-renders' if lip_structure else
@@ -110,7 +124,8 @@ try:
         prefix += f'orbits={proof["orbital_rows_after_patch"]!r}\n'
     if collar_rim:
         prefix += f'expected_stand={reopened["other_meshes"]["SM_Collar_Stand"]!r}\n'
-    script = ('blender_measure_c140_mouth_seam.py' if mouth_seam else
+    script = ('blender_measure_c140_seam_render.py' if seam_render else
+              'blender_measure_c140_mouth_seam.py' if mouth_seam else
               'blender_measure_c140_mouth_topology.py' if mouth_topology else
               'blender_measure_c140_collar_rim.py' if collar_rim else
               'blender_measure_c140_chin_collar.py' if chin_collar else
@@ -122,7 +137,8 @@ try:
               'blender_measure_c140_collar_clearance.py' if collar_clearance else 'blender_measure_c140_face_planes.py')
     result = executor.util(
         '\n\n'.join((prefix, capture, (folder / script).read_text())),
-        label='attribute_the_shared_mouth_seam_notch_to_native_faces' if mouth_seam else
+        label='trace_dark_mouth_pixels_to_the_exact_blender_surface' if seam_render else
+              'attribute_the_shared_mouth_seam_notch_to_native_faces' if mouth_seam else
               'attribute_lip_and_chin_silhouette_to_native_mesh_in_blender' if mouth_topology else
               'trace_the_study_collar_rim_and_native_control_rings' if collar_rim else
               'measure_lip_to_chin_profile_and_collar_projection_clearance' if chin_collar else
@@ -133,7 +149,9 @@ try:
               'measure_the_closed_lip_structure' if lip_structure else
               'measure_the_chin_and_collar_clearance' if collar_clearance else 'measure_the_current_nasal_lip_and_jaw_planes',
     )
-    if mouth_seam:
+    if seam_render:
+        assert result['sample_count'] >= 90 and result['regions'] == 5
+    elif mouth_seam:
         assert result['views'] == 3 and result['front_gap_samples'] == reopened['mouth_aperture']['front']['gap_samples']
     elif mouth_topology:
         assert result['guard_vertices'] == 15 and result['graph_vertices'] > 80 and result['profile_samples'] > 1000
@@ -157,7 +175,8 @@ try:
     else:
         assert result['recovered_face_rays'] >= 300 and result['details'] == 3
     payload = json.loads(tmp_output.read_text())
-    file_name = ('c140-collar-rim-mouth-seam.json' if mouth_seam else
+    file_name = ('c140-collar-rim-seam-render-attribution.json' if seam_render else
+                 'c140-collar-rim-mouth-seam.json' if mouth_seam else
                  'c140-collar-rim-mouth-topology.json' if mouth_topology else
                  'c140-chin-collar-study-rim-atlas.json' if collar_rim else
                  'c140-lid-relief-chin-collar-atlas.json' if chin_collar else
@@ -171,8 +190,9 @@ try:
                  'c140-support-ring-face-planes.json' if support_ring else
                  'c140-temple-source-face-planes.json' if temple_source else 'c140-current-face-planes.json')
     with (folder / file_name).open('x') as output:
+        binding = {'validation_sha256': sha256(trial.read_bytes()).hexdigest()} if seam_render else {}
         json.dump({'candidate_sha256': proof['sha256'], 'review_sha256': sha256(gate.read_bytes()).hexdigest(),
-                   'source_reopen_sha256': sha256(measured.read_bytes()).hexdigest(), 'measurements': payload},
+                   'source_reopen_sha256': sha256(measured.read_bytes()).hexdigest(), **binding, 'measurements': payload},
                   output, indent=2)
         output.write('\n')
     print(result)

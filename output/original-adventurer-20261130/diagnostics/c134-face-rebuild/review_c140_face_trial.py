@@ -15,7 +15,8 @@ base = directory.parent.parent
 arguments = sys.argv[1:]
 collar_confirmation = arguments == ['--confirm-collar-rim']
 collar_attribution = arguments == ['--attribute-collar-rim']
-lip_chin_review = arguments in (['--lip-chin'], ['--lip-chin-refit'])
+seam_contact_review = arguments in (['--seam-contact'], ['--seam-contact-outer'])
+lip_chin_review = arguments in (['--lip-chin'], ['--lip-chin-refit']) or seam_contact_review
 lip_review_name = arguments[0][2:] if lip_chin_review else None
 orbital_architecture_review = arguments in (['--orbital-architecture'], ['--orbital-architecture-refit'])
 architecture_review_name = arguments[0][2:] if orbital_architecture_review else None
@@ -159,6 +160,8 @@ elif material_review or support_ring_review or loft_review or planes_review or j
         'chin-collar': ('full', 'source', 'moderate'),
         'lip-chin': ('sculpted', 'source', 'flow'),
         'lip-chin-refit': ('source', 'balanced', 'return'),
+        'seam-contact': ('paired', 'source', 'focal'),
+        'seam-contact-outer': ('soft_wall', 'rounded_wall', 'source'),
         'collar-rim': ('source', 'study', 'fair') if collar_confirmation else ('study', 'fair', 'source', 'broad'),
         'lid-surface': ('defined', 'source', 'soft'),
         'orbital-form': ('alert', 'source', 'taper'),
@@ -322,6 +325,8 @@ if chin_collar_review:
     ]
     if lip_chin_review:
         views += [('muzzle_frontal', 'lookdev'), ('face_side', 'lookdev')]
+    if seam_contact_review:
+        views += [('mouth_seam', 'clay'), ('mouth_seam', 'lookdev')]
 if portrait_review:
     views = [
         ('face_front', 'lookdev'), ('face_three_quarter', 'lookdev'), ('face_side', 'clay'),
@@ -577,7 +582,22 @@ if palpebral_contour_review:
         'null), visual_tie (boolean), improvement_at_portrait_scale, evidence_by_view keyed by submitted image '
         'file, visible_regressions_by_candidate (per-candidate arrays, [] if none), and unresolved_face_defects.'
     )
-if lip_chin_review:
+if seam_contact_review:
+    prompt = (
+        'Independently compare these blind, camera-matched Blender renders of original adult Tarin Vey. The '
+        'last image is a form-quality benchmark. Check that the whole face, mouth shape, and relaxed '
+        'expression are consistent between candidates at portrait size. Use the frontal mouth images and '
+        'tight contact crops to compare the continuity of the dark seam, including the smaller horizontal '
+        'notch to image-left from center. Check for a new pinhole or unnaturally fused appearance, pinched '
+        'or missing seam, dark puncture, changed lip volume, asymmetry, or change in profile and expression. '
+        'A useful targeted improvement may be visible only in the matching detail renders. Choose a '
+        'variant only if there is repeatable visual evidence of a finer, more continuous neutral seam. '
+        'Report a tie when there is no visible winner. Distinguish introduced defects from shared details. '
+        'Return strict JSON with preferred_candidate (letter or null), visual_tie (boolean), '
+        'improvement_at_portrait_scale, evidence_by_view, visible_regressions_by_candidate (object mapping '
+        'panel letters to an array), and unresolved_face_defects.'
+    )
+elif lip_chin_review:
     prompt = (
         'Independently compare the anonymous, camera-matched Blender views of the original adult Tarin Vey. '
         'The final image is a form-quality benchmark. Start with the full portrait at ordinary size. '

@@ -28,6 +28,10 @@ chin_collar = arguments in (['--chin-collar'], ['--save-chin-collar']) or chin_s
 collar_rim = arguments in (['--collar-rim'], ['--save-collar-rim'])
 lip_refit = arguments in (['--lip-chin-refit'], ['--save-lip-chin-refit'])
 lip_chin = arguments in (['--lip-chin'], ['--save-lip-chin']) or lip_refit
+seam_outer = arguments in (['--seam-contact-outer'], ['--save-seam-contact-outer'])
+seam_study = arguments == ['--save-seam-contact-study']
+seam_contact = arguments in (['--seam-contact'], ['--save-seam-contact']) or seam_outer or seam_study
+lower_mouth = lip_chin or seam_contact
 portrait_profile = arguments in (['--portrait-planes-profile'], ['--save-portrait-planes-profile'])
 portrait = arguments in (['--portrait-planes'], ['--save-portrait-planes']) or portrait_profile
 orbital_refit = arguments in (['--orbital-form-refit'], ['--save-orbital-form-refit'])
@@ -38,21 +42,23 @@ balanced_wrap = arguments in (['--lower-rim-wrap-balanced'], ['--save-lower-rim-
 faired_wrap = arguments in (['--lower-rim-wrap-faired'], ['--save-lower-rim-wrap-faired'])
 lower_wrap = arguments in (['--lower-rim-wrap'], ['--save-lower-rim-wrap']) or balanced_wrap or faired_wrap
 ocular_trial = lid_relief or lower_wrap or orbital_form
-feature = ('lip-chin' if lip_chin else 'collar-rim' if collar_rim else 'chin-collar' if chin_collar else 'portrait-planes' if portrait else
+feature = ('seam-contact' if seam_contact else 'lip-chin' if lip_chin else
+           'collar-rim' if collar_rim else 'chin-collar' if chin_collar else 'portrait-planes' if portrait else
            'orbital-architecture' if orbital_architecture else 'orbital-form' if orbital_form else 'lower-rim-wrap' if lower_wrap
            else 'lid-relief' if lid_relief else 'nasal-planes')
 latest_face = lower_wrap or orbital_form or portrait or chin_collar or collar_rim
-proof = folder / ('saved-c140-collar-rim-validation.json' if orbital_architecture or lip_chin else
+proof = folder / ('saved-c140-collar-rim-validation.json' if orbital_architecture or lower_mouth else
                   'study-c140-chin-collar-validation.json' if collar_rim else
                   'saved-c140-lid-relief-validation.json' if latest_face else 'saved-c140-iris-edge-validation.json')
-atlas = folder / ('c140-collar-rim-mouth-topology.json' if lip_chin else
+atlas = folder / ('c140-collar-rim-mouth-seam.json' if seam_contact else
+                  'c140-collar-rim-mouth-topology.json' if lip_chin else
                   'c140-collar-rim-orbital-visibility.json' if orbital_architecture else
                   'c140-chin-collar-study-rim-atlas.json' if collar_rim else
                   'c140-lid-relief-chin-collar-atlas.json' if chin_collar else
                   'c140-lid-relief-portrait-plane-atlas.json' if portrait else
                   'c140-lid-relief-rim-visibility-atlas.json' if latest_face else
                   'c140-iris-edge-lid-surface-atlas.json' if lid_relief else 'c140-iris-edge-nasal-planes-atlas.json')
-gate = folder / ('formal-collar-rim-review' if orbital_architecture or lip_chin else
+gate = folder / ('formal-collar-rim-review' if orbital_architecture or lower_mouth else
                  'formal-lid-relief-review' if latest_face else 'formal-iris-edge-review') / 'face-gate-report.json'
 rim_summary = folder / 'c140-lid-relief-rim-visibility-summary.json'
 verify_gaze = arguments in (['--verify-gaze'], ['--save-verified-gaze'])
@@ -63,11 +69,13 @@ save = arguments in (['--save-selected'], ['--save-retain-gaze'], ['--save-verif
                      ['--save-portrait-planes'], ['--save-portrait-planes-profile'],
                      ['--save-chin-collar'], ['--save-chin-collar-study'], ['--save-collar-rim'],
                      ['--save-orbital-architecture'], ['--save-orbital-architecture-refit'], ['--save-lip-chin'],
-                     ['--save-lip-chin-refit'])
+                     ['--save-lip-chin-refit'], ['--save-seam-contact'], ['--save-seam-contact-outer'],
+                     ['--save-seam-contact-study'])
 trace_gaze = arguments == ['--trace-gaze']
-assert not arguments or save or trace_gaze or retain_gaze or ocular_trial or portrait or chin_collar or collar_rim or lip_chin
+assert not arguments or save or trace_gaze or retain_gaze or ocular_trial or portrait or chin_collar or collar_rim or lower_mouth
 author_name = ('native-c140-nasal-planes-retain-gaze' if retain_gaze else
                'native-c140-lip-chin-refit' if lip_refit else
+               'native-c140-seam-contact-outer' if seam_outer else
                'native-c140-orbital-architecture-refit' if architecture_refit else
                'native-c140-lower-rim-wrap-faired' if faired_wrap else f'native-c140-{feature}')
 trial_name = ('native-c140-portrait-planes-profile' if portrait_profile else
@@ -78,9 +86,10 @@ author_path = folder / f'{author_name}-response.json'
 study_path = folder / f'{trial_name}-validation.json'
 review_name = 'native-c140-collar-rim-confirmation' if collar_rim else trial_name
 review_path = folder / f'{review_name}-blind-review/independent-review.json'
-suffix = '_study' if chin_study else ''
+suffix = '_study' if chin_study or seam_study else ''
 saved_path = folder / f'Tarin_Vey_C140_{feature.replace("-", "_")}{suffix}.blend'
 report_path = (folder / 'study-c140-chin-collar-validation.json' if chin_study else
+               folder / 'study-c140-seam-contact-validation.json' if seam_study else
                folder / f'saved-c140-{feature}-validation.json' if save else
                folder / 'c140-nasal-far-gaze-ray-attribution.json' if trace_gaze else study_path)
 assert not report_path.exists()
@@ -139,6 +148,25 @@ assert source_hash == before['sha256'] == author['source_sha256']
 assert source_hash == measurements['source_sha256' if ocular_trial else 'candidate_sha256']
 assert author['source_file'] == source.name and not author['failure']
 inputs = [proof, atlas, gate, base / 'design-spec.md']
+if seam_contact:
+    baseline_trial = folder / 'native-c140-lip-chin-refit-validation.json'
+    seam_review = folder / 'native-c140-lip-chin-refit-blind-review/independent-review.json'
+    assert read(gate)['candidate_sha256'] == read(baseline_trial)['source_sha256'] == source_hash
+    assert not read(gate)['face_gate_passed'] and measurements['source_reopen_sha256'] == digest(proof)
+    assert measurements['review_sha256'] == digest(seam_review)
+    assert read(seam_review)['validation_sha256'] == digest(baseline_trial)
+    inputs.extend((seam_review, baseline_trial))
+    if seam_outer:
+        initial_seam_author = folder / 'native-c140-seam-contact-response.json'
+        initial_seam_trial = folder / 'native-c140-seam-contact-validation.json'
+        initial_seam_review = folder / 'native-c140-seam-contact-blind-review/independent-review.json'
+        seam_pixels = folder / 'c140-collar-rim-seam-render-attribution.json'
+        seam_topology = folder / 'c140-collar-rim-mouth-topology.json'
+        inputs.extend((initial_seam_author, initial_seam_trial, initial_seam_review, seam_pixels, seam_topology))
+        inner_trial = read(initial_seam_trial)
+        assert inner_trial['author_receipt_sha256'] == digest(initial_seam_author)
+        assert inner_trial['source_sha256'] == read(seam_pixels)['candidate_sha256'] == source_hash
+        assert read(seam_pixels)['validation_sha256'] == read(initial_seam_review)['validation_sha256'] == digest(initial_seam_trial)
 if lip_chin:
     baseline_trial = folder / 'native-c140-collar-rim-validation.json'
     assert digest(baseline_trial) == before['comparison_validation_sha256']
@@ -242,10 +270,11 @@ if architecture_refit:
         assert operation.count(original) == 1
         operation = operation.replace(original, available)
 tree = ast.parse(operation)
-planner = ('refit' if architecture_refit or lip_refit else 'plan') + f'_tarin_{feature.replace("-", "_")}'
+planner = ('refine' if seam_outer else 'refit' if architecture_refit or lip_refit else 'plan'
+           ) + f'_tarin_{feature.replace("-", "_")}'
 assert any(isinstance(n, ast.FunctionDef) and n.name == planner for n in tree.body)
 planner_modules = {'math', 'mathutils'}
-if faired_wrap:
+if faired_wrap or seam_outer:
     planner_modules.add('mathutils.bvhtree')
 for node in ast.walk(tree):
     if isinstance(node, ast.Import):
@@ -271,9 +300,16 @@ if save:
         assert compared['response']['session_id'] != initial_architecture['model_author_session']
     if lip_refit:
         assert compared['response']['session_id'] != initial_lip['model_author_session']
-    panel = verdict['preferred_candidate']
-    chosen = compared['panels'][panel]
-    assert verdict['visual_tie'] is False and chosen != 'source'
+    if seam_outer:
+        assert compared['response']['session_id'] != inner_trial['model_author_session']
+    if seam_study:
+        assert verdict['visual_tie'] is True and verdict['preferred_candidate'] is None
+        chosen = 'paired'
+        panel, = (p for p, label in compared['panels'].items() if label == chosen)
+    else:
+        panel = verdict['preferred_candidate']
+        chosen = compared['panels'][panel]
+        assert verdict['visual_tie'] is False and chosen != 'source'
     if collar_rim:
         assert chosen == 'fair' and set(compared['panels'].values()) == {'fair', 'study', 'source'}
         rim_comparison_path = folder / f'{trial_name}-blind-review/independent-review.json'
@@ -292,11 +328,15 @@ if save:
                     attribution['response']['session_id']}) == 5
     elif not chin_study:
         regressions = verdict['visible_regressions_by_candidate']
-        if lip_chin and isinstance(regressions, list):
+        if lower_mouth and isinstance(regressions, list):
             regressions = {row['panel']: row['regressions'] for row in regressions}
         assert regressions[panel] == []
     selection = next(row for row in study['study']['variants'] if row['label'] == chosen)
     assert selection['technical_pass'] and not saved_path.exists()
+    if seam_study:
+        original, = (row for row in study['study']['variants'] if row['label'] == 'source')
+        assert all(measure['gap_samples'] <= .55 * original['seam'][view]['gap_samples']
+                   for view, measure in selection['seam'].items())
 
 temporary = Path(tempfile.mkdtemp(prefix=f'tarin-c140-{feature}-'))
 with socket.socket() as listener:
@@ -378,6 +418,17 @@ try:
                 float(z): row['xyz_mm'][1] for z, row in mouth['sagittal_envelope_by_z_mm'].items()
                 if 1582.5 <= float(z) <= 1598
             }
+    if seam_contact:
+        config['seam_outer'] = seam_outer
+        config['seam_witness_points'] = {
+            int(i): xyz for i, xyz in measurements['measurements']['witness_vertices_mm'].items()
+        }
+        if seam_outer:
+            paired, = (row for row in inner_trial['study']['variants'] if row['label'] == 'paired')
+            assert paired['technical_pass']
+            config['verified_inner_seam_offsets'] = {
+                int(i): [value * .001 for value in move] for i, move in paired['verified_offsets_mm'].items()
+            }
     prefix = executor._scene_expr() + '\n'.join(f'{k}={v!r}' for k,v in config.items())
     snapshots = (folder / 'blender_verify_oral_foundation.py').read_text()
     shared = [
@@ -391,10 +442,15 @@ try:
         *code_parts('../c173-orbital-volume-design/blender_compound_revision.py', ('measure_mesh',)),
         *code_parts('../c173-tangent-stitch-repair/blender_repair.py', ('oral_counts',)),
     ]
-    if lip_chin:
-        shared.extend(code_parts('blender_measure_c140_mouth_topology.py', ('cross_at_height', 'millimetres')))
+    if lower_mouth:
+        if seam_contact:
+            shared.extend(code_parts('blender_measure_c140_mouth_seam.py', ('trace_mouth_seam', 'ray_witness')))
+            if seam_outer:
+                shared.extend(code_parts('blender_c140_lip_structure.py', ('wide_contact_scan',)))
+        else:
+            shared.extend(code_parts('blender_measure_c140_mouth_topology.py', ('cross_at_height', 'millimetres')))
+            shared.extend(code_parts('blender_c140_lip_structure.py', ('wide_contact_scan',)))
         shared.extend(code_parts('blender_measure_c140_lip_structure.py', ('MOUTH_DETAIL_CAMERAS',)))
-        shared.extend(code_parts('blender_c140_lip_structure.py', ('wide_contact_scan',)))
         shared.extend(code_parts('blender_c140_chin_collar.py', ('build_shape',)))
         shared.extend(code_parts('blender_c140_lid_finish.py', ('render_finish',)))
     elif chin_collar or collar_rim:
@@ -423,18 +479,21 @@ try:
             shared.extend(code_parts('blender_c140_joined_lid_fit.py', ('fit_contact', 'signed_globe')))
     else:
         shared.extend(code_parts('blender_measure_c140_nasal_planes.py', ('nasal_focus',)))
-    script_name = ('blender_c140_lip_chin.py' if lip_chin else 'blender_c140_collar_rim.py' if collar_rim else
+    script_name = ('blender_c140_seam_contact.py' if seam_contact else
+                   'blender_c140_lip_chin.py' if lip_chin else 'blender_c140_collar_rim.py' if collar_rim else
                    'blender_c140_chin_collar.py' if chin_collar else
                    'blender_c140_portrait_planes.py' if portrait else
                    'blender_c140_lid_relief.py' if ocular_trial else 'blender_c140_nasal_planes.py')
     script = (folder / script_name).read_text()
-    if orbital_form or portrait or chin_collar or collar_rim or lip_chin:
+    if orbital_form or portrait or chin_collar or collar_rim or lower_mouth:
         study = {'source_restored': True, 'candidate_snapshot': None, 'variants': []}
         labels = ('source', 'taper_56', 'alert_48', 'taper') if orbital_refit else ('source', 'taper', 'alert')
         if orbital_architecture:
             labels = ('source', 'cradle', 'canthus')
         if lip_chin:
             labels = ('source', 'return', 'balanced') if lip_refit else ('source', 'flow', 'sculpted')
+        if seam_contact:
+            labels = ('source', 'soft_wall', 'rounded_wall') if seam_outer else ('source', 'focal', 'paired')
         if portrait or chin_collar:
             labels = ('source', 'moderate', 'full')
         if collar_rim:
@@ -445,6 +504,11 @@ try:
                     assert all(digest(Path(r['path'])) == r['sha256'] for r in prior_row['renders'])
                     study['variants'].append(prior_row | {'label':tag})
         for label in ((selection['label'],) if selection else labels):
+            if seam_outer and label == 'source':
+                source_row, = (row for row in inner_trial['study']['variants'] if row['label'] == 'source')
+                assert all(digest(Path(row['path'])) == row['sha256'] for row in source_row['renders'])
+                study['variants'].append(source_row)
+                continue
             if lip_refit and label == 'source':
                 source_row, = (row for row in initial_lip['study']['variants'] if row['label'] == 'source')
                 assert all(digest(Path(row['path'])) == row['sha256'] for row in source_row['renders'])
@@ -479,6 +543,10 @@ try:
                 fair, = (row for row in read(baseline_trial)['study']['variants'] if row['label'] == 'fair')
                 assert fair['technical_pass'] and all(digest(Path(r['path'])) == r['sha256'] for r in fair['renders'])
                 variant['variants'][0]['renders'] = fair['renders']
+            if seam_contact and label == 'source':
+                retained, = (row for row in read(baseline_trial)['study']['variants'] if row['label'] == 'source')
+                assert retained['technical_pass'] and all(digest(Path(r['path'])) == r['sha256'] for r in retained['renders'])
+                variant['variants'][0]['renders'] += retained['renders']
             study['variants'].extend(variant['variants'])
             if selection:
                 study['candidate_snapshot'] = variant['candidate_snapshot']
@@ -500,6 +568,10 @@ try:
     if lip_refit:
         record['initial_lip_validation_sha256'] = digest(initial_lip_trial)
         record['initial_lip_author_session'] = initial_lip['model_author_session']
+    if seam_outer:
+        record['inner_seam_validation_sha256'] = digest(initial_seam_trial)
+        record['inner_seam_author_session'] = inner_trial['model_author_session']
+        record['seam_pixel_attribution_sha256'] = digest(seam_pixels)
     if balanced_wrap:
         record['initial_trial_sha256'] = digest(initial_trial)
     if orbital_refit:
@@ -513,14 +585,14 @@ try:
         open_scene(saved_path)
         reopened_script = ["eyes = {s: scene.objects['SM_Eye_Seated_' + s] for s in orbits}",
                            "receipt = candidate_receipt()"]
-        if chin_collar or collar_rim or orbital_architecture or lip_chin:
+        if chin_collar or collar_rim or orbital_architecture or lower_mouth:
             reopened_script += code_parts('blender_c140_chin_collar.py', ('collar_receipt',))
             reopened_script.append("receipt['collar_editability'] = collar_receipt(scene.objects['SM_Collar_Stand'])")
         reopened_script.append("print('__ORCH_JSON__:' + json.dumps(receipt))")
         check = '\n\n'.join((prefix, 'from pathlib import Path', snapshots, *shared,
                              *reopened_script))
         reopened = executor.util(check, label=f'verify_reopened_{feature.replace("-", "_")}_and_preserved_optics')
-        if orbital_architecture or lip_chin:
+        if orbital_architecture or lower_mouth:
             collar_after = reopened.pop('collar_editability')
             assert collar_after == before['collar_editability']
         assert reopened == study['candidate_snapshot']
@@ -541,8 +613,10 @@ try:
             record['saved_foundation']['working_ancestor_sha256'] = working['sha256']
             record['saved_foundation']['four_way_review_sha256'] = digest(rim_comparison_path)
             record['saved_foundation']['profile_attribution_review_sha256'] = digest(attribution_path)
-        if orbital_architecture or lip_chin:
+        if orbital_architecture or lower_mouth:
             record['saved_foundation']['collar_editability'] = collar_after
+        if seam_contact:
+            record['saved_foundation']['diagnostic_only'] = seam_study
     with report_path.open('x') as stream:
         json.dump(record, stream, indent=2)
         stream.write('\n')
