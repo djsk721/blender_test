@@ -22,6 +22,7 @@ base = directory.parent.parent
 production = base / 'production-02'
 midface = sys.argv[1:] == ['--midface']
 collar_rim = sys.argv[1:] == ['--collar-rim']
+cheek_sections = sys.argv[1:] == ['--cheek-sections']
 lower_orbit = sys.argv[1:] == ['--lower-orbit']
 orbital_frame = sys.argv[1:] == ['--orbital-frame']
 skin_sheen = sys.argv[1:] == ['--skin-sheen']
@@ -36,7 +37,7 @@ refined = (
     sys.argv[1:] == ['--refined'] or lower_orbit or orbital_frame or skin_sheen or facial_reblock
     or support_ring or primary_planes or dorsal_lower_planes or jaw_fold or iris_edge or lid_relief
 )
-refined = refined or collar_rim
+refined = refined or collar_rim or cheek_sections
 assert not sys.argv[1:] or midface or refined
 out = directory / ('formal-lid-relief-review' if lid_relief else
                    'formal-iris-edge-review' if iris_edge else
@@ -62,6 +63,9 @@ saved_file = (directory / 'saved-c140-lid-relief-validation.json' if lid_relief
 if collar_rim:
     out = directory / 'formal-collar-rim-review'
     saved_file = directory / 'saved-c140-collar-rim-validation.json'
+if cheek_sections:
+    out = directory / 'formal-cheek-sections-review'
+    saved_file = directory / 'saved-c140-cheek-sections-validation.json'
 save = json.loads(saved_file.read_text())
 source = save['saved_foundation']
 current = directory / source['file']
@@ -97,6 +101,25 @@ if collar_rim:
     assert new_stand['native_vertex_count'] == old_stand['native_vertex_count']
     selected, = save['study']['variants']
     assert selected['technical_pass'] and selected['label'] == 'fair'
+elif cheek_sections:
+    origin = json.loads((directory / 'saved-c140-collar-rim-validation.json').read_text())['saved_foundation']
+    assert save['source_sha256'] == origin['sha256'] == digest(directory / origin['file'])
+    before, after = origin['reopened_geometry'], source['reopened_geometry']
+    assert all(after[metric] == before[metric] for metric in (
+        'body_vertex_count', 'body_polygon_count', 'mouth_aperture', 'skin_finish', 'other_meshes',
+    ))
+    assert after['shape_keys'][:-1] == before['shape_keys']
+    assert all(after['temple_uv'][name] == before['temple_uv'][name] for name in (
+        'uv_layer_sha256', 'packed_image_sha256',
+    ))
+    assert all(source[field] == origin[field] for field in (
+        'optics', 'orbital_rows_after_patch', 'collar_editability',
+    ))
+    selection, = save['study']['variants']
+    assert selection['label'] in ('loft', 'plane') and selection['technical_pass']
+    assert selection['checks']['unchanged_entire_nasal_silhouette']
+    assert selection['checks']['retained_visible_iris_and_neutral_gaze']
+    assert source['review_sha256'] == digest(directory / 'native-c140-cheek-sections-blind-review/independent-review.json')
 elif skin_sheen:
     source_scene = json.loads((directory / 'saved-c140-temple-uv-validation.json').read_text())
     geometry = json.loads((directory / 'saved-c140-refined-face-foundation-validation.json').read_text())
@@ -213,6 +236,11 @@ if collar_rim:
     assert prior_face['candidate_sha256'] == earlier['sha256'] and not prior_face['face_gate_passed']
     producer_sessions.update(prior_face['producer_sessions'])
     producer_sessions.add(collar_study['model_author_session'])
+    assert None not in producer_sessions
+if cheek_sections:
+    prior_face = json.loads((directory / 'formal-collar-rim-review/face-gate-report.json').read_text())
+    assert prior_face['candidate_sha256'] == origin['sha256'] and not prior_face['face_gate_passed']
+    producer_sessions.update(prior_face['producer_sessions'])
     assert None not in producer_sessions
 out.mkdir(exist_ok=False)
 tmp = Path(tempfile.mkdtemp(prefix='tarin-c140-formal-face-gate-'))
