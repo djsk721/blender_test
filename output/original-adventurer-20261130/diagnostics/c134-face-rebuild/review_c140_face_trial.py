@@ -13,6 +13,10 @@ root = Path.cwd()
 directory = Path(__file__).resolve().parent
 base = directory.parent.parent
 arguments = sys.argv[1:]
+collar_confirmation = arguments == ['--confirm-collar-rim']
+collar_attribution = arguments == ['--attribute-collar-rim']
+if collar_confirmation or collar_attribution:
+    arguments = ['--collar-rim']
 assert arguments in ([], ['--orbital'], ['--midface'], ['--scalp'], ['--globe-seating'], ['--globe-supported'],
                      ['--ear-cartilage'], ['--ear-exterior'], ['--ear-integration'], ['--muzzle-planes'], ['--muzzle-cheek'],
                      ['--muzzle-profile'], ['--contacting-lids'], ['--nape-taper'], ['--bridge-flanks'],
@@ -146,7 +150,7 @@ elif material_review or support_ring_review or loft_review or planes_review or j
         'portrait-planes': ('full', 'moderate', 'source'),
         'portrait-planes-profile': ('moderate', 'source', 'full'),
         'chin-collar': ('full', 'source', 'moderate'),
-        'collar-rim': ('study', 'fair', 'source', 'broad'),
+        'collar-rim': ('source', 'study', 'fair') if collar_confirmation else ('study', 'fair', 'source', 'broad'),
         'lid-surface': ('defined', 'source', 'soft'),
         'orbital-form': ('alert', 'source', 'taper'),
         'orbital-form-refit': ('taper', 'alert_48', 'source', 'taper_56'),
@@ -213,11 +217,15 @@ if rounded_medial_review:
     witness = next(v for v in earlier['study']['variants'] if v['label']=='full')
     assert witness['technical_pass']
     approved['angular_witness'] = witness['renders']
+if collar_attribution:
+    names = ('fair', 'source', 'study')
 assert 'source' in approved and len(approved) > 1
 mapping = {
     panel: label for panel, label in zip('ABCD', (label for label in names if label in approved))
 }
-output = directory / f'native-c140-{kind}-blind-review'
+review_name = ('collar-rim-attribution' if collar_attribution else
+               'collar-rim-confirmation' if collar_confirmation else kind)
+output = directory / f'native-c140-{review_name}-blind-review'
 output.mkdir(exist_ok=True)
 submissions = {}
 inputs = []
@@ -556,7 +564,20 @@ if palpebral_contour_review:
         'null), visual_tie (boolean), improvement_at_portrait_scale, evidence_by_view keyed by submitted image '
         'file, visible_regressions_by_candidate (per-candidate arrays, [] if none), and unresolved_face_defects.'
     )
-if collar_rim_review:
+if collar_attribution:
+    prompt = (
+        'Review these anonymized, camera-matched Blender portraits of original adult Tarin Vey. The last '
+        'attachment is a quality benchmark. Rank the collars by jaw clearance and contour at portrait scale. '
+        'In side and profile, describe exactly where the outside curve, contrasting trim and inside wall turn '
+        'on each candidate. Identify any angular front return or dark pocket and attribute it to the panels '
+        'where you actually see it. For the preferred candidate, separate a visibly introduced or worsened '
+        'defect from an unresolved defect that is already visible to an equal or greater degree on another '
+        'panel. Call a tie if there is no visible preference. Return strict JSON with preferred_candidate '
+        '(letter or null), visual_tie (boolean), improvement_at_portrait_scale, evidence_by_view, '
+        'new_or_worsened_defects (array for the preferred candidate, empty if none), '
+        'profile_front_return_by_panel, and shared_defects (array describing the matching panels).'
+    )
+elif collar_rim_review:
     prompt = (
         'Independently compare these anonymous, camera-matched Blender portraits of original adult Tarin Vey. '
         'The last image is a quality benchmark. Choose the collar that makes a clean separation from the jaw '

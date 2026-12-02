@@ -64,7 +64,8 @@ trial_name = ('native-c140-portrait-planes-profile' if portrait_profile else
               'native-c140-nasal-planes-verified-gaze' if verify_gaze else author_name)
 author_path = folder / f'{author_name}-response.json'
 study_path = folder / f'{trial_name}-validation.json'
-review_path = folder / f'{trial_name}-blind-review/independent-review.json'
+review_name = 'native-c140-collar-rim-confirmation' if collar_rim else trial_name
+review_path = folder / f'{review_name}-blind-review/independent-review.json'
 suffix = '_study' if chin_study else ''
 saved_path = folder / f'Tarin_Vey_C140_{feature.replace("-", "_")}{suffix}.blend'
 report_path = (folder / 'study-c140-chin-collar-validation.json' if chin_study else
@@ -217,8 +218,22 @@ if save:
     chosen = compared['panels'][panel]
     assert verdict['visual_tie'] is False and chosen != 'source'
     if collar_rim:
-        assert chosen in ('fair','broad')
-    if not chin_study:
+        assert chosen == 'fair' and set(compared['panels'].values()) == {'fair', 'study', 'source'}
+        rim_comparison_path = folder / f'{trial_name}-blind-review/independent-review.json'
+        rim_comparison = read(rim_comparison_path)
+        attribution_path = folder / f'{trial_name}-attribution-blind-review/independent-review.json'
+        attribution = read(attribution_path)
+        assert not rim_comparison['failure'] and rim_comparison['validation_sha256'] == digest(study_path)
+        assert not attribution['failure'] and attribution['validation_sha256'] == digest(study_path)
+        attribution_verdict = _extract_json(attribution['response']['text'])
+        assert attribution_verdict['visual_tie'] is False
+        assert attribution['panels'][attribution_verdict['preferred_candidate']] == chosen
+        assert attribution_verdict['new_or_worsened_defects'] == []
+        assert set(attribution_verdict['profile_front_return_by_panel']) == set(attribution['panels'])
+        assert len({response['session_id'], read(proof)['model_author_session'],
+                    rim_comparison['response']['session_id'], compared['response']['session_id'],
+                    attribution['response']['session_id']}) == 5
+    elif not chin_study:
         assert verdict['visible_regressions_by_candidate'][panel] == []
     selection = next(row for row in study['study']['variants'] if row['label'] == chosen)
     assert selection['technical_pass'] and not saved_path.exists()
@@ -402,9 +417,14 @@ try:
         if chin_collar or collar_rim:
             record['saved_foundation']['collar_editability'] = reopened['collar_editability']
             record['saved_foundation']['diagnostic_only'] = chin_study
-            record['saved_foundation']['visible_regressions'] = verdict['visible_regressions_by_candidate'][panel]
+            record['saved_foundation']['visible_regressions'] = (
+                attribution_verdict['new_or_worsened_defects'] if collar_rim
+                else verdict['visible_regressions_by_candidate'][panel]
+            )
         if collar_rim:
             record['saved_foundation']['working_ancestor_sha256'] = working['sha256']
+            record['saved_foundation']['four_way_review_sha256'] = digest(rim_comparison_path)
+            record['saved_foundation']['profile_attribution_review_sha256'] = digest(attribution_path)
     with report_path.open('x') as stream:
         json.dump(record, stream, indent=2)
         stream.write('\n')

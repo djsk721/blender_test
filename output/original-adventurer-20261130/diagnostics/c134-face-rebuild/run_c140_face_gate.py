@@ -21,6 +21,7 @@ directory = Path(__file__).resolve().parent
 base = directory.parent.parent
 production = base / 'production-02'
 midface = sys.argv[1:] == ['--midface']
+collar_rim = sys.argv[1:] == ['--collar-rim']
 lower_orbit = sys.argv[1:] == ['--lower-orbit']
 orbital_frame = sys.argv[1:] == ['--orbital-frame']
 skin_sheen = sys.argv[1:] == ['--skin-sheen']
@@ -35,6 +36,7 @@ refined = (
     sys.argv[1:] == ['--refined'] or lower_orbit or orbital_frame or skin_sheen or facial_reblock
     or support_ring or primary_planes or dorsal_lower_planes or jaw_fold or iris_edge or lid_relief
 )
+refined = refined or collar_rim
 assert not sys.argv[1:] or midface or refined
 out = directory / ('formal-lid-relief-review' if lid_relief else
                    'formal-iris-edge-review' if iris_edge else
@@ -57,6 +59,9 @@ saved_file = (directory / 'saved-c140-lid-relief-validation.json' if lid_relief
               else directory / 'saved-c140-support-ring-validation.json' if support_ring
               else directory / 'saved-c140-skin-sheen-validation.json' if skin_sheen
               else directory / f'saved-c140-{saved_name}-foundation-validation.json')
+if collar_rim:
+    out = directory / 'formal-collar-rim-review'
+    saved_file = directory / 'saved-c140-collar-rim-validation.json'
 save = json.loads(saved_file.read_text())
 source = save['saved_foundation']
 current = directory / source['file']
@@ -67,7 +72,32 @@ def digest(path):
 assert digest(current) == source['sha256']
 manager = CheckpointManager(production)
 checkpoint = manager.verify('ckpt_140')
-if skin_sheen:
+if collar_rim:
+    collar_study = json.loads((directory / 'study-c140-chin-collar-validation.json').read_text())
+    origin = collar_study['saved_foundation']
+    earlier = json.loads((directory / 'saved-c140-lid-relief-validation.json').read_text())['saved_foundation']
+    assert save['source_sha256'] == origin['sha256'] == digest(directory / origin['file'])
+    assert collar_study['source_sha256'] == earlier['sha256'] == source['working_ancestor_sha256']
+    assert earlier['sha256'] == digest(directory / earlier['file'])
+    assert origin['diagnostic_only'] and not source['diagnostic_only'] and source['visible_regressions'] == []
+    assert source['optics'] == origin['optics']
+    assert source['orbital_rows_after_patch'] == origin['orbital_rows_after_patch']
+    before = origin['reopened_geometry']
+    proof = source['reopened_geometry']
+    assert proof.keys() == before.keys()
+    assert all(value == before[name] for name, value in proof.items() if name != 'other_meshes')
+    old_meshes, new_meshes = before['other_meshes'], proof['other_meshes']
+    stand_name = 'SM_Collar_Stand'
+    assert new_meshes.keys() == old_meshes.keys()
+    assert all(value == old_meshes[name] for name, value in new_meshes.items() if name != stand_name)
+    assert new_meshes[stand_name] != old_meshes[stand_name]
+    old_stand, new_stand = origin['collar_editability'], source['collar_editability']
+    assert new_stand['shape_keys'][:-1] == old_stand['shape_keys']
+    assert new_stand['solidify'] == old_stand['solidify']
+    assert new_stand['native_vertex_count'] == old_stand['native_vertex_count']
+    selected, = save['study']['variants']
+    assert selected['technical_pass'] and selected['label'] == 'fair'
+elif skin_sheen:
     source_scene = json.loads((directory / 'saved-c140-temple-uv-validation.json').read_text())
     geometry = json.loads((directory / 'saved-c140-refined-face-foundation-validation.json').read_text())
     assert geometry['source_sha256'] == checkpoint.sha256
@@ -177,6 +207,12 @@ if primary_planes or dorsal_lower_planes or jaw_fold or iris_edge or lid_relief:
         eyelid_proof = directory / 'native-c140-palpebral-diagnostic-validation.json'
         assert digest(eyelid_proof) == save['lid_geometry_validation_sha256']
         producer_sessions.add(json.loads(eyelid_proof.read_text())['model_author_session'])
+    assert None not in producer_sessions
+if collar_rim:
+    prior_face = json.loads((directory / 'formal-lid-relief-review/face-gate-report.json').read_text())
+    assert prior_face['candidate_sha256'] == earlier['sha256'] and not prior_face['face_gate_passed']
+    producer_sessions.update(prior_face['producer_sessions'])
+    producer_sessions.add(collar_study['model_author_session'])
     assert None not in producer_sessions
 out.mkdir(exist_ok=False)
 tmp = Path(tempfile.mkdtemp(prefix='tarin-c140-formal-face-gate-'))
