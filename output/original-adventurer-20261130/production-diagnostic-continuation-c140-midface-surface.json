@@ -166,5 +166,22 @@
   "verified_unique_renders": 46,
   "focused_unit_tests_passed": 37,
   "decision": "Retain the collar checkpoint after the midface trials and independent comparison.",
-  "approved_glb": null
+  "approved_glb": null,
+  "prospective_bridge_controls": {
+    "file": "diagnostics/c134-face-rebuild/c140-collar-rim-bridge-controls.json",
+    "sha256": "9107528f26a64dce1f2ad8d68cdcae935335b82db246664fa2684cdeb30f47df",
+    "lower_edge_slope_mm_per_mm": 0.3730651266803258,
+    "adjacent_upper_edge_slope_mm_per_mm": 0.8610543432878458,
+    "lower_midpoint": {
+      "edge_fraction": 0.5,
+      "baseline_xyz_mm": [
+        -0.045432399958372116,
+        -83.59234619140625,
+        1642.3211669921875
+      ],
+      "maximum_forward_offset_mm": 0.9113082885742188
+    },
+    "upper_maximum_forward_slack_mm": 0.00010221679692845598,
+    "scope": "Edge-based geometric bound on a possible interior control. Perspective form, mesh validity, and gaze require fresh Blender validation after any topology change."
+  }
 }

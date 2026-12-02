@@ -29,8 +29,9 @@ mouth_topology = sys.argv[1:] == ['--collar-rim-mouth-topology']
 mouth_seam = sys.argv[1:] == ['--collar-rim-mouth-seam']
 seam_render = sys.argv[1:] == ['--collar-rim-seam-render']
 midface_surface = sys.argv[1:] == ['--collar-rim-midface']
-assert not sys.argv[1:] or temple_source or support_ring or primary_planes or collar_clearance or lip_structure or malar_jaw or jaw_fold or nasal_planes or portrait or chin_collar or collar_rim or mouth_topology or mouth_seam or seam_render or midface_surface
-measured = folder / ('saved-c140-collar-rim-validation.json' if mouth_topology or mouth_seam or seam_render or midface_surface else
+bridge_controls = sys.argv[1:] == ['--collar-rim-bridge-controls']
+assert not sys.argv[1:] or temple_source or support_ring or primary_planes or collar_clearance or lip_structure or malar_jaw or jaw_fold or nasal_planes or portrait or chin_collar or collar_rim or mouth_topology or mouth_seam or seam_render or midface_surface or bridge_controls
+measured = folder / ('saved-c140-collar-rim-validation.json' if mouth_topology or mouth_seam or seam_render or midface_surface or bridge_controls else
                      'study-c140-chin-collar-validation.json' if collar_rim else
                      'saved-c140-lid-relief-validation.json' if portrait or chin_collar else
                      'saved-c140-iris-edge-validation.json' if nasal_planes else
@@ -38,7 +39,7 @@ measured = folder / ('saved-c140-collar-rim-validation.json' if mouth_topology o
                      'saved-c140-malar-nasal-muzzle-validation.json' if primary_planes else
                      'saved-c140-support-ring-validation.json' if support_ring else
                      'saved-c140-temple-uv-validation.json' if temple_source else 'saved-c140-midface-foundation-validation.json')
-gate = folder / ('formal-collar-rim-review' if midface_surface else
+gate = folder / ('formal-collar-rim-review' if midface_surface or bridge_controls else
                  'formal-lid-relief-review' if portrait or chin_collar or collar_rim else
                  'formal-iris-edge-review' if nasal_planes else
                  'formal-dorsal-lower-planes-review' if collar_clearance or lip_structure or malar_jaw or jaw_fold else
@@ -127,9 +128,16 @@ try:
         prefix += f'orbits={proof["orbital_rows_after_patch"]!r}\n'
     if midface_surface:
         prefix += f'orbits={proof["orbital_rows_after_patch"]!r}\n'
+    if bridge_controls:
+        prior = json.loads((folder / 'native-c140-midface-surface-refit-validation.json').read_text())
+        assert prior['source_sha256'] == proof['sha256']
+        before, = (row for row in prior['study']['variants'] if row['label'] == 'source')
+        prefix += f'maximum_source_slope={before["witnesses"]["steepest_dorsal_step_mm_per_mm"]!r}\n'
+        prefix += f'orbits={proof["orbital_rows_after_patch"]!r}\n'
     if collar_rim:
         prefix += f'expected_stand={reopened["other_meshes"]["SM_Collar_Stand"]!r}\n'
-    script = ('blender_measure_c140_midface_surface.py' if midface_surface else
+    script = ('blender_measure_c140_bridge_controls.py' if bridge_controls else
+              'blender_measure_c140_midface_surface.py' if midface_surface else
               'blender_measure_c140_seam_render.py' if seam_render else
               'blender_measure_c140_mouth_seam.py' if mouth_seam else
               'blender_measure_c140_mouth_topology.py' if mouth_topology else
@@ -143,7 +151,8 @@ try:
               'blender_measure_c140_collar_clearance.py' if collar_clearance else 'blender_measure_c140_face_planes.py')
     result = executor.util(
         '\n\n'.join((prefix, capture, (folder / script).read_text())),
-        label='trace_the_current_nasal_silhouette_and_midface_planes' if midface_surface else
+        label='locate_native_controls_for_a_smoother_low_bridge_crest' if bridge_controls else
+              'trace_the_current_nasal_silhouette_and_midface_planes' if midface_surface else
               'trace_dark_mouth_pixels_to_the_exact_blender_surface' if seam_render else
               'attribute_the_shared_mouth_seam_notch_to_native_faces' if mouth_seam else
               'attribute_lip_and_chin_silhouette_to_native_mesh_in_blender' if mouth_topology else
@@ -156,7 +165,9 @@ try:
               'measure_the_closed_lip_structure' if lip_structure else
               'measure_the_chin_and_collar_clearance' if collar_clearance else 'measure_the_current_nasal_lip_and_jaw_planes',
     )
-    if midface_surface:
+    if bridge_controls:
+        assert result['source_bridge_edge_faces'] == 2 and result['interior_bridge_candidates'] >= 3
+    elif midface_surface:
         assert result['sections'] == 3 and result['native_controls'] > 450 and result['profile_slices'] > 80
     elif seam_render:
         assert result['sample_count'] >= 90 and result['regions'] == 5
@@ -184,7 +195,8 @@ try:
     else:
         assert result['recovered_face_rays'] >= 300 and result['details'] == 3
     payload = json.loads(tmp_output.read_text())
-    file_name = ('c140-collar-rim-midface-surface.json' if midface_surface else
+    file_name = ('c140-collar-rim-bridge-controls.json' if bridge_controls else
+                 'c140-collar-rim-midface-surface.json' if midface_surface else
                  'c140-collar-rim-seam-render-attribution.json' if seam_render else
                  'c140-collar-rim-mouth-seam.json' if mouth_seam else
                  'c140-collar-rim-mouth-topology.json' if mouth_topology else

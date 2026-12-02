@@ -1,0 +1,403 @@
+{
+  "candidate_sha256": "c3204feeaab5c4fb5104cd4b7ea83e825f9fd9da3310013eddb73119c94a8b32",
+  "review_sha256": "73014303aa59e9be5eb84be93ec59b46343e4a0bb03843a7b39a8884275c6938",
+  "source_reopen_sha256": "1a849f55c33b26eb456cca98278eb4cf7c03fa20480f998c6facf3c9652b1421",
+  "measurements": {
+    "measured_slope_limit": 0.8610800000000154,
+    "segments": {
+      "lower_main_edge": {
+        "vertices": [
+          10340,
+          10341
+        ],
+        "source_slope_mm_per_mm": 0.3730651266803258,
+        "interior_control_samples": [
+          {
+            "edge_fraction": 0.25,
+            "baseline_xyz_mm": [
+              -0.012026805430650711,
+              -84.04800415039062,
+              1641.099853515625
+            ],
+            "maximum_forward_offset_mm": 0.45565032958984375
+          },
+          {
+            "edge_fraction": 0.375,
+            "baseline_xyz_mm": [
+              -0.028729602694511414,
+              -83.82017517089844,
+              1641.7105712890625
+            ],
+            "maximum_forward_offset_mm": 0.6834793090820312
+          },
+          {
+            "edge_fraction": 0.5,
+            "baseline_xyz_mm": [
+              -0.045432399958372116,
+              -83.59234619140625,
+              1642.3211669921875
+            ],
+            "maximum_forward_offset_mm": 0.9113082885742188
+          },
+          {
+            "edge_fraction": 0.625,
+            "baseline_xyz_mm": [
+              -0.06213519722223282,
+              -83.36451721191406,
+              1642.931884765625
+            ],
+            "maximum_forward_offset_mm": 0.8940537890625282
+          },
+          {
+            "edge_fraction": 0.75,
+            "baseline_xyz_mm": [
+              -0.07883799821138382,
+              -83.1366958618164,
+              1643.5426025390625
+            ],
+            "maximum_forward_offset_mm": 0.5959982788086124
+          }
+        ]
+      },
+      "upper_sightline_edge": {
+        "vertices": [
+          10341,
+          10380
+        ],
+        "source_slope_mm_per_mm": 0.8610543432878458,
+        "interior_control_samples": [
+          {
+            "edge_fraction": 0.25,
+            "baseline_xyz_mm": [
+              -0.0906611979007721,
+              -81.48524475097656,
+              1646.1527099609375
+            ],
+            "maximum_forward_offset_mm": 8.061523443902985e-05
+          },
+          {
+            "edge_fraction": 0.375,
+            "baseline_xyz_mm": [
+              -0.07987000048160553,
+              -80.88734436035156,
+              1646.8470458984375
+            ],
+            "maximum_forward_offset_mm": 0.00010221679692845598
+          },
+          {
+            "edge_fraction": 0.5,
+            "baseline_xyz_mm": [
+              -0.06907880306243896,
+              -80.28944396972656,
+              1647.54150390625
+            ],
+            "maximum_forward_offset_mm": 1.8706054730088795e-05
+          },
+          {
+            "edge_fraction": 0.625,
+            "baseline_xyz_mm": [
+              -0.0582876093685627,
+              -79.69154357910156,
+              1648.23583984375
+            ],
+            "maximum_forward_offset_mm": 4.0307617219514924e-05
+          },
+          {
+            "edge_fraction": 0.75,
+            "baseline_xyz_mm": [
+              -0.04749641567468643,
+              -79.09364318847656,
+              1648.93017578125
+            ],
+            "maximum_forward_offset_mm": 6.190917970894105e-05
+          }
+        ]
+      }
+    },
+    "lower_edge_face_ids": [
+      5025,
+      5863
+    ],
+    "lateral_edge_pairs": [
+      {
+        "edge": [
+          9558,
+          9973
+        ],
+        "face_ids": [
+          5025,
+          5026
+        ]
+      },
+      {
+        "edge": [
+          8719,
+          9134
+        ],
+        "face_ids": [
+          5863,
+          5864
+        ]
+      }
+    ],
+    "native_face_details": {
+      "191": {
+        "vertices": [
+          10341,
+          9558,
+          10287,
+          10380
+        ],
+        "triangles": [
+          [
+            10341,
+            9558,
+            10287
+          ],
+          [
+            10341,
+            10287,
+            10380
+          ]
+        ],
+        "material_index": 0,
+        "protected_orbit_ids": []
+      },
+      "5025": {
+        "vertices": [
+          10341,
+          10340,
+          9973,
+          9558
+        ],
+        "triangles": [
+          [
+            10341,
+            10340,
+            9973
+          ],
+          [
+            10341,
+            9973,
+            9558
+          ]
+        ],
+        "material_index": 0,
+        "protected_orbit_ids": []
+      },
+      "5026": {
+        "vertices": [
+          9973,
+          9974,
+          9666,
+          9558
+        ],
+        "triangles": [
+          [
+            9973,
+            9974,
+            9666
+          ],
+          [
+            9973,
+            9666,
+            9558
+          ]
+        ],
+        "material_index": 0,
+        "protected_orbit_ids": []
+      },
+      "5311": {
+        "vertices": [
+          10380,
+          9448,
+          8719,
+          10341
+        ],
+        "triangles": [
+          [
+            10380,
+            9448,
+            8719
+          ],
+          [
+            10380,
+            8719,
+            10341
+          ]
+        ],
+        "material_index": 0,
+        "protected_orbit_ids": []
+      },
+      "5863": {
+        "vertices": [
+          9134,
+          10340,
+          10341,
+          8719
+        ],
+        "triangles": [
+          [
+            9134,
+            10340,
+            10341
+          ],
+          [
+            9134,
+            10341,
+            8719
+          ]
+        ],
+        "material_index": 0,
+        "protected_orbit_ids": []
+      },
+      "5864": {
+        "vertices": [
+          8719,
+          8827,
+          9135,
+          9134
+        ],
+        "triangles": [
+          [
+            8719,
+            8827,
+            9135
+          ],
+          [
+            8719,
+            9135,
+            9134
+          ]
+        ],
+        "material_index": 0,
+        "protected_orbit_ids": []
+      }
+    },
+    "native_vertex_positions_mm": {
+      "8719": [
+        -8.071088790893555,
+        -74.96762084960938,
+        1645.4130859375
+      ],
+      "8827": [
+        -11.53288745880127,
+        -69.16374969482422,
+        1639.2059326171875
+      ],
+      "9134": [
+        -5.724843978881836,
+        -78.82012176513672,
+        1637.8929443359375
+      ],
+      "9135": [
+        -10.09439468383789,
+        -73.81175994873047,
+        1634.7939453125
+      ],
+      "9448": [
+        -6.759889602661133,
+        -72.69093322753906,
+        1651.279296875
+      ],
+      "9558": [
+        7.445173740386963,
+        -74.11017608642578,
+        1644.083251953125
+      ],
+      "9666": [
+        11.629794120788574,
+        -68.86492919921875,
+        1638.812744140625
+      ],
+      "9973": [
+        5.688685417175293,
+        -78.73094177246094,
+        1637.85107421875
+      ],
+      "9974": [
+        10.168719291687012,
+        -73.72978973388672,
+        1634.7972412109375
+      ],
+      "10287": [
+        6.6922502517700195,
+        -72.62049102783203,
+        1649.3887939453125
+      ],
+      "10340": [
+        0.021378790959715843,
+        -84.50365447998047,
+        1639.87841796875
+      ],
+      "10341": [
+        -0.11224359273910522,
+        -82.68104553222656,
+        1644.763916015625
+      ],
+      "10380": [
+        -0.025914020836353302,
+        -77.89784240722656,
+        1650.3189697265625
+      ]
+    },
+    "shape_key_names": [
+      "Basis",
+      "SK_Stylization",
+      "Tarin_MandibleMembrane",
+      "P2_FacialStructure_LoopRecovery",
+      "MandibularPlane_09",
+      "OrbitalBed_09",
+      "P2_OrbitalAndMidfaceReconstruction",
+      "Tarin native face remodel",
+      "P2_C14_NativeOrbitalAndMidface",
+      "P2_30_Sectional_Facial_Skin",
+      "P2 \u00b7 Scalp contact and facial planes",
+      "P2_52 Malar and mandibular planes",
+      "P2_52 Globe-guided orbital lanes",
+      "P2_R53_ConnectedOrbitalRows_Dorsum",
+      "F089_LowerOrbit_MalarPlane",
+      "F089_SupraorbitalTransition",
+      "F089_NasalDorsalBreak",
+      "F090_RearMandibularTurn",
+      "F090_SeatedGlobe_ContinuousTarsalRoll",
+      "F090_OrbitalSupport_IntoMalarPlane",
+      "TV_F091_Connected_Orbital_Rim_Fit",
+      "C103_OrbitalAperture",
+      "C103_SealedMouth",
+      "Tarin_SeatedEarAttachment",
+      "Tarin_MouthBackingContactRelease",
+      "Tarin_CornealWrapAndDorsalProfile",
+      "Tarin_JawAndVermilionPlanes",
+      "Tarin_CamberedLidContact",
+      "Tarin_RecessedOrbitalTissue",
+      "Tarin_LowerLidRollAndCanthus",
+      "Tarin_JoinedOuterCanthalTissue",
+      "Tarin_CurveFittedOrbitalLids",
+      "Tarin_CupidBowAndCommissurePlanes",
+      "Tarin_ConformalOrbitalTissueAndCheekPlanes",
+      "Tarin_SeatedCanthiDorsalBridgeAndChin",
+      "Tarin_ContinuousCanthalCornerWarps",
+      "Tarin_CleanCanthiAndDefinedNasalBridge",
+      "Tarin_DefinedTarsalRollsAndMeasuredMuzzle",
+      "Tarin_FairedLateralHeadToEar",
+      "Tarin Vey neutral lip contact",
+      "Tarin Vey rounded eyelid wrap",
+      "Tarin Vey shaped midface and seated canthi",
+      "Tarin Vey concha and ear attachment",
+      "Tarin Vey cheek and muzzle planes",
+      "Tarin Vey shaped orbits and connected facial planes",
+      "Tarin Vey malar nasal and perioral planes",
+      "Tarin Vey dorsal bridge and lower facial definition",
+      "Tarin Vey faired rear mandibular fold",
+      "Tarin Vey moderated upper and lower eyelid contour",
+      "Tarin Vey upper tarsal and supported lower lid relief",
+      "Tarin Vey softened lower lip return"
+    ],
+    "uv_names": [
+      "UVMap",
+      "FaceProjection",
+      "AnteriorBrowProjection"
+    ]
+  }
+}
