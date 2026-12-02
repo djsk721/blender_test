@@ -1,0 +1,355 @@
+{
+  "scope": "silhouette",
+  "max_attempts": 5,
+  "attempts": 5,
+  "reviews": 2,
+  "best_score": 78.0,
+  "score_history": [
+    78.0,
+    74.0
+  ],
+  "no_progress": 1,
+  "escalations": 0,
+  "technical_errors": [],
+  "defects": {
+    "head:hair_sweep": {
+      "key": "head:hair_sweep",
+      "region": "head",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [
+        5
+      ],
+      "strategies": [
+        "ADJUST"
+      ],
+      "last_severity": "MAJOR",
+      "unresolved": false
+    },
+    "torso:coat_fit": {
+      "key": "torso:coat_fit",
+      "region": "torso",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [
+        5
+      ],
+      "strategies": [
+        "ADJUST"
+      ],
+      "last_severity": "MINOR",
+      "unresolved": false
+    },
+    "legs:boot_shaft": {
+      "key": "legs:boot_shaft",
+      "region": "legs",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [
+        5
+      ],
+      "strategies": [
+        "ADJUST"
+      ],
+      "last_severity": "MINOR",
+      "unresolved": false
+    },
+    "arms:joint_breaks": {
+      "key": "arms:joint_breaks",
+      "region": "arms",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [
+        5
+      ],
+      "strategies": [
+        "ADJUST"
+      ],
+      "last_severity": "MINOR",
+      "unresolved": false
+    },
+    "head:hair-sweep": {
+      "key": "head:hair-sweep",
+      "region": "head",
+      "seen_in_reviews": [
+        1,
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MAJOR",
+      "unresolved": false
+    },
+    "torso:coat-drape": {
+      "key": "torso:coat-drape",
+      "region": "torso",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MINOR",
+      "unresolved": false
+    },
+    "arms:pose-break": {
+      "key": "arms:pose-break",
+      "region": "arms",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MINOR",
+      "unresolved": false
+    },
+    "legs:boot-profile": {
+      "key": "legs:boot-profile",
+      "region": "legs",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MINOR",
+      "unresolved": false
+    },
+    "torso:coat-hip-fit": {
+      "key": "torso:coat-hip-fit",
+      "region": "torso",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MINOR",
+      "unresolved": false
+    },
+    "legs:boot-shaft-profile": {
+      "key": "legs:boot-shaft-profile",
+      "region": "legs",
+      "seen_in_reviews": [
+        1,
+        2
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MINOR",
+      "unresolved": false
+    },
+    "torso:collar-profile": {
+      "key": "torso:collar-profile",
+      "region": "torso",
+      "seen_in_reviews": [
+        1
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MINOR",
+      "unresolved": false
+    },
+    "head:hair-massing": {
+      "key": "head:hair-massing",
+      "region": "head",
+      "seen_in_reviews": [
+        2
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MAJOR",
+      "unresolved": false
+    },
+    "torso:coat-hip-transition": {
+      "key": "torso:coat-hip-transition",
+      "region": "torso",
+      "seen_in_reviews": [
+        2
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MAJOR",
+      "unresolved": false
+    },
+    "arms:a-pose-articulation": {
+      "key": "arms:a-pose-articulation",
+      "region": "arms",
+      "seen_in_reviews": [
+        2
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MINOR",
+      "unresolved": false
+    },
+    "torso:coat-fit": {
+      "key": "torso:coat-fit",
+      "region": "torso",
+      "seen_in_reviews": [
+        2,
+        2
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MAJOR",
+      "unresolved": false
+    },
+    "head:hair-mass": {
+      "key": "head:hair-mass",
+      "region": "head",
+      "seen_in_reviews": [
+        2,
+        2
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MAJOR",
+      "unresolved": false
+    },
+    "legs:boot-shaft": {
+      "key": "legs:boot-shaft",
+      "region": "legs",
+      "seen_in_reviews": [
+        2,
+        2
+      ],
+      "corrected_in_attempts": [],
+      "strategies": [],
+      "last_severity": "MINOR",
+      "unresolved": false
+    }
+  },
+  "events": [
+    {
+      "event": "review",
+      "n": 1,
+      "score": 78.0,
+      "passed": false,
+      "accepted": true,
+      "improved": true,
+      "no_progress": 0,
+      "defect_keys": [
+        "arms:joint_breaks",
+        "arms:pose-break",
+        "head:hair-sweep",
+        "head:hair_sweep",
+        "legs:boot-profile",
+        "legs:boot-shaft-profile",
+        "legs:boot_shaft",
+        "torso:coat-drape",
+        "torso:coat-hip-fit",
+        "torso:coat_fit",
+        "torso:collar-profile"
+      ]
+    },
+    {
+      "event": "decision",
+      "action": "CORRECT",
+      "reason": "correct top 4 defects",
+      "defects": [
+        {
+          "defect_id": "R1-D1",
+          "region": "head",
+          "observed": "The front roll leans toward character right, but the crown stays low and the rear mass reads as a separate rounded cap.",
+          "expected_correction": "Lift the dominant rightward curl by roughly 0.01\u20130.02 m and carry two broad overlapping curl masses into it from the left crown. Tuck the rear volume closer to the nape without covering the ear.",
+          "severity": "MAJOR",
+          "verification_criterion": "Front, three-quarter, and rear show the same off-center crest, and the side still shows a tapered nape and a clear ear outline.",
+          "category": "hair_sweep",
+          "object": "",
+          "reference_image": "zelda_face_hair.png",
+          "reference_viewpoint": "face",
+          "structural": false,
+          "review_index": 1
+        },
+        {
+          "defect_id": "R1-D2",
+          "region": "torso",
+          "observed": "The coat steps abruptly from a pinched waist to flared tails, with a blocky rear hip contour. The collar projects forward beneath the chin.",
+          "expected_correction": "Draw the rear coat volume and front collar lip inward by roughly 0.01\u20130.02 m where they project most. Let the coat widen gradually below the belt while preserving the upper-thigh hem and open split.",
+          "severity": "MINOR",
+          "verification_criterion": "Side and three-quarter show a collar that follows the neck and a coat that follows the hips without a shelf under the belt or loss of leg clearance.",
+          "category": "coat_fit",
+          "object": "",
+          "reference_image": "zelda_fieldwork_costume.jpg",
+          "reference_viewpoint": "side",
+          "structural": false,
+          "review_index": 1
+        },
+        {
+          "defect_id": "R1-D3",
+          "region": "legs",
+          "observed": "The calf-high rims jut outward and then narrow quickly into straight, thin shafts, making the boots look more tubular than fitted.",
+          "expected_correction": "Pull the most projecting rim edges inward about 0.01 m and carry some calf fullness 0.04\u20130.06 m farther down the shaft before tapering to the ankle. Keep the current shaft height and flat soles.",
+          "severity": "MINOR",
+          "verification_criterion": "Front, side, and rear show a continuous calf-to-ankle taper with a readable rim and a distinct heel profile.",
+          "category": "boot_shaft",
+          "object": "",
+          "reference_image": "zelda_front_side_back.png.jpg",
+          "reference_viewpoint": "side",
+          "structural": false,
+          "review_index": 1
+        },
+        {
+          "defect_id": "R1-D4",
+          "region": "arms",
+          "observed": "The waist gaps are clear, but the elbow bends are muted and the flared cuffs obscure the wrist breaks.",
+          "expected_correction": "Add a small change in forearm angle at each elbow and bring the projecting cuff lips roughly 0.01 m closer to the wrists. Preserve the open hands and current waist clearance.",
+          "severity": "MINOR",
+          "verification_criterion": "Front and three-quarter show distinct upper-arm, forearm, and hand directions while the cuffs remain separate from the hands.",
+          "category": "joint_breaks",
+          "object": "",
+          "reference_image": "zelda_fieldwork_costume.jpg",
+          "reference_viewpoint": "front",
+          "structural": false,
+          "review_index": 1
+        }
+      ],
+      "strategy": "ADJUST",
+      "regions": [
+        "head",
+        "torso",
+        "legs",
+        "arms"
+      ],
+      "attempt": 5
+    },
+    {
+      "event": "review",
+      "n": 2,
+      "score": 74.0,
+      "passed": false,
+      "accepted": false,
+      "improved": false,
+      "no_progress": 1,
+      "defect_keys": [
+        "arms:a-pose-articulation",
+        "head:hair-mass",
+        "head:hair-massing",
+        "legs:boot-shaft",
+        "legs:boot-shaft-profile",
+        "torso:coat-fit",
+        "torso:coat-hip-transition"
+      ]
+    },
+    {
+      "event": "decision",
+      "action": "EXHAUSTED",
+      "reason": "correction budget 5 used without passing",
+      "defects": [],
+      "strategy": null,
+      "regions": [],
+      "attempt": 5
+    }
+  ],
+  "promotion": {
+    "promoted": false,
+    "reason": "regression or no improvement (delta -4.0, critical 0 vs 0)",
+    "delta": -4.0,
+    "previous_best": "ckpt_010"
+  },
+  "retained_regions": 0,
+  "kept_working_base": false,
+  "diagnostic_baseline": false
+}

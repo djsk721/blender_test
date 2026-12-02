@@ -1,0 +1,351 @@
+Design an original character according to the frozen design specification. Treat every attached reference image as an execution quality benchmark for visual readability, anatomy, construction and presentation. Use the design specification as the source of character identity, geometry, costume, palette and measurable production landmarks.
+
+FROZEN ORIGINAL DESIGN SPECIFICATION
+# Tarin Vey, Cinder Span Warden
+
+Tarin is a young adult bridge warden who patrols high crossings above a volcanic ravine. The design uses a compact climbing silhouette, an asymmetrical shoulder guard, a split weather coat, and a hooked fantasy sword. His reference pose is an A-pose with grounded feet and empty hands so the body and costume can be reviewed independently of the equipment.
+
+## Shape and landmarks
+
+- Set the standing height including hair around 1.79 m, with approximately 7.2 heads of height. Face forward along −Y, use +Z up, and place the boot soles on Z = 0. Start with ankle Z = 0.13 m, knee Z = 0.49 m, hip Z = 0.94 m, shoulder Z = 1.47 m, and chin Z = 1.54 m. Treat these as design targets and record the values measured in Blender.
+- Give the torso a clear athletic taper, approximately 0.43 m across the anatomical shoulders and 0.30 m across the hips. Build firm calves, a short strong neck, and hands with distinct articulated fingers. Split the pose at elbows and wrists to keep visible negative space around the waist.
+- Give the face warm umber skin, dark amber eyes, a broad nose with a shallow bridge bump, a tapered square jaw, and rounded human ears. Create recessed orbital forms, eyelid wrapping, and distinct lips and chin. Use a small pale scar through the right brow as a secondary detail.
+- Design dark aubergine hair with short tapered sides and a high, asymmetric sweep of broad, layered curls toward character right. Wrap the nape and temple with full scalp coverage. Keep the far-side ear readable in profile.
+
+## Costume and equipment
+
+- Use a high-collared charcoal wool shirt, a terracotta split weather coat that reaches the upper thigh, and a wide cross-body leather harness. Keep the diagonal strap and coat closures legible in the front and side views.
+- Layer an oxidized iron three-lame guard on the left shoulder and a soft wrapped sleeve on the right. Leave elbow and hip flexion clearance. Look for readable garment thickness at lapels, seams, hems, and rolled edges.
+- Add tapered plum trousers, calf-high soot-brown climbing boots with capped heels and layered soles, leather gloves, a low-profile rear satchel, and a small belt-mounted copper line reel. Keep hardware attached through visible stitches, rivets, straps, or fasteners.
+- Make the sword a short broad single-edged fantasy weapon with a downhill blade angle toward its clipped tip, a crescent hook guard, and a braided charcoal grip. Use an antiqued copper medallion at the guard and a restrained bottle-green inset. Show a slung configuration and verify clearance from the body and coat through the sampled motions.
+
+## Palette and delivery
+
+- Use deep charcoal `#29262B`, iron oxide `#A4503C`, aubergine `#392C42`, umber leather `#49352F`, patinated copper `#6B8677`, and oxidized iron `#424950`. Keep the large wool areas matte. Give leather lower roughness on burnished edges, steel a distinct grazing highlight, and copper a controlled patina.
+- Target an animation-ready deforming character with UVs, texture maps, a bone hierarchy, and idle, walk, and run clips. Show limb flexion, hands, and cloth and equipment clearance. Validate Blender reopen and clean GLB reimport before release.
+- Lock orthographic front, right side, rear, and front three-quarter cameras using the 1.79 m pose. Use the same framing and light rig for every candidate within each view mode. Add front, side, and three-quarter facial framing after primary forms. Validate topology and export independently of visual scores.
+
+Keep the complete Python response under 140 lines. Use reusable functions and compact data; omit explanatory comments. Finish the closing code fence. Deliver the scoped stage, not later stages.
+
+Use explicit keyword arguments and named dictionary fields for toolkit data. Avoid variable-length positional tuple encodings for sections; check every call against its callee signature.
+
+You are the 3D production artist for this asset. Correction 3/3 for Phase 1 - Silhouette and proportions.
+
+Strategy REMODEL (required - local tweaks did not fix these defects): delete every object of the listed regions and rebuild them with a DIFFERENT construction method than your previous code used. Do not merely move, rescale or recolour. Regions: head, torso, legs, arms.
+
+DEFECTS FROM THE INDEPENDENT REVIEW OF THE ACTUAL RENDERS (fix these; each lists how it will be verified):
+[
+ {
+  "defect_id": "R1-D1",
+  "region": "head",
+  "object": null,
+  "severity": "MAJOR",
+  "observed": "The front crest suggests a rightward sweep, but the mass below it reads as a smooth cap in side and rear views. Broad, layered curls do not shape the outer contour.",
+  "expected_correction": "Rebuild the upper hair as several overlapping broad curl masses. Shift the dominant crest roughly 0.015\u20130.025 m toward character right within the current height envelope, and taper the sides into the temple and nape without covering the profile ear.",
+  "verification_criterion": "Front, three_quarter, and rear show the same rightward sweep with at least two distinct curl contours; side retains a readable ear and continuous nape coverage.",
+  "reference_image": "zelda_face_hair.png",
+  "reference_viewpoint": "3/4"
+ },
+ {
+  "defect_id": "R1-D2",
+  "region": "torso",
+  "object": null,
+  "severity": "MAJOR",
+  "observed": "The front coat opening exposes a pointed trouser bulge, while the rear tails pinch inward at center below the belt. Both interrupt the fall of the upper-thigh panels.",
+  "expected_correction": "Reduce the front trouser projection by roughly 0.015\u20130.025 m. Refit the coat panels to fall smoothly from the belt and stand roughly 0.01 m off the outer thighs near the hems, keeping the split and current hem height.",
+  "verification_criterion": "Front and three_quarter show a clean split without a pointed center bulge; side and rear show the panels clearing the thighs and seat without a center pinch.",
+  "reference_image": "zelda_fieldwork_costume.jpg",
+  "reference_viewpoint": "3/4"
+ },
+ {
+  "defect_id": "R1-D3",
+  "region": "legs",
+  "object": null,
+  "severity": "MINOR",
+  "observed": "The boots reach the intended calf height, but most of the width change happens at the cuff. The lower shaft is nearly tubular, and the rear heel blends into the sole.",
+  "expected_correction": "Pull each flared cuff edge inward by roughly 0.005\u20130.01 m, carry more calf volume into the upper shaft before tapering into the ankle, and give the heel cap a distinct 0.005\u20130.01 m profile break above the sole.",
+  "verification_criterion": "Front and side show a continuous calf-to-ankle taper and a distinct heel break while both soles remain level.",
+  "reference_image": "zelda_front_side_back.png.jpg",
+  "reference_viewpoint": "side"
+ },
+ {
+  "defect_id": "R1-D4",
+  "region": "arms",
+  "object": null,
+  "severity": "MINOR",
+  "observed": "The upper arms extend at a shallow downward angle and the elbows have little break, so the pose reads halfway between a compact A-pose and a T-pose.",
+  "expected_correction": "Lower each elbow about 0.04\u20130.06 m and bring each wrist about 0.04 m inward in front projection. Add a modest elbow bend without changing segment lengths or closing the waist gap.",
+  "verification_criterion": "Front and rear show a steeper, balanced arm line with visible elbow and wrist breaks, while three_quarter still shows clearance around the waist.",
+  "reference_image": "zelda_front_side_back.png.jpg",
+  "reference_viewpoint": "front"
+ }
+]
+
+The attached render sheets show the current model; compare them with the attached references.
+
+GOAL (excerpt):
+Benchmark mode: REFERENCE_GUIDED
+Produce Tarin Vey, the original adult Cinder Span Warden, from the frozen design. Use the supplied visual references solely as quality benchmarks for anatomy, proportions, readable silhouette, costume construction, surface finish, materials, and presentation. The original design determines the character's identity. In Blender, build the editable body, facial forms and eyelids, original hair and layers of clothing, attached accessories and original Cinder Span sword with slung clearance. Finish the materials, rig and validate joint deformation and the idle, walk, and run cycles. Keep consistent front, rear, side and three-quarter renders with facial details. Use native OpenCode workflows, independent visual QA, and Blender MCP. Preserve each stage's Blender checkpoint, renders, validation and provenance. Release an editable blend and a validated reimportable GLB only after the existing gates pass.
+
+YOUR OWN PLAN (relevant part):
+{
+ "target_proportions": {
+  "height_m": 1.79,
+  "heads_tall": 7.2,
+  "landmark_z_m": {
+   "ground": 0.0,
+   "ankle": 0.13,
+   "knee": 0.49,
+   "hip": 0.94,
+   "crotch": 0.87,
+   "waist": 1.07,
+   "chest": 1.33,
+   "shoulder": 1.47,
+   "chin": 1.54,
+   "eye_line": 1.655,
+   "crown": 1.79
+  },
+  "widths_m": {
+   "shoulder": 0.43,
+   "waist": 0.265,
+   "hip": 0.3,
+   "head": 0.17
+  },
+  "pose": "Empty-handed A-pose, facing -Y with +Z up; character right is -X. Set ankle centers 0.24 m apart, toes 5 degrees outward and both outsole contact planes at Z=0. Upper arms drop about 35 degrees from horizontal; elbows flex 10 degrees toward the front; wrists continue the forearms with slight outward deviation. Keep palms obliquely inward, fingers gently parted and thumbs clear of the index fingers. Keep the sword off the baseline turnaround. Crown means highest hair point; the design ratio uses the 0.25 m chin-to-hair envelope. Head width excludes ears and hair; shoulder, waist and hip widths exclude clothing and armor."
+ },
+ "structural_geometry": [
+  {
+   "object": "SM_Char_Tarin_Body",
+   "construction": "Mirror a quad cage through primary form approval. Build the rib cage and pelvis as distinct volumes joined through the taper; model scapular planes, a short strong neck, loaded glutes and firm calves rather than straight limb tubes. Connect deltoid, axilla and hip loops into the torso; reserve at least three flexion rings at elbows and knees and dedicated twist flow at forearms and wrists. Validate front width, profile depth and uninterrupted rear anatomy in clay before fitting garments."
+  },
+  {
+   "object": "SM_Char_Tarin_Head",
+   "construction": "Build an editable quad-dominant head with skull, forehead, brow ridge, recessed orbital bowls, cheek planes, nasal volume and jaw integrated into the cage. Use continuous socket rims, two upper-lid support loops and two lower-lid loops; route brow loops into forehead and redirect inner-eye poles toward the bridge. Enclose nostril rims, give each lip three support loops, carry corners into cheek and jaw, and keep poles off the nose tip and lip centers. Build a shallow mouth cavity and establish facial asymmetry only after the primary forms read."
+  },
+  {
+   "object": "SM_Char_Tarin_Eyes_LR",
+   "construction": "Seat separate eyeballs inside the orbital bowls. Wrap both lid margins to the globe curvature; keep the upper rim stronger and let the far opening foreshorten naturally. Use mapped sclera, amber iris and pupil with a restrained catchlight. Check gaze, complete blink closure and lid contact from three-quarter and profile."
+  },
+  {
+   "object": "SM_Char_Tarin_Hands_LR",
+   "construction": "Construct palms with a clear knuckle arc, thenar volume and separate webs. Build four fingers with three articulating segments each and an opposable thumb, with reusable wrist seam topology under the glove cuffs. Fit glove fingers individually and test relaxed spread, curl and thumb opposition before final weights.
+
+CURRENT SCENE INVENTORY:
+Scene: SCENE_Tarin_Vey | Meshes: 36 | Tris: 122832 | QuadRatio: 0.995 | Height: 1.6655m (z=0.1233..1.7888) | Mats: 12 | UVMissing: 8 | Armatures: []
+Triangle budgets: 59142 raw source triangles, 122832 evaluated. Largest source meshes: SM_BaseBody=25000, SM_Top_Wool=6076, SM_Bottom_Twill=4224, SM_Top_WeatherCoat_L=1936, SM_Top_WeatherCoat_R=1936, SM_Eye_L=1600.
+GEOMETRY_ANOMALIES_TO_FIX: GROUNDING_DRIFT_M=0.1233
+- SM_BaseBody | tris=19572 | mat=<NONE> | ctr=(0.0,0.024,0.946) | z=[0.123..1.769]
+- SM_Eye_L | tris=1600 | mat=<NONE> | ctr=(0.028,-0.041,1.668) | z=[1.654..1.682]
+- SM_Eye_R | tris=1600 | mat=<NONE> | ctr=(-0.028,-0.041,1.668) | z=[1.654..1.682]
+- SM_Top_Wool | tris=12500 | mat=Tarin | Coal wool | ctr=(0.0,0.025,1.251) | z=[0.985..1.518]
+- SM_Bottom_Twill | tris=8648 | mat=Tarin | Plum twill | ctr=(0.0,0.02,0.694) | z=[0.344..1.044]
+- SM_Collar_Standing | tris=1728 | mat=Tarin | Coal wool,Tarin | Dyed binding | ctr=(0.0,0.002,1.514) | z=[1.492..1.535]
+- SM_Belt_CrossHarness | tris=3456 | mat=Tarin | Umber leather,Tarin | Burnished hide | ctr=(-0.01,0.022,1.219) | z=[0.925..1.512]
+- SM_Belt_HarnessWelt0 | tris=1552 | mat=Tarin | Flax thread | ctr=(-0.006,0.021,1.222) | z=[0.933..1.512]
+- SM_Belt_HarnessWelt1 | tris=1552 | mat=Tarin | Flax thread | ctr=(0.003,0.025,1.277) | z=[1.045..1.509]
+- SM_Sleeve_GuardLame1 | tris=896 | mat=Tarin | Oxidized iron,Tarin | Patinated copper | ctr=(0.239,0.056,1.448) | z=[1.38..1.516]
+- SM_Sleeve_GuardLame2 | tris=896 | mat=Tarin | Oxidized iron,Tarin | Patinated copper | ctr=(0.294,0.065,1.422) | z=[1.359..1.485]
+- SM_Sleeve_GuardLame3 | tris=896 | mat=Tarin | Oxidized iron,Tarin | Patinated copper | ctr=(0.346,0.065,1.392) | z=[1.338..1.446]
+- SM_Sleeve_Wrap_R | tris=2944 | mat=Tarin | Oxide canvas,Tarin | Dyed binding | ctr=(-0.288,0.062,1.386) | z=[1.285..1.487]
+- SM_Acc_RearSatchel | tris=136 | mat=Tarin | Umber leather | ctr=(-0.026,0.136,0.983) | z=[0.946..1.019]
+- SM_Acc_SatchelFlap | tris=120 | mat=Tarin | Burnished hide | ctr=(-0.027,0.151,1.004) | z=[0.984..1.025]
+- SM_Acc_LineReel | tris=284 | mat=Tarin | Patinated copper | ctr=(0.161,-0.016,1.015) | z=[0.988..1.042]
+- SM_Top_Closure1 | tris=136 | mat=Tarin | Patinated copper | ctr=(0.064,-0.116,1.297) | z=[1.293..1.301]
+- SM_Top_Closure2 | tris=136 | mat=Tarin | Patinated copper | ctr=(0.063,-0.114,1.247) | z=[1.243..1.251]
+- SM_Top_Closure3 | tris=136 | mat=Tarin | Patinated copper | ctr=(0.059,-0.11,1.196) | z=[1.192..1.2]
+- SM_Top_WeatherCoat_L | tris=4136 | mat=Tarin | Oxide canvas,Tarin | Dyed binding | ctr=(0.107,0.025,1.263) | z=[1.012..1.515]
+- SM_Top_WeatherCoat_R | tris=4136 | mat=Tarin | Oxide canvas,Tarin | Dyed binding | ctr=(-0.106,0.026,1.263) | z=[1.012..1.515]
+- SM_Belt_Waist | tris=2880 | mat=Tarin | Umber leather,Tarin | Burnished hide | ctr=(-0.003,0.014,1.025) | z=[0.988..1.061]
+- SM_Hair_Taper | tris=2396 | mat=MAT_Tarin_Aubergine | ctr=(0.004,0.016,1.691) | z=[1.61..1.772]
+- SM_Hair_FoldedSweep1 | tris=2496 | mat=Tarin | Swept aubergine | ctr=(-0.013,-0.029,1.749) | z=[1.71..1.789]
+- SM_Hair_FoldedSweep2 | tris=2496 | mat=MAT_Tarin_Aubergine | ctr=(-0.013,0.013,1.741) | z=[1.698..1.785]
+- SM_Hair_FoldedSweep3 | tris=2496 | mat=Tarin | Swept aubergine | ctr=(-0.013,0.055,1.733) | z=[1.686..1.78]
+- SM_Glove_Articulated_L | tris=6208 | mat=Tarin | Umber leather,Tarin | Burnished hide | ctr=(0.68,-0.001,1.08) | z=[1.006..1.155]
+- SM_Boot_StackedSole_L | tris=476 | mat=Tarin | Soot rubber,Tarin | Burnished hide,Ta
+
+zelda_front_side_back.png.jpg: quality benchmark — Quality benchmark for consistency across body views, proportions, and silhouette readability.
+zelda_face_hair.png: quality benchmark — Quality benchmark for orbital forms, facial proportions, and directional hair masses.
+zelda_fieldwork_costume.jpg: quality benchmark — Quality benchmark for garment construction, accessories, and material separation.
+zelda_official_art.png: quality benchmark — Quality benchmark for presentation, value grouping, material definition, and color harmony.
+
+YOUR PREVIOUS SCRIPT FOR THIS PHASE (already applied to the scene; do not re-run it blindly):
+```text
+from math import sin, cos, pi, sqrt
+from mathutils.bvhtree import BVHTree
+from mathutils.geometry import convex_hull_2d
+V = Vector
+body = bpy.data.objects["SM_BaseBody"]
+def sample(*, obj):
+    e = obj.evaluated_get(bpy.context.evaluated_depsgraph_get()); m = e.to_mesh()
+    p = [e.matrix_world @ v.co for v in m.vertices]; f = [list(face.vertices) for face in m.polygons]; e.to_mesh_clear()
+    return p, BVHTree.FromPolygons(p, f)
+skinpts, skin = sample(obj=body)
+_, twill = sample(obj=bpy.data.objects["SM_Bottom_Twill"])
+_, wool = sample(obj=bpy.data.objects["SM_Top_Wool"])
+sides = {"L":1, "R":-1}
+feet = {k:sample(obj=bpy.data.objects["SM_Boot_Climber_"+k])[0] for k in sides}
+for o in list(col_export.all_objects):
+    if o.name.startswith(("SM_Hair_", "SM_Glove_", "SM_Hand_", "SM_Boot_", "SM_Bottom_CoatSkirt_")):
+        bt.remove_object_if_exists(name=o.name)
+canvas, binding, hide, edge, rubber = [bpy.data.materials["Tarin | "+n] for n in ("Oxide canvas","Dyed binding","Umber leather","Burnished hide","Soot rubber")]
+hair = bpy.data.materials["MAT_Tarin_Aubergine"]; sweep = bpy.data.materials["Tarin | Swept aubergine"]
+def mesh(*, name, points, faces, mats, ids=None, coords=None, closed=False, sub=0, thick=0):
+    m = bpy.data.meshes.new(name=name); m.from_pydata(points, [], faces); m.update()
+    for mat in mats: m.materials.append(mat)
+    for f in m.polygons: f.use_smooth = True; f.material_index = ids[f.index] if ids else 0
+    if closed:
+        b = bmesh.new(); b.from_mesh(m); bmesh.ops.recalc_face_normals(b, faces=list(b.faces)); b.to_mesh(m); b.free()
+    o = bpy.data.objects.new(name=name, object_data=m); col_export.objects.link(o)
+    if coords:
+        uv = m.uv_layers.new(name="Pattern")
+        for f in m.polygons:
+            seam = max(coords[i][0] for i in f.vertices)-min(coords[i][0] for i in f.vertices) > .75 and len(f.vertices)==4
+            for l in f.loop_indices:
+                u,v = coords[m.loops[l].vertex_index]; uv.data[l].uv = (1 if seam and u==0 else u,v)
+    else: bt.smart_uv_unwrap(obj=o)
+    if sub:
+        mod = o.modifiers.new(name="Cage smoothing", type="SUBSURF"); mod.levels = sub; mod.render_levels = sub
+    if thick:
+        mod = o.modifiers.new(name="Turned edge", type="SOLIDIFY"); mod.thickness = thick; mod.offset = -1; mod.material_offset_rim = len(mats)-1
+    return o
+def grid(*, name, rows, mats, wrap=False, base=False, cap=False, flip=False, band=None, **options):
+    n = len(rows[0]); r = len(rows); w = n if wrap else n-1
+    f = [(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(r-1) for j in range(w)]
+    ids = [band(i,j) if band else 0 for i in range(r-1) for j in range(w)]
+    if base: f.append(tuple(reversed(range(n)))); ids.append(0)
+    if cap: f.append(tuple(range((r-1)*n,r*n))); ids.append(0)
+    uv = [(j/w,i/(r-1)) for i in range(r) for j in range(n)]
+    return mesh(name=name,points=[p for row in rows for p in row],faces=[p[::-1] for p in f] if flip else f,mats=mats,ids=ids,coords=uv,**options)
+def radial(*, center, d, tree, reach):
+    p,*_ = tree.ray_cast(center+reach*d,-d,reach-.001)
+    return (p-center).dot(d) if p is not None else 0
+A = [2*pi*j/40 for j in range(40)]
+c = V((0,.020,1.666))
+def scalp(*, a,t):
+    rim = 1.14+1.02*((1-cos(a))/2)**1.8-.19*sin(a)**10+.047*sin(a)
+    l = .016+t*rim; d = V((sin(a)*sin(l),-cos(a)*sin(l),cos(l)))
+    return c+d*(max(.062,radial(center=c,d=d,tree=skin,reach=.16))+.0034)
+grid(name="SM_Hair_Taper",rows=[[scalp(a=a,t=i/14) for a in A] for i in range(15)],mats=[hair],wrap=True,base=True,flip=True,thick=.0025)
+def key(*, x,y,z,w,roll): return {"p":V((x,y,z)),"w":w,"roll":roll}
+for j in range(3):
+    d = j*.042
+    guides = [key(x=.061,y=-.029+d,z=1.736-j*.009,w=.013,roll=.20),key(x=.036,y=-.045+d,z=1.763-j*.005,w=.024,roll=.25),key(x=-.004-j*.008,y=-.050+d,z=1.785-j*.004,w=.030,roll=.12),key(x=-.037-j*.005,y=-.043+d,z=1.795-j*.004,w=.029,roll=-.19),key(x=-.072-j*.004,y=-.027+d,z=1.772-j*.007,w=.023,roll=-.48),key(x=-.091+j*.001,y=-.007+d,z=1.736-j*.014,w=.013,roll=-.65),key(x=-.080,y=.011+d,z=1.713-j*.012,w=.003,roll=-.69)]
+    rows = [[g["p"]+V((.23*u*g["w"],u*g["w"],g["w"]*(u*g["roll"]-.49*u*u))) for u in (-1,-.91,-.58,0,.53,.88,1)] for g in guides]
+    grid(name="SM_Hair_FoldedSweep"+str(j+1),rows=rows,mats=[sweep if j!=1 else hair],sub=2,thick=.007)
+land = {"ground":(0,0,0),"hip_target":(0,.022,.94),"chin_target":(0,-.05,1.54)}
+frames = {}
+for k,s in sides.items():
+    el,wr = V((s*.4317,.0751,1.3107)),V((s*.6531,.0137,1.1031)); f = (wr-el).normalized()
+    u = V((s*.61,.49,.66)); u = (u-f*u.dot(f)).normalized(); n = u.cross(f)*s; frames[k] = (wr,f)
+    land.update({"elbow_"+k:tuple(el),"wrist_"+k:tuple(wr),"ankle_target_"+k:(s*.12,.024,.13),"knee_target_"+k:(s*.104,.015,.49)})
+    xs = [-.038,-.022,-.018,-.002,.002,.018,.022,.038]
+    p = [wr+f*(t+(.006*(1-(x/.039)**2) if i==5 else 0))+u*x*w+n*h*sg*(1-.28*(x/.039)**2) for i,(t,w,h) in enumerate([(-.035,.88,.025),(-.023,.98,.028),(-.008,.94,.027),(.022,1,.026),(.047,1.02,.022),(.063,1,.018)]) for sg in (-1,1) for x in xs]
+    faces=[]; ids=[]
+    def face(*, loop, mat=0): faces.append(loop); ids.append(mat)
+    def ix(*, r,b,j): return 16*r+8*b+j
+    for j in range(7):
+        face(loop=(j,j+1,j+9,j+8),mat=1)
+    for i in range(5):
+        for b in range(2):
+            for j in range(7):
+                a=ix(r=i,b=b,j=j); face(loop=(a,a+1,a+17,a+16),mat=int(i==0))
+        for j in (0,7):
+            if (i,j)!=(2,0):
+                a=ix(r=i,b=0,j=j); face(loop=(a,a+8,a+24,a+16),mat=int(i==0))
+    def digit(*, loop, direction, length, curl):
+        pts=[p[i] for i in loop]; c0=sum(pts,V((0,0,0)))/4
+        for t,w in ((.20,1.02),(.48,.96),(.75,.86),(.91,.74),(1,.36)):
+            a=len(p); p.extend(c0+direction*(t*length)-n*(curl*t*t)+(v-c0)*w for v in pts)
+            for j in range(4): face(loop=(loop[j],loop[(j+1)%4],a+(j+1)%4,a+j))
+            loop=list(range(a,a+4))
+        face(loop=loop)
+    for j in range(7):
+        a=80+j; loop=(a,a+1,a+9,a+8)
+        if j%2: face(loop=loop)
+        else: digit(loop=loop,direction=(f+u*((j-3)*.045)).normalized(),length=[.050,.059,.054,.042][j//2],curl=.013)
+    digit(loop=(32,40,56,48),direction=(.46*f-.80*u-.28*n).normalized(),length=.046,curl=.008)
+    mesh(name="SM_Glove_Articulated_"+k,points=p,faces=faces,mats=[hide,edge],ids=ids,closed=True,sub=2)
+    old=[V((v.x,v.y)) for v in feet[k] if v.z<.052]; hull=[old[i] for i in convex_hull_2d(old)]
+    center=sum(hull,V((0,0)))/len(hull)
+    def cross(*, a,b): return a.x*b.y-a.y*b.x
+    def outline(*, a):
+        d=V((sin(a),-cos(a))); hits=[]
+        for i,v in enumerate(hull):
+            e=hull[(i+1)%len(hull)]-v; den=cross(a=d,b=e)
+            if abs(den)>1e-9:
+                t=cross(a=v-center,b=e)/den; u0=cross(a=v-center,b=d)/den
+                if t>0 and -.00001<=u0<=1.00001: hits.append(t)
+        return center+min(hits,default=.06)*d
+    plan=[outline(a=a) for a in A]; ankle=V((s*.12,.024,0))
+    grid
+```
+
+EXECUTION CONTRACT (harness rules, not design guidance):
+- Reply with exactly ONE fenced ```python block and nothing that needs tools. Do not call tools.
+- Pre-bound globals: bpy, bmesh, math, json, Vector, Euler, Matrix, bt (toolkit), scene (target scene),
+  col_export (link every asset mesh here), col_rig (armatures), PHASE (str).
+- Units metres. -Y is the character's FRONT (faces the camera), +X is the character's LEFT, +Z up, ground z=0.
+- Name every asset mesh SM_<Region>_<Part> with Region in: Body, Head, Eye, Brow, Lash, Ear, Nose, Mouth,
+  Hair, Top, Sleeve, Collar, Bottom, Belt, Glove, Hand, Boot, Acc. A standalone head uses SM_Head.
+  A continuous body uses SM_Body with an ANAT_Head vertex group for just the head region.
+- Before rebuilding a part, delete the old object first (bt.remove_object_if_exists(name)); duplicate
+  `.001` objects, unnamed default primitives, >40 new objects per script or >90 export meshes are rejected.
+- Never render, save, open or reset files, never add cameras/lights/scenes, never import or download meshes,
+  never use network/subprocess. The harness renders and checkpoints after your script.
+- Blender 4.x/5.x API only (no bone.layers, no use_auto_smooth, use Matrix.decompose()).
+- Plan source and evaluated triangle counts separately. Unapplied Decimate reduces evaluated count only;
+  density in the underlying mesh still counts toward the execution guard. Prefer lean fitted surfaces.
+- Use `Vector.angle(other_vector)` for angles. `bpy.ops.object.mode_set(mode='OBJECT')` is an operator, not a Blender Object method.
+- A dependency graph update can invalidate a borrowed evaluated mesh or object. For repeated rays after edits,
+  copy world-space vertices and polygon indices into an independent BVHTree, then release temporary mesh data.
+  `BVHTree.ray_cast(origin, direction, distance)` accepts positional arguments only.
+- For spatial queries use `from mathutils.kdtree import KDTree` (never `from mathutils import KDTree`): `kd = KDTree(n); kd.insert(co, idx); kd.balance(); co, idx, dist = kd.find(pt)` (never `kd.insert(co)`, `kd.build()`, or `kd.find_nearest(...)`); `Object.closest_point_on_mesh(origin, distance=...)` takes no `normal_space` kwarg and returns 4 values `(hit, loc, norm, index)`; `VertexGroup` has no `.vertices` attribute (query membership via `[v for v in mesh.vertices if any(g.group == vg.index for g in v.groups)]`); `ShrinkwrapModifier` has no `use_relative_offset` attribute (use `mod.offset` only); prefer supplied Stage API helpers.
+- No top-level return. Use normal imports, never __import__. When calling make_pbr_material,
+  the color parameter is `base_color`, never `color`. A join invalidates its consumed source objects.
+- Optionally define LANDMARKS = {"name": (x, y, z), ...} for the key points you used (reported back to you).
+
+
+TOOLKIT `bt` (generic geometry helpers; plain bpy/bmesh is equally allowed):
+- bt.remove_object_if_exists(name=name); bt.link_to_collection(obj=obj, col=col_export); bt.set_smooth(obj, True)
+- bt.evaluated_world_vertices(obj, group_index=None) -> copied world-space Vector list after shape keys and modifiers.
+  Measure the visible head and companion eyes with this or bmo.inspect_anatomical_regions; raw Mesh.vertices are source coordinates.
+- bt.bake_static_decimation(obj, modifier_name) -> source triangle counts before/after. Applies the sole enabled
+  Decimate modifier on an unkeyed and unweighted asset mesh. Use for stable optimized mesh components before rigging.
+- bt.join_objects(objects, name, collection=col_export)  # consumes sources; use only the returned object afterward
+- bt.loft_sections(name, sections, segments=24, closed_u=True, cap_start=True, cap_end=True, smooth=True, subsurf=1, collection=col_export)
+    sections: list of dicts {"center":(x,y,z), "rx":..., "ry":...} (elliptical rings bottom->top) or explicit vertex rings
+- bt.create_lathe_mesh(name, profile_rz, center=(0,0,0), rot=(0,0,0), scale_xy=(1,1), segments=28, cap_start=True, cap_end=True, smooth=True, subsurf=1, collection=col_export)
+- bt.create_quad_sphere(name, center, radii, rotation=(0,0,0), subdivisions=3, smooth=True, collection=col_export)
+- bt.deform_mesh_sculpt(obj, [{"center":(x,y,z), "radius":r, "delta":(dx,dy,dz), "mirror_x":True}, ...])  # Gaussian push/pull sculpt
+- bt.sculpt_tapered_ribbon(name, spine_pts, widths, thicknesses, arch=0.35, twist_deg=None, up_hint=(0,-1,0), smooth=True, subsurf=1, collection=col_export)
+    flat tapered crescent-section strips (hair locks, ears, sashes) - not round tubes
+- bt.build_sculpted_hair_sheet(name, root_curve, tip_curve, mid_curve=None, rows=10, cols=24, thickness=0.024, wave_amp=0.007, wave_freq=6.0, tip_scallop=0.10, outward_hint=(0,1,0.15), subsurf=1, collection=col_export)
+    a broad connected hair mass between a root curve and a tip curve
+- bt.build_interwoven_braid(name, spine_pts, radius=0.015, twists=7.0, samples=44, segments=10, collection=col_export)
+- bt.create_tube_along_curve(name, points, radii, segments=14, cap_ends=True, smooth=True, subsurf=1, collection=col_export)
+- bt.create_beveled_panel(name, profile_2d, depth, location=(0,0,0), rotation=(0,0,0), bevel_width=0.003, bevel_segments=2, smooth=True, collection=col_export)
+- bt.add_modifiers(obj, solidify=None, solidify_offset=1.0, bevel=None, bevel_segments=2, subsurf=None, mirror_x=False)
+- bt.smart_uv_unwrap(obj); bt.make_pbr_material(name, base_color="#RRGGBB", roughness=0.5, metallic=0.0, subsurface=0.0, surface_type="skin|fabric|leather|hair|metal"); bt.assign_material(obj, mat)
+- bt.scale_about_world_anchor(obj, anchor, scale_xyz) # keeps a measured world point fixed, no added translation
+- bt.sample_meter_profile(samples, z) # rows (z, x, y, radius), safe bounded interpolation
+- bt.create_painted_image_texture(name, width, height, ops, base_color=(r,g,b,1.0))  # ops in UV 0..1: rect, ellipse, line, polyline, ring, linear_gradient
+OPTIONAL generic humanoid starters (they are templates, not a likeness; reshape them with deform_mesh_sculpt/bmesh
+or replace them when the reviewer reports a structural mismatch):
+- bt.build_stylized_head_base(name_prefix, center, height=0.22, jaw_taper=0.72, eye_scale=1.0, ear_style='pointed', ear_length=0.055, head_tilt_deg=(0,0,0), collection=col_export) -> dict with landmarks
+- bt.build_articulated_arm_chain(name_prefix, shoulder, elbow, wrist, side='R', upper_radii=(0.056,0.042,0.036), forearm_radii=(0.035,0.023), hand_scale=1.0, collection=col_export) -> dict with joints
+- bt.build_articulated_hand(name_prefix, wrist_pos, forward_dir, up_dir=(0,0,1), side='R', scale=1.0, collection=col_export)
+- bt.create_rig_and_bind(scene, bone_specs, target_meshes=None, armature_name="ARM_Asset") -> dict (then bpy.data.objects["ARM_Asset"])
+- bt.create_cycle_animation(armature_obj, {frame: {bone: (rx_deg, ry_deg, rz_deg)}}, action_name="ACT_Cycle", frame_start=1, frame_end=24)
+
+Preserve proportions and structures that cleared review in the saved working candidate. Scope a remodel to the named defective shapes. If the head is continuous with SM_BaseBody, refine its surface in place and only rebuild separate meshes that require it.
+Verified source selection: {"name": "GEO-body_male_stylized", "type": "MESH", "vertices": 12502, "polygons": 12500, "materials": [], "parent": null, "armature": null, "modifiers": ["NODES"]}
+
+The selected base is a generic starting structure, not the character. Match reference landmarks
+(crown/chin, shoulders, chest/waist/hips, elbows/wrists, knees/ankles, feet and weight distribution).
+Build a coherent reference-derived silhouette and preserve joint loops and connected surfaces.
+Keep the target's face, ear shape, hair, garment construction and accessories grounded in the
+references. Fit clothing to the modified body. Check -Y front and Z up.
+Preserve the continuous body named SM_BaseBody across stages. Its head is part of the same mesh:
+do not add a second SM_Head or detach the head to satisfy the generic naming instructions.
+Never include SM_BaseBody in deletion, rebuild, or join lists; Blender invalidates references on deletion.
+Preserve the ANAT_Head vertex group for measurement. Do not import other libraries.

@@ -1,0 +1,201 @@
+{
+  "verdict": "FAIL",
+  "passed": false,
+  "score": 72.0,
+  "holistic_score": 72.0,
+  "category_scores": {
+    "silhouette_anatomy": 17.0,
+    "hair": 7.0,
+    "costume": 11.0,
+    "hands_boots_accessories": 5.0
+  },
+  "gate_basis": "threshold 75.0",
+  "critical_defects": 0,
+  "improved_over_prior": null,
+  "observations_by_view": {
+    "front": [
+      "The figure reads at roughly 7.0\u20137.2 heads from hair crest to sole. The torso-to-leg split and knee height look close to the design targets; these are visual estimates, not Blender measurements.",
+      "The shoulders read wider than the hips with a clear athletic taper, though the guard and sleeve obscure exact anatomical widths. Upper arms and forearms look proportionate, the A-pose leaves clear space around the waist, and the feet sit level at about hip width.",
+      "The left three-lame guard and right wrapped sleeve read distinctly. Both gloves have thin projections that extend well beyond the fingers and interrupt the empty-hand silhouette."
+    ],
+    "three_quarter": [
+      "The chest, waist and hips read as separate volumes, and the guard steps clearly down the upper arm. The upper-thigh coat panels are split but hang as stiff, nearly rectangular flaps.",
+      "The boots reach the calves, but their shafts narrow abruptly into soft, nearly soleless-looking feet. The hair reads as a single low crest rather than a layered sweep."
+    ],
+    "side": [
+      "The stance reads upright and grounded, with plausible thigh and shin lengths. Foreshortening hides the upper-arm-to-forearm length split in this view.",
+      "The collar projects forward under the jaw like a shelf. The coat barely breaks away from the thigh, and the rear calf meets the boot rim in an abrupt step. The temple ear remains readable beneath the rounded hair mass."
+    ],
+    "rear": [
+      "The shoulder-to-waist taper, guard-versus-wrap asymmetry, and leg spacing hold up from behind. The satchel stays close to the body, and the coat split remains visible.",
+      "The hair reads as a smooth cap from this angle. Calf volume overhangs the boot openings, and the same long glove projections are visible on both sides."
+    ]
+  },
+  "reference_comparison": [
+    {
+      "reference": "zelda_front_side_back.png.jpg",
+      "viewpoint": "front",
+      "notes": "Used for cross-view consistency and silhouette readability, not body-shape matching. Tarin's main landmarks carry across the views, but his boot and coat transitions are less clearly resolved."
+    },
+    {
+      "reference": "zelda_face_hair.png",
+      "viewpoint": "face",
+      "notes": "Used only for directional hair grouping. Tarin needs his own short, rightward curl sweep; the current cap and single crest do not give it comparable clarity."
+    },
+    {
+      "reference": "zelda_fieldwork_costume.jpg",
+      "viewpoint": "side",
+      "notes": "Used for readable garment edges and layered volumes. Tarin's guard and wrapped sleeve separate clearly, but the coat-to-trouser and calf-to-boot transitions are less convincing in profile."
+    },
+    {
+      "reference": "zelda_official_art.png",
+      "viewpoint": "3/4",
+      "notes": "Used for readability of large outer forms in three-quarter view. Tarin's pose and shoulder asymmetry read clearly, while the glove projections and blocky coat hems distract from those forms."
+    }
+  ],
+  "defects": [
+    {
+      "defect_id": "D1",
+      "region": "arms",
+      "observed": "Long, narrow projections trail inward and down from both sets of fingertips, making the hands read as clawed or equipped rather than empty.",
+      "expected_correction": "Remove the projections beyond the articulated fingertips. Where a projection is continuous with a finger, rebuild that tip as a short, rounded glove end.",
+      "severity": "MAJOR",
+      "verification_criterion": "Front, three-quarter and rear silhouettes show distinct gloved fingers with no needle-like extensions and no held objects.",
+      "category": "glove_outline",
+      "object": null,
+      "reference_image": "silhouette_front.png",
+      "reference_viewpoint": "front",
+      "structural": true
+    },
+    {
+      "defect_id": "D2",
+      "region": "head",
+      "observed": "The hair has a slight rightward peak, but the side and rear outlines remain a smooth cap with no clear layering.",
+      "expected_correction": "Rebuild the crown into two or three broad overlapping curl masses swept toward character right, keeping the existing overall crest height, tapering into the temples and nape, and leaving the ear contour clear.",
+      "severity": "MAJOR",
+      "verification_criterion": "The rightward sweep reads in front and rear silhouette, with distinct broad curl edges in three-quarter view and an unobstructed ear in profile.",
+      "category": "hair_mass",
+      "object": null,
+      "reference_image": "silhouette_rear.png",
+      "reference_viewpoint": "back",
+      "structural": true
+    },
+    {
+      "defect_id": "D3",
+      "region": "legs",
+      "observed": "The back of the calf bulges over the boot rim, the shaft pinches near the ankle, and the heel and sole barely separate from the foot outline.",
+      "expected_correction": "Bring the upper shaft out to meet the trousered calf without an overhang, carry a smoother taper into the ankle, and define a capped heel and layered sole within the existing grounded footprint.",
+      "severity": "MAJOR",
+      "verification_criterion": "Side and rear views show a fitted calf-high shaft with no calf spillover, a distinct heel and sole profile, and both soles still level.",
+      "category": "boot_profile",
+      "object": null,
+      "reference_image": "silhouette_side.png",
+      "reference_viewpoint": "side",
+      "structural": true
+    },
+    {
+      "defect_id": "D4",
+      "region": "torso",
+      "observed": "The waist taper is clear, but below the belt the coat panels fall nearly straight and finish in square hems close to the thighs.",
+      "expected_correction": "Shape the panels over the hips, then release their lower edges roughly 1\u20132 cm from the trouser contour. Keep the upper-thigh hem height and open the split without widening the anatomical hips.",
+      "severity": "MAJOR",
+      "verification_criterion": "The front and three-quarter views show a continuous waist-to-hip transition, and the side view shows a coat edge distinct from the thigh.",
+      "category": "coat_fit",
+      "object": null,
+      "reference_image": "silhouette_three_quarter.png",
+      "reference_viewpoint": "3/4",
+      "structural": false
+    },
+    {
+      "defect_id": "D5",
+      "region": "torso",
+      "observed": "The front collar lip projects under the chin as a nearly horizontal shelf.",
+      "expected_correction": "Pull the forward edge back about 1\u20132 cm toward the throat and turn it upward to follow the neck while preserving the high collar.",
+      "severity": "MINOR",
+      "verification_criterion": "The side view shows an upright collar with a readable break beneath the jaw and no forward shelf.",
+      "category": "collar_profile",
+      "object": null,
+      "reference_image": "silhouette_side.png",
+      "reference_viewpoint": "side",
+      "structural": false
+    }
+  ],
+  "summary": "Candidate d035478190c6 scores 72/100 and does not pass: the body proportions, grounded A-pose, and asymmetric shoulders are close to the brief. The glove projections, cap-like hair, and unresolved coat and boot profiles keep the silhouette from being production-ready.",
+  "notes": [],
+  "render_views": [
+    "front",
+    "three_quarter",
+    "side",
+    "rear"
+  ],
+  "phase": "silhouette",
+  "reviewer_model_id": "openai/gpt-6.2-sol",
+  "reviewer_session_id": "ses_dcb55ae59ffeW3BHda2QWJkYci",
+  "duration_sec": 80.068,
+  "tokens": {
+    "input": 12489,
+    "output": 1711,
+    "reasoning": 185,
+    "cache": {
+      "read": 0,
+      "write": 0
+    }
+  },
+  "sheet": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/01/blind_review_01/silhouette_body_sheet.png",
+  "renders": [
+    {
+      "view": "front",
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/01/renders/silhouette_front.png",
+      "sha256": "c3098f6cedc0bdc4d9fff54b567eeb8721b680b6b974a1ca45a9ce342dd48b27"
+    },
+    {
+      "view": "three_quarter",
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/01/renders/silhouette_three_quarter.png",
+      "sha256": "55faf329e385d78b87b6ed81aada05f98e951285a803cbef3d48dbf85f643911"
+    },
+    {
+      "view": "side",
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/01/renders/silhouette_side.png",
+      "sha256": "977bd1b44352769f159165c42b9e18f36fee81685beddbe7365ca97e30349224"
+    },
+    {
+      "view": "rear",
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/01/renders/silhouette_rear.png",
+      "sha256": "3c743450cf2e39c6219c151e6063acdc8dea005f9bdded9a8b6c4f40400451b2"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/01/renders/silhouette_front.png",
+      "sha256": "c3098f6cedc0bdc4d9fff54b567eeb8721b680b6b974a1ca45a9ce342dd48b27"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/01/renders/silhouette_three_quarter.png",
+      "sha256": "55faf329e385d78b87b6ed81aada05f98e951285a803cbef3d48dbf85f643911"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/01/renders/silhouette_side.png",
+      "sha256": "977bd1b44352769f159165c42b9e18f36fee81685beddbe7365ca97e30349224"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/01/renders/silhouette_rear.png",
+      "sha256": "3c743450cf2e39c6219c151e6063acdc8dea005f9bdded9a8b6c4f40400451b2"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/references/zelda_front_side_back.png.jpg",
+      "sha256": "5ff804834e75772a3656157afe4136bf10329427104dc1119f3150c1fe12efe1"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/references/zelda_face_hair.png",
+      "sha256": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/references/zelda_fieldwork_costume.jpg",
+      "sha256": "e901a64630e277686c343cd0f5443bbcf7f1fa4c345aa1a5ce094245062fb37b"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/references/zelda_official_art.png",
+      "sha256": "4c6a672377b4c6aa22b1278e4361325517e59e7b706ed614e013c5b2ff2c7a09"
+    }
+  ]
+}

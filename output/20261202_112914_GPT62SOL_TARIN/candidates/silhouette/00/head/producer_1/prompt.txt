@@ -1,0 +1,128 @@
+Design an original character according to the frozen design specification. Treat every attached reference image as an execution quality benchmark for visual readability, anatomy, construction and presentation. Use the design specification as the source of character identity, geometry, costume, palette and measurable production landmarks.
+
+FROZEN ORIGINAL DESIGN SPECIFICATION
+# Tarin Vey, Cinder Span Warden
+
+Tarin is a young adult bridge warden who patrols high crossings above a volcanic ravine. The design uses a compact climbing silhouette, an asymmetrical shoulder guard, a split weather coat, and a hooked fantasy sword. His reference pose is an A-pose with grounded feet and empty hands so the body and costume can be reviewed independently of the equipment.
+
+## Shape and landmarks
+
+- Set the standing height including hair around 1.79 m, with approximately 7.2 heads of height. Face forward along −Y, use +Z up, and place the boot soles on Z = 0. Start with ankle Z = 0.13 m, knee Z = 0.49 m, hip Z = 0.94 m, shoulder Z = 1.47 m, and chin Z = 1.54 m. Treat these as design targets and record the values measured in Blender.
+- Give the torso a clear athletic taper, approximately 0.43 m across the anatomical shoulders and 0.30 m across the hips. Build firm calves, a short strong neck, and hands with distinct articulated fingers. Split the pose at elbows and wrists to keep visible negative space around the waist.
+- Give the face warm umber skin, dark amber eyes, a broad nose with a shallow bridge bump, a tapered square jaw, and rounded human ears. Create recessed orbital forms, eyelid wrapping, and distinct lips and chin. Use a small pale scar through the right brow as a secondary detail.
+- Design dark aubergine hair with short tapered sides and a high, asymmetric sweep of broad, layered curls toward character right. Wrap the nape and temple with full scalp coverage. Keep the far-side ear readable in profile.
+
+## Costume and equipment
+
+- Use a high-collared charcoal wool shirt, a terracotta split weather coat that reaches the upper thigh, and a wide cross-body leather harness. Keep the diagonal strap and coat closures legible in the front and side views.
+- Layer an oxidized iron three-lame guard on the left shoulder and a soft wrapped sleeve on the right. Leave elbow and hip flexion clearance. Look for readable garment thickness at lapels, seams, hems, and rolled edges.
+- Add tapered plum trousers, calf-high soot-brown climbing boots with capped heels and layered soles, leather gloves, a low-profile rear satchel, and a small belt-mounted copper line reel. Keep hardware attached through visible stitches, rivets, straps, or fasteners.
+- Make the sword a short broad single-edged fantasy weapon with a downhill blade angle toward its clipped tip, a crescent hook guard, and a braided charcoal grip. Use an antiqued copper medallion at the guard and a restrained bottle-green inset. Show a slung configuration and verify clearance from the body and coat through the sampled motions.
+
+## Palette and delivery
+
+- Use deep charcoal `#29262B`, iron oxide `#A4503C`, aubergine `#392C42`, umber leather `#49352F`, patinated copper `#6B8677`, and oxidized iron `#424950`. Keep the large wool areas matte. Give leather lower roughness on burnished edges, steel a distinct grazing highlight, and copper a controlled patina.
+- Target an animation-ready deforming character with UVs, texture maps, a bone hierarchy, and idle, walk, and run clips. Show limb flexion, hands, and cloth and equipment clearance. Validate Blender reopen and clean GLB reimport before release.
+- Lock orthographic front, right side, rear, and front three-quarter cameras using the 1.79 m pose. Use the same framing and light rig for every candidate within each view mode. Add front, side, and three-quarter facial framing after primary forms. Validate topology and export independently of visual scores.
+
+Keep the complete Python response under 140 lines. Use reusable functions and compact data; omit explanatory comments. Finish the closing code fence. Deliver the scoped stage, not later stages.
+
+Use explicit keyword arguments and named dictionary fields for toolkit data. Avoid variable-length positional tuple encodings for sections; check every call against its callee signature.
+
+You are the sole asset producer. Silhouette substep: head. Shape the head/jaw and ear outline to your plan. Seat the eyes on the anterior surface; do not add a second set or leave imported eye meshes elsewhere. Do not reshape the rest of the body. Do not bisect a full body to create a head if a head outline already exists; refine the existing head or its local vertices.
+
+GOAL:
+Benchmark mode: REFERENCE_GUIDED
+Produce Tarin Vey, the original adult Cinder Span Warden, from the frozen design. Use the supplied visual references solely as quality benchmarks for anatomy, proportions, readable silhouette, costume construction, surface finish, materials, and presentation. The original design determines the character's identity. In Blender, build the editable body, facial forms and eyelids, original hair and layers of clothing, attached accessories and original Cinder Span sword with slung clearance. Finish the materials, rig and validate joint deformation and the idle, walk, and run cycles. Keep consistent front, rear, side and three-quarter renders with facial details. Use native OpenCode workflows, independent visual QA, and Blender MCP. Preserve each stage's Blender checkpoint, renders, validation and provenance. Release an editable blend and a validated reimportable GLB only after the existing gates pass.
+YOUR REFERENCE-DERIVED PLAN:
+{
+ "face_landmarks": {
+  "eye_spacing_m": 0.065,
+  "eye_width_m": 0.029,
+  "eye_shape": "Spacing is pupil center to pupil center in forward gaze; width is corner to corner. Use softly squared almond openings, a stronger upper lid and recessed dark amber eyes. Add a narrow pale healed mark through the character-right brow at -X, breaking the brow locally without making the scar a focal point.",
+  "nose": "Broad alar base about 0.038 m wide, with a shallow bridge bump visible in profile, a rounded lower tip and defined nostril wings. Check that the tip and alae resolve separately in three-quarter.",
+  "mouth": "Closed neutral mouth about 0.048 m wide, with a shallow Cupid's bow, fuller lower lip, tapered corners and a distinct lip break and labiomental plane.",
+  "jaw_chin": "Tapered square jaw: firm mandibular corners draw inward to a broad, short chin with a separate underside and a clean transition into the short neck.",
+  "ears": "Rounded human ears approximately 0.055 m tall, with continuous helix, a shallow concha and a distinct lobe. Align roughly from brow shelf to nose base. Keep both temple cutouts readable; verify the opposite ear with the alternate profile and three-quarter rather than forcing visibility through a true profile."
+ },
+ "target_proportions": {
+  "height_m": 1.79,
+  "heads_tall": 7.2,
+  "landmark_z_m": {
+   "ground": 0.0,
+   "ankle": 0.13,
+   "knee": 0.49,
+   "hip": 0.94,
+   "crotch": 0.87,
+   "waist": 1.07,
+   "chest": 1.33,
+   "shoulder": 1.47,
+   "chin": 1.54,
+   "eye_line": 1.655,
+   "crown": 1.79
+  },
+  "widths_m": {
+   "shoulder": 0.43,
+   "waist": 0.265,
+   "hip": 0.3,
+   "head": 0.17
+  },
+  "pose": "Empty-handed A-pose, facing -Y with +Z up; character right is -X. Set ankle centers 0.24 m apart, toes 5 degrees outward and both outsole contact planes at Z=0. Upper arms drop about 35 degrees from horizontal; elbows flex 10 degrees toward the front; wrists continue the forearms with slight outward deviation. Keep palms obliquely inward, fingers gently parted and thumbs clear of the index fingers. Keep the sword off the baseline turnaround. Crown means highest hair point; the design ratio uses the 0.25 m chin-to-hair envelope. Head wid
+REFERENCE ATTACHMENTS:
+zelda_front_side_back.png.jpg: quality benchmark — Quality benchmark for consistency across body views, proportions, and silhouette readability.
+zelda_face_hair.png: quality benchmark — Quality benchmark for orbital forms, facial proportions, and directional hair masses.
+zelda_fieldwork_costume.jpg: quality benchmark — Quality benchmark for garment construction, accessories, and material separation.
+zelda_official_art.png: quality benchmark — Quality benchmark for presentation, value grouping, material definition, and color harmony.
+MEASURED SCENE:
+Head world bounds: {"found": true, "source": "SM_BaseBody/ANAT_Head", "min": [-0.11235244572162628, -0.10938124358654022, 1.5399208068847656], "max": [0.11235244572162628, 0.12106436491012573, 1.7899999618530273], "center": [0.0, 0.005841560661792755, 1.6649603843688965], "height": 0.2500791549682617}
+Producer joint anchors (world metres, not independently measured): {"ankle_L": [0.1016, 0.0412, 0.0983], "ankle_R": [-0.1016, 0.0412, 0.0983], "knee_L": [0.0866, 0.0337, 0.4815], "knee_R": [-0.0866, 0.0337, 0.4815], "hip_L": [0.07434, 0.01697, 0.94], "hip_R": [-0.07434, 0.01697, 0.94], "wrist_L": [0.3845, 0.0271, 0.885], "wrist_R": [-0.3845, 0.0271, 0.885], "elbow_L": [0.2917, 0.0708, 1.1759], "elbow_R": [-0.2917, 0.0708, 1.1759], "shoulder_L": [0.1891, 0.0475, 1.3883], "shoulder_R": [-0.1891, 0.0475, 1.3883], "chin": [0.0003, -0.1117, 1.5299], "crown": [0.0, 0.03021, 1.79]}
+Measured anatomical points: {"ground_z": 0.0, "head_top_z": 1.79, "height_m": 1.79, "neck": [0.0, -0.0161, 1.5627], "head_center": [0.0, 0.0058, 1.6736], "cranium_rx_m": 0.095, "cranium_ry_m": 0.1042, "forehead": [0.0, -0.0816, 1.7047], "eye_L": [0.0328, -0.0337, 1.6558], "eye_R": [-0.0328, -0.0337, 1.6558], "eye_radius_m": 0.0308, "eyebrow_L": [0.0279, -0.0806, 1.6856], "eyebrow_R": [-0.0279, -0.0806, 1.6856], "nose_bridge": [0.0003, -0.097, 1.6337], "nose_tip": [0.0002, -0.096, 1.6217], "cheek_L": [0.0561, -0.0594, 1.6198], "cheek_R": [-0.0561, -0.0594, 1.6198], "lips": [0.0002, -0.0929, 1.6066], "chin": [0.0, -0.092, 1.5796], "ear_L": [0.1042, 0.0462, 1.6621], "ear_R": [-0.1042, 0.0462, 1.6621], "shoulder_L": [0.1873, 0.0538, 1.4431], "shoulder_R": [-0.1873, 0.0538, 1.4431], "waist": [0.0, 0.0, 1.074], "hips": [0.0, 0.0, 0.895], "hand_L": [0.4161, 0.0388, 0.8465], "hand_R": [-0.4161, 0.0388, 0.8465], "wrist_L": [0.388, 0.0373, 0.9547], "wrist_R": [-0.388, 0.0373, 0.9547], "elbow_L": [0.2926, 0.074, 1.211], "elbow_R": [-0.2926, 0.074, 1.211], "knee_L": [0.0908, 0.0377, 0.4831], "knee_R": [-0.0908, 0.0377, 0.4831], "ankle_L": [0.1051, 0.0402, 0.0976], "ankle_R": [-0.1051, 0.0402, 0.0976], "foot_L": [0.1294, -0.035, 0.03], "foot_R": [-0.1294, -0.035, 0.03], "bbox_min": [-0.4437, -0.1581, 0.0], "bbox_max": [0.4437, 0.1581, 1.79]}
+Scene: SCENE_Tarin_Vey | Meshes: 3 | Tris: 28200 | QuadRatio: 0.991 | Height: 1.79m (z=0.0..1.79) | Mats: 0 | UVMissing: 0 | Armatures: []
+Triangle budgets: 28200 raw source triangles, 28200 evaluated. Largest source meshes: SM_BaseBody=25000, SM_BaseBody_Eye_L=1600, SM_BaseBody_Eye_R=1600.
+- SM_BaseBody | tris=25000 | mat=<NONE> | ctr=(0.0,0.0,0.895) | z=[0.0..1.79]
+- SM_BaseBody_Eye_L | tris=1600 | mat=<NONE> | ctr=(0.033,-0.034,1.656) | z=[1.624..1.687]
+- SM_BaseBody_Eye_R | tris=1600 | mat=<NONE> | ctr=(-0.033,-0.034,1.656) | z=[1.624..1.687]
+EXECUTION CONTRACT (harness rules, not design guidance):
+- Reply with exactly ONE fenced ```python block and nothing that needs tools. Do not call tools.
+- Pre-bound globals: bpy, bmesh, math, json, Vector, Euler, Matrix, bt (toolkit), scene (target scene),
+  col_export (link every asset mesh here), col_rig (armatures), PHASE (str).
+- Units metres. -Y is the character's FRONT (faces the camera), +X is the character's LEFT, +Z up, ground z=0.
+- Name every asset mesh SM_<Region>_<Part> with Region in: Body, Head, Eye, Brow, Lash, Ear, Nose, Mouth,
+  Hair, Top, Sleeve, Collar, Bottom, Belt, Glove, Hand, Boot, Acc. A standalone head uses SM_Head.
+  A continuous body uses SM_Body with an ANAT_Head vertex group for just the head region.
+- Before rebuilding a part, delete the old object first (bt.remove_object_if_exists(name)); duplicate
+  `.001` objects, unnamed default primitives, >40 new objects per script or >90 export meshes are rejected.
+- Never render, save, open or reset files, never add cameras/lights/scenes, never import or download meshes,
+  never use network/subprocess. The harness renders and checkpoints after your script.
+- Blender 4.x/5.x API only (no bone.layers, no use_auto_smooth, use Matrix.decompose()).
+- Plan source and evaluated triangle counts separately. Unapplied Decimate reduces evaluated count only;
+  density in the underlying mesh still counts toward the execution guard. Prefer lean fitted surfaces.
+- Use `Vector.angle(other_vector)` for angles. `bpy.ops.object.mode_set(mode='OBJECT')` is an operator, not a Blender Object method.
+- A dependency graph update can invalidate a borrowed evaluated mesh or object. For repeated rays after edits,
+  copy world-space vertices and polygon indices into an independent BVHTree, then release temporary mesh data.
+  `BVHTree.ray_cast(origin, direction, distance)` accepts positional arguments only.
+- For spatial queries use `from mathutils.kdtree import KDTree` (never `from mathutils import KDTree`): `kd = KDTree(n); kd.insert(co, idx); kd.balance(); co, idx, dist = kd.find(pt)` (never `kd.insert(co)`, `kd.build()`, or `kd.find_nearest(...)`); `Object.closest_point_on_mesh(origin, distance=...)` takes no `normal_space` kwarg and returns 4 values `(hit, loc, norm, index)`; `VertexGroup` has no `.vertices` attribute (query membership via `[v for v in mesh.vertices if any(g.group == vg.index for g in v.groups)]`); `ShrinkwrapModifier` has no `use_relative_offset` attribute (use `mod.offset` only); prefer supplied Stage API helpers.
+- No top-level return. Use normal imports, never __import__. When calling make_pbr_material,
+  the color parameter is `base_color`, never `color`. A join invalidates its consumed source objects.
+- Optionally define LANDMARKS = {"name": (x, y, z), ...} for the key points you used (reported back to you).
+
+Stage APIs (exact signatures):
+bt.build_stylized_head_base(name_prefix, center, *, height=0.22, jaw_taper=0.72, eye_scale=1.0, ear_style='pointed', ear_length=0.055, head_tilt_deg=(0.0, 0.0, 0.0), collection=None) -> dict: head = Blender object name; objects = list of names; landmarks_world = coordinate mapping
+bt.deform_mesh_sculpt(obj, control_points, *, z_falloff=None) -> Each control dictionary uses center, delta and radius in world metres. Set mirror_x=True inside each control dictionary that should reflect its center and delta across world X=0. Applies the field across every shape-key block or the unkeyed vertices. Reuse identical controls on fitted meshes that should move with the body and verify their evaluated positions. Optional z_falloff=(fixed_z, full_z) pins all points at or below fixed_z and blends to full strength at full_z in world metres. Reports moved vertices once across all keys.
+bt.evaluated_world_vertices(obj, group_index=None)
+bt.sculpt_tapered_ribbon(name, spine_pts, widths, thicknesses, *, arch=0.35, twist_deg=None, up_hint=(0.0, -1.0, 0.0), smooth=True, subsurf=1, collection=None) -> Blender mesh object; crescent-section strip with orientation controlled by up_hint
+bmo.style_face_features(body_obj, *, iris_hex='#2EA87A', pupil_hex='#0B1318', sclera_hex='#F7F7F5', brow_hex='#9A7236', lip_hex='#D98B7C', lash_hex='#2A1E1A', eye_scale=1.0, collection=None)
+bmo.reshape_base_body_ears(body_obj, *, width_scale=0.68, thickness_scale=0.72, tip_extension_m=0.012, upward_shift_m=0.014, backward_shift_m=0.016, taper_tip=0.45) -> dict: object_name, vertices_modified, ear_L_after, ear_R_after; slims, tapers, and sweeps existing base-body ears upward/backward cleanly without creating duplicate ear shells
+Return `LANDMARKS` with your measured world-space anchors used by later passes. Prefer a compact shoulder_L/R, elbow_L/R, wrist_L/R, hip_L/R, knee_L/R, ankle_L/R and crown/chin mapping.
+For lofts use sections=[{"center": (x,y,z), "rx": r, "ry": r}, ...]. All generated meshes go in col_export. Look up returned names with bpy.data.objects[name]; never pass the result dict to mesh functions. Use measured centers and bounds, not Vector sum divided by the wrong count. No blanket exception suppression.
+Verified source selection: {"name": "GEO-body_male_stylized", "type": "MESH", "vertices": 12502, "polygons": 12500, "materials": [], "parent": null, "armature": null, "modifiers": ["NODES"]}
+
+The selected base is a generic starting structure, not the character. Match reference landmarks
+(crown/chin, shoulders, chest/waist/hips, elbows/wrists, knees/ankles, feet and weight distribution).
+Build a coherent reference-derived silhouette and preserve joint loops and connected surfaces.
+Keep the target's face, ear shape, hair, garment construction and accessories grounded in the
+references. Fit clothing to the modified body. Check -Y front and Z up.
+Preserve the continuous body named SM_BaseBody across stages. Its head is part of the same mesh:
+do not add a second SM_Head or detach the head to satisfy the generic naming instructions.
+Never include SM_BaseBody in deletion, rebuild, or join lists; Blender invalidates references on deletion.
+Preserve the ANAT_Head vertex group for measurement. Do not import other libraries.

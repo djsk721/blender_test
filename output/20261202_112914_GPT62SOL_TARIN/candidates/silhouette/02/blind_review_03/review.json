@@ -1,0 +1,189 @@
+{
+  "verdict": "PASS",
+  "passed": true,
+  "score": 78.0,
+  "holistic_score": 78.0,
+  "category_scores": {
+    "silhouette_anatomy": 17.0,
+    "hair": 8.0,
+    "costume": 12.0,
+    "hands_boots_accessories": 7.0
+  },
+  "gate_basis": "threshold 75.0",
+  "critical_defects": 0,
+  "improved_over_prior": null,
+  "observations_by_view": {
+    "front": [
+      "The figure reads at roughly seven to seven-and-a-quarter heads tall, measured visually from chin to hair crest. The shoulder-to-hip taper is clear, though the guard and wrapped sleeve make the upper body read broader than the underlying anatomy.",
+      "Torso and leg lengths look balanced, and the feet are planted evenly. Arm reach looks plausible and leaves ample space at the waist, but the elbow and wrist changes of direction are slight.",
+      "The left three-lame guard and right wrapped sleeve are distinct. The upper-thigh coat split reads clearly, while the boot rims flare abruptly above nearly straight lower shafts."
+    ],
+    "three_quarter": [
+      "The chest, waist, and thighs retain distinct volumes in rotation. The coat panels read separately, but their outer corners kick away from the thighs.",
+      "The hair leans toward character right, but the crest reads as one dominant rolled mass rather than layered curls."
+    ],
+    "side": [
+      "The head, torso, pelvis, and planted boot form a balanced profile. The thigh-to-shin break reads, and the heel and sole contact are clear.",
+      "The collar projects forward beneath the chin. The coat hem sits at the upper thigh, and the boot shaft steps inward sharply below the calf rim before running almost straight to the ankle.",
+      "The visible ear remains readable, but the high sweep and tapered rear hair merge into a mostly continuous cap outline."
+    ],
+    "rear": [
+      "The shoulder-to-waist taper and even foot spacing hold from behind. The coat split and low-profile satchel remain legible without making the pelvis look bulky.",
+      "The guard and sleeve asymmetry survives the turn. The rear hair mass is compact but uniformly rounded, with little transition from the crown into the nape."
+    ]
+  },
+  "reference_comparison": [
+    {
+      "reference": "zelda_front_side_back.png.jpg",
+      "viewpoint": "front",
+      "notes": "Used for consistency of body landmarks and silhouette across views. Tarin holds his proportions through rotation, but the boot shafts and arm transitions are less clearly shaped."
+    },
+    {
+      "reference": "zelda_face_hair.png",
+      "viewpoint": "3/4",
+      "notes": "Used for clarity of directional hair masses only. Tarin's sweep has a readable direction, but the crest and close-fitting sides are not yet distinct enough in outline."
+    },
+    {
+      "reference": "zelda_fieldwork_costume.jpg",
+      "viewpoint": "back",
+      "notes": "Used for silhouette separation between sleeves, garment hems, pelvis, and boots. Tarin's layering is visible, but the coat corners and boot rims make abrupt contour changes."
+    },
+    {
+      "reference": "zelda_official_art.png",
+      "viewpoint": "3/4",
+      "notes": "Used only for clarity of large outer masses. Tarin's shoulder asymmetry reads well, but the crown lacks a similarly deliberate progression of shapes."
+    }
+  ],
+  "defects": [
+    {
+      "defect_id": "D1",
+      "region": "head",
+      "observed": "The rightward crest reads as one rolled wedge from the front and a rounded cap from the side and rear; the broad layered curls are not distinct in the outer profile.",
+      "expected_correction": "Rebuild the upper hair mass as a dominant crest sweeping toward character right, with two or three broad overlapping curl lobes stepped by about 0.01\u20130.02 m. Redistribute the existing crown volume rather than raising the whole head, and taper the sides and nape while preserving scalp coverage and ear exposure.",
+      "severity": "MAJOR",
+      "verification_criterion": "The front and three-quarter outlines show a clear rightward crest with subordinate lobes; the side and rear show a deliberate taper rather than a single cap.",
+      "category": "hair-massing",
+      "object": null,
+      "reference_image": "zelda_face_hair.png",
+      "reference_viewpoint": "3/4",
+      "structural": true
+    },
+    {
+      "defect_id": "D2",
+      "region": "torso",
+      "observed": "The coat panels flare at their lower outer corners, so the belt-to-hip contour reads more like a rigid skirt than a fitted climbing coat.",
+      "expected_correction": "Bring the lower outer corners inward about 0.01\u20130.02 m and blend the flare from the belt over the hip, retaining the upper-thigh hem and open center split.",
+      "severity": "MINOR",
+      "verification_criterion": "The front, three-quarter, and rear views show a smooth belt-to-hip transition and two distinct coat panels without squared-off outer corners.",
+      "category": "coat-fit",
+      "object": null,
+      "reference_image": "zelda_fieldwork_costume.jpg",
+      "reference_viewpoint": "back",
+      "structural": false
+    },
+    {
+      "defect_id": "D3",
+      "region": "legs",
+      "observed": "The calf-high rims are clear, but the outline contracts just below them and then stays nearly straight to the ankle.",
+      "expected_correction": "Reduce the rim overhang by roughly 0.005\u20130.01 m and carry the upper-calf fullness farther down before tapering into the ankle. Keep the shaft height and planted soles unchanged.",
+      "severity": "MINOR",
+      "verification_criterion": "The front and side profiles show a continuous calf-to-ankle taper with a distinct rim, heel, and sole.",
+      "category": "boot-shaft-profile",
+      "object": null,
+      "reference_image": "zelda_front_side_back.png.jpg",
+      "reference_viewpoint": "side",
+      "structural": false
+    },
+    {
+      "defect_id": "D4",
+      "region": "arms",
+      "observed": "The sleeve asymmetry reads, but the upper arms, forearms, and hands follow nearly continuous diagonals, muting the elbow and wrist breaks.",
+      "expected_correction": "Add a small elbow bend and a subtle change of hand angle at each wrist without shortening the arms or closing the negative space beside the waist.",
+      "severity": "MINOR",
+      "verification_criterion": "The front and three-quarter renders show distinct upper-arm, forearm, and hand directions while preserving open waist clearance.",
+      "category": "a-pose-breaks",
+      "object": null,
+      "reference_image": "zelda_front_side_back.png.jpg",
+      "reference_viewpoint": "front",
+      "structural": false
+    }
+  ],
+  "summary": "Candidate b3b661f7c798 passes the silhouette phase at 78/100: the head scale, balanced limb lengths, planted stance, and shoulder asymmetry hold across all four views. The priority revision is to replace the cap-like hair mass with a layered rightward sweep, then refine the coat flare, boot shafts, and arm breaks.",
+  "notes": [],
+  "render_views": [
+    "front",
+    "three_quarter",
+    "side",
+    "rear"
+  ],
+  "phase": "silhouette",
+  "reviewer_model_id": "openai/gpt-6.2-sol",
+  "reviewer_session_id": "ses_dcb51b2d0ffeQP4t6V3ZN5htqU",
+  "duration_sec": 41.428,
+  "tokens": {
+    "input": 12491,
+    "output": 1578,
+    "reasoning": 122,
+    "cache": {
+      "read": 0,
+      "write": 0
+    }
+  },
+  "sheet": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/02/blind_review_03/silhouette_body_sheet.png",
+  "renders": [
+    {
+      "view": "front",
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/02/renders/silhouette_front.png",
+      "sha256": "d3a9dab84fbc5a595e791bd3ff36ca11c8b9708e90ed357a6ba443e8d0e8fbb4"
+    },
+    {
+      "view": "three_quarter",
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/02/renders/silhouette_three_quarter.png",
+      "sha256": "40863bcb220ad4c9002e47501c4d765045b588bc07fcc8ddbd4c5fbfd1d585c6"
+    },
+    {
+      "view": "side",
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/02/renders/silhouette_side.png",
+      "sha256": "a504c9b7d9f817f10e223a7670def9ebae6a831b76e9955e9ba5618c579e8a32"
+    },
+    {
+      "view": "rear",
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/02/renders/silhouette_rear.png",
+      "sha256": "e88fc782781dbf06d244c1ee8365d13b1444213986c5137955f367e625b18cc2"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/02/renders/silhouette_front.png",
+      "sha256": "d3a9dab84fbc5a595e791bd3ff36ca11c8b9708e90ed357a6ba443e8d0e8fbb4"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/02/renders/silhouette_three_quarter.png",
+      "sha256": "40863bcb220ad4c9002e47501c4d765045b588bc07fcc8ddbd4c5fbfd1d585c6"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/02/renders/silhouette_side.png",
+      "sha256": "a504c9b7d9f817f10e223a7670def9ebae6a831b76e9955e9ba5618c579e8a32"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/02/renders/silhouette_rear.png",
+      "sha256": "e88fc782781dbf06d244c1ee8365d13b1444213986c5137955f367e625b18cc2"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/references/zelda_front_side_back.png.jpg",
+      "sha256": "5ff804834e75772a3656157afe4136bf10329427104dc1119f3150c1fe12efe1"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/references/zelda_face_hair.png",
+      "sha256": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/references/zelda_fieldwork_costume.jpg",
+      "sha256": "e901a64630e277686c343cd0f5443bbcf7f1fa4c345aa1a5ce094245062fb37b"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/references/zelda_official_art.png",
+      "sha256": "4c6a672377b4c6aa22b1278e4361325517e59e7b706ed614e013c5b2ff2c7a09"
+    }
+  ]
+}

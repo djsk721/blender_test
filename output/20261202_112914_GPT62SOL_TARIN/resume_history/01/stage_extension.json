@@ -1,0 +1,41 @@
+{
+  "stage": "silhouette",
+  "old_budget": 3,
+  "new_budget": 4,
+  "diagnostic_checkpoint": {
+    "checkpoint_id": "ckpt_008",
+    "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/checkpoints/008_silhouette_candidate_02.blend",
+    "sha256": "c60e8963f8e9b21782d508ee04a4db35c5bb26ff6013e75e46a435416826306a",
+    "bytes": 1452472,
+    "stage": "silhouette",
+    "label": "candidate_02",
+    "kind": "reviewed",
+    "score": 78.0,
+    "critical_defects": 0,
+    "review_path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/02/review.json",
+    "created_utc": "2026-12-02T02:56:00.810813+00:00",
+    "extra": {
+      "geometry_strategy": "BASE_MESH",
+      "base_mesh": {
+        "verified": true,
+        "manifest_path": "/home/jhkim/tools/blender_test/assets/approved_base_meshes/blender_human_base_meshes/provenance.json",
+        "blend_path": "/home/jhkim/tools/blender_test/assets/approved_base_meshes/blender_human_base_meshes/human_base_meshes_bundle.blend",
+        "sha256": "660e245812ef56768bc71293bd4c8bc1fd19a63710e16aafc8258a7351cbc35e",
+        "bundle_id": "blender-human-base-meshes-v1.0.0",
+        "license": "CC0-1.0",
+        "publisher": "Blender Foundation / Blender Studio",
+        "archive_path": "/home/jhkim/tools/blender_test/assets/approved_base_meshes/blender_human_base_meshes/human-base-meshes-bundle-v1.0.0.zip",
+        "archive_sha256": "46a912c0524072ac3b78c35d5d2471df7b8df102394a050ca8cd7184e3393648",
+        "source_url": "https://download.blender.org/demo/bundles/bundles-3.6/human-base-meshes-bundle-v1.0.0.zip",
+        "official_source_page": "https://www.blender.org/download/demo-files/",
+        "manifest_sha256": "a36f890d572e93a501252923ef3bac361cd43a7b85b73986084f2e4db7670f9d",
+        "library_bytes": 62172376,
+        "recorded_library_bytes": 62506480,
+        "object_name": "GEO-body_male_stylized"
+      }
+    }
+  },
+  "retained_best_checkpoint": "ckpt_008",
+  "last_correction_sha256": "98ca62b3e45d6f153b9c3bce08235f5b1b22277c5b8c323bf121ed65a0bcf03b",
+  "repair_analysis_sha256": "ad7ef94b37e9b69d8fcf0d700c1790719705f581cfe393f1caf9f94785e1bb71"
+}

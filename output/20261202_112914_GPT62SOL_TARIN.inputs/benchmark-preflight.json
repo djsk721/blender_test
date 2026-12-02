@@ -1,0 +1,94 @@
+{
+  "run_id": "20261202_112914_GPT62SOL_TARIN",
+  "run_id_format_valid": true,
+  "prompt_sha256": "a606a3e83218a85c0f524f0e7e0156e459abc7124c6b1813c65e982f9f1046f9",
+  "agents_md_sha256": "c2137e429c6bdaf82d9d0baa8e3a364bc18bd23b27d85798a17e09b802b18f3f",
+  "skills_revision_hash": "562533cd95e0d10d13e18243c4e62821c360d3c4dfe747a2e8eb55dc5f4a3d37",
+  "skills_version": null,
+  "skills_preflight": {
+    "skills_root": "/home/jhkim/tools/blender_test/.opencode/skills",
+    "installed": true,
+    "status": "READY",
+    "missing_skills": [],
+    "shared_references_present": true,
+    "remediation_steps": []
+  },
+  "mcp_lifecycle_version": "0.1.0",
+  "blender_version": null,
+  "mcp_server_version": null,
+  "reference_assets_sha256": {
+    "references/zelda/zelda_front_side_back.png.jpg": "5ff804834e75772a3656157afe4136bf10329427104dc1119f3150c1fe12efe1",
+    "references/zelda/zelda_face_hair.png": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be",
+    "references/zelda/zelda_fieldwork_costume.jpg": "e901a64630e277686c343cd0f5443bbcf7f1fa4c345aa1a5ce094245062fb37b",
+    "references/zelda/zelda_official_art.png": "4c6a672377b4c6aa22b1278e4361325517e59e7b706ed614e013c5b2ff2c7a09"
+  },
+  "preflight": {
+    "benchmark_mode": "REFERENCE_GUIDED",
+    "supported_modes": [
+      "TEXT_ONLY",
+      "REFERENCE_GUIDED"
+    ],
+    "blender_only_production": true,
+    "external_ai_3d_generators_allowed": false,
+    "premade_assets_allowed": false,
+    "approved_generic_base_meshes_allowed": true,
+    "reference_images_required": true,
+    "reference_images_allowed": true,
+    "text_specification_available": true,
+    "modeling_permitted": true,
+    "exact_identity_fidelity_verifiable": true,
+    "modeling_quality_gate_required": true,
+    "independent_visual_review_required": true,
+    "status": "READY",
+    "blocker_reason": null,
+    "default_exact_identity_status": "PENDING_REFERENCE_REVIEW",
+    "model_agnostic": true,
+    "project_policy": {
+      "agents_md_path": "/home/jhkim/tools/blender_test/.opencode/AGENTS.md",
+      "exists": true,
+      "supports_text_only": true,
+      "supports_reference_guided": true,
+      "defines_precedence": true,
+      "enforces_blender_only": true,
+      "requires_director_routing": true,
+      "requires_gate_a": true,
+      "requires_gate_b": true,
+      "requires_gate_c": true,
+      "requires_independent_visual_qa": false,
+      "has_unconditional_reference_blocker": false
+    },
+    "detected_cues": {
+      "text_only_cues": [],
+      "reference_guided_cues": [
+        "Benchmark mode: REFERENCE_GUIDED"
+      ],
+      "missing_reference_cues": [],
+      "disallowed_generator_cues": [],
+      "supplied_references_count": 4
+    },
+    "policy_precedence_applied": [
+      "1. Explicit user benchmark requirements determine TEXT_ONLY vs REFERENCE_GUIDED (Blender-only; no IMAGE_TO_3D)",
+      "2. Project instructions (.opencode/AGENTS.md) define mode execution and Blender-only guardrails",
+      "3. Blender Director dynamically selects stage-specific Skills under .opencode/skills/",
+      "4. Mandatory Quality Gates (A/B/C) and Independent Visual QA apply"
+    ]
+  },
+  "repair_policy": {},
+  "run_environment": {
+    "model_id": "openai/gpt-6.2-sol",
+    "provider": "OpenAI",
+    "variant": "",
+    "reasoning_effort": "",
+    "inference_backend": "native-opencode",
+    "hardware_allocation": "",
+    "runtime_environment": "isolated-Blender-MCP",
+    "blender_version": "",
+    "mcp_server_version": ""
+  },
+  "runtime_metrics": {},
+  "qa_gates": {
+    "gate_a": null,
+    "gate_b": null,
+    "gate_c": null
+  }
+}

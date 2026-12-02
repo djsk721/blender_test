@@ -1,0 +1,47 @@
+{
+  "session_id": "ses_dcb620748ffedUQib64Cd5wP02",
+  "text": "```python\nfrom mathutils.bvhtree import BVHTree\nfrom statistics import median\n\nbody = bpy.data.objects[\"SM_BaseBody\"]\nhead = body.vertex_groups[\"ANAT_Head\"]\nids = [v.index for v in body.data.vertices if any(g.group == head.index for g in v.groups)]\nassert ids\ntopology = (len(body.data.vertices), len(body.data.edges), len(body.data.polygons))\nmw = body.matrix_world.copy()\nim = mw.inverted()\n\ndef smooth(x, lo, hi):\n    t = max(0.0, min(1.0, (x-lo)/(hi-lo)))\n    return t*t*(3.0-2.0*t)\n\ndef bell(x, center, radius):\n    return math.exp(-((x-center)/radius)**2)\n\ndef sculpt(p):\n    x, y, z = p\n    a = abs(x)\n    side = 1.0 if x >= 0 else -1.0\n    w = smooth(z, 1.540, 1.592)\n    front = 1.0-smooth(y, -.091, -.037)\n    jaw = bell(z, 1.583, .027)*bell(a, .052, .032)*front\n    chin = bell(z, 1.574, .026)*bell(a, 0, .029)*front\n    ear = smooth(a, .084, .104)*bell(y, .046, .038)*bell(z, 1.661, .039)\n    rim = smooth(abs(z-1.656), .010, .031)\n    socket = bell(a, .036, .017)*bell(z, 1.655, .010)*front\n    back = smooth(y, .016, .104)\n    return Vector((\n        x*(1-.107*w)+side*w*(.0048*jaw-ear*(.004+.006*rim)),\n        y+w*(-.009*back-.0038*chin+.0032*socket)-.004*ear,\n        z-.021*smooth(z, 1.689, 1.790)-w*(.020*chin+.003*jaw)-ear*(.003+.14*(z-1.656))\n    ))\n\nkeys = body.data.shape_keys\nfor coords in ([k.data for k in keys.key_blocks] if keys else [body.data.vertices]):\n    for i in ids:\n        p = mw @ coords[i].co\n        if p.z > 1.540:\n            coords[i].co = im @ sculpt(p)\nbody.data.update()\nbpy.context.view_layer.update()\n\nev = body.evaluated_get(bpy.context.evaluated_depsgraph_get())\nmesh = ev.to_mesh()\npts = [ev.matrix_world @ v.co for v in mesh.vertices]\nfaces = [tuple(f.vertices) for f in mesh.polygons if any(pts[i].z > 1.525 for i in f.vertices)]\nev.to_mesh_clear()\ntree = BVHTree.FromPolygons(pts, faces, all_triangles=False)\ndirection = Vector((0, 1, 0))\n\ndef skin(x, z):\n    hit, _, _, _ = tree.ray_cast(Vector((x, -.24, z)), direction, .24)\n    return hit.y if hit is not None and hit.y < -.044 else None\n\ndef fit_eye(label, x):\n    name = \"SM_Eye_\" + label\n    obj = bpy.data.objects.get(name) or bpy.data.objects[\"SM_BaseBody_Eye_\" + label]\n    obj.name = name\n    z = 1.655\n    left, right = skin(x-.013, z), skin(x+.013, z)\n    slope = (right-left)/.026 if left is not None and right is not None else .20*math.copysign(1, x)\n    slope = max(-.48, min(.48, slope))\n    rx, ry, rz = .023, .021, .017\n    def sag(u, v):\n        return ry*(1-math.sqrt(max(0.0, 1-(u/rx)**2-(v/rz)**2)))\n    seats = []\n    for i in range(32):\n        theta = math.tau*i/32\n        u = .0145*math.cos(theta)\n        v = (.0067 if i < 16 else .0055)*math.sin(theta)+.066*math.copysign(1, x)*u\n        depth = skin(x+u, z+v)\n        if depth is not None:\n            seats.append(depth-slope*u-sag(u, v))\n    apex = median(seats) if seats else -.079\n    middle = skin(x, z)\n    if middle is not None:\n        apex = min(apex, middle-.0014)\n    obj_m = obj.matrix_world.copy()\n    obj_i = obj_m.inverted()\n    source = [obj_m @ v.co for v in obj.data.vertices]\n    mins = [min(p[j] for p in source) for j in range(3)]\n    maxs = [max(p[j] for p in source) for j in range(3)]\n    center = [(a+b)*.5 for a,b in zip(mins,maxs)]\n    span = [(b-a)*.5 for a,b in zip(mins,maxs)]\n    assert min(span) > 0\n    blocks = obj.data.shape_keys\n    for coords in ([k.data for k in blocks.key_blocks] if blocks else [obj.data.vertices]):\n        for v in coords:\n            p = obj_m @ v.co\n            u, d, h = [(p[j]-center[j])/span[j] for j in range(3)]\n            v.co = obj_i @ Vector((x+rx*u, apex+ry*(1+d)+slope*rx*u, z+rz*h))\n    obj.data.update()\n    if col_export.objects.get(obj.name) is None:\n        col_export.objects.link(obj)\n    return (x, apex+ry, z), (x, apex, z)\n\nLANDMARKS = {\n    \"shoulder_L\": (.1873,.0538,1.4431), \"shoulder_R\": (-.1873,.0538,1.4431),\n    \"elbow_L\": (.2926,.074,1.211), \"elbow_R\": (-.2926,.074,1.211),\n    \"wrist_L\": (.388,.0373,.9547), \"wrist_R\": (-.388,.0373,.9547),\n    \"hip_L\": (.07434,.01697,.94), \"hip_R\": (-.07434,.01697,.94),\n    \"knee_L\": (.0908,.0377,.4831), \"knee_R\": (-.0908,.0377,.4831),\n    \"ankle_L\": (.1051,.0402,.0976), \"ankle_R\": (-.1051,.0402,.0976),\n    \"hair_crown_target\": (-.020,.024,1.790)\n}\nfor label, x in ((\"L\", .0325), (\"R\", -.0325)):\n    LANDMARKS[\"eye_\"+label], LANDMARKS[\"eye_apex_\"+label] = fit_eye(label, x)\nbpy.context.view_layer.update()\nhp = list(bt.evaluated_world_vertices(obj=body, group_index=head.index))\nassert hp and all(math.isfinite(value) for p in hp for value in p)\nassert topology == (len(body.data.vertices), len(body.data.edges), len(body.data.polygons))\nLANDMARKS[\"crown\"] = tuple(max(hp, key=lambda p: p[2]))\nchin_pts = [p for p in hp if abs(p[0]) < .027 and p[1] < -.065 and p[2] < 1.583]\nLANDMARKS[\"chin\"] = tuple(min(chin_pts or hp, key=lambda p: p[2]+.35*p[1]))\nfor label, sign in ((\"L\", 1), (\"R\", -1)):\n    region = [p for p in hp if sign*p[0] > .078 and 1.625 < p[2] < 1.694 and -.006 < p[1] < .094]\n    if region:\n        LANDMARKS[\"ear_\"+label] = tuple(max(region, key=lambda p: sign*p[0]))\nbody[\"HeadSilhouetteReport\"] = json.dumps({\n    \"world_min_m\": [min(p[j] for p in hp) for j in range(3)],\n    \"world_max_m\": [max(p[j] for p in hp) for j in range(3)],\n    \"eye_axis_spacing_m\": .065, \"opening_width_target_m\": .029,\n    \"body_topology_preserved\": True, \"source_body\": body.name\n})\n```",
+  "errors": [],
+  "compactions": 0,
+  "tokens": {
+    "input": 20166,
+    "output": 1878,
+    "reasoning": 2479,
+    "cache": {
+      "read": 0,
+      "write": 0
+    }
+  },
+  "returncode": 0,
+  "duration_sec": 122.336,
+  "quota_blocked": null,
+  "stderr": "",
+  "timed_out": false,
+  "attached_files": [
+    "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/references/zelda_front_side_back.png.jpg",
+    "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/references/zelda_face_hair.png",
+    "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/references/zelda_fieldwork_costume.jpg",
+    "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/references/zelda_official_art.png"
+  ],
+  "model_id": "openai/gpt-6.2-sol",
+  "effective_model_id": "openai/gpt-6.2-sol",
+  "effective_prompt_sha256": "26860ec242555fbefce5627efedd8ee4ef3a4d917a81fc10a2b28ace8cdbc523",
+  "native_skills_required": [
+    "character-artist",
+    "stylized-style",
+    "hair-groom",
+    "cloth-sim"
+  ],
+  "native_skills_loaded": [
+    "character-artist",
+    "cloth-sim",
+    "hair-groom",
+    "stylized-style"
+  ],
+  "native_skill_reads": [
+    "character-artist/references/body-proportions.md",
+    "character-artist/references/facial-topology.md",
+    "hair-groom/references/groom-flow-regions.md",
+    "stylized-style/references/palette-examples.md"
+  ]
+}

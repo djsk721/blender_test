@@ -1,0 +1,202 @@
+{
+  "verdict": "FAIL",
+  "passed": false,
+  "score": 71.0,
+  "holistic_score": 71.0,
+  "category_scores": {
+    "silhouette_anatomy": 16.0,
+    "hair": 8.0,
+    "costume": 10.0,
+    "hands_boots_accessories": 5.0
+  },
+  "gate_basis": "threshold 75.0",
+  "critical_defects": 0,
+  "improved_over_prior": null,
+  "observations_by_view": {
+    "front": [
+      "Hair crest to chin fits roughly seven times into the standing height, close to the 7.2-head target. The knee height and torso-to-leg split look close to the specified proportions; absolute dimensions cannot be verified from the renders.",
+      "The shoulders read clearly wider than the hips, but the lower ribs pinch abruptly into the belt. The upper-thigh coat panels then flare into two stiff, nearly rectangular blocks.",
+      "The feet are evenly planted and the waist has clear negative space. The arms are spread broadly with little elbow break, and long pointed forms extend below both gloves."
+    ],
+    "three_quarter": [
+      "The three-lame left guard and the softer right sleeve read as distinct masses. The coat split stays visible in rotation, but the panels hang like flat shells rather than wrapping the hips.",
+      "The boot cuffs are visible, but the shafts taper almost uniformly into rounded feet. The crown reads as a compact dome rather than a high sweep toward character right."
+    ],
+    "side": [
+      "Torso depth, thigh length and lower-leg length balance well over a flat sole. The profile shows a calf-height cuff, but the shaft, instep and heel largely merge into one contour.",
+      "The arms overlap in profile, limiting comparison of their lengths. The visible glove ends in narrow downward spikes. The near ear is exposed, but the far-side ear is not distinguishable in this projection.",
+      "The hair has layered forms in profile, but its outer contour stays rounded. The rear belt pouch remains close to the body."
+    ],
+    "rear": [
+      "The armor and sleeve asymmetry remains clear. Knee spacing, calf mass and level soles agree with the front view.",
+      "The torso-to-belt pinch and boxy upper-thigh hems persist. The crown looks nearly centered, and both gloves repeat the long pointed extensions."
+    ]
+  },
+  "reference_comparison": [
+    {
+      "reference": "zelda_front_side_back.png.jpg",
+      "viewpoint": "front",
+      "notes": "The candidate holds its major landmarks consistently across views, but the benchmark makes the progression from ribs through waist to hips clearer. Its proportions are not a target for Tarin."
+    },
+    {
+      "reference": "zelda_face_hair.png",
+      "viewpoint": "3/4",
+      "notes": "The benchmark shows how overlapping hair masses establish direction. Tarin needs that clarity in a short, rightward curl sweep, not the reference hairstyle."
+    },
+    {
+      "reference": "zelda_fieldwork_costume.jpg",
+      "viewpoint": "side",
+      "notes": "The benchmark distinguishes garment edges, ankle flexion and heel-to-sole breaks through contour. The candidate's split hem and cuff are visible, but its boot volumes merge below the cuff."
+    },
+    {
+      "reference": "zelda_official_art.png",
+      "viewpoint": "3/4",
+      "notes": "Used only to benchmark how clearly sleeve ends, layered hems and boot shapes read in rotation; color, rendering style and pose resemblance were not scored."
+    }
+  ],
+  "defects": [
+    {
+      "defect_id": "D1",
+      "region": "arms",
+      "observed": "Both gloves show long needle-like extensions below otherwise bulky palms, so the empty hands do not read clearly.",
+      "expected_correction": "Rebuild the projecting forms as bent, separately readable fingers. Bring the longest tips roughly 0.08\u20130.12 m closer to the palm and give the fingers distinct knuckle bends and blunt ends.",
+      "severity": "MAJOR",
+      "verification_criterion": "Front, three-quarter and rear views show relaxed, empty gloves with a distinct thumb and finger silhouettes and no needle-like extensions.",
+      "category": "glove-outline",
+      "object": null,
+      "reference_image": "zelda_front_side_back.png.jpg",
+      "reference_viewpoint": "front",
+      "structural": true
+    },
+    {
+      "defect_id": "D2",
+      "region": "head",
+      "observed": "Layering shows in profile, but the crown is nearly centered and cap-like from front and rear.",
+      "expected_correction": "Shift the crest about 0.02\u20130.03 m toward character right and reshape the top into two or three broad overlapping curl masses. Gain sweep by trimming the opposite crown rather than raising the overall height.",
+      "severity": "MAJOR",
+      "verification_criterion": "Front and rear show an unmistakably off-center crest; three-quarter shows broad overlapping curls while the temples and nape remain covered and the visible ear stays clear.",
+      "category": "curl-sweep",
+      "object": null,
+      "reference_image": "zelda_face_hair.png",
+      "reference_viewpoint": "3/4",
+      "structural": false
+    },
+    {
+      "defect_id": "D3",
+      "region": "torso",
+      "observed": "The lower torso narrows sharply above the belt, then jumps outward into flat-sided coat panels that mask the hip transition.",
+      "expected_correction": "Ease the lower rib-to-waist contour outward by about 0.01 m per side. Curve the coat panels around the pelvis, reducing the outer hem flare by roughly 0.01\u20130.02 m per side while preserving the front split and upper-thigh length.",
+      "severity": "MAJOR",
+      "verification_criterion": "Front and rear show a continuous athletic taper into the hips; three-quarter shows wraparound coat volume and a clear split rather than two flat panels.",
+      "category": "waist-coat-fit",
+      "object": null,
+      "reference_image": "zelda_front_side_back.png.jpg",
+      "reference_viewpoint": "front",
+      "structural": false
+    },
+    {
+      "defect_id": "D4",
+      "region": "legs",
+      "observed": "The calf-high cuffs read, but the shafts narrow uniformly and merge into soft, rounded feet with little separation at the heel or sole.",
+      "expected_correction": "Keep the cuff height, round the upper shaft around the calf, and interrupt the taper with a clearer ankle-to-instep break. Add a capped heel and a roughly 0.01\u20130.015 m sole band without moving the ground plane.",
+      "severity": "MAJOR",
+      "verification_criterion": "Side and three-quarter show separate shaft, ankle, heel and sole contours; both soles remain flat and level.",
+      "category": "boot-profile",
+      "object": null,
+      "reference_image": "zelda_fieldwork_costume.jpg",
+      "reference_viewpoint": "side",
+      "structural": false
+    },
+    {
+      "defect_id": "D5",
+      "region": "arms",
+      "observed": "The arms form a wide, nearly continuous diagonal, with elbow breaks less readable than the sleeve or wrist transitions.",
+      "expected_correction": "Lower the upper arms by about 5\u201310 degrees and add a small elbow bend without shortening the limbs or closing the gaps beside the waist.",
+      "severity": "MINOR",
+      "verification_criterion": "Front and three-quarter show distinct upper-arm, forearm and wrist directions, with open waist gaps and readable sleeve ends.",
+      "category": "a-pose-articulation",
+      "object": null,
+      "reference_image": "zelda_fieldwork_costume.jpg",
+      "reference_viewpoint": "front",
+      "structural": false
+    }
+  ],
+  "summary": "Candidate c180cda21526 is below the 75-point acceptance floor: the standing proportions, grounded stance and shoulder asymmetry hold across all four views, but the gloves, hair, coat and boots do not yet read as specified. Preserve the body landmarks while rebuilding the pointed glove silhouettes and refining the rightward curl sweep, coat fit and boot profiles.",
+  "notes": [],
+  "render_views": [
+    "front",
+    "three_quarter",
+    "side",
+    "rear"
+  ],
+  "phase": "silhouette",
+  "reviewer_model_id": "openai/gpt-6.2-sol",
+  "reviewer_session_id": "ses_dcb59ae6dffe8CV9S4AYZx6iRF",
+  "duration_sec": 49.145,
+  "tokens": {
+    "input": 12487,
+    "output": 1765,
+    "reasoning": 123,
+    "cache": {
+      "read": 0,
+      "write": 0
+    }
+  },
+  "sheet": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/00/blind_review_01/silhouette_body_sheet.png",
+  "renders": [
+    {
+      "view": "front",
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/00/renders/silhouette_front.png",
+      "sha256": "3d58dec12a210c09a235c5a3d45fd9001b24c349ec8b3ee9f5b1cc27b19cc5d0"
+    },
+    {
+      "view": "three_quarter",
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/00/renders/silhouette_three_quarter.png",
+      "sha256": "55cac661bbcaa86f462118745d9ffc1f7d0c75ee4e614691776d54683c3b49cb"
+    },
+    {
+      "view": "side",
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/00/renders/silhouette_side.png",
+      "sha256": "c7d7b309365717977654ef8c7c9c676ac0471fa7fee86a4a55af371a3cb1e2cd"
+    },
+    {
+      "view": "rear",
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/00/renders/silhouette_rear.png",
+      "sha256": "2796f96ee121d3983b14fd7bf669f0000e0b27e8bac1199ae9f12a0b1711715f"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/00/renders/silhouette_front.png",
+      "sha256": "3d58dec12a210c09a235c5a3d45fd9001b24c349ec8b3ee9f5b1cc27b19cc5d0"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/00/renders/silhouette_three_quarter.png",
+      "sha256": "55cac661bbcaa86f462118745d9ffc1f7d0c75ee4e614691776d54683c3b49cb"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/00/renders/silhouette_side.png",
+      "sha256": "c7d7b309365717977654ef8c7c9c676ac0471fa7fee86a4a55af371a3cb1e2cd"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/00/renders/silhouette_rear.png",
+      "sha256": "2796f96ee121d3983b14fd7bf669f0000e0b27e8bac1199ae9f12a0b1711715f"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/references/zelda_front_side_back.png.jpg",
+      "sha256": "5ff804834e75772a3656157afe4136bf10329427104dc1119f3150c1fe12efe1"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/references/zelda_face_hair.png",
+      "sha256": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/references/zelda_fieldwork_costume.jpg",
+      "sha256": "e901a64630e277686c343cd0f5443bbcf7f1fa4c345aa1a5ce094245062fb37b"
+    },
+    {
+      "path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/references/zelda_official_art.png",
+      "sha256": "4c6a672377b4c6aa22b1278e4361325517e59e7b706ed614e013c5b2ff2c7a09"
+    }
+  ]
+}

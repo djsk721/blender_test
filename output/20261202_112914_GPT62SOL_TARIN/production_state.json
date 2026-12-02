@@ -1,0 +1,311 @@
+{
+  "schema": "production_state.v3",
+  "identity": {
+    "goal_sha256": "af8331a8267642e21d59c3ee49dc51461c3dda6b99d05f1a487b2f60c1cff422",
+    "models": {
+      "producer": "openai/gpt-6.2-sol",
+      "reviewer": "openai/gpt-6.2-sol"
+    },
+    "references": {
+      "schema": "blender_mcp.reference_manifest.v1",
+      "asset": "Tarin_Vey",
+      "reference_count": 4,
+      "primary": "/home/jhkim/tools/blender_test/references/zelda/zelda_front_side_back.png.jpg",
+      "references": [
+        {
+          "path": "/home/jhkim/tools/blender_test/references/zelda/zelda_front_side_back.png.jpg",
+          "role": "primary",
+          "sha256": "5ff804834e75772a3656157afe4136bf10329427104dc1119f3150c1fe12efe1",
+          "width": 2700,
+          "height": 1800,
+          "purpose": "Quality benchmark for consistency across body views, proportions, and silhouette readability."
+        },
+        {
+          "path": "/home/jhkim/tools/blender_test/references/zelda/zelda_face_hair.png",
+          "role": "supplementary",
+          "sha256": "f1633cbeba81121916472e91456ce8ddb7282950102b1ab4dfa67dfb0f2431be",
+          "width": 1088,
+          "height": 548,
+          "purpose": "Quality benchmark for orbital forms, facial proportions, and directional hair masses."
+        },
+        {
+          "path": "/home/jhkim/tools/blender_test/references/zelda/zelda_fieldwork_costume.jpg",
+          "role": "supplementary",
+          "sha256": "e901a64630e277686c343cd0f5443bbcf7f1fa4c345aa1a5ce094245062fb37b",
+          "width": 600,
+          "height": 798,
+          "purpose": "Quality benchmark for garment construction, accessories, and material separation."
+        },
+        {
+          "path": "/home/jhkim/tools/blender_test/references/zelda/zelda_official_art.png",
+          "role": "supplementary",
+          "sha256": "4c6a672377b4c6aa22b1278e4361325517e59e7b706ed614e013c5b2ff2c7a09",
+          "width": 2074,
+          "height": 2348,
+          "purpose": "Quality benchmark for presentation, value grouping, material definition, and color harmony."
+        }
+      ]
+    },
+    "animation_mode": "animated",
+    "asset": "Tarin_Vey",
+    "geometry_strategy": "BASE_MESH",
+    "base_mesh": {
+      "verified": true,
+      "manifest_path": "/home/jhkim/tools/blender_test/assets/approved_base_meshes/blender_human_base_meshes/provenance.json",
+      "blend_path": "/home/jhkim/tools/blender_test/assets/approved_base_meshes/blender_human_base_meshes/human_base_meshes_bundle.blend",
+      "sha256": "660e245812ef56768bc71293bd4c8bc1fd19a63710e16aafc8258a7351cbc35e",
+      "bundle_id": "blender-human-base-meshes-v1.0.0",
+      "license": "CC0-1.0",
+      "publisher": "Blender Foundation / Blender Studio",
+      "archive_path": "/home/jhkim/tools/blender_test/assets/approved_base_meshes/blender_human_base_meshes/human-base-meshes-bundle-v1.0.0.zip",
+      "archive_sha256": "46a912c0524072ac3b78c35d5d2471df7b8df102394a050ca8cd7184e3393648",
+      "source_url": "https://download.blender.org/demo/bundles/bundles-3.6/human-base-meshes-bundle-v1.0.0.zip",
+      "official_source_page": "https://www.blender.org/download/demo-files/",
+      "manifest_sha256": "a36f890d572e93a501252923ef3bac361cd43a7b85b73986084f2e4db7670f9d",
+      "library_bytes": 62172376,
+      "recorded_library_bytes": 62506480,
+      "object_name": "GEO-body_male_stylized"
+    },
+    "reference_mode": "QUALITY_BENCHMARKS",
+    "correction_budget": 3,
+    "blender_port": 19987,
+    "production_profile": "gpt-first",
+    "benchmark_spec_sha256": "9fff5de67a03f22c3cfd75637029bdb89d69e70e471e283f792d4266f2fa42e0",
+    "native_skill_sha256": {
+      "blender-director": "7f7c9ddd8710114b1e1f07432040c2c2bfb9c37cff02d6e0839745502916df44",
+      "character-archetypes": "8a105e03c2b67e6d129cc72016640b0ba0e2cafd36bc8560b1d1c993bebf57d4",
+      "character-artist": "bf51f1a2be3e8804b83a7ef97278e37308870aaff81c7aa2a3e012ff8c837054",
+      "stylized-style": "f1908045015b6969eb132cda0ae256c3940e4cc793c744d7d75a2bc4dcd00de9",
+      "hair-groom": "e812c1c8a205515a811dbbd405e2529250bacee7726e8efa222bbd5b58400476",
+      "cloth-sim": "adc458f300a734c647ff3d4f83ea8c06fbb73859f0be89693d7057848175ea22",
+      "sculpting": "fa84c5b530fe66ab335c6c766ffb10e49152b05b45adfbe316b0de306e3a98a0",
+      "retopology": "cbb994cb58dae09252fada1304f1de9f01a4eff1faec6dac5120427d10fff083",
+      "qa-review": "14bd366e4c7831973d67e74580ebfeafb1749ce1530ef64ba900d097ac38fce0",
+      "uv-workflow": "1e55a08843199640cc9d6a957ff40f96d077c00d74d6e1d95b81da8adceaba8b",
+      "texture-workflow": "9f8b86bc7fb7350d3195c7a641fa6fc33e6350fbf1364ed55330ff8b04249a9b",
+      "materials": "fc86c8f2e292791a3bc4f238ae0f2120c52d61b393ef922c55860dd2b78e43b6",
+      "lookdev": "7eb0de0bebf2c3235f46272f93aafc66c72b10493e0e84d42a5cb7c79395e6ce",
+      "rigging": "a5469b3a46f46e659b17e0afd0fb0b1c41751e60246205af785d1dc316a32f9a",
+      "animation": "a7c5fcef13d4f68c017a3f5052194cea3b359e38fb0807eb308f8075b1f398d6",
+      "asset-optimization": "37a0f4a04b9015ca892a4c87529737e900e77e58f3022b886e932ab5cb28533c",
+      "export-pipeline": "5e754b14b0cad83a6a9fa939c64082be3b2358c74f4cdad637c8bd179d3314e1",
+      "godot-export": "262eeeffea3a67c7ab5c8165f8ec92f7605b63fd97c878acc92e4c25812ee96b"
+    }
+  },
+  "ledger": {
+    "order": [
+      "plan",
+      "silhouette",
+      "face",
+      "hair",
+      "costume",
+      "modeling_gate",
+      "materials",
+      "rigging",
+      "animation",
+      "final"
+    ],
+    "prerequisites": {
+      "silhouette": [
+        "plan"
+      ],
+      "face": [
+        "silhouette"
+      ],
+      "hair": [
+        "face"
+      ],
+      "costume": [
+        "hair"
+      ],
+      "modeling_gate": [
+        "costume"
+      ],
+      "materials": [
+        "modeling_gate"
+      ],
+      "rigging": [
+        "materials"
+      ],
+      "animation": [
+        "rigging"
+      ],
+      "final": [
+        "animation"
+      ]
+    },
+    "stages": {
+      "plan": {
+        "name": "plan",
+        "status": "PASS",
+        "executions": 1,
+        "evidence": [
+          "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/handoffs/producer_plan/response.json"
+        ],
+        "score": null,
+        "reason": "",
+        "started_utc": "2026-12-02T02:30:54.011075+00:00",
+        "finished_utc": "2026-12-02T02:36:34.245903+00:00"
+      },
+      "silhouette": {
+        "name": "silhouette",
+        "status": "FAIL",
+        "executions": 16,
+        "evidence": [
+          "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/00/body/producer_1/mcp.json",
+          "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/00/head/producer_1/mcp.json",
+          "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/00/pose/producer_1/mcp.json",
+          "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/00/hair/producer_1/mcp.json",
+          "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/00/clothing/producer_1/mcp.json",
+          "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/00/review.json",
+          "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/01/producer_1/mcp.json",
+          "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/01/review.json",
+          "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/02/producer_1/mcp.json",
+          "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/02/review.json",
+          "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/03/producer_1/mcp.json",
+          "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/03/review.json",
+          "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/04/producer_1/mcp.json",
+          "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/04/review.json",
+          "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/05/producer_1/mcp.json",
+          "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/05/review.json"
+        ],
+        "score": 78.0,
+        "reason": "Review gate did not pass within the correction budget",
+        "started_utc": "2026-12-02T02:36:34.670999+00:00",
+        "finished_utc": "2026-12-02T03:09:16.871754+00:00"
+      },
+      "face": {
+        "name": "face",
+        "status": "NOT_STARTED",
+        "executions": 0,
+        "evidence": [],
+        "score": null,
+        "reason": "",
+        "started_utc": null,
+        "finished_utc": null
+      },
+      "hair": {
+        "name": "hair",
+        "status": "NOT_STARTED",
+        "executions": 0,
+        "evidence": [],
+        "score": null,
+        "reason": "",
+        "started_utc": null,
+        "finished_utc": null
+      },
+      "costume": {
+        "name": "costume",
+        "status": "NOT_STARTED",
+        "executions": 0,
+        "evidence": [],
+        "score": null,
+        "reason": "",
+        "started_utc": null,
+        "finished_utc": null
+      },
+      "modeling_gate": {
+        "name": "modeling_gate",
+        "status": "NOT_STARTED",
+        "executions": 0,
+        "evidence": [],
+        "score": null,
+        "reason": "",
+        "started_utc": null,
+        "finished_utc": null
+      },
+      "materials": {
+        "name": "materials",
+        "status": "NOT_STARTED",
+        "executions": 0,
+        "evidence": [],
+        "score": null,
+        "reason": "",
+        "started_utc": null,
+        "finished_utc": null
+      },
+      "rigging": {
+        "name": "rigging",
+        "status": "NOT_STARTED",
+        "executions": 0,
+        "evidence": [],
+        "score": null,
+        "reason": "",
+        "started_utc": null,
+        "finished_utc": null
+      },
+      "animation": {
+        "name": "animation",
+        "status": "NOT_STARTED",
+        "executions": 0,
+        "evidence": [],
+        "score": null,
+        "reason": "",
+        "started_utc": null,
+        "finished_utc": null
+      },
+      "final": {
+        "name": "final",
+        "status": "NOT_STARTED",
+        "executions": 0,
+        "evidence": [],
+        "score": null,
+        "reason": "",
+        "started_utc": null,
+        "finished_utc": null
+      }
+    }
+  },
+  "resume_checkpoint_id": null,
+  "approved_checkpoint_id": null,
+  "pending_review": null,
+  "best_reviewed": {
+    "silhouette": "ckpt_010"
+  },
+  "silhouette_seed_checkpoint": null,
+  "diagnostic_silhouette_seed": false,
+  "checkpoint_hashes": {
+    "ckpt_010": "05725e52483dafb566dc400f6874aba8d3957416ec23f64c87b035fbfa34510e"
+  },
+  "plan_sha256": "b7f0b230dd0c6499fc36fb9ca93042ac1c29d8c5efd958708665a9446db6040c",
+  "attempts": {
+    "silhouette": 6
+  },
+  "producer_sessions": [
+    "ses_dcb483dd2ffemUmE0VFaJclFKd",
+    "ses_dcb4c474fffeHeI550fubJsfUo",
+    "ses_dcb50d8f4ffexwpdNNWkYi7veI",
+    "ses_dcb546e8cffeiyYlW4k0dX2l1Z",
+    "ses_dcb58c870ffeaoA2pkSKTJU4QV",
+    "ses_dcb5c5b23ffealNEvYZqcGq1wp",
+    "ses_dcb5e8e0cffer2fP8BCqsI3dY7",
+    "ses_dcb6022bbffeYaa23CB4mHIj2j",
+    "ses_dcb620748ffedUQib64Cd5wP02",
+    "ses_dcb638c90ffexFFXRHNuwMF9UT",
+    "ses_dcb660a85ffevcqu5Ly9JP8mjU",
+    "ses_dcb6732e1ffejD9FqO4jf6CM1Y"
+  ],
+  "reviewer_sessions": [
+    "ses_dcb467490ffehukMfJgeDfW7uJ",
+    "ses_dcb467498ffeiJRqVWF8Bm2wop",
+    "ses_dcb4674f4ffeN0Kw4jpzt6qXxv",
+    "ses_dcb4a74c3ffezPDTPuVSuSijTB",
+    "ses_dcb4a74c5ffeoZ9A9Ud4Zl4qN7",
+    "ses_dcb4a7515ffeynKSWc6UDYxoUy",
+    "ses_dcb4e74b4ffe106mKkgo1ZZ21a",
+    "ses_dcb4e74ecffe3KvoUtb44zbne0",
+    "ses_dcb4e74efffeAXtH6uplapoFWo",
+    "ses_dcb51b25dffeNHNaxUn9IzWQ80",
+    "ses_dcb51b2d0ffeQP4t6V3ZN5htqU",
+    "ses_dcb51b393ffevX9ukamP5XaknL",
+    "ses_dcb55a5f1ffei4IWph00doWzdP",
+    "ses_dcb55add7ffef5CQeU7DLmF4JQ",
+    "ses_dcb55ae59ffeW3BHda2QWJkYci",
+    "ses_dcb59ae2dffePdxU4ML64bJ2UV",
+    "ses_dcb59ae3effeIF6AAn5YAfyxiE",
+    "ses_dcb59ae6dffe8CV9S4AYZx6iRF"
+  ],
+  "stage_correction_budgets": {
+    "silhouette": 5
+  }
+}

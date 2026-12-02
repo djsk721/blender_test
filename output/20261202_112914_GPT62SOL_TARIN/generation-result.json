@@ -1,0 +1,176 @@
+{
+  "release_status": "DIAGNOSTIC_CHECKPOINT",
+  "checkpoint_id": "ckpt_010",
+  "editable_blend": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/checkpoints/010_silhouette_candidate_04.blend",
+  "blend_sha256": "05725e52483dafb566dc400f6874aba8d3957416ec23f64c87b035fbfa34510e",
+  "reopened_scene": "SCENE_Tarin_Vey",
+  "editable_meshes": {
+    "SM_BaseBody": [
+      12502,
+      12500
+    ],
+    "SM_Eye_L": [
+      802,
+      832
+    ],
+    "SM_Eye_R": [
+      802,
+      832
+    ],
+    "SM_Top_Wool": [
+      3121,
+      3038
+    ],
+    "SM_Collar_Standing": [
+      432,
+      384
+    ],
+    "SM_Belt_CrossHarness": [
+      864,
+      768
+    ],
+    "SM_Belt_HarnessWelt0": [
+      778,
+      784
+    ],
+    "SM_Belt_HarnessWelt1": [
+      778,
+      784
+    ],
+    "SM_Sleeve_GuardLame1": [
+      225,
+      192
+    ],
+    "SM_Sleeve_GuardLame2": [
+      225,
+      192
+    ],
+    "SM_Sleeve_GuardLame3": [
+      225,
+      192
+    ],
+    "SM_Sleeve_Wrap_R": [
+      736,
+      704
+    ],
+    "SM_Acc_RearSatchel": [
+      10,
+      7
+    ],
+    "SM_Acc_SatchelFlap": [
+      10,
+      7
+    ],
+    "SM_Acc_LineReel": [
+      48,
+      26
+    ],
+    "SM_Top_Closure1": [
+      10,
+      7
+    ],
+    "SM_Top_Closure2": [
+      10,
+      7
+    ],
+    "SM_Top_Closure3": [
+      10,
+      7
+    ],
+    "SM_Top_WeatherCoat_L": [
+      1035,
+      968
+    ],
+    "SM_Top_WeatherCoat_R": [
+      1035,
+      968
+    ],
+    "SM_Belt_Waist": [
+      720,
+      640
+    ],
+    "SM_Hair_Taper": [
+      600,
+      561
+    ],
+    "SM_Glove_Articulated_L": [
+      196,
+      194
+    ],
+    "SM_Boot_StackedSole_L": [
+      240,
+      202
+    ],
+    "SM_Boot_FittedUpper_L": [
+      640,
+      600
+    ],
+    "SM_Boot_HeelCap_L": [
+      200,
+      162
+    ],
+    "SM_Glove_Articulated_R": [
+      196,
+      194
+    ],
+    "SM_Boot_StackedSole_R": [
+      240,
+      202
+    ],
+    "SM_Boot_FittedUpper_R": [
+      640,
+      600
+    ],
+    "SM_Boot_HeelCap_R": [
+      200,
+      162
+    ],
+    "SM_Bottom_Twill": [
+      2161,
+      2112
+    ],
+    "SM_Bottom_CoatSkirt_L": [
+      300,
+      264
+    ],
+    "SM_Bottom_CoatSkirt_R": [
+      300,
+      264
+    ],
+    "SM_Hair_Forelock": [
+      128,
+      114
+    ],
+    "SM_Hair_CrownRoll": [
+      128,
+      114
+    ],
+    "SM_Hair_RearRoll": [
+      128,
+      114
+    ]
+  },
+  "shape_keys": [
+    "Basis",
+    "SK_Stylization"
+  ],
+  "formal_silhouette_score": 78.0,
+  "scores": [
+    77.0,
+    78.0,
+    78.0
+  ],
+  "verdict": "FAIL",
+  "review_path": "/home/jhkim/tools/blender_test/output/20261202_112914_GPT62SOL_TARIN/candidates/silhouette/04/review.json",
+  "review_sha256": "6c6cb91b396123432c45ff08d312406dfe2de7d47746d67b7f417c78464e2883",
+  "review_sessions": [
+    "ses_dcb4a74c5ffeoZ9A9Ud4Zl4qN7",
+    "ses_dcb4a7515ffeynKSWc6UDYxoUy",
+    "ses_dcb4a74c3ffezPDTPuVSuSijTB"
+  ],
+  "major_defect_regions": [
+    "head"
+  ],
+  "release_glb": null,
+  "reason": "The silhouette gate remained below acceptance because the hair silhouette retained major defects."
+}
