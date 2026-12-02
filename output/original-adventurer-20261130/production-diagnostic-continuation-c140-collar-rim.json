@@ -1,0 +1,294 @@
+{
+  "status": "FACE_GATE_PENDING",
+  "working_editable_checkpoint": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_collar_rim.blend",
+    "sha256": "c3204feeaab5c4fb5104cd4b7ea83e825f9fd9da3310013eddb73119c94a8b32"
+  },
+  "working_checkpoint_reopen_proof": {
+    "file": "diagnostics/c134-face-rebuild/saved-c140-collar-rim-validation.json",
+    "sha256": "1a849f55c33b26eb456cca98278eb4cf7c03fa20480f998c6facf3c9652b1421"
+  },
+  "previous_working_checkpoint": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_lid_relief.blend",
+    "sha256": "7f890459a7b7567fcd33f8abf64f63d26849266cea581cc7da28ce0dba8ea0a3"
+  },
+  "editable_collar_study": {
+    "file": "diagnostics/c134-face-rebuild/Tarin_Vey_C140_chin_collar_study.blend",
+    "sha256": "4107a5b15213d9994f49f74c1055ca943eb5db45e5c8aa2eb5739375ce9ab5f3"
+  },
+  "measured_study_rim": {
+    "file": "diagnostics/c134-face-rebuild/c140-chin-collar-study-rim-atlas.json",
+    "sha256": "ffc25a960766b6cbbe8ee920b2ac2ae5663fa8d214a78fab0875eedf84a9894e"
+  },
+  "native_author_receipt": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-collar-rim-response.json",
+    "sha256": "aa51f50774fc47b6efebe1c458c8960a54147652e26327b2aa7f7660184aec04"
+  },
+  "comparative_trial_validation": {
+    "file": "diagnostics/c134-face-rebuild/native-c140-collar-rim-validation.json",
+    "sha256": "cc57ebd4d95d7d81fa876534abe46c600728408c26f7dd89ba0006e79de195b7"
+  },
+  "independent_comparisons": {
+    "collar-rim": {
+      "file": "diagnostics/c134-face-rebuild/native-c140-collar-rim-blind-review/independent-review.json",
+      "sha256": "9efc354f9386e1310e6d58540c56c8d7805d303053337a8f099fa76aef80eccf",
+      "reviewer_session_id": "ses_dcbe1ad35ffeWs7bq1QX6lws9r",
+      "visual_tie": true,
+      "preferred_candidate": null
+    },
+    "collar-rim-confirmation": {
+      "file": "diagnostics/c134-face-rebuild/native-c140-collar-rim-confirmation-blind-review/independent-review.json",
+      "sha256": "8f068999242be6879278d0def21d90231bdc899654e73b1745ee440e0e4a2712",
+      "reviewer_session_id": "ses_dcbdf2776ffeLkZMgEcWk7nO6e",
+      "visual_tie": false,
+      "preferred_candidate": "fair"
+    },
+    "collar-rim-attribution": {
+      "file": "diagnostics/c134-face-rebuild/native-c140-collar-rim-attribution-blind-review/independent-review.json",
+      "sha256": "287057086a90501204aaf14d084a6a527d1b26069d6dd927a5fb39cc2f0098d8",
+      "reviewer_session_id": "ses_dcbddf0fbffe4MYJ59MVawnUwW",
+      "visual_tie": false,
+      "preferred_candidate": "fair"
+    }
+  },
+  "collar_witnesses": {
+    "source": {
+      "front_minimum_px": 2.6765,
+      "three_quarter_minimum_px": 2.3097,
+      "sampled_3d_clearance_mm": 17.595555633306503
+    },
+    "study": {
+      "front_minimum_px": 11.4136,
+      "three_quarter_minimum_px": 10.9343,
+      "sampled_3d_clearance_mm": 19.917089492082596,
+      "maximum_projected_vertical_step_px": 3.5764600000000115,
+      "maximum_projected_slope_change": 0.18924902189769327
+    },
+    "fair": {
+      "front_minimum_px": 10.7394,
+      "three_quarter_minimum_px": 10.1697,
+      "sampled_3d_clearance_mm": 19.72644031047821,
+      "maximum_projected_vertical_step_px": 2.156819999999996,
+      "maximum_projected_slope_change": 0.08555773602993047
+    },
+    "broad": {
+      "front_minimum_px": 11.0645,
+      "three_quarter_minimum_px": 10.4915,
+      "sampled_3d_clearance_mm": 19.837910309433937,
+      "maximum_projected_vertical_step_px": 2.4458299999999866,
+      "maximum_projected_slope_change": 0.09044291605295093
+    }
+  },
+  "decision": "Retain the fair collar as the editable working checkpoint. Both fair and broad improved the portrait in the four-way comparison. Fair measured the smoother front curve. Two fresh comparisons preferred fair against the existing study and earlier source, and attributed the remaining angular profile return to both fair and the study.",
+  "formal_face_gate": {
+    "file": "diagnostics/c134-face-rebuild/formal-collar-rim-review/face-gate-report.json",
+    "sha256": "73014303aa59e9be5eb84be93ec59b46343e4a0bb03843a7b39a8884275c6938"
+  },
+  "formal_face_gate_results": {
+    "technical_passed": true,
+    "visual_verdict": "FAIL",
+    "face_gate_passed": false,
+    "reviews": {
+      "review_01": {
+        "file": "diagnostics/c134-face-rebuild/formal-collar-rim-review/blind_review_01/review.json",
+        "sha256": "aeec62438930d06deee31aa54fc056fee643b0d1b6d2f054b9253bca38162ff0",
+        "score": 70.0,
+        "verdict": "FAIL",
+        "reviewer_session_id": "ses_dcbdc375bffewpWw447esKMLHC"
+      },
+      "review_02": {
+        "file": "diagnostics/c134-face-rebuild/formal-collar-rim-review/blind_review_02/review.json",
+        "sha256": "e9fbf1e6820da9ed4fc1be0626f64626eb80fe086a56df7eb4d249404d1f8384",
+        "score": 69.0,
+        "verdict": "FAIL",
+        "reviewer_session_id": "ses_dcbdc3aabffeffS15aDeDhw9DV"
+      },
+      "review_03": {
+        "file": "diagnostics/c134-face-rebuild/formal-collar-rim-review/blind_review_03/review.json",
+        "sha256": "b324e8e20f766389868780f606e1481ec7fe78e15e7665230eb676d782da23a5",
+        "score": 68.0,
+        "verdict": "FAIL",
+        "reviewer_session_id": "ses_dcbdc3ab7ffe4IPupiPG40Iqq9"
+      }
+    }
+  },
+  "formal_render_evidence": {
+    "file": "diagnostics/c134-face-rebuild/formal-collar-rim-review/renders/evidence.json",
+    "sha256": "4336ea4be61abb773c31b492063028b2719d2b4149cca26659be6ab5021397d6"
+  },
+  "verified_formal_renders": 9,
+  "verified_comparison_renders": 40,
+  "residual_defects": [
+    "All three face reviews found insufficient continuous eyelid wrap and weak corner definition.",
+    "Reviewers found weak cheek, muzzle or jaw plane separation and a shallow nasal profile.",
+    "The upper lip reads as a slit from the front and the lower lip retains a step in profile.",
+    "The ear cartilage and lobe attachment need definition. The collar also retains a small angular profile return."
+  ],
+  "next_correction_measurements": {
+    "orbital_visibility": {
+      "file": "diagnostics/c134-face-rebuild/c140-collar-rim-orbital-visibility.json",
+      "sha256": "6b84ee920a23baf583dd79e047bce6f3d8d44a62d7e6b088faff0440e4d32bc3"
+    },
+    "mouth_and_chin_topology": {
+      "file": "diagnostics/c134-face-rebuild/c140-collar-rim-mouth-topology.json",
+      "sha256": "302985c20a46f3d727a3d7e5ed174d531eb85e89185fe1f4af3b3e3c663bec1d"
+    },
+    "steepest_sagittal_steps": {
+      "lower_return_mm": {
+        "slope_abs_mm_per_mm": 1.82946,
+        "z_interval_mm": [
+          1571.5,
+          1572.0
+        ]
+      },
+      "chin_outline_mm": {
+        "slope_abs_mm_per_mm": 0.99804,
+        "z_interval_mm": [
+          1548.0,
+          1548.5
+        ]
+      }
+    },
+    "dry_band_camera_visibility": {
+      "L": {
+        "lower": {
+          "front": {
+            "visible": 168,
+            "blocked_by_skin": 0,
+            "sampled": 168
+          },
+          "near_quarter": {
+            "visible": 134,
+            "blocked_by_skin": 34,
+            "sampled": 168
+          },
+          "far_quarter": {
+            "visible": 127,
+            "blocked_by_skin": 41,
+            "sampled": 168
+          },
+          "side": {
+            "visible": 0,
+            "blocked_by_skin": 168,
+            "sampled": 168
+          }
+        },
+        "medial": {
+          "front": {
+            "visible": 72,
+            "blocked_by_skin": 0,
+            "sampled": 72
+          },
+          "near_quarter": {
+            "visible": 72,
+            "blocked_by_skin": 0,
+            "sampled": 72
+          },
+          "far_quarter": {
+            "visible": 0,
+            "blocked_by_skin": 72,
+            "sampled": 72
+          },
+          "side": {
+            "visible": 0,
+            "blocked_by_skin": 72,
+            "sampled": 72
+          }
+        },
+        "lateral": {
+          "front": {
+            "visible": 56,
+            "blocked_by_skin": 0,
+            "sampled": 56
+          },
+          "near_quarter": {
+            "visible": 15,
+            "blocked_by_skin": 41,
+            "sampled": 56
+          },
+          "far_quarter": {
+            "visible": 56,
+            "blocked_by_skin": 0,
+            "sampled": 56
+          },
+          "side": {
+            "visible": 0,
+            "blocked_by_skin": 56,
+            "sampled": 56
+          }
+        }
+      },
+      "R": {
+        "lower": {
+          "front": {
+            "visible": 168,
+            "blocked_by_skin": 0,
+            "sampled": 168
+          },
+          "near_quarter": {
+            "visible": 129,
+            "blocked_by_skin": 39,
+            "sampled": 168
+          },
+          "far_quarter": {
+            "visible": 122,
+            "blocked_by_skin": 46,
+            "sampled": 168
+          },
+          "side": {
+            "visible": 0,
+            "blocked_by_skin": 168,
+            "sampled": 168
+          }
+        },
+        "medial": {
+          "front": {
+            "visible": 72,
+            "blocked_by_skin": 0,
+            "sampled": 72
+          },
+          "near_quarter": {
+            "visible": 72,
+            "blocked_by_skin": 0,
+            "sampled": 72
+          },
+          "far_quarter": {
+            "visible": 0,
+            "blocked_by_skin": 72,
+            "sampled": 72
+          },
+          "side": {
+            "visible": 0,
+            "blocked_by_skin": 72,
+            "sampled": 72
+          }
+        },
+        "lateral": {
+          "front": {
+            "visible": 56,
+            "blocked_by_skin": 0,
+            "sampled": 56
+          },
+          "near_quarter": {
+            "visible": 11,
+            "blocked_by_skin": 45,
+            "sampled": 56
+          },
+          "far_quarter": {
+            "visible": 56,
+            "blocked_by_skin": 0,
+            "sampled": 56
+          },
+          "side": {
+            "visible": 0,
+            "blocked_by_skin": 56,
+            "sampled": 56
+          }
+        }
+      }
+    },
+    "orbital_correction_brief": "Identify which orbital faces cover the lower lid and the temporal corner in profile and near three-quarter. Validate the eyelid and the adjacent obstructing skin together. Maintain continuous wet contact and amber gaze while seeking a visible outer-corner and lower-lid turn at portrait scale."
+  },
+  "approved_glb": null,
+  "unit_tests_passed": 44
+}

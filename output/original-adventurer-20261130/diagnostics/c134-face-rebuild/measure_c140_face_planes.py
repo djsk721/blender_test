@@ -25,8 +25,10 @@ nasal_planes = sys.argv[1:] == ['--nasal-planes']
 portrait = sys.argv[1:] == ['--portrait-planes']
 chin_collar = sys.argv[1:] == ['--chin-collar']
 collar_rim = sys.argv[1:] == ['--collar-rim-study']
-assert not sys.argv[1:] or temple_source or support_ring or primary_planes or collar_clearance or lip_structure or malar_jaw or jaw_fold or nasal_planes or portrait or chin_collar or collar_rim
-measured = folder / ('study-c140-chin-collar-validation.json' if collar_rim else
+mouth_topology = sys.argv[1:] == ['--collar-rim-mouth-topology']
+assert not sys.argv[1:] or temple_source or support_ring or primary_planes or collar_clearance or lip_structure or malar_jaw or jaw_fold or nasal_planes or portrait or chin_collar or collar_rim or mouth_topology
+measured = folder / ('saved-c140-collar-rim-validation.json' if mouth_topology else
+                     'study-c140-chin-collar-validation.json' if collar_rim else
                      'saved-c140-lid-relief-validation.json' if portrait or chin_collar else
                      'saved-c140-iris-edge-validation.json' if nasal_planes else
                      'saved-c140-dorsal-lower-planes-validation.json' if collar_clearance or lip_structure or malar_jaw or jaw_fold else
@@ -43,7 +45,11 @@ record = json.loads(measured.read_text())
 proof = record['saved_foundation']
 current = folder / proof['file']
 assert proof['sha256'] == sha256(current.read_bytes()).hexdigest()
-assert (record['source_sha256'] if temple_source or collar_rim else proof['sha256']) == json.loads(gate.read_text())['candidate_sha256']
+if mouth_topology:
+    gate = folder / 'native-c140-collar-rim-attribution-blind-review/independent-review.json'
+    assert proof['profile_attribution_review_sha256'] == sha256(gate.read_bytes()).hexdigest()
+else:
+    assert (record['source_sha256'] if temple_source or collar_rim else proof['sha256']) == json.loads(gate.read_text())['candidate_sha256']
 reopened = proof['reopened'] if temple_source else proof['reopened_geometry']
 tmp = Path(tempfile.mkdtemp(prefix='tarin-c140-face-plane-probe-'))
 with socket.socket() as listener:
@@ -95,7 +101,8 @@ try:
         prefix += f'orbits={proof["orbital_rows_after_patch"]!r}\n'
     if collar_rim:
         prefix += f'expected_stand={reopened["other_meshes"]["SM_Collar_Stand"]!r}\n'
-    script = ('blender_measure_c140_collar_rim.py' if collar_rim else
+    script = ('blender_measure_c140_mouth_topology.py' if mouth_topology else
+              'blender_measure_c140_collar_rim.py' if collar_rim else
               'blender_measure_c140_chin_collar.py' if chin_collar else
               'blender_measure_c140_portrait_planes.py' if portrait else
               'blender_measure_c140_nasal_planes.py' if nasal_planes else
@@ -105,7 +112,8 @@ try:
               'blender_measure_c140_collar_clearance.py' if collar_clearance else 'blender_measure_c140_face_planes.py')
     result = executor.util(
         '\n\n'.join((prefix, capture, (folder / script).read_text())),
-        label='trace_the_study_collar_rim_and_native_control_rings' if collar_rim else
+        label='attribute_lip_and_chin_silhouette_to_native_mesh_in_blender' if mouth_topology else
+              'trace_the_study_collar_rim_and_native_control_rings' if collar_rim else
               'measure_lip_to_chin_profile_and_collar_projection_clearance' if chin_collar else
               'measure_the_full_neutral_portrait_planes_and_protected_landmarks' if portrait else
               'measure_the_nasal_silhouette_and_upper_cheek_turn_in_blender' if nasal_planes else
@@ -114,7 +122,9 @@ try:
               'measure_the_closed_lip_structure' if lip_structure else
               'measure_the_chin_and_collar_clearance' if collar_clearance else 'measure_the_current_nasal_lip_and_jaw_planes',
     )
-    if collar_rim:
+    if mouth_topology:
+        assert result['guard_vertices'] == 15 and result['graph_vertices'] > 80 and result['profile_samples'] > 1000
+    elif collar_rim:
         assert result == {'native_vertices':160,'top_rim_edges':32,'camera_sections':3}
     elif chin_collar:
         assert result['profile_samples'] > 250 and result['measured_garments'] == 4
@@ -134,7 +144,8 @@ try:
     else:
         assert result['recovered_face_rays'] >= 300 and result['details'] == 3
     payload = json.loads(tmp_output.read_text())
-    file_name = ('c140-chin-collar-study-rim-atlas.json' if collar_rim else
+    file_name = ('c140-collar-rim-mouth-topology.json' if mouth_topology else
+                 'c140-chin-collar-study-rim-atlas.json' if collar_rim else
                  'c140-lid-relief-chin-collar-atlas.json' if chin_collar else
                  'c140-lid-relief-portrait-plane-atlas.json' if portrait else
                  'c140-iris-edge-nasal-planes-atlas.json' if nasal_planes else

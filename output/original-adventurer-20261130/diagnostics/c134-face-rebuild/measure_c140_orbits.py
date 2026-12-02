@@ -28,7 +28,8 @@ reblock_optics = sys.argv[1:] == ['--reblock-eye-profile']
 reblock_marks = sys.argv[1:] == ['--reblock-surface-marks']
 broad_cheek = sys.argv[1:] == ['--broad-cheek']
 iris_source = sys.argv[1:] == ['--iris-edge-lid-turn']
-lid_projection = sys.argv[1:] == ['--lid-relief-rim-visibility']
+collar_source = sys.argv[1:] == ['--collar-rim-visibility']
+lid_projection = sys.argv[1:] == ['--lid-relief-rim-visibility'] or collar_source
 lid_material = sys.argv[1:] == ['--lid-relief-material']
 lid_checkpoint = lid_projection or lid_material
 lid_turn = sys.argv[1:] == ['--lid-turn'] or iris_source
@@ -40,7 +41,8 @@ surface_marks = sys.argv[1:] == ['--surface-marks'] or reblock_marks
 temple_pigment = sys.argv[1:] == ['--temple-pigment']
 refined = sys.argv[1:] == ['--refined'] or nape or canthus or lower_orbit or eye_profile or surface_marks or temple_pigment or reblock_source or transitions or lid_turn or lid_checkpoint
 assert not sys.argv[1:] or refined
-latest_proof = directory / ('saved-c140-lid-relief-validation.json' if lid_checkpoint else
+latest_proof = directory / ('saved-c140-collar-rim-validation.json' if collar_source else
+                            'saved-c140-lid-relief-validation.json' if lid_checkpoint else
                             'saved-c140-iris-edge-validation.json' if iris_source else
                             'saved-c140-jaw-fold-validation.json' if lid_turn else
                             'saved-c140-dorsal-lower-planes-validation.json' if broad_cheek else
@@ -54,7 +56,7 @@ if refined:
     source_sha = current['saved_foundation']['sha256']
     assert source_sha == sha256(source_scene.read_bytes()).hexdigest()
     expected_keys = len(current['saved_foundation']['reopened_geometry']['shape_keys'])
-    assert expected_keys == (50 if lid_checkpoint else 49 if iris_source else 48 if lid_turn else 47 if broad_cheek else 46 if transitions else
+    assert expected_keys == (51 if collar_source else 50 if lid_checkpoint else 49 if iris_source else 48 if lid_turn else 47 if broad_cheek else 46 if transitions else
                              45 if frame_lower or reblock_source else 44)
     if reblock_source:
         gate = json.loads((directory / 'formal-facial-reblock-review/face-gate-report.json').read_text())
@@ -64,12 +66,14 @@ if refined:
         gate = json.loads((directory / gate_folder / 'face-gate-report.json').read_text())
         assert gate['candidate_sha256'] == source_sha and not gate['face_gate_passed']
     if lid_turn or lid_checkpoint:
-        gate_folder = ('formal-lid-relief-review' if lid_checkpoint else
+        gate_folder = ('formal-collar-rim-review' if collar_source else
+                       'formal-lid-relief-review' if lid_checkpoint else
                        'formal-iris-edge-review' if iris_source else 'formal-jaw-fold-review')
         gate_path = directory / gate_folder / 'face-gate-report.json'
         gate = json.loads(gate_path.read_text())
         assert gate['candidate_sha256'] == source_sha and not gate['face_gate_passed']
-    report_name = ('c140-lid-relief-skin-material-atlas.json' if lid_material else
+    report_name = ('c140-collar-rim-orbital-visibility.json' if collar_source else
+                   'c140-lid-relief-skin-material-atlas.json' if lid_material else
                    'c140-lid-relief-rim-visibility-atlas.json' if lid_projection else
                    'c140-iris-edge-lid-surface-atlas.json' if iris_source else
                    'c140-jaw-fold-lid-turn-atlas.json' if lid_turn else
