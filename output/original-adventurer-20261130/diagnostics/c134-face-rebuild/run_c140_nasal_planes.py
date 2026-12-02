@@ -23,6 +23,7 @@ if arguments[:2] == ['--orbital-form-refit', '--recover-from'] and len(arguments
     assert resume_refit.parent == Path(tempfile.gettempdir()) and resume_refit.name.startswith('tarin-c140-orbital-form-')
     arguments = arguments[:1]
 lid_relief = arguments in (['--lid-relief'], ['--save-lid-relief'])
+chin_collar = arguments in (['--chin-collar'], ['--save-chin-collar'])
 portrait_profile = arguments in (['--portrait-planes-profile'], ['--save-portrait-planes-profile'])
 portrait = arguments in (['--portrait-planes'], ['--save-portrait-planes']) or portrait_profile
 orbital_refit = arguments in (['--orbital-form-refit'], ['--save-orbital-form-refit'])
@@ -31,11 +32,13 @@ balanced_wrap = arguments in (['--lower-rim-wrap-balanced'], ['--save-lower-rim-
 faired_wrap = arguments in (['--lower-rim-wrap-faired'], ['--save-lower-rim-wrap-faired'])
 lower_wrap = arguments in (['--lower-rim-wrap'], ['--save-lower-rim-wrap']) or balanced_wrap or faired_wrap
 ocular_trial = lid_relief or lower_wrap or orbital_form
-feature = ('portrait-planes' if portrait else 'orbital-form' if orbital_form else 'lower-rim-wrap' if lower_wrap
+feature = ('chin-collar' if chin_collar else 'portrait-planes' if portrait else
+           'orbital-form' if orbital_form else 'lower-rim-wrap' if lower_wrap
            else 'lid-relief' if lid_relief else 'nasal-planes')
-latest_face = lower_wrap or orbital_form or portrait
+latest_face = lower_wrap or orbital_form or portrait or chin_collar
 proof = folder / ('saved-c140-lid-relief-validation.json' if latest_face else 'saved-c140-iris-edge-validation.json')
-atlas = folder / ('c140-lid-relief-portrait-plane-atlas.json' if portrait else
+atlas = folder / ('c140-lid-relief-chin-collar-atlas.json' if chin_collar else
+                  'c140-lid-relief-portrait-plane-atlas.json' if portrait else
                   'c140-lid-relief-rim-visibility-atlas.json' if latest_face else
                   'c140-iris-edge-lid-surface-atlas.json' if lid_relief else 'c140-iris-edge-nasal-planes-atlas.json')
 gate = folder / ('formal-lid-relief-review' if latest_face else 'formal-iris-edge-review') / 'face-gate-report.json'
@@ -45,9 +48,9 @@ retain_gaze = arguments in (['--retain-gaze'], ['--save-retain-gaze']) or verify
 save = arguments in (['--save-selected'], ['--save-retain-gaze'], ['--save-verified-gaze'],
                      ['--save-lid-relief'], ['--save-lower-rim-wrap'], ['--save-lower-rim-wrap-balanced'],
                      ['--save-lower-rim-wrap-faired'], ['--save-orbital-form'], ['--save-orbital-form-refit'],
-                     ['--save-portrait-planes'], ['--save-portrait-planes-profile'])
+                     ['--save-portrait-planes'], ['--save-portrait-planes-profile'], ['--save-chin-collar'])
 trace_gaze = arguments == ['--trace-gaze']
-assert not arguments or save or trace_gaze or retain_gaze or ocular_trial or portrait
+assert not arguments or save or trace_gaze or retain_gaze or ocular_trial or portrait or chin_collar
 author_name = ('native-c140-nasal-planes-retain-gaze' if retain_gaze else
                'native-c140-lower-rim-wrap-faired' if faired_wrap else f'native-c140-{feature}')
 trial_name = ('native-c140-portrait-planes-profile' if portrait_profile else
@@ -127,6 +130,9 @@ if portrait:
     inputs.extend((gate.parent / 'renders/evidence.json',
                    folder / 'native-c140-orbital-form-refit-blind-review/independent-review.json',
                    folder / 'native-c140-malar-jaw-blind-review/independent-review.json'))
+if chin_collar:
+    inputs.extend((gate.parent / 'renders/evidence.json',
+                   folder / 'native-c140-portrait-planes-profile-blind-review/independent-review.json'))
 if faired_wrap:
     earlier = folder / 'native-c140-lower-rim-wrap-balanced-validation.json'
     earlier_review = folder / 'native-c140-lower-rim-wrap-balanced-blind-review/independent-review.json'
@@ -161,7 +167,9 @@ if balanced_wrap:
 model = 'openai/gpt-6.2-sol'
 response = author['response']
 assert response['effective_model_id'] == model + '#medium'
-assert set(response['native_skills_loaded']) == {'character-artist', 'stylized-style', 'sculpting', 'retopology'}
+assert set(response['native_skills_loaded']) == {
+    'character-artist','stylized-style','sculpting','cloth-sim' if chin_collar else 'retopology',
+}
 operation = _extract_json(response['text'])['operation_code']
 tree = ast.parse(operation)
 planner = f'plan_tarin_{feature.replace("-", "_")}'
@@ -243,6 +251,8 @@ try:
         config['oral_landmarks'] = {int(i): q for i,q in measurements['measurements']['oral_contact'].items()}
         config['expected_witnesses'] = measurements['measurements']['witnesses']
         config['portrait_profile'] = portrait_profile
+    if chin_collar:
+        config['expected_chin_gap_mm'] = measurements['measurements']['garments']['SM_Collar_Stand']['nearest_chin_distance_mm']
     prefix = executor._scene_expr() + '\n'.join(f'{k}={v!r}' for k,v in config.items())
     snapshots = (folder / 'blender_verify_oral_foundation.py').read_text()
     shared = [
@@ -256,7 +266,11 @@ try:
         *code_parts('../c173-orbital-volume-design/blender_compound_revision.py', ('measure_mesh',)),
         *code_parts('../c173-tangent-stitch-repair/blender_repair.py', ('oral_counts',)),
     ]
-    if portrait:
+    if chin_collar:
+        shared.extend(code_parts('blender_measure_c140_chin_collar.py', ('profile_depths','projected_clearance')))
+        shared.extend(code_parts('blender_measure_c140_lip_structure.py', ('MOUTH_DETAIL_CAMERAS',)))
+        shared.extend(code_parts('blender_c140_lid_finish.py', ('render_finish',)))
+    elif portrait:
         shared.extend(code_parts('blender_measure_c140_malar_jaw.py', ('MALAR_JAW_CAMERAS',)))
         shared.extend(code_parts('blender_measure_c140_lip_structure.py', ('MOUTH_DETAIL_CAMERAS',)))
         shared.extend(code_parts('blender_measure_c140_portrait_planes.py', ('portrait_witnesses',)))
@@ -273,13 +287,14 @@ try:
             shared.extend(code_parts('blender_c140_joined_lid_fit.py', ('fit_contact', 'signed_globe')))
     else:
         shared.extend(code_parts('blender_measure_c140_nasal_planes.py', ('nasal_focus',)))
-    script_name = ('blender_c140_portrait_planes.py' if portrait else
+    script_name = ('blender_c140_chin_collar.py' if chin_collar else
+                   'blender_c140_portrait_planes.py' if portrait else
                    'blender_c140_lid_relief.py' if ocular_trial else 'blender_c140_nasal_planes.py')
     script = (folder / script_name).read_text()
-    if orbital_form or portrait:
+    if orbital_form or portrait or chin_collar:
         study = {'source_restored': True, 'candidate_snapshot': None, 'variants': []}
         labels = ('source', 'taper_56', 'alert_48', 'taper') if orbital_refit else ('source', 'taper', 'alert')
-        if portrait:
+        if portrait or chin_collar:
             labels = ('source', 'moderate', 'full')
         for label in ((selection['label'],) if selection else labels):
             if portrait_profile and label == 'source':

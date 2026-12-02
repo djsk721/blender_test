@@ -23,14 +23,15 @@ malar_jaw = sys.argv[1:] == ['--malar-jaw']
 jaw_fold = sys.argv[1:] == ['--jaw-fold']
 nasal_planes = sys.argv[1:] == ['--nasal-planes']
 portrait = sys.argv[1:] == ['--portrait-planes']
-assert not sys.argv[1:] or temple_source or support_ring or primary_planes or collar_clearance or lip_structure or malar_jaw or jaw_fold or nasal_planes or portrait
-measured = folder / ('saved-c140-lid-relief-validation.json' if portrait else
+chin_collar = sys.argv[1:] == ['--chin-collar']
+assert not sys.argv[1:] or temple_source or support_ring or primary_planes or collar_clearance or lip_structure or malar_jaw or jaw_fold or nasal_planes or portrait or chin_collar
+measured = folder / ('saved-c140-lid-relief-validation.json' if portrait or chin_collar else
                      'saved-c140-iris-edge-validation.json' if nasal_planes else
                      'saved-c140-dorsal-lower-planes-validation.json' if collar_clearance or lip_structure or malar_jaw or jaw_fold else
                      'saved-c140-malar-nasal-muzzle-validation.json' if primary_planes else
                      'saved-c140-support-ring-validation.json' if support_ring else
                      'saved-c140-temple-uv-validation.json' if temple_source else 'saved-c140-midface-foundation-validation.json')
-gate = folder / ('formal-lid-relief-review' if portrait else
+gate = folder / ('formal-lid-relief-review' if portrait or chin_collar else
                  'formal-iris-edge-review' if nasal_planes else
                  'formal-dorsal-lower-planes-review' if collar_clearance or lip_structure or malar_jaw or jaw_fold else
                  'formal-primary-planes-review' if primary_planes else
@@ -90,7 +91,8 @@ try:
         prefix += f'profile_sha256={view["sha256"]!r}\n'
     if portrait:
         prefix += f'orbits={proof["orbital_rows_after_patch"]!r}\n'
-    script = ('blender_measure_c140_portrait_planes.py' if portrait else
+    script = ('blender_measure_c140_chin_collar.py' if chin_collar else
+              'blender_measure_c140_portrait_planes.py' if portrait else
               'blender_measure_c140_nasal_planes.py' if nasal_planes else
               'blender_measure_c140_jaw_fold.py' if jaw_fold else
               'blender_measure_c140_malar_jaw.py' if malar_jaw else
@@ -98,14 +100,18 @@ try:
               'blender_measure_c140_collar_clearance.py' if collar_clearance else 'blender_measure_c140_face_planes.py')
     result = executor.util(
         '\n\n'.join((prefix, capture, (folder / script).read_text())),
-        label='measure_the_full_neutral_portrait_planes_and_protected_landmarks' if portrait else
+        label='measure_lip_to_chin_profile_and_collar_projection_clearance' if chin_collar else
+              'measure_the_full_neutral_portrait_planes_and_protected_landmarks' if portrait else
               'measure_the_nasal_silhouette_and_upper_cheek_turn_in_blender' if nasal_planes else
               'trace_the_reviewed_jaw_fold_to_the_actual_skin_faces' if jaw_fold else
               'measure_the_oblique_cheek_and_jaw_surface' if malar_jaw else
               'measure_the_closed_lip_structure' if lip_structure else
               'measure_the_chin_and_collar_clearance' if collar_clearance else 'measure_the_current_nasal_lip_and_jaw_planes',
     )
-    if portrait:
+    if chin_collar:
+        assert result['profile_samples'] > 250 and result['measured_garments'] == 4
+        assert result['camera_sections'] == 3
+    elif portrait:
         assert result['rays'] > 1900 and result['oral_contact_vertices'] == 15
     elif nasal_planes:
         assert result['frontal_rays'] > 1300 and result['details'] == 4
@@ -120,7 +126,8 @@ try:
     else:
         assert result['recovered_face_rays'] >= 300 and result['details'] == 3
     payload = json.loads(tmp_output.read_text())
-    file_name = ('c140-lid-relief-portrait-plane-atlas.json' if portrait else
+    file_name = ('c140-lid-relief-chin-collar-atlas.json' if chin_collar else
+                 'c140-lid-relief-portrait-plane-atlas.json' if portrait else
                  'c140-iris-edge-nasal-planes-atlas.json' if nasal_planes else
                  'c140-jaw-fold-ray-attribution.json' if jaw_fold else
                  'c140-malar-jaw-surface-atlas.json' if malar_jaw else
