@@ -35,7 +35,7 @@ python3 .opencode/trellis-prop/run_trellis_prop.py worker gpu
 python3 .opencode/trellis-prop/run_trellis_prop.py worker control
 ```
 
-Run the two worker commands in separate terminals. Restart both workers and reload the OpenCode MCP after an update, once active jobs have finished. `opencode mcp list` shows the project registration.
+Run the two worker commands in separate terminals. After an update, let active jobs finish and restart both workers. In OpenCode, disconnect and reconnect `trellis_prop` from `/mcps` to refresh its tool schema. `opencode mcp list` shows the connection state. [OpenCode MCP controls](https://opencode.ai/docs/mcp-servers/)
 
 ## Generate and choose quality
 
