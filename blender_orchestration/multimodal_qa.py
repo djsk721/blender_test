@@ -19,6 +19,7 @@ import subprocess
 import tempfile
 from typing import Any, Callable
 
+from .opencode_cli import parse_opencode_json_events
 from .qa_profiles import QAProfile, analyze_character_scene_metrics
 from .visual_qa import (
     ImageObservation,
@@ -105,51 +106,6 @@ def _normalise_reference_checks(raw: Any) -> list[dict[str, Any]]:
             }
         )
     return checks
-
-
-def parse_opencode_json_events(stdout_text: str) -> dict[str, Any]:
-    """Parse OpenCode `--format json` JSONL stream into session metadata & final assistant text."""
-    session_id = ""
-    text_chunks: list[str] = []
-    tool_uses: list[dict[str, Any]] = []
-    errors: list[str] = []
-    compactions = 0
-    tokens: dict[str, Any] = {}
-
-    for raw_line in (stdout_text or "").splitlines():
-        line = raw_line.strip()
-        if not line or not line.startswith("{"):
-            continue
-        try:
-            ev = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        if not session_id and ev.get("sessionID"):
-            session_id = str(ev["sessionID"])
-        etype = ev.get("type")
-        part = ev.get("part") if isinstance(ev.get("part"), dict) else {}
-        if etype == "text" and isinstance(part.get("text"), str):
-            text_chunks.append(part["text"])
-        elif etype == "tool_use":
-            tool_uses.append(part)
-        elif etype == "step_finish":
-            if isinstance(ev.get("tokens"), dict):
-                tokens = dict(ev["tokens"])
-            elif isinstance(part.get("tokens"), dict):
-                tokens = dict(part["tokens"])
-        elif etype == "compaction":
-            compactions += 1
-        elif etype == "error":
-            errors.append(json.dumps(ev))
-
-    return {
-        "session_id": session_id,
-        "text": "\n".join(text_chunks).strip(),
-        "tool_uses": tool_uses,
-        "errors": errors,
-        "compactions": compactions,
-        "tokens": tokens,
-    }
 
 
 def default_opencode_vision_invoke(

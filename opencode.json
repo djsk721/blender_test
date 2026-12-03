@@ -21,6 +21,17 @@
           "catalog": 120000,
           "execution": 300000
         }
+      },
+      "trellis_prop": {
+        "type": "local",
+        "command": [
+          "python3",
+          "-u",
+          "experiments/trellis_prop/run_trellis_prop.py",
+          "mcp"
+        ],
+        "cwd": ".",
+        "disabled": false
       }
     }
   }

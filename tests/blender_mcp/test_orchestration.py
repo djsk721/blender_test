@@ -92,7 +92,8 @@ class TestOrchestrationArchitecture(unittest.TestCase):
         ):
             self.assertIn(expected, selected_ids)
 
-        for forbidden in ("vehicle-artist", "environment-artist", "vegetation-artist", "hard-surface", "reference-image-match"):
+        for forbidden in ("vehicle-artist", "environment-artist", "vegetation-artist", "hard-surface",
+                          "reference-image-match", "trellis-prop"):
             self.assertNotIn(forbidden, selected_ids)
 
         omitted_ids = {o["skill_id"] for o in plan["omitted_skills"]}
@@ -117,9 +118,10 @@ class TestOrchestrationArchitecture(unittest.TestCase):
 
     def test_T03_native_skill_discovery(self) -> None:
         skills = self.registry.discover()
-        self.assertEqual(len(skills), 94)
+        self.assertEqual(len(skills.keys() - {"trellis-prop"}), 94)
         self.assertTrue(self.registry.shared_references_dir().is_dir())
-        for name in ("blender-director", "character-artist", "prop-artist", "sculpting", "retopology", "uv-workflow", "materials", "qa-review", "export-pipeline", "godot-export"):
+        for name in ("blender-director", "character-artist", "prop-artist", "sculpting", "retopology", "uv-workflow",
+                     "materials", "qa-review", "export-pipeline", "godot-export", "trellis-prop"):
             self.assertIn(name, skills)
             self.assertEqual(skills[name].broken_references, [], f"Broken references in {name}: {skills[name].broken_references}")
 
@@ -373,7 +375,7 @@ class TestOrchestrationArchitecture(unittest.TestCase):
         self.assertEqual(len(manifest["prompt_sha256"]), 64)
         self.assertEqual(len(manifest["agents_md_sha256"]), 64)
         self.assertEqual(len(manifest["skills_revision_hash"]), 64)
-        self.assertEqual(manifest["skills_count"], 94)
+        self.assertEqual(manifest["skills_count"], len(self.registry.discover()))
         self.assertTrue(manifest["preflight"]["blender_only_production"])
 
     def test_T14_cross_model_consistency_no_hardcoded_routing(self) -> None:

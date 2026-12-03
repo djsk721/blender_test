@@ -8,74 +8,13 @@ rendering, checkpointing, export) and never creates asset geometry.
 from __future__ import annotations
 
 import json
-import queue
-import threading
 from pathlib import Path
 from typing import Any
 
-from ..mcp_adapter import MCPAdapter, MCPAdapterError, StdioMCPTransport
+from ..mcp_adapter import BlenderTimeoutError, MCPAdapter, MCPAdapterError, TimeoutStdioMCPTransport
 from .checkpoints import CheckpointManager, is_blend_file
 from .provenance import GPT_FIRST_PROFILE, OPENCODE_PROFILE, ProvenanceLedger, ProvenanceRecord
 from .script_validator import validate_blender_script
-
-
-class BlenderTimeoutError(MCPAdapterError):
-    pass
-
-
-class TimeoutStdioMCPTransport(StdioMCPTransport):
-    """Stdio transport whose RPC calls are bounded (the legacy transport can block forever)."""
-
-    def __init__(self, *args: Any, rpc_timeout_sec: float = 900.0, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-        self.rpc_timeout_sec = float(rpc_timeout_sec)
-        self._lines: "queue.Queue[str | None]" = queue.Queue()
-        self._reader: threading.Thread | None = None
-
-    def start(self) -> None:
-        if self._proc is not None:
-            return
-        super().start()
-        proc = self._proc
-
-        def _pump() -> None:
-            assert proc is not None and proc.stdout is not None
-            for line in proc.stdout:
-                self._lines.put(line)
-            self._lines.put(None)
-
-        self._reader = threading.Thread(target=_pump, daemon=True)
-        self._reader.start()
-
-    def call_rpc(self, method: str, params: dict[str, Any] | None = None, timeout: float | None = None) -> dict[str, Any]:
-        if self._proc is None:
-            self.start()
-        assert self._proc is not None and self._proc.stdin is not None
-        req_id = self._next_id
-        self._next_id += 1
-        self._proc.stdin.write(json.dumps({"jsonrpc": "2.0", "id": req_id, "method": method, "params": params or {}}) + "\n")
-        self._proc.stdin.flush()
-        limit = float(timeout or self.rpc_timeout_sec)
-        import time as _t
-        deadline = _t.monotonic() + limit
-        while True:
-            remaining = deadline - _t.monotonic()
-            if remaining <= 0:
-                raise BlenderTimeoutError(f"Blender MCP call {method} timed out after {limit:.0f}s")
-            try:
-                line = self._lines.get(timeout=remaining)
-            except queue.Empty:
-                raise BlenderTimeoutError(f"Blender MCP call {method} timed out after {limit:.0f}s") from None
-            if line is None:
-                raise MCPAdapterError(f"MCP server closed stdout during {method}")
-            line = line.strip()
-            if not line:
-                continue
-            msg = json.loads(line)
-            if msg.get("id") == req_id:
-                if msg.get("error") is not None:
-                    raise MCPAdapterError(f"RPC error for {method}: {msg['error']}")
-                return msg
 
 
 _PRELUDE = (

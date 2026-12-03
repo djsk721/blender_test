@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 import re
 import shutil
@@ -11,7 +10,7 @@ import subprocess
 import tempfile
 import time
 
-from ..multimodal_qa import parse_opencode_json_events
+from ..opencode_cli import isolated_session_environment, parse_opencode_json_events
 from ..rubric_evaluator import detect_quota_error
 from .provenance import is_opencode_gpt_model, is_opencode_model, sha256_text
 
@@ -31,62 +30,10 @@ STAGE_SKILLS = {
 REQUIRED_SKILLS = tuple(dict.fromkeys(skill for skills in STAGE_SKILLS.values() for skill in skills))
 
 
-def _session_environment(workspace: Path, model_ids: tuple[str, ...], skills: tuple[str, ...],
-                         project_root: Path | None = None) -> dict[str, str]:
-    env = os.environ.copy()
-    sources = [Path(env.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'opencode' / 'opencode.json']
-    if project_root is not None:
-        sources.append(project_root / 'opencode.json')
-    selected = {model.split('/', 1)[0] for model in model_ids}
-    providers = {}
-    for source in sources:
-        if source.is_file():
-            config = json.loads(source.read_text(encoding='utf-8'))
-            for provider, settings in config.get('providers', {}).items():
-                if provider in selected:
-                    previous = providers.get(provider, {})
-                    providers[provider] = _merge_provider_settings(previous, settings)
-    for key in ('OPENCODE_CONFIG', 'OPENCODE_CONFIG_CONTENT', 'OPENCODE_CONFIG_DIR', 'OPENCODE_PERMISSION'):
-        env.pop(key, None)
-    # OpenCode resolves its session location from PWD before consulting the process cwd.
-    env['PWD'] = str(workspace)
-    env['XDG_CONFIG_HOME'] = str(workspace / 'settings')
-    env['OPENCODE_DISABLE_CLAUDE_CODE'] = '1'
-    config_dir = Path(env['XDG_CONFIG_HOME']) / 'opencode'
-    config_dir.mkdir(parents=True)
-    model_id = model_ids[0]
-    config = {
-        'model': model_id,
-        'agents': {agent: {'model': model_id} for agent in ('title', 'compaction')},
-        'compaction': {'auto': False},
-        'share': 'disabled',
-        'mcp': {'servers': {}},
-        'permissions': [{'action': '*', 'resource': '*', 'effect': 'deny'}],
-    }
-    if providers:
-        config['providers'] = providers
-    if skills:
-        for skill in skills:
-            config['permissions'].append({'action': 'skill', 'resource': skill, 'effect': 'allow'})
-        # OpenCode authorizes files inside its session location by workspace-relative resource.
-        config['permissions'].append({'action': 'read', 'resource': '.opencode/skills/**',
-                                      'effect': 'allow'})
-    (config_dir / 'opencode.json').write_text(json.dumps(config), encoding='utf-8')
-    return env
-
-
-def _merge_provider_settings(base: dict, override: dict) -> dict:
-    merged = dict(base)
-    for key, value in override.items():
-        previous = merged.get(key)
-        merged[key] = _merge_provider_settings(previous, value) if isinstance(previous, dict) and isinstance(value, dict) else value
-    return merged
-
-
 def verify_opencode_models(model_ids: tuple[str, ...], project_root: Path) -> None:
     with tempfile.TemporaryDirectory(prefix='blender_opencode_models_') as directory:
         workspace = Path(directory)
-        env = _session_environment(workspace, model_ids, (), project_root)
+        env = isolated_session_environment(workspace, model_ids, (), project_root)
         result = subprocess.run(['opencode', 'models', '--standalone'], cwd=workspace, env=env,
                                 capture_output=True, text=True, timeout=30, check=True)
     available = {line.strip() for line in result.stdout.splitlines()}
@@ -138,7 +85,7 @@ def invoke_opencode(model_id: str, prompt: str, *, files: list[Path] | None = No
                       + '. Use their complete procedures and the relevant staged reference files. '
                       'The skills and their reference files are the only tools needed in this session. '
                       'The Blender MCP harness executes the resulting producer script.\n\n' + prompt)
-        env = _session_environment(workspace, (model_id,), skill_ids, project_root)
+        env = isolated_session_environment(workspace, (model_id,), skill_ids, project_root)
         cmd = ['opencode', 'run', '--standalone', '--archived', '--format', 'json', '-m', effective_model, '--title', title]
         for index, path in enumerate(attached, start=1):
             staged = workspace / 'images' / f'{index:02d}' / path.name

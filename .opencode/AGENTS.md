@@ -2,9 +2,11 @@
 
 Concise orchestration entry point aligned with the upstream [blender-skills](https://github.com/arjun988/blender-skills) `blender-director` workflow and OpenCode native Skill discovery (`.opencode/skills/`). Detailed guides live under `docs/orchestration-architecture.md` and `docs/upstream-skills-audit.md`.
 
+Use the `trellis-prop` skill for TRELLIS.2 static props and unrigged characters. The skill selects the generation preset, submits the image or written design, and follows the job through Blender MCP validation. Use the Blender production workflow for Blender modeling, rigging, and animation requests.
+
 ## 1. Blender-Only Asset Production Policy
 
-All 3D asset creation MUST be performed through Blender controlled by OpenCode and Blender MCP:
+The Blender production workflow uses Blender controlled by OpenCode and Blender MCP:
 
 - Supported production modes ONLY: `TEXT_ONLY` and `REFERENCE_GUIDED`.
 - **Never introduce an `IMAGE_TO_3D` production mode.**
@@ -15,12 +17,12 @@ All 3D asset creation MUST be performed through Blender controlled by OpenCode a
 
 ## 2. Blender Director Orchestration & Dynamic Routing
 
-Every new Blender asset task MUST start with `blender-director` as primary orchestrator:
+Every asset made through the Blender production workflow MUST start with `blender-director` as primary orchestrator:
 
 1. Analyze asset type, target engine, art style, animation needs, and polygon/texture/material budgets.
 2. Dynamically select only relevant specialist Skills under `.opencode/skills/` in dependency order — **never enforce a fixed universal checklist across unrelated disciplines**.
 3. Output a structured Production Brief documenting selected Skills and explicit reasons for omitted Skills.
-4. Load each selected `SKILL.md` completely **on demand for the current stage only** (plus required `references/`). Never preload all 94 Skills at startup, and never re-read unchanged Skill docs repeatedly.
+4. Load each selected `SKILL.md` completely **on demand for the current stage only** (plus required `references/`). Reuse unchanged Skill docs across stages.
 5. Record native skill discovery status; if native Skill loading fails, diagnose discovery/permissions and read the full `SKILL.md` only as a reported fallback.
 
 Preserve vendor Skill files under `.opencode/skills/` unmodified wherever possible; resolve mode/MCP differences through this policy and `blender_orchestration/`.

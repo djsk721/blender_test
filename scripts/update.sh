@@ -124,6 +124,7 @@ ORCHESTRATION_REL_FILES = [
     "blender_orchestration/character_modeling.py",
     "blender_orchestration/repair_strategies.py",
     "blender_orchestration/multimodal_qa.py",
+    "blender_orchestration/opencode_cli.py",
     "blender_orchestration/opencode_runner.py",
     "blender_orchestration/sequential_benchmark.py",
     "scripts/benchmark_preflight.py",
@@ -205,11 +206,14 @@ try:
 
     if manifest.get("with_orchestration"):
         orch_dir = target_root / ".opencode" / "orchestration"
+        optional_files = set(manifest.get("optional_managed_files", []))
         for rel in ORCHESTRATION_REL_FILES:
             if (repo_root / rel).is_file():
                 copy_atomic(repo_root / rel, orch_dir / rel, executable=rel.endswith("benchmark_preflight.py"))
+                optional_files.add(f".opencode/orchestration/{rel}")
                 if validate:
                     py_compile.compile(str(orch_dir / rel), doraise=True)
+        manifest["optional_managed_files"] = sorted(optional_files)
 
     manifest["version"] = new_version
     manifest["previous_version"] = prev_version
