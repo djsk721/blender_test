@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, replace
 import json
 from pathlib import Path
 import re
@@ -66,6 +66,7 @@ class TrellisSettings:
     texture_size: int = 1024
     low_vram: bool = True
     timeout_sec: int = 1800
+    fallback_gpu_uuids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -78,11 +79,51 @@ class BlenderSettings:
 
 @dataclass(frozen=True)
 class ImageSettings:
-    endpoint: str
-    model: str
+    endpoint: str | None = None
+    model: str = ""
     api_key_env: str | None = None
     size: str = "1024x1024"
     timeout_sec: int = 120
+    provider: str = "http"
+    python: str | None = None
+    source_dir: str | None = None
+    gpu_uuid: str | None = None
+
+    def validate(self) -> None:
+        if not isinstance(self.model, str) or not self.model.strip():
+            raise InputError("image_backend.model must be configured")
+        if not isinstance(self.size, str) or not re.fullmatch(r"\d{2,4}x\d{2,4}", self.size):
+            raise InputError("image_backend.size must be WIDTHxHEIGHT")
+        if self.provider == "comfy_sdxl":
+            if self.endpoint is not None or self.api_key_env is not None:
+                raise InputError("comfy_sdxl uses local weights and does not take HTTP settings")
+            for name in ("python", "source_dir"):
+                path = getattr(self, name)
+                if not isinstance(path, str) or not Path(path).is_absolute():
+                    raise InputError(f"image_backend.{name} must be an absolute path for comfy_sdxl")
+            if self.gpu_uuid is not None and (not isinstance(self.gpu_uuid, str) or not GPU_UUID.fullmatch(self.gpu_uuid)):
+                raise InputError("image_backend.gpu_uuid must be an NVIDIA GPU UUID or null for CPU")
+            if Path(self.model).name != self.model or not self.model.endswith(".safetensors"):
+                raise InputError("image_backend.model must name a local .safetensors checkpoint")
+            if any(value % 8 or not 256 <= value <= 1536 for value in map(int, self.size.split("x"))):
+                raise InputError("ComfyUI image dimensions must be multiples of 8 from 256 to 1536")
+            integer(self.timeout_sec, "image_backend.timeout_sec", 1, 7200)
+            return
+        if self.provider != "http":
+            raise InputError("image_backend.provider must be http or comfy_sdxl")
+        from urllib.parse import urlsplit
+
+        if not isinstance(self.endpoint, str):
+            raise InputError("image_backend.endpoint must be a URL")
+        endpoint = urlsplit(self.endpoint)
+        if endpoint.scheme not in {"http", "https"} or not endpoint.netloc or endpoint.username or endpoint.password:
+            raise InputError("image_backend.endpoint must be an HTTP(S) URL without credentials")
+        if self.api_key_env is not None and (not isinstance(self.api_key_env, str)
+                or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", self.api_key_env)):
+            raise InputError("image_backend.api_key_env must be an environment variable name")
+        if self.api_key_env and endpoint.scheme == "http" and endpoint.hostname not in {"localhost", "127.0.0.1", "::1"}:
+            raise InputError("Use HTTPS when sending an image backend API key to another host")
+        integer(self.timeout_sec, "image_backend.timeout_sec", 1, 600)
 
 
 def _section(config, name: str, cls):
@@ -106,6 +147,7 @@ class Settings:
     blender: BlenderSettings
     image_backend: ImageSettings | None
     review_timeout_sec: int
+    text_quality: str | None = None
 
     @classmethod
     def load(cls, project: Path) -> Settings:
@@ -117,7 +159,7 @@ class Settings:
             config = {}
         if not isinstance(config, dict):
             raise InputError("trellis-prop.json must contain an object")
-        unknown = config.keys() - {"queue_dir", "trellis", "blender", "image_backend", "review_timeout_sec"}
+        unknown = config.keys() - {"queue_dir", "trellis", "blender", "image_backend", "review_timeout_sec", "text_quality"}
         if unknown:
             raise InputError(f"Unknown project settings: {', '.join(sorted(unknown))}")
         queue = config.get("queue_dir", "output/trellis-props")
@@ -130,6 +172,13 @@ class Settings:
                 raise InputError(f"trellis.{key} must be a nonempty string or null")
         if trellis.gpu_uuid and not GPU_UUID.fullmatch(trellis.gpu_uuid):
             raise InputError("trellis.gpu_uuid must be an NVIDIA GPU UUID")
+        alternates = trellis.fallback_gpu_uuids
+        if not isinstance(alternates, (list, tuple)) or any(
+                not isinstance(device, str) or not GPU_UUID.fullmatch(device) for device in alternates):
+            raise InputError("trellis.fallback_gpu_uuids must be a list of NVIDIA GPU UUIDs")
+        if len(set(alternates)) != len(alternates) or trellis.gpu_uuid in alternates:
+            raise InputError("Each configured GPU UUID must appear only once")
+        trellis = replace(trellis, fallback_gpu_uuids=tuple(alternates))
         if trellis.weights_dir and trellis.model_revision:
             raise InputError("Configure either a local weights_dir or a Hugging Face model_revision")
         integer(trellis.min_free_mib, "trellis.min_free_mib", 1024, 200000)
@@ -147,25 +196,12 @@ class Settings:
         integer(blender.timeout_sec, "blender.timeout_sec", 10, 1800)
         image = None if config.get("image_backend") is None else _section(config, "image_backend", ImageSettings)
         if image:
-            from urllib.parse import urlsplit
-
-            if not isinstance(image.endpoint, str):
-                raise InputError("image_backend.endpoint must be a URL")
-            endpoint = urlsplit(image.endpoint)
-            if endpoint.scheme not in {"http", "https"} or not endpoint.netloc or endpoint.username or endpoint.password:
-                raise InputError("image_backend.endpoint must be an HTTP(S) URL without credentials")
-            if not isinstance(image.model, str) or not image.model.strip():
-                raise InputError("image_backend.model must be configured")
-            if not isinstance(image.size, str) or not re.fullmatch(r"\d{2,4}x\d{2,4}", image.size):
-                raise InputError("image_backend.size must be WIDTHxHEIGHT")
-            if image.api_key_env is not None and (not isinstance(image.api_key_env, str)
-                    or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", image.api_key_env)):
-                raise InputError("image_backend.api_key_env must be an environment variable name")
-            if image.api_key_env and endpoint.scheme == "http" and endpoint.hostname not in {"localhost", "127.0.0.1", "::1"}:
-                raise InputError("Use HTTPS when sending an image backend API key to another host")
-            integer(image.timeout_sec, "image_backend.timeout_sec", 1, 600)
+            image.validate()
+        text_quality = config.get("text_quality")
+        if text_quality is not None and (not isinstance(text_quality, str) or text_quality not in QUALITY_PRESETS):
+            raise InputError(f"text_quality must be one of {', '.join(QUALITY_PRESETS)}")
         return cls(project, (project / Path(queue).expanduser()).resolve(), trellis, blender, image,
-                   integer(config.get("review_timeout_sec", 180), "review_timeout_sec", 10, 900))
+                   integer(config.get("review_timeout_sec", 180), "review_timeout_sec", 10, 900), text_quality)
 
     def reference_path(self, path: str) -> Path:
         if not isinstance(path, str) or not path.strip():

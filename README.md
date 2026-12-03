@@ -119,7 +119,7 @@ python3 .opencode/orchestration/scripts/run_harness_v3.py \
 
 Set `PRODUCER_MODEL` to an ID listed by OpenCode. Add `--reviewer-model "$REVIEWER_MODEL"` for independent visual review. With only a producer, the run writes technically validated Blender and GLB assets under `generated/`. Read the [OpenCode production guide](docs/native-opencode-character-production.md) for design inputs, review results, and deployment details.
 
-OpenCode discovers the `trellis-prop` skill and `trellis_prop` MCP in this checkout. Request TRELLIS.2 to create a static prop or unrigged figure with a preset up to 1536 cascade and 4K PBR textures. The [TRELLIS.2 guide](docs/trellis-prop-production.md) covers the quality controls, GPU worker, and installation into other OpenCode projects.
+OpenCode discovers the `trellis-prop` skill and `trellis_prop` MCP in this checkout. Describe a static prop or unrigged character to generate a concept image and a textured 3D asset. With a configured image backend, the project starts the workers, reports progress and saves the validated GLB and BLEND. The [TRELLIS.2 guide](docs/trellis-prop-production.md) covers the local image model, Qwen GPU sharing, max quality and installation.
 
 ## 6. Configuration Options
 

@@ -7,7 +7,7 @@ import json
 import sys
 from threading import Lock
 
-from .jobs import JobStore, MAX_WAIT_SECONDS
+from .jobs import JobStore, MAX_WAIT_SECONDS, STOP_WAITING
 from .settings import (
     GENERATION_LIMITS, PIVOTS, PREVIEW_LIMITS, QUALITY_PRESETS, RESOLUTIONS, SAMPLER_LIMITS, SAMPLER_STAGES,
     AssetRequest, InputError,
@@ -70,29 +70,40 @@ TOOLS = {tool["name"]: tool for tool in (
 )}
 
 
-def call_tool(store: JobStore, name: str, args: dict) -> dict:
+def call_tool(store: JobStore, name: str, args: dict, auto_workers: tuple[str, ...] = ()) -> dict:
     schema = TOOLS[name]["inputSchema"]
     if not isinstance(args, dict) or args.keys() - schema["properties"].keys() or set(schema["required"]) - args.keys():
         raise InputError("Tool arguments do not match the input schema")
     args = dict(args)
     if name == "submit_asset":
         image_path = args.pop("image_path", None)
-        return store.submit(request=AssetRequest(**args), image_path=image_path)
-    if name == "get_asset_status":
-        return store.status(args["job_id"])
+        if image_path is None and "resolution" not in args and store.settings.text_quality:
+            args.setdefault("quality", store.settings.text_quality)
+        result = store.submit(request=AssetRequest(**args), image_path=image_path)
+    elif name in {"get_asset_status", "wait_asset"}:
+        result = store.status(args["job_id"])
+    elif name == "resume_asset":
+        result = store.resume(**args)
+    else:
+        job_id = args.pop("job_id")
+        result = store.refine(job_id, **args)
+
+    workers = {}
+    if auto_workers and result["status"] not in STOP_WAITING:
+        from .worker import ensure_workers
+        workers = ensure_workers(store, auto_workers)
     if name == "wait_asset":
-        return store.wait(**args)
-    if name == "resume_asset":
-        return store.resume(**args)
-    job_id = args.pop("job_id")
-    return store.refine(job_id, **args)
+        result = store.wait(**args)
+    if workers:
+        result["workers"] = workers
+    return result
 
 
 def _error(code: int, message: str) -> dict:
     return {"error": {"code": code, "message": message}}
 
 
-def reply(store: JobStore, request) -> dict | None:
+def reply(store: JobStore, request, auto_workers: tuple[str, ...] = ()) -> dict | None:
     if not isinstance(request, dict) or request.get("jsonrpc") != "2.0" or not isinstance(request.get("method"), str):
         return {"jsonrpc": "2.0", "id": None, **_error(-32600, "Invalid request")}
     if "id" not in request:
@@ -120,7 +131,7 @@ def reply(store: JobStore, request) -> dict | None:
         if not isinstance(name, str) or name not in TOOLS:
             return base | _error(-32602, "Unknown tool name")
         try:
-            data = call_tool(store, name, params.get("arguments", {}))
+            data = call_tool(store, name, params.get("arguments", {}), auto_workers)
             result = {"content": [{"type": "text", "text": json.dumps(data, ensure_ascii=False)}]}
         except (OSError, ValueError) as exc:
             result = {"isError": True, "content": [{"type": "text", "text": str(exc)}]}
@@ -129,7 +140,7 @@ def reply(store: JobStore, request) -> dict | None:
     return base | {"result": result}
 
 
-def serve(store: JobStore) -> None:
+def serve(store: JobStore, auto_workers: tuple[str, ...] = ()) -> None:
     output = Lock()
 
     def emit(message):
@@ -138,7 +149,7 @@ def serve(store: JobStore) -> None:
                 print(json.dumps(message, ensure_ascii=False), flush=True)
 
     def dispatch(request):
-        emit(reply(store, request))
+        emit(reply(store, request, auto_workers))
 
     # Status watches can outlive a tool turn. Keep ping and ordinary tool calls available while they wait.
     with ThreadPoolExecutor(max_workers=4) as watches:

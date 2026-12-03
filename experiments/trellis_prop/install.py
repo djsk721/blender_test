@@ -23,7 +23,7 @@ VENDOR_SKILLS = ("blender-director", "materials", "asset-optimization", "export-
 RUNTIME_NAME = "run_trellis_prop.py"
 MCP_ENTRY = {
     "type": "local",
-    "command": ["python3", "-u", str(RUNTIME / RUNTIME_NAME), "mcp"],
+    "command": ["python3", "-u", str(RUNTIME / RUNTIME_NAME), "mcp", "--auto-workers", "control", "gpu"],
     "cwd": ".",
     "disabled": False,
 }
@@ -35,7 +35,8 @@ def bundle(gpu_only: bool) -> dict[Path, Path]:
     files[RUNTIME / "README.md"] = REPO / "docs" / "trellis-prop-production.md"
     if gpu_only:
         return {target: source for target, source in files.items()
-                if source.name not in {"blender_client.py", "blender_ops.py", "image_backend.py", "mcp.py", "review.py"}}
+                if source.name not in {"blender_client.py", "blender_ops.py", "image_backend.py", "comfy_image.py",
+                                       "mcp.py", "review.py"}}
     for name in ("mcp_adapter.py", "blender_toolkit.py", "opencode_cli.py"):
         relative = Path("blender_orchestration") / name
         files[RUNTIME / relative] = REPO / relative
@@ -93,6 +94,7 @@ def install(project: Path, gpu_only: bool) -> None:
                 raise InputError(f"Existing project file conflicts with the installation: {target}")
         managed[str(relative)] = sha256(source)
 
+    entry = MCP_ENTRY
     if not gpu_only:
         opencode_path = project / "opencode.json"
         if opencode_path.is_symlink():
@@ -101,7 +103,12 @@ def install(project: Path, gpu_only: bool) -> None:
         servers = existing_mcp.get("servers", {}) if isinstance(existing_mcp, dict) else None
         if not isinstance(servers, dict):
             raise InputError("The target opencode.json needs an object at mcp.servers")
-        if "trellis_prop" in servers and servers["trellis_prop"] != MCP_ENTRY:
+        previous_entry = {**MCP_ENTRY, "command": MCP_ENTRY["command"][:4]}
+        remote_entry = {**MCP_ENTRY, "command": MCP_ENTRY["command"][:-1]}
+        current = servers.get("trellis_prop")
+        if current == remote_entry:
+            entry = remote_entry
+        elif "trellis_prop" in servers and current not in (MCP_ENTRY, previous_entry):
             raise InputError("The target project already has a different trellis_prop MCP registration")
 
     project.mkdir(parents=True, exist_ok=True)
@@ -119,7 +126,7 @@ def install(project: Path, gpu_only: bool) -> None:
         })
     if not gpu_only:
         config = object_file(opencode_path)
-        config["mcp"]["servers"]["trellis_prop"] = MCP_ENTRY
+        config["mcp"]["servers"]["trellis_prop"] = entry
         write_json(opencode_path, config)
     write_json(manifest_path, {"schema": 1, "files": managed})
     print(f"Installed TRELLIS prop {'GPU worker' if gpu_only else 'OpenCode project'} in {project}")

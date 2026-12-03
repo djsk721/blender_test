@@ -52,6 +52,19 @@ def gpu_wait_reason(gpu: GPU, minimum: int) -> dict | None:
     return None
 
 
+def generation_failure(log_path: Path, returncode: int) -> str:
+    with log_path.open("rb") as stream:
+        stream.seek(max(0, stream.seek(0, os.SEEK_END) - 16384))
+        lines = stream.read().decode("utf-8", errors="replace").splitlines()
+    for line in reversed(lines):
+        if line.startswith(("torch.", "RuntimeError:", "ValueError:", "MemoryError:", "OSError:",
+                            "ModuleNotFoundError:", "ImportError:", "huggingface_hub.")):
+            return f"TRELLIS.2 failed: {line[:580]} (see generation.log)"
+    if returncode < 0:
+        return f"TRELLIS.2 stopped on signal {-returncode}; see host and generation logs"
+    return f"TRELLIS.2 exited with code {returncode}; see generation.log"
+
+
 def generate_glb(settings: Settings, request: dict, image: Path, attempt: Path, gpu: GPU, locks: tuple[int, ...]) -> dict:
     config = settings.trellis
     source = (settings.project / Path(config.source_dir).expanduser()).resolve() if config.source_dir else None
@@ -86,7 +99,8 @@ def generate_glb(settings: Settings, request: dict, image: Path, attempt: Path, 
     worker = Path(__file__).with_name("trellis_runtime.py")
     deadline = time.monotonic() + config.timeout_sec
     peak_used = gpu.used_mib
-    with (attempt / "generation.log").open("w", encoding="utf-8") as log:
+    log_path = attempt / "generation.log"
+    with log_path.open("w", encoding="utf-8") as log:
         with subprocess.Popen([python, "-u", str(worker), str(path)], cwd=source or settings.project, env=env,
                               stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, pass_fds=locks) as child:
             try:
@@ -111,7 +125,7 @@ def generate_glb(settings: Settings, request: dict, image: Path, attempt: Path, 
                         child.kill()
                         child.wait()
             if child.returncode:
-                raise InputError("TRELLIS.2 generation failed; see generation.log")
+                raise InputError(generation_failure(log_path, child.returncode))
     result = read_json(attempt / "generation.json")
     result["gpu"] = asdict(gpu) | {"peak_device_used_mib_sampled": peak_used}
     return result

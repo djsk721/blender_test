@@ -200,6 +200,23 @@ def test_checkout_open_code_registration():
     }
 
 
+def test_project_text_quality_default_and_explicit_override(tmp_path):
+    from trellis_prop.mcp import call_tool
+
+    config = tmp_path / ".opencode" / "trellis-prop.json"
+    config.parent.mkdir()
+    write_json(config, {"text_quality": "max"})
+    store = JobStore(Settings.load(tmp_path))
+    request = {"asset_name": "Figure", "prompt": "A full-length elven figure"}
+    result = call_tool(store, "submit_asset", request)
+    assert (result["quality"], result["resolution"]) == ("max", "1536_cascade")
+    explicit = call_tool(store, "submit_asset", request | {"quality": "preview"})
+    assert explicit["resolution"] == "512"
+    (tmp_path / "ref.png").write_bytes(png("white"))
+    supplied = call_tool(store, "submit_asset", request | {"image_path": "ref.png"})
+    assert supplied["resolution"] == "512"
+
+
 def test_install_mcp_text_resume_and_isolation(tmp_path):
     project = tmp_path / "new project"
     project.mkdir()
@@ -247,6 +264,14 @@ def test_install_mcp_text_resume_and_isolation(tmp_path):
     assert json.loads(process.stdout) == {"role": "gpu", "processed": False}
     install(project)
     assert read_json(project / "opencode.json") == opencode_config
+    registration = opencode_config["mcp"]["servers"]["trellis_prop"]
+    for old_suffix, new_suffix in [([], ["--auto-workers", "control", "gpu"]),
+                                   (["--auto-workers", "control"], ["--auto-workers", "control"])]:
+        registration["command"] = registration["command"][:4] + old_suffix
+        write_json(project / "opencode.json", opencode_config)
+        install(project)
+        result = read_json(project / "opencode.json")["mcp"]["servers"]["trellis_prop"]
+        assert result["command"] == registration["command"][:4] + new_suffix
 
 
 def test_request_paths_and_glb_artifacts_are_validated(tmp_path):

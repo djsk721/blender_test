@@ -28,7 +28,13 @@ ATTEMPT_LIMIT = 3
 MAX_WAIT_SECONDS = 20
 STOP_WAITING = frozenset({"NEEDS_IMAGE", "FAILED", "COMPLETED"})
 GPU_PENDING_STATES = frozenset({"QUEUED", "WAITING_FOR_GPU", "GENERATING"})
-ATTEMPT_PROGRESS = {"GENERATING", "PROCESSING"}
+ATTEMPT_PROGRESS = {"MAKING_IMAGE", "GENERATING", "PROCESSING"}
+TQDM_LABELS = {
+    "image_to_3d": {"Sampling sparse structure", "Sampling shape SLat", "Sampling texture SLat"},
+    "exporting_draft": {"Extracting GLB", "Building BVH", "Cleaning mesh", "Parameterizing new mesh",
+                        "Sampling attributes", "Finalizing mesh"},
+}
+TQDM_BAR = re.compile(r"([A-Za-z][A-Za-z ]{1,40}):\s*(\d{1,3})%\|[^|\r\n]*\|\s*(\d+)/(\d+)")
 STATUS_MESSAGES = {
     "NEEDS_IMAGE": "Waiting for a reference image",
     "QUEUED_IMAGE": "Queued for image generation",
@@ -77,6 +83,31 @@ def write_json(path: Path, value) -> None:
 
 def record_progress(attempt: Path, step: str, message: str) -> None:
     write_json(attempt / "progress.json", {"step": step, "message": message, "updated_at": now()})
+
+
+def attempt_progress(attempt: Path, fallback: dict) -> dict:
+    try:
+        progress = read_json(attempt / "progress.json")
+    except FileNotFoundError:
+        return fallback
+    labels = TQDM_LABELS.get(progress.get("step"))
+    if not labels:
+        return progress
+    try:
+        with (attempt / "generation.log").open("rb") as stream:
+            stream.seek(0, os.SEEK_END)
+            stream.seek(max(0, stream.tell() - 16_384))
+            tail = stream.read(16_384).decode("utf-8", errors="replace")
+            updated = os.fstat(stream.fileno()).st_mtime
+    except FileNotFoundError:
+        return progress
+    for match in reversed(list(TQDM_BAR.finditer(tail))):
+        stage, percent, done, total = match.groups()
+        if stage in labels:
+            return progress | {"phase": stage, "completed": int(done), "total": int(total),
+                               "percent": int(percent), "message": f"{stage} ({done}/{total}, {percent}%)",
+                               "updated_at": datetime.fromtimestamp(updated, timezone.utc).isoformat(timespec="milliseconds")}
+    return progress
 
 
 def sha256(path: Path) -> str:
@@ -277,15 +308,16 @@ class JobStore:
                     or STATUS_MESSAGES.get(status, status), "updated_at": job["updated_at"]}
         attempt = job.get("active_attempt")
         if attempt and status in ATTEMPT_PROGRESS:
-            try:
-                progress = read_json(directory / attempt / "progress.json")
-            except FileNotFoundError:
-                pass
+            progress = attempt_progress(directory / attempt, progress)
         result["progress"] = progress
-        revision = [status, job["updated_at"], attempt, progress]
+        if status == "QUEUED" and include_queue:
+            result["gpu_queue"] = self._gpu_queue(job_id)
+        revision = [status, job["updated_at"], attempt, progress, result.get("gpu_queue")]
         result["revision"] = hashlib.sha256(json.dumps(revision, sort_keys=True).encode()).hexdigest()
         if job.get("parent_job"):
             result["parent_job"] = job["parent_job"]
+        if job.get("source"):
+            result["source_image"] = str(directory / job["source"]["normalized"]["path"])
         if job.get("raw"):
             result["draft_glb"] = str(directory / job["raw"]["artifact"]["path"])
             result["generation_report"] = str(directory / job["raw"]["report"]["path"])
@@ -296,8 +328,6 @@ class JobStore:
             result["technical"] = job["technical"]["valid"]
         if job.get("review"):
             result["visual_review"] = job["review"]["verdict"]
-        if status == "QUEUED" and include_queue:
-            result["gpu_queue"] = self._gpu_queue(job_id)
         return result
 
     def wait(self, job_id: str, *, after: str, timeout_sec: int = MAX_WAIT_SECONDS) -> dict:
@@ -305,12 +335,10 @@ class JobStore:
             raise InputError("after must be the revision from the last job status")
         deadline = time.monotonic() + integer(timeout_sec, "timeout_sec", 1, MAX_WAIT_SECONDS)
         while True:
-            result = self.status(job_id, include_queue=False)
+            result = self.status(job_id)
             changed = result["revision"] != after
             remaining = deadline - time.monotonic()
             if changed or result["status"] in STOP_WAITING or remaining <= 0:
-                if result["status"] == "QUEUED":
-                    result["gpu_queue"] = self._gpu_queue(job_id)
                 return result | {"changed": changed}
             time.sleep(min(remaining, 0.5))
 

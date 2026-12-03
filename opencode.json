@@ -28,7 +28,10 @@
           "python3",
           "-u",
           "experiments/trellis_prop/run_trellis_prop.py",
-          "mcp"
+          "mcp",
+          "--auto-workers",
+          "control",
+          "gpu"
         ],
         "cwd": ".",
         "disabled": false

@@ -2,7 +2,7 @@
 
 Concise orchestration entry point aligned with the upstream [blender-skills](https://github.com/arjun988/blender-skills) `blender-director` workflow and OpenCode native Skill discovery (`.opencode/skills/`). Detailed guides live under `docs/orchestration-architecture.md` and `docs/upstream-skills-audit.md`.
 
-Use the `trellis-prop` skill for TRELLIS.2 static props and unrigged characters. The skill selects the generation preset, submits the image or written design, and follows the job through Blender MCP validation. Use the Blender production workflow for Blender modeling, rigging, and animation requests.
+In projects with the `trellis_prop` MCP, use the `trellis-prop` skill when the user describes a static 3D asset or an unrigged character and asks to generate it. A written description alone requests a fresh concept image from the configured backend. Supply `image_path` only when the user identifies a reference. For a finished asset, select max quality and follow the job through Blender validation and delivery. Use the Blender production workflow for explicit Blender modeling, rigging, and animation requests.
 
 ## 1. Blender-Only Asset Production Policy
 

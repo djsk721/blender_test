@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path, PurePosixPath
+import resource
 import subprocess
 import sys
 import time
@@ -72,6 +73,7 @@ def adapt_dinov3_layers(extractor) -> None:
 
 def run(options_path: Path) -> None:
     options = json.loads(options_path.read_text(encoding="utf-8"))
+    record_progress(options_path.parent, "runtime_startup", "Starting the PyTorch and TRELLIS.2 runtime")
     if options["source_dir"]:
         sys.path.insert(0, options["source_dir"])
     import torch
@@ -136,6 +138,7 @@ def run(options_path: Path) -> None:
         "seconds": {"model_load": round(ready - start, 3), "inference": round(generated - ready, 3),
                     "glb_export": round(finished - generated, 3)},
         "peak_torch_reserved_mib": round(torch.cuda.max_memory_reserved() / 1024**2, 2),
+        "peak_process_rss_mib": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 2),
     }
     (options_path.parent / "generation.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 
